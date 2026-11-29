@@ -1,0 +1,52 @@
+# M4 end-to-end evaluation
+
+Three briefs, each run by a fresh agent session that had only the skill (path to `SKILL.md`), the one-line user request and a work folder. The evaluator played the user: it answered the intake questions and said the benchmark would be run separately. The agents could not see each other's folders or the earlier round.
+
+| Brief | Request |
+|---|---|
+| a-vegan | "Make me a cinematic talk that persuades first-semester university students to go vegan. 5 to 7 minutes." |
+| b-heatpump | "I need a cinematic technical explainer: how does a heat pump work?" |
+| c-habits | "Make a cinematic talk about how habits form." |
+
+Each folder holds `questions.md` (the intake questions asked), `log.md` (steps, commands, sources opened, rubric scores per review round), `topic.json` (story block and facts ledger), `storyboard.md`, `script.md` (humanize pass), `scenes/`, `review/contact.png` and, after benchmarking, `bench.json`. Decks (`deck.html`) are not in git; rebuild with `node skill/cinema-deck/assets/fidelity/build.mjs evals/<round>/<brief>/topic.json deck.html`.
+
+## Round 1 (`evals/a-vegan`, `b-heatpump`, `c-habits`)
+
+All three asked three intake questions with defaults, researched with opened sources and quotes, wrote a story with a callback, designed 6–7 new scenes each (no reference scene reused), humanized, built clean and passed `test.mjs`.
+
+Evaluator scores (rubric, per scene, out of 14):
+
+| Brief | Scenes | Fails |
+|---|---|---|
+| a-vegan | tray 12, kilo 13, land 13, count 12, mammals 12, rewild **11**, lunch 13 | rewild: no hero, blob trees; tray beat 2 caption over a busy background |
+| b-heatpump | fridge 12, meter 12, kelvin 12, cycle 12, north 11–12, radiator **11 (caption 0)** | radiator beats 3–4: white type on a glowing radiator, unreadable |
+| c-habits | cup 13, trails 12, popcorn 12, path 12, snow **11** | snow: farmland grid under the snow (terrain could not switch farms off) |
+
+Skill problems found and fixed (commits `800db08`, `cd9b573`): caption readability (adaptive scrim, `caption` check in review), `--compare all` crashed on a 17,000 px sheet, false "dropped name" warnings on import, holes in a cloud sea seen from above, blob-like broadleaf trees, no house shape, no way to draw open meadow or snow, missing guidance that a landscape-wide change still needs a hero.
+
+## Round 2 (`evals/round2/…`), fresh sessions on the fixed skill
+
+| Brief | Scenes (evaluator) | Agent's own final scores | Result |
+|---|---|---|---|
+| a-vegan | tray 12, protein 13, land 12, rewild 12, night 13, snow 12, lunch 13 | 12–13 | pass |
+| b-heatpump | fridge 12, units 13, zero 12, cycle 13, winter 13, radiator 12 | 12–14 | pass |
+| c-habits | cup 13, plateau 12, review 12, sundial 12, cinema 12, tomorrow 13 | 12–13 | pass |
+
+Deck level: every deck builds without `--draft`, no reference-trace warning, `test.mjs` green, callback planted and returned, notes on every beat, every on-screen number linked to a ledger fact with URL, check date and quote.
+
+## Benchmark (MacBook Air, Apple M4, Chromium/Metal, 1920 × 1080, `bench-run.mjs`)
+
+| Deck | Worst p95 | Note |
+|---|---:|---|
+| round2/a-vegan | 50 ms → **33.4 ms** | the cuts into `rewild` and `night` ran at 30 fps because both heavy scenes render during a cut; fixed in the kit (half cloud and shadow steps, shadow map and DoF frozen during cuts, lighter tree crowns), deck rebuilt from the same topic |
+| round2/b-heatpump | 33.4 ms | |
+| round2/c-habits | 33.4 ms | |
+
+Medians are 16.7 ms (60 fps) for every beat; the p95 of 33.4 ms is a single dropped frame at the start of a cut.
+
+## What still falls short
+
+- Materials in agent-built scenes are the weakest rubric line (causeway blocks, cinema seats, village houses from above read as rounded boxes).
+- Agents leave a few `no-highlight` look warnings on purpose (dim wide interior shots); the rule is a hint, not a gate.
+- Wide landscape changes (rewild) still tend to lack a single hero even with the guidance.
+- Sources behind publisher logins or CAPTCHAs could not be opened; agents fell back to open copies, abstracts or secondary summaries and said so on screen.

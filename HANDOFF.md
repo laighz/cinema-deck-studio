@@ -13,32 +13,26 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v5)
+## Current state (v6, after M0–M5)
 
-What works:
+What works, in addition to v5:
 
-- **Reference renderer.** `build.mjs` patches the reference HTML: binds new captions, notes, labels and page numbers to the 13 reference scenes, inserts custom scenes, scrubs every reference text (also in unused scenes), localizes month names/date/Edit menu, adds a caption shadow, a `?bench` mode and CSP. Output: one offline HTML.
-- **Custom scenes.** A topic JSON can insert any number of new scenes (`module: "./scenes/x.js"`, a `(ctx, spec) => scene` factory). They get the reference's post-processing, text renderer, transitions (portal-in/out, fold, …) and sound.
-- **Scene kit** (`kit.mjs`, available as `ctx.kit`): palettes (`night`, `dusk`, `dawn`, `studio`, `sunset`, `gold`), shared light model (`shade`, `fogged`, `skyBase`), `stage`, `material`, `shader`, `room`, `sky`, `clouds` (ceiling from below, cloud sea from above), `ocean` (sharp-crest waves, sky reflection, glitter path), `terrain` (valley with patchwork fields that can change colour and light up, lake, snowy peaks), `scatter` (forests), `rays` (light shafts), `field` (instancing), `dust`, `line`, `screen` and `card` (portal surfaces), `shots` (camera per beat), `captions` (incl. big-number `figure`/`unit` beats; labels avoid the caption box), `label`, `cues`, `tick`, `finish`.
-- **Templates** via `new-scene.mjs <id> <folder> [exhibit|summit|valley]`: `exhibit` (object in a dark room), `summit` (columns from a sunset sea through the clouds), `valley` (fields in a mountain valley at golden hour).
-- **Text quality.** `references/writing.md` (concrete captions, before/after), `lint.mjs` (vague phrases EN/DE, "not X but Y", ellipsis, long captions, numbers without source, missing notes, scenes without any fact); the build refuses to finish while a `<placeholder>` is left.
-- **Review.** `review.mjs` saves the end frame of every beat, every cut midpoint and a contact sheet; `test.mjs` checks blank frames, console errors, network, navigation; `?bench` measures frame times on the presenting machine.
-- **Examples.** `example-new.json` (only new scenes: food emissions and farmland, real numbers from Poore & Nemecek 2018 / Our World in Data), `example.json` (all 13 reference scenes bound to a fictional garden case, numbers marked as illustration), `example-hybrid.json`, `example-qualitative.json`. All build and pass `test.mjs`.
+- **Workflow in the skill.** SKILL.md is an 11-step workflow: intake (at most three questions with defaults) → research (open every source, ledger) → storyline (`story` block) → storyboard → scene design from recipes → captions → build → humanize (`script.mjs export`, `/humanize`, `script.mjs import`) → review → test → bench. References: `research.md`, `storyline.md`, `recipes.md` (eight claim types), `writing.md` ("Sound like a person").
+- **Enforced facts and story.** `facts.mjs`: every number in captions, figures, units, labels and bookend text must match a linked ledger fact (rounding and hedges allowed), sourced facts need `url`, `checked`, `quote`; derived facts need `derivedFrom` and `formula`; illustrations must say so on screen. `story.mjs`: thesis, audience, minutes, action, arc order, callback plant/return, length estimate. Both stop the build unless `--draft`.
+- **Kit look pass.** ACES grades per palette and a `hall` interior palette; height fog coloured by the sky; raymarched cloud slab with self-shadow and cloud shadows on the ground; shadow maps; terrain self-shadows; window light; material kinds (paper, plaster, stone, metal, glass, wet); tree, pine, rock, house shapes; terrain without farms and with snow; spline camera with easing, log rides, holds, focus; depth of field; adaptive caption scrim; cheaper rendering during cuts.
+- **Review without vision.** `metrics.mjs` look rules calibrated on the reference targets (`flat`, `veil`, `no-darks`, `no-highlight`, `blown`, `exposure`) plus a `caption` readability check; `review.mjs --compare scene=glob|all=folder` side-by-side sheets with the closest targets; `bench-run.mjs` runs `?bench` on this machine's GPU.
+- **Reference study.** `reference/timeline.json`, `reference/targets/` (47 cropped look targets), `docs/look-targets.md`.
+- **Evaluation.** Three briefs run end to end by fresh agent sessions, two rounds; all pass the rubric in round 2 and hold p95 ≤ 33.4 ms at 1080p on a MacBook Air M4 (`evals/README.md`).
+- **Package.** `npm run package` → `dist/cinema-deck.zip` (skill folder only) with a smoke build from the unzipped copy.
 
 ## Known gaps
 
-1. **Visual quality is below the reference.** Compare `out/review-new/contact.png` with `reference/frames/`:
-   - haze too strong and too beige (summit beat 2, valley mountains); value range too flat; no true blacks next to highlights,
-   - clouds are a single textured plane: no volume, no lit edges, no shadows on the sea,
-   - no shadow maps, no ambient occlusion, no depth of field, no underwater view, no caustics, no planar reflections; materials are one Lambert-like model (no paper translucency, glass, metal, wet surfaces),
-   - fields read as stylized polygons, trees as cones, columns as plain boxes,
-   - camera moves are linear blends between three keys; the reference uses spline paths with ease and holds, log-scale zooms and rides.
-2. **Storyline and research are only described, not enforced.** There is no facts ledger in the topic JSON, no check that a caption number comes from a researched source, no intake step with questions, no storyline document the agent must fill.
-3. **Humanize is not wired in.** The skill does not yet tell the agent to run `humanize`, and there is no export/import of all deck text to make that pass easy.
-4. **Templates are few and fixed.** An agent tends to fill a template instead of designing a scene. The skill needs scene *recipes* (how to build a world for a given claim) more than more templates.
-5. **Self-review depends on vision.** `review.mjs` only helps if the agent looks at the images. Add numeric checks too (luminance histogram, contrast, haze ratio, caption-box collisions, blank or clipped labels).
-6. **Performance is unknown on real hardware.** The new kit shaders (ocean, clouds, terrain, rays) are heavy. Target: p95 frame time ≤ 33 ms at 1080p on a MacBook Air (Apple Silicon).
-7. **Reference scenes with fixed imagery** (`office`, `tower`, `boat`, …) still carry their own pictures; reuse them only when their picture says exactly the claim.
+1. **Still below the reference in places.** Not built: planar reflections of objects in water, the underwater split view with caustics, SSAO, erosion-quality terrain, grass blades. Agent-built objects often stay rounded boxes; materials are the lowest rubric line in the evals.
+2. **Hero discipline.** Landscape-wide changes still tend to lack one hero object, despite the recipe rule.
+3. **Paywalled sources.** Agents cannot open publisher pages behind logins or CAPTCHAs; they fall back to open copies or summaries and say so. The ledger does not distinguish primary from secondary sources.
+4. **Look rules are hints.** `no-highlight` is sometimes right to ignore (dim wide interiors); there is no way to mark a frame as intentionally dark.
+5. **Bench depends on the machine.** Numbers above are from one MacBook Air M4; other laptops need their own run.
+6. **`#` in paths.** Importing the skill's `.mjs` modules from your own scripts fails when the path contains `#` (URL encoding); the CLI scripts themselves work.
 
 ## Plan
 
@@ -90,8 +84,8 @@ Then turn the templates into recipes: each recipe states the claim type it serve
 
 Deck level: lint clean, trace check clean, `test.mjs` green, callback planted and returned, notes for every beat, bench p95 ≤ 33 ms on the target laptop.
 
-## Open questions for the user
+## Open questions for the user (answered by assumption, change if wrong)
 
-- Which machine presents the talk (for the bench target)?
-- Should reference scenes stay available for reuse, or should new decks be fully new scenes only?
-- Is the starter engine (`assets/starter/`) still needed?
+- **Presenting machine:** assumed to be this MacBook Air (Apple M4); the bench target is measured there.
+- **Reference scenes:** kept available for reuse when their fixed picture says exactly the claim, but the skill steers to new scenes; all six eval decks used new scenes only.
+- **Starter engine:** kept in the package as an explicit opt-in (`assets/starter/`), untouched.

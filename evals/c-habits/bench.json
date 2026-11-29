@@ -1,0 +1,185 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "rows": [
+    {
+      "label": "cup 1",
+      "frames": 179,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "cup 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> trails",
+      "frames": 39,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 33.3,
+      "resolution": 1
+    },
+    {
+      "label": "trails 1",
+      "frames": 160,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 250,
+      "resolution": 1
+    },
+    {
+      "label": "trails 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "trails 3",
+      "frames": 179,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> popcorn",
+      "frames": 40,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 33.3,
+      "resolution": 1
+    },
+    {
+      "label": "popcorn 1",
+      "frames": 164,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 233.3,
+      "resolution": 1
+    },
+    {
+      "label": "popcorn 2",
+      "frames": 179,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "popcorn 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> path",
+      "frames": 32,
+      "median": 16.7,
+      "p95": 33.4,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "path 1",
+      "frames": 173,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 116.7,
+      "resolution": 1
+    },
+    {
+      "label": "path 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "path 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "path 4",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> snow",
+      "frames": 164,
+      "median": 16.7,
+      "p95": 33.4,
+      "worst": 50,
+      "resolution": 1
+    },
+    {
+      "label": "snow 1",
+      "frames": 179,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "snow 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> table",
+      "frames": 42,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "table 1",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "table 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "table 3",
+      "frames": 179,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    }
+  ]
+}

@@ -1,0 +1,620 @@
+{
+  "title": "How habits form",
+  "locale": "en",
+  "story": {
+    "thesis": "Habits form through slow repetition in one fixed context: about two months on average, with a wide range, and a missed day does not reset them.",
+    "audience": "Curious adults at a public evening talk, no psychology background; most have heard the 21-day rule.",
+    "minutes": 6,
+    "action": "Tie one small new behaviour to a cue you already meet every day, and repeat it right there.",
+    "arc": {
+      "hook": "cup.1",
+      "shock": "plateau.2",
+      "why": "plateau.3",
+      "escalation": [
+        "plateau.4",
+        "review.2",
+        "sundial.2"
+      ],
+      "turn": "cinema.2",
+      "act": "tomorrow.3"
+    },
+    "callback": {
+      "detail": "the faint ring the morning cup leaves on the kitchen counter",
+      "plant": "cup.1",
+      "return": "tomorrow.2",
+      "first": "an ordinary morning, a stain nobody notices",
+      "last": "the cue already worn into your day: the spot where the new habit goes"
+    }
+  },
+  "facts": [
+    {
+      "id": "lally-design",
+      "claim": "Lally et al. 2010: 96 volunteers each chose one eating, drinking or activity behaviour and did it daily in the same context (for example 'after breakfast') for 12 weeks",
+      "value": 96,
+      "unit": "volunteers",
+      "source": "Lally, van Jaarsveld, Potts & Wardle, European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://api.crossref.org/works/10.1002/ejsp.674",
+      "checked": "2026-11-29",
+      "quote": "96 volunteers chose an eating, drinking or activity behaviour to carry out daily in the same context (for example 'after breakfast')"
+    },
+    {
+      "id": "lally-days",
+      "claim": "Length of the Lally et al. study: automaticity was tracked over 84 days",
+      "value": 84,
+      "unit": "days",
+      "source": "Lally, van Jaarsveld, Potts & Wardle, European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://api.crossref.org/works/10.1002/ejsp.674",
+      "checked": "2026-11-29",
+      "quote": "Nonlinear regressions fitted an asymptotic curve to each individual's automaticity scores over the 84 days."
+    },
+    {
+      "id": "lally-95",
+      "claim": "Lally et al. counted a habit as formed when automaticity reached 95 % of the person's own plateau (asymptote)",
+      "value": 95,
+      "unit": "% of asymptote",
+      "source": "Lally, van Jaarsveld, Potts & Wardle, European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://api.crossref.org/works/10.1002/ejsp.674",
+      "checked": "2026-11-29",
+      "quote": "The time it took participants to reach 95% of their asymptote of automaticity ranged from 18 to 254 days"
+    },
+    {
+      "id": "lally-min",
+      "claim": "Fastest participant in Lally et al.: days to reach 95 % of their automaticity plateau",
+      "value": 18,
+      "unit": "days",
+      "source": "Lally, van Jaarsveld, Potts & Wardle, European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://api.crossref.org/works/10.1002/ejsp.674",
+      "checked": "2026-11-29",
+      "quote": "The time it took participants to reach 95% of their asymptote of automaticity ranged from 18 to 254 days"
+    },
+    {
+      "id": "lally-max",
+      "claim": "Slowest participant in Lally et al.: days to reach 95 % of the plateau, a model forecast beyond the 84-day study",
+      "value": 254,
+      "unit": "days (forecast)",
+      "source": "Lally, van Jaarsveld, Potts & Wardle, European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://api.crossref.org/works/10.1002/ejsp.674",
+      "checked": "2026-11-29",
+      "quote": "ranged from 18 to 254 days; indicating considerable variation in how long it takes people to reach their limit of automaticity"
+    },
+    {
+      "id": "lally-missed",
+      "claim": "In Lally et al., missing one opportunity to perform the behaviour did not materially affect habit formation",
+      "value": "missing one opportunity did not materially affect formation",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "Lally, van Jaarsveld, Potts & Wardle, European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://api.crossref.org/works/10.1002/ejsp.674",
+      "checked": "2026-11-29",
+      "quote": "Missing one opportunity to perform the behaviour did not materially affect the habit formation process."
+    },
+    {
+      "id": "plateau-66",
+      "claim": "Average time until automaticity plateaued in the Lally et al. study, as reported by its authors (Gardner, Lally & Wardle 2012)",
+      "value": 66,
+      "unit": "days",
+      "source": "Gardner, Lally & Wardle, British Journal of General Practice",
+      "year": 2012,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3505409/",
+      "checked": "2026-11-29",
+      "quote": "plateaued on average around 66 days after the first daily performance"
+    },
+    {
+      "id": "curve-shape",
+      "claim": "Shape of the automaticity curve with daily repetition: fast gains at first, slowing to a plateau",
+      "value": "initial acceleration that slowed to a plateau",
+      "qualitative": true,
+      "unit": "curve shape",
+      "source": "Gardner, Lally & Wardle, British Journal of General Practice",
+      "year": 2012,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3505409/",
+      "checked": "2026-11-29",
+      "quote": "with an initial acceleration that slowed to a plateau after an average of 66 days"
+    },
+    {
+      "id": "gardner-cue",
+      "claim": "Definition: habits are actions triggered automatically by contextual cues that have been linked with doing them",
+      "value": "triggered automatically by contextual cues",
+      "qualitative": true,
+      "unit": "definition",
+      "source": "Gardner, Lally & Wardle, British Journal of General Practice",
+      "year": 2012,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3505409/",
+      "checked": "2026-11-29",
+      "quote": "actions that are triggered automatically in response to contextual cues that have been associated with their performance"
+    },
+    {
+      "id": "gardner-persist",
+      "claim": "Once formed, habits are likely to persist after conscious motivation or interest fades",
+      "value": "habits persist after motivation dissipates",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "Gardner, Lally & Wardle, British Journal of General Practice",
+      "year": 2012,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3505409/",
+      "checked": "2026-11-29",
+      "quote": "Therefore habits are likely to persist even after conscious motivation or interest dissipates."
+    },
+    {
+      "id": "myth-21",
+      "claim": "The popular claim that a habit takes 21 days, which UCL habit researcher Ben Gardner calls a myth",
+      "value": 21,
+      "unit": "days (popular claim, not a finding)",
+      "source": "Ben Gardner, UCL Health Chatter blog, 'Busting the 21 days habit formation myth'",
+      "year": 2012,
+      "url": "https://blogs.ucl.ac.uk/bsh/2012/06/29/busting-the-21-days-habit-formation-myth/",
+      "checked": "2026-11-29",
+      "quote": "21 days is a myth; habit formation typically takes longer than that."
+    },
+    {
+      "id": "plateau-vs-myth",
+      "claim": "The average 66-day plateau is about three times the popular 21-day rule",
+      "value": 3.1,
+      "unit": "times",
+      "derivedFrom": [
+        "plateau-66",
+        "myth-21"
+      ],
+      "formula": "66 / 21 = 3.14, said as 'three times'"
+    },
+    {
+      "id": "bps-exercise",
+      "claim": "In Lally et al., people who chose an exercise behaviour took about one and a half times as long to reach the plateau as those who chose eating or drinking",
+      "value": 1.5,
+      "unit": "times as long",
+      "source": "Christian Jarrett, BPS Research Digest, 'How to form a habit'",
+      "year": 2010,
+      "url": "https://bps.org.uk/research-digest/how-form-habit",
+      "checked": "2026-11-29",
+      "quote": "Participants who'd chosen an exercise behaviour took about one and a half times as long to reach their automaticity plateau"
+    },
+    {
+      "id": "review-studies",
+      "claim": "Studies in the 2024 systematic review of health-behaviour habit formation",
+      "value": 20,
+      "unit": "studies",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare (systematic review)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "A total of 20 studies involving 2601 participants"
+    },
+    {
+      "id": "review-people",
+      "claim": "Participants across the 20 studies of the 2024 systematic review",
+      "value": 2601,
+      "unit": "participants",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare (systematic review)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "A total of 20 studies involving 2601 participants"
+    },
+    {
+      "id": "review-median-low",
+      "claim": "Lowest median time to habit formation among the four studies of the review that reported one",
+      "value": 59,
+      "unit": "days (median)",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare (systematic review)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "ranging from 59–66 days (median) and 106–154 days (means)"
+    },
+    {
+      "id": "review-median-high",
+      "claim": "Highest median time to habit formation among the four studies of the review that reported one",
+      "value": 66,
+      "unit": "days (median)",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare (systematic review)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "ranging from 59–66 days (median) and 106–154 days (means)"
+    },
+    {
+      "id": "review-mean-low",
+      "claim": "Lowest mean time to habit formation among the review's studies that reported one",
+      "value": 106,
+      "unit": "days (mean)",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare (systematic review)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "ranging from 59–66 days (median) and 106–154 days (means)"
+    },
+    {
+      "id": "review-mean-high",
+      "claim": "Highest mean time to habit formation among the review's studies that reported one",
+      "value": 154,
+      "unit": "days (mean)",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare (systematic review)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "ranging from 59–66 days (median) and 106–154 days (means)"
+    },
+    {
+      "id": "review-min",
+      "claim": "Shortest individual time to habit formation reported across the review's studies",
+      "value": 4,
+      "unit": "days",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare (systematic review)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "with substantial individual variability (4–335 days)"
+    },
+    {
+      "id": "review-max",
+      "claim": "Longest individual time to habit formation reported across the review's studies",
+      "value": 335,
+      "unit": "days",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare (systematic review)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "with substantial individual variability (4–335 days)"
+    },
+    {
+      "id": "wood-hourly",
+      "claim": "Wood, Quinn & Kashy ran 2 diary studies in which students reported every hour what they were doing and thinking",
+      "value": 2,
+      "unit": "diary studies, hourly reports",
+      "source": "Wood, Quinn & Kashy, Journal of Personality and Social Psychology",
+      "year": 2002,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/Wood.Quinn_.Kashy_.2002_Habits_in_everyday_life.pdf",
+      "checked": "2026-11-29",
+      "quote": "2 diary studies were conducted in which participants provided hourly reports of their ongoing experiences"
+    },
+    {
+      "id": "wood-habit-share",
+      "claim": "Share of behaviours students logged that were habits (done just about every day, usually in the same location), Study 2 of Wood, Quinn & Kashy",
+      "value": 43,
+      "unit": "% of logged behaviours",
+      "source": "Wood, Quinn & Kashy, Journal of Personality and Social Psychology",
+      "year": 2002,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/Wood.Quinn_.Kashy_.2002_Habits_in_everyday_life.pdf",
+      "checked": "2026-11-29",
+      "quote": "This estimate was greater in Study 2 (43%) than in Study 1 (35%)"
+    },
+    {
+      "id": "wood-study1",
+      "claim": "Same share in Study 1 of Wood, Quinn & Kashy (the more conservative figure)",
+      "value": 35,
+      "unit": "% of logged behaviours",
+      "source": "Wood, Quinn & Kashy, Journal of Personality and Social Psychology",
+      "year": 2002,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/Wood.Quinn_.Kashy_.2002_Habits_in_everyday_life.pdf",
+      "checked": "2026-11-29",
+      "quote": "This estimate was greater in Study 2 (43%) than in Study 1 (35%)"
+    },
+    {
+      "id": "popcorn-cinema",
+      "claim": "Neal et al. 2011: people with a strong cinema-popcorn habit ate about as much stale, week-old popcorn as fresh popcorn in a cinema",
+      "value": "ate about the same amount whether fresh or stale",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "Neal, Wood, Wu & Kurlander, Personality and Social Psychology Bulletin; USC News",
+      "year": 2011,
+      "url": "https://today.usc.edu/habit-makes-bad-food-too-easy-to-swallow/",
+      "checked": "2026-11-29",
+      "quote": "ate about the same amount of popcorn whether it was fresh or stale."
+    },
+    {
+      "id": "popcorn-meeting",
+      "claim": "Neal et al. 2011: in a meeting room, not linked with popcorn, taste mattered for how much people ate",
+      "value": "taste mattered in a meeting room",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "Neal, Wood, Wu & Kurlander, Personality and Social Psychology Bulletin; USC News",
+      "year": 2011,
+      "url": "https://today.usc.edu/habit-makes-bad-food-too-easy-to-swallow/",
+      "checked": "2026-11-29",
+      "quote": "In the meeting room, a space not usually associated with popcorn, it mattered a lot if the popcorn tasted good."
+    },
+    {
+      "id": "popcorn-hand",
+      "claim": "Neal et al. 2011: eating with the non-dominant hand disrupted the popcorn habit",
+      "value": "non-dominant hand disrupted the habit",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "Neal, Wood, Wu & Kurlander, Personality and Social Psychology Bulletin; USC News",
+      "year": 2011,
+      "url": "https://today.usc.edu/habit-makes-bad-food-too-easy-to-swallow/",
+      "checked": "2026-11-29",
+      "quote": "Using the non-dominant hand seemed to disrupt eating habits and cause people to pay attention to what they were eating."
+    },
+    {
+      "id": "causeway-curve",
+      "illustration": true,
+      "claim": "The stone causeways: one block per day, height = automaticity on a curve y = 1 - exp(-3 d / D) that reaches 95 % of the plateau on day D (D = 66 for the average, 18 and 254 for the fastest and slowest). Shape modelled, not measured data."
+    },
+    {
+      "id": "day21-on-curve",
+      "claim": "Height of day 21 on the modelled average curve, as a share of the plateau",
+      "value": 61,
+      "unit": "% of the plateau (modelled)",
+      "derivedFrom": [
+        "plateau-66",
+        "lally-95",
+        "myth-21"
+      ],
+      "formula": "1 - exp(-ln(20) * 21 / 66) = 1 - exp(-0.953) = 0.61, i.e. about 61 % of the plateau; illustration of the curve shape"
+    },
+    {
+      "id": "review-lights",
+      "illustration": true,
+      "claim": "Positions of the 2,601 lights in the review scene: drawn from a log-normal spread with median near 62 days, clipped to 4–335 days. Only the count, medians and range are sourced."
+    },
+    {
+      "id": "dial-share",
+      "illustration": true,
+      "claim": "The sundial arc that lights up covers 43 % of the dial's hour marks to show the share of logged behaviours; the study measured behaviours, not hours."
+    }
+  ],
+  "sequence": [
+    "cup",
+    "plateau",
+    "review",
+    "sundial",
+    "cinema",
+    "tomorrow"
+  ],
+  "scenes": {
+    "cup": {
+      "title": "After breakfast",
+      "module": "./scenes/kitchen.js",
+      "transition": "fade",
+      "soundBed": "aim",
+      "options": {
+        "mode": "open",
+        "row": "@myth-21",
+        "rowLabel": "Day 21"
+      },
+      "facts": [
+        "myth-21"
+      ],
+      "beats": [
+        {
+          "caption": "One cup of tea, every morning after breakfast.",
+          "source": "A daily cue like those in Lally et al., European Journal of Social Psychology, 2010",
+          "fact": "lally-design",
+          "notes": "Picture your kitchen tomorrow morning. Same counter, same cup, right after breakfast. That is the kind of cue the volunteers in a well-known habit study picked: 96 people, one small behaviour each, done every day in the same spot. (Point at the faint ring on the wood.) Keep an eye on that ring.",
+          "seconds": 6
+        },
+        {
+          "caption": "The popular rule: 21 days to a habit.",
+          "source": "A claim UCL habit researchers call a myth · Gardner, 2012",
+          "fact": "myth-21",
+          "notes": "Twenty-one cups, one per morning. You have probably heard this number. Habit researchers at UCL call it a myth. It probably comes from how long plastic-surgery patients took to get used to their new face. No habit study backs it. So what did the studies find? (Advance.)",
+          "seconds": 7
+        }
+      ]
+    },
+    "plateau": {
+      "title": "The climb to automatic",
+      "module": "./scenes/plateau.js",
+      "transition": "daybreak",
+      "soundBed": "lamp",
+      "options": {
+        "mid": "@plateau-66",
+        "fast": "@lally-min",
+        "slow": "@lally-max",
+        "study": "@lally-days",
+        "early": "@myth-21",
+        "labels": [
+          "Day 21",
+          "Day 66",
+          "18 days",
+          "254 days, forecast"
+        ]
+      },
+      "facts": [
+        "myth-21",
+        "plateau-66",
+        "lally-min",
+        "lally-max"
+      ],
+      "beats": [
+        {
+          "caption": "One block per day. Height: how automatic it feels.",
+          "source": "Curve shape after Gardner, Lally & Wardle, 2012 · blocks: illustration",
+          "facts": [
+            "curve-shape",
+            "causeway-curve"
+          ],
+          "notes": "This causeway is the curve the researchers measured. Each block is one day of doing the thing. Its height is how automatic it feels. Watch the shape as it builds: steep at first, then flatter. The early days give big jumps. Later ones add less and less.",
+          "seconds": 7
+        },
+        {
+          "figure": "66 days",
+          "unit": "on average until the climb levelled off",
+          "caption": "Same action, same cue, every day.",
+          "notes": "(Let the camera reach the lit block first.) Sixty-six days. That is when the average volunteer reached the plateau, the point where more repetitions hardly made it any more automatic. It's three times the popular rule.",
+          "seconds": 7,
+          "facts": [
+            "plateau-66",
+            "plateau-vs-myth"
+          ],
+          "source": "Gardner, Lally & Wardle, British Journal of General Practice, 2012"
+        },
+        {
+          "caption": "At day 21 the curve is still climbing.",
+          "source": "Illustration: average curve that levels off at day 66",
+          "facts": [
+            "day21-on-curve",
+            "causeway-curve"
+          ],
+          "notes": "This is why three weeks fools us. The first climb is so fast that by day 21 it already feels easier. On a curve that levels off at day 66, day 21 sits at about 61 percent of the way up, still on the slope. (This is a modelled illustration of the average shape, not one person's data.)",
+          "seconds": 6
+        },
+        {
+          "caption": "Fastest: 18 days. Slowest, forecast: 254 days.",
+          "source": "Lally et al., 2010 · causeway shapes: illustration",
+          "facts": [
+            "lally-min",
+            "lally-max",
+            "lally-days",
+            "bps-exercise"
+          ],
+          "notes": "Now we pull back. Every volunteer had their own causeway. The quickest one levelled off after 18 days. For the slowest, the model forecast 254 days, far past the 84 days the study ran. People who picked exercise took about one and a half times as long as people who picked eating or drinking.",
+          "seconds": 7
+        }
+      ]
+    },
+    "review": {
+      "title": "Twenty studies",
+      "module": "./scenes/review.js",
+      "transition": "fade",
+      "soundBed": "swarm",
+      "options": {
+        "count": "@review-people",
+        "min": "@review-min",
+        "max": "@review-max",
+        "medLow": "@review-median-low",
+        "medHigh": "@review-median-high",
+        "labels": [
+          "4 days",
+          "59–66 days",
+          "335 days"
+        ]
+      },
+      "facts": [
+        "review-min",
+        "review-max",
+        "review-median-low",
+        "review-median-high"
+      ],
+      "beats": [
+        {
+          "caption": "20 studies, 2,601 people, one light each.",
+          "source": "Singh et al., Healthcare, 2024 · positions: illustration",
+          "facts": [
+            "review-studies",
+            "review-people",
+            "review-lights"
+          ],
+          "notes": "One study could be a fluke, so here are twenty. A 2024 review pulled together 20 studies with 2,601 people. Every light is one person, placed by how long their habit took. The positions are an illustration; the count is real.",
+          "seconds": 7
+        },
+        {
+          "figure": "59–66 days",
+          "unit": "median time to a habit",
+          "caption": "Individual range: 4 to 335 days.",
+          "source": "Singh et al., Healthcare, 2024 · light positions: illustration",
+          "facts": [
+            "review-median-low",
+            "review-median-high",
+            "review-min",
+            "review-max",
+            "review-mean-low",
+            "review-mean-high"
+          ],
+          "notes": "The middle lands in the same place again: roughly two months. But look at the spread. Some people got there in four days, some needed most of a year. The averages come out higher, 106 to 154 days, because the slow cases pull them up. So no one can promise you a number of days.",
+          "seconds": 7
+        }
+      ]
+    },
+    "sundial": {
+      "title": "Hour by hour",
+      "module": "./scenes/sundial.js",
+      "transition": "daybreak",
+      "soundBed": "futures",
+      "options": {
+        "share": "@wood-habit-share/100"
+      },
+      "facts": [
+        "wood-habit-share"
+      ],
+      "beats": [
+        {
+          "caption": "Students wrote down what they did, every hour.",
+          "source": "Wood, Quinn & Kashy, Journal of Personality and Social Psychology, 2002",
+          "fact": "wood-hourly",
+          "notes": "Back to daylight, and back to ordinary life. In two diary studies, students stopped every hour and wrote down what they were doing and what they were thinking about. The shadow on this dial is one of those days, hour by hour.",
+          "seconds": 7
+        },
+        {
+          "figure": "43 %",
+          "unit": "of logged actions were habits",
+          "caption": "Done almost every day, usually in the same place.",
+          "source": "Wood, Quinn & Kashy, 2002, Study 2 · dial arc: illustration",
+          "facts": [
+            "wood-habit-share",
+            "wood-study1",
+            "dial-share"
+          ],
+          "notes": "Forty-three percent. Nearly half of what these students did, they did almost every day and in the same place, often while thinking about something else. The first study found 35 percent, so the fair version is: between a third and a half. (The lit arc shows the share; the study counted actions, not hours.)",
+          "seconds": 7
+        }
+      ]
+    },
+    "cinema": {
+      "title": "The pull of the place",
+      "module": "./scenes/cinema.js",
+      "transition": "line",
+      "soundBed": "swarm",
+      "beats": [
+        {
+          "caption": "In the cinema, habitual eaters finished week-old popcorn.",
+          "source": "Neal, Wood, Wu & Kurlander, 2011 · USC News",
+          "fact": "popcorn-cinema",
+          "notes": "So where does a habit live? A team at the University of Southern California handed out popcorn at a cinema. Some of it was a week old and stale. People who always eat popcorn at the movies ate about as much of the stale stuff as of the fresh. They didn't like it. Their hands just kept going.",
+          "seconds": 7
+        },
+        {
+          "caption": "Same popcorn in a meeting room: taste mattered again.",
+          "source": "Neal, Wood, Wu & Kurlander, 2011 · USC News",
+          "facts": [
+            "popcorn-meeting",
+            "popcorn-hand"
+          ],
+          "notes": "(Wait for the house lights.) Then they tried a plain meeting room, a place nobody links with popcorn. Same stale popcorn, and now taste mattered a lot. The habit was tied to the room. Eating with the other hand disrupted it too. Nobody had to try harder; the cue was gone.",
+          "seconds": 7,
+          "hold": 4
+        }
+      ]
+    },
+    "tomorrow": {
+      "title": "Tomorrow morning",
+      "module": "./scenes/kitchen.js",
+      "transition": "fade",
+      "soundBed": "aim",
+      "options": {
+        "mode": "close"
+      },
+      "beats": [
+        {
+          "caption": "A missed morning did not undo the habit.",
+          "source": "Lally et al., European Journal of Social Psychology, 2010",
+          "fact": "lally-missed",
+          "notes": "Back in the kitchen, on the morning you forget. No cup on the counter. In the study, missing one opportunity did not really change how the habit formed. The ring is still there. So skip the guilt and go back to the cue tomorrow.",
+          "seconds": 6
+        },
+        {
+          "caption": "Put the new habit right after a cue you already have.",
+          "source": "Habits are triggered by context cues · Gardner, Lally & Wardle, 2012",
+          "facts": [
+            "gardner-cue",
+            "gardner-persist"
+          ],
+          "notes": "(The cup lands back in its ring.) Pick a cue you already meet every day, like this cup, and put the new thing right after it. A glass of water. Two minutes of stretching. A page of a book. Same spot, every day. After enough mornings, it keeps going even when the motivation is gone.",
+          "seconds": 7
+        },
+        {
+          "caption": "What will you put next to your cup?",
+          "notes": "Leave the question up. Don't answer it for them. If you want a closing line: give it about two months, not three weeks, and don't count the days you miss. (Hold until the room is quiet.)",
+          "seconds": 6,
+          "hold": 6
+        }
+      ]
+    }
+  }
+}

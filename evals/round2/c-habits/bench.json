@@ -1,0 +1,169 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "rows": [
+    {
+      "label": "cup 1",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "cup 2",
+      "frames": 359,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> plateau",
+      "frames": 174,
+      "median": 16.7,
+      "p95": 33.4,
+      "worst": 49.9,
+      "resolution": 1
+    },
+    {
+      "label": "plateau 1",
+      "frames": 351,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 83.4,
+      "resolution": 1
+    },
+    {
+      "label": "plateau 2",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "plateau 3",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "plateau 4",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> review",
+      "frames": 25,
+      "median": 33.3,
+      "p95": 33.4,
+      "worst": 50,
+      "resolution": 1
+    },
+    {
+      "label": "review 1",
+      "frames": 347,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 166.7,
+      "resolution": 1
+    },
+    {
+      "label": "review 2",
+      "frames": 357,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> sundial",
+      "frames": 189,
+      "median": 16.7,
+      "p95": 33.3,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "sundial 1",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "sundial 2",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> cinema",
+      "frames": 145,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "cinema 1",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "cinema 2",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> tomorrow",
+      "frames": 41,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "tomorrow 1",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "tomorrow 2",
+      "frames": 359,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "tomorrow 3",
+      "frames": 358,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    }
+  ]
+}

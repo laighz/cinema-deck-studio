@@ -1,0 +1,209 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "rows": [
+    {
+      "label": "tray 1",
+      "frames": 171,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 83.3,
+      "resolution": 1
+    },
+    {
+      "label": "tray 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> kilo",
+      "frames": 142,
+      "median": 16.7,
+      "p95": 33.3,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "kilo 1",
+      "frames": 148,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 516.7,
+      "resolution": 1
+    },
+    {
+      "label": "kilo 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "kilo 3",
+      "frames": 176,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "-> land",
+      "frames": 162,
+      "median": 16.7,
+      "p95": 33.4,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "land 1",
+      "frames": 140,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 649.9,
+      "resolution": 1
+    },
+    {
+      "label": "land 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "land 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> count",
+      "frames": 129,
+      "median": 16.7,
+      "p95": 33.3,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "count 1",
+      "frames": 169,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 133.3,
+      "resolution": 1
+    },
+    {
+      "label": "count 2",
+      "frames": 179,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "count 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> mammals",
+      "frames": 162,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "mammals 1",
+      "frames": 170,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 133.3,
+      "resolution": 1
+    },
+    {
+      "label": "mammals 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "mammals 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> rewild",
+      "frames": 172,
+      "median": 16.7,
+      "p95": 33.4,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "rewild 1",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "rewild 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> lunch",
+      "frames": 42,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "lunch 1",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "lunch 2",
+      "frames": 177,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "lunch 3",
+      "frames": 179,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    }
+  ]
+}

@@ -1,0 +1,650 @@
+{
+  "title": "Thirty Trays",
+  "locale": "en",
+  "story": {
+    "thesis": "What you put on your tray is the biggest food choice you control, and your first university weeks are the easiest time to change it.",
+    "audience": "First-semester students in an orientation-week lecture hall, English-speaking, mostly meat-eaters, curious, allergic to preaching.",
+    "minutes": 6,
+    "action": "Eat vegan for the next 30 days, starting with tomorrow's canteen lunch.",
+    "arc": {
+      "hook": "tray.1",
+      "shock": "protein.2",
+      "why": "protein.3",
+      "escalation": [
+        "land.2",
+        "land.3",
+        "rewild.1",
+        "rewild.2",
+        "night.2",
+        "night.3"
+      ],
+      "turn": "snow.2",
+      "act": "lunch.2"
+    },
+    "callback": {
+      "detail": "one grey canteen tray on a long wooden table, seen from the same low three-quarter angle",
+      "plant": "tray.1",
+      "return": "lunch.3",
+      "first": "an ordinary, empty lunch tray nobody will remember",
+      "last": "the same tray, same angle, now day one of a 30-day trial"
+    }
+  },
+  "facts": [
+    {
+      "id": "food-share",
+      "claim": "Share of global greenhouse gas emissions from food production (supply chain, land use, farm, processing, transport, retail)",
+      "value": 26,
+      "unit": "%",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2019,
+      "url": "https://ourworldindata.org/food-ghg-emissions",
+      "checked": "2026-11-29",
+      "quote": "Food is responsible for approximately 26% of global GHG emissions."
+    },
+    {
+      "id": "beef-protein",
+      "claim": "Greenhouse gas emissions per 100 g of protein from beef (beef herd), global mean of farms, farm to retail",
+      "value": 49.889668,
+      "unit": "kg CO2e per 100 g protein",
+      "source": "Poore & Nemecek 2018, via Our World in Data",
+      "year": 2018,
+      "url": "https://ourworldindata.org/grapher/ghg-per-protein-poore",
+      "checked": "2026-11-29",
+      "quote": "Beef (beef herd),2010,49.889668"
+    },
+    {
+      "id": "cheese-protein",
+      "claim": "Greenhouse gas emissions per 100 g of protein from cheese, global mean",
+      "value": 10.815217,
+      "unit": "kg CO2e per 100 g protein",
+      "source": "Poore & Nemecek 2018, via Our World in Data",
+      "year": 2018,
+      "url": "https://ourworldindata.org/grapher/ghg-per-protein-poore",
+      "checked": "2026-11-29",
+      "quote": "Cheese,2010,10.815217"
+    },
+    {
+      "id": "poultry-protein",
+      "claim": "Greenhouse gas emissions per 100 g of protein from poultry meat, global mean",
+      "value": 5.698614,
+      "unit": "kg CO2e per 100 g protein",
+      "source": "Poore & Nemecek 2018, via Our World in Data",
+      "year": 2018,
+      "url": "https://ourworldindata.org/grapher/ghg-per-protein-poore",
+      "checked": "2026-11-29",
+      "quote": "Poultry Meat,2010,5.698614"
+    },
+    {
+      "id": "tofu-protein",
+      "claim": "Greenhouse gas emissions per 100 g of protein from tofu, global mean",
+      "value": 1.975,
+      "unit": "kg CO2e per 100 g protein",
+      "source": "Poore & Nemecek 2018, via Our World in Data",
+      "year": 2018,
+      "url": "https://ourworldindata.org/grapher/ghg-per-protein-poore",
+      "checked": "2026-11-29",
+      "quote": "Tofu,2010,1.975"
+    },
+    {
+      "id": "peas-protein",
+      "claim": "Greenhouse gas emissions per 100 g of protein from peas, global mean",
+      "value": 0.4410441,
+      "unit": "kg CO2e per 100 g protein",
+      "source": "Poore & Nemecek 2018, via Our World in Data",
+      "year": 2018,
+      "url": "https://ourworldindata.org/grapher/ghg-per-protein-poore",
+      "checked": "2026-11-29",
+      "quote": "Peas,2010,0.4410441"
+    },
+    {
+      "id": "beef-vs-peas",
+      "claim": "Beef protein emits this many times as much as pea protein, per 100 g of protein",
+      "value": 113,
+      "unit": "times",
+      "derivedFrom": [
+        "beef-protein",
+        "peas-protein"
+      ],
+      "formula": "49.889668 / 0.4410441 = 113.1, shown as 113"
+    },
+    {
+      "id": "beef-transport",
+      "claim": "Share of the greenhouse gas emissions of beef from beef herds that comes from transport",
+      "value": 0.5,
+      "unit": "% of emissions",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2020,
+      "url": "https://ourworldindata.org/food-choice-vs-eating-local",
+      "checked": "2026-11-29",
+      "quote": "Transport typically accounts for less than 1% of beef's GHG emissions ... In beef from beef herds, it's 0.5%."
+    },
+    {
+      "id": "livestock-land",
+      "claim": "Share of global agricultural land used for livestock: pasture plus cropland for animal feed",
+      "value": 80,
+      "unit": "%",
+      "source": "Ritchie & Roser, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2019,
+      "url": "https://ourworldindata.org/global-land-for-agriculture",
+      "checked": "2026-11-29",
+      "quote": "livestock accounts for 80% of agricultural land use."
+    },
+    {
+      "id": "animal-calories",
+      "claim": "Share of the world's calories supplied by meat, dairy and farmed fish",
+      "value": 17,
+      "unit": "%",
+      "source": "Ritchie & Roser, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2019,
+      "url": "https://ourworldindata.org/global-land-for-agriculture",
+      "checked": "2026-11-29",
+      "quote": "Meat, dairy, and farmed fish provide just 17% of the world's calories and 38% of its protein."
+    },
+    {
+      "id": "animal-protein",
+      "claim": "Share of the world's protein supplied by meat, dairy and farmed fish",
+      "value": 38,
+      "unit": "%",
+      "source": "Ritchie & Roser, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2019,
+      "url": "https://ourworldindata.org/global-land-for-agriculture",
+      "checked": "2026-11-29",
+      "quote": "Meat, dairy, and farmed fish provide just 17% of the world's calories and 38% of its protein."
+    },
+    {
+      "id": "land-now",
+      "claim": "Global agricultural land use today, in the plant-based diet model",
+      "value": 4.1,
+      "unit": "billion hectares",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2021,
+      "url": "https://ourworldindata.org/land-use-diets",
+      "checked": "2026-11-29",
+      "quote": "our total agricultural land use would shrink from 4.1 billion hectares to 1 billion hectares."
+    },
+    {
+      "id": "land-plant",
+      "claim": "Global agricultural land use if the world adopted a plant-based diet (model)",
+      "value": 1,
+      "unit": "billion hectares",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2021,
+      "url": "https://ourworldindata.org/land-use-diets",
+      "checked": "2026-11-29",
+      "quote": "our total agricultural land use would shrink from 4.1 billion hectares to 1 billion hectares."
+    },
+    {
+      "id": "plant-land-cut",
+      "claim": "Reduction of global agricultural land use if the world adopted a plant-based diet (model)",
+      "value": 75,
+      "unit": "%",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2021,
+      "url": "https://ourworldindata.org/land-use-diets",
+      "checked": "2026-11-29",
+      "quote": "A reduction of 75%."
+    },
+    {
+      "id": "land-freed",
+      "claim": "Agricultural land freed if the world adopted a plant-based diet",
+      "value": 3.1,
+      "unit": "billion hectares",
+      "derivedFrom": [
+        "land-now",
+        "land-plant"
+      ],
+      "formula": "4.1 - 1 = 3.1"
+    },
+    {
+      "id": "land-compare",
+      "claim": "Size comparison for the land freed by a plant-based world diet",
+      "value": "North America and Brazil combined",
+      "qualitative": true,
+      "unit": "area",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2021,
+      "url": "https://ourworldindata.org/land-use-diets",
+      "checked": "2026-11-29",
+      "quote": "That's equal to an area the size of North America and Brazil combined."
+    },
+    {
+      "id": "animals-2023",
+      "claim": "Land animals slaughtered for meat worldwide in 2023: sum of the seven species in the FAO series (cattle, goats, chickens, turkeys, pigs, sheep, ducks)",
+      "value": 84737199720,
+      "unit": "animals",
+      "display": [
+        "85 billion"
+      ],
+      "source": "UN FAO (2025), via Our World in Data",
+      "year": 2025,
+      "url": "https://ourworldindata.org/grapher/animals-slaughtered-for-meat",
+      "checked": "2026-11-29",
+      "quote": "World,OWID_WRL,2023,298177696,565352512,76951160000,521829000,1513463168,713905344,4173312000"
+    },
+    {
+      "id": "chickens-2023",
+      "claim": "Chickens slaughtered for meat worldwide in 2023",
+      "value": 76951160000,
+      "unit": "animals",
+      "display": [
+        "77 billion"
+      ],
+      "source": "UN FAO (2025), via Our World in Data",
+      "year": 2025,
+      "url": "https://ourworldindata.org/grapher/animals-slaughtered-for-meat",
+      "checked": "2026-11-29",
+      "quote": "World,OWID_WRL,2023,...,76951160000 (Chicken column)"
+    },
+    {
+      "id": "chicken-share",
+      "claim": "Share of the land animals slaughtered for meat in 2023 that were chickens",
+      "value": 0.91,
+      "unit": "share",
+      "derivedFrom": [
+        "chickens-2023",
+        "animals-2023"
+      ],
+      "formula": "76,951,160,000 / 84,737,199,720 = 0.908, said as nine in ten"
+    },
+    {
+      "id": "population-2023",
+      "claim": "World population in 2023",
+      "value": 8091734933,
+      "unit": "people",
+      "display": [
+        "8 billion"
+      ],
+      "source": "UN World Population Prospects, via Our World in Data",
+      "year": 2024,
+      "url": "https://ourworldindata.org/grapher/population",
+      "checked": "2026-11-29",
+      "quote": "World,OWID_WRL,2023,8091734933"
+    },
+    {
+      "id": "animals-per-person",
+      "claim": "Land animals slaughtered for meat per person on Earth in 2023",
+      "value": 10.5,
+      "unit": "animals per person per year",
+      "derivedFrom": [
+        "animals-2023",
+        "population-2023"
+      ],
+      "formula": "84,737,199,720 / 8,091,734,933 = 10.47, shown as about 10"
+    },
+    {
+      "id": "habit-cues",
+      "claim": "Habitual behaviours are done frequently, usually at the same location and time, and are less guided by conscious intent",
+      "value": "same location and time",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "Verplanken & Roy 2016, Journal of Environmental Psychology",
+      "year": 2016,
+      "url": "https://pure.ulster.ac.uk/ws/files/112035328/1_s2.0_S0272494415300487_main.pdf",
+      "checked": "2026-11-29",
+      "quote": "These behaviours are conducted frequently, usually at the same location and time, and are less guided by conscious intent"
+    },
+    {
+      "id": "habit-window",
+      "claim": "Window after relocation in which a sustainable-behaviour intervention worked better (field experiment)",
+      "value": 3,
+      "unit": "months",
+      "source": "Verplanken & Roy 2016, Journal of Environmental Psychology",
+      "year": 2016,
+      "url": "https://pure.ulster.ac.uk/ws/files/112035328/1_s2.0_S0272494415300487_main.pdf",
+      "checked": "2026-11-29",
+      "quote": "The results suggested that the duration of the 'window of opportunity' was three months after relocation."
+    },
+    {
+      "id": "habit-sample",
+      "claim": "Participants in the habit discontinuity field experiment, half recently relocated",
+      "value": 800,
+      "unit": "participants",
+      "source": "Verplanken & Roy 2016, Journal of Environmental Psychology",
+      "year": 2016,
+      "url": "https://pure.ulster.ac.uk/ws/files/112035328/1_s2.0_S0272494415300487_main.pdf",
+      "checked": "2026-11-29",
+      "quote": "A field experiment was conducted among 800 participants"
+    },
+    {
+      "id": "vegan-ghg",
+      "claim": "Dietary greenhouse gas emissions of vegans as a share of high meat-eaters (100 g or more meat a day), UK sample",
+      "value": 25.1,
+      "unit": "%",
+      "source": "Scarborough et al. 2023, Nature Food",
+      "year": 2023,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s43016-023-00795-w&resultType=core&format=json",
+      "checked": "2026-11-29",
+      "quote": "Dietary impacts of vegans were 25.1% (95% uncertainty interval, 15.1-37.0%) of high meat-eaters (≥100 g total meat consumed per day) for greenhouse gas emissions"
+    },
+    {
+      "id": "vegan-land",
+      "claim": "Dietary land use of vegans as a share of high meat-eaters, UK sample",
+      "value": 25.1,
+      "unit": "%",
+      "source": "Scarborough et al. 2023, Nature Food",
+      "year": 2023,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s43016-023-00795-w&resultType=core&format=json",
+      "checked": "2026-11-29",
+      "quote": "25.1% (7.1-44.5%) for land use"
+    },
+    {
+      "id": "vegan-sample",
+      "claim": "People in the UK diet study (vegans, vegetarians, fish-eaters, meat-eaters)",
+      "value": 55504,
+      "unit": "people",
+      "source": "Scarborough et al. 2023, Nature Food",
+      "year": 2023,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s43016-023-00795-w&resultType=core&format=json",
+      "checked": "2026-11-29",
+      "quote": "Here we link dietary data from a sample of 55,504 vegans, vegetarians, fish-eaters and meat-eaters"
+    },
+    {
+      "id": "trial-days",
+      "claim": "The proposed trial: 30 days of vegan eating, well inside the 3-month habit window (about 90 days)",
+      "value": 30,
+      "unit": "days",
+      "derivedFrom": [
+        "habit-window"
+      ],
+      "formula": "the talk's proposed trial length; 30 days < 3 months"
+    }
+  ],
+  "sequence": [
+    "tray",
+    "protein",
+    "land",
+    "rewild",
+    "night",
+    "snow",
+    "lunch"
+  ],
+  "scenes": {
+    "tray": {
+      "title": "One tray",
+      "module": "./scenes/tray.js",
+      "transition": "fade",
+      "soundBed": "aim",
+      "options": {
+        "mode": "empty"
+      },
+      "beats": [
+        {
+          "caption": "Tomorrow's lunch.\nOne empty tray.",
+          "notes": "(Wait for the tray to land.) Quick show of hands: who's eating in the canteen tomorrow? Keep them up for a second. Thanks. This talk is about that tray. Nothing about who you are or should be, just five minutes on what goes on it.",
+          "seconds": 5
+        },
+        {
+          "caption": "Food makes 26 % of the world's greenhouse gases.",
+          "fact": "food-share",
+          "notes": "Now add up every tray in this hall, every canteen, every kitchen on the planet. Food is about a quarter of all the greenhouse gases we put out. That's a lot to be sitting on one tray.",
+          "seconds": 6
+        }
+      ]
+    },
+    "protein": {
+      "title": "Protein, as height",
+      "module": "./scenes/protein.js",
+      "transition": "wash",
+      "soundBed": "boat",
+      "options": {
+        "values": [
+          "@beef-protein",
+          "@cheese-protein",
+          "@poultry-protein",
+          "@tofu-protein",
+          "@peas-protein"
+        ],
+        "labels": [
+          "Beef",
+          "Cheese",
+          "Poultry",
+          "Tofu",
+          "Peas"
+        ],
+        "valueLabels": [
+          "49.9",
+          "10.8",
+          "5.7",
+          "2.0",
+          "0.4"
+        ],
+        "cloud": 16,
+        "band": "@beef-transport/100",
+        "bandLabel": "Transport: 0.5 %",
+        "palette": "sunset"
+      },
+      "facts": [
+        "beef-protein",
+        "cheese-protein",
+        "poultry-protein",
+        "tofu-protein",
+        "peas-protein",
+        "beef-transport"
+      ],
+      "beats": [
+        {
+          "caption": "Greenhouse gases per 100 g of protein, as height.",
+          "source": "kg CO₂e per 100 g protein · Poore & Nemecek 2018 · Our World in Data",
+          "notes": "Every column holds the same amount of protein, 100 grams. Its height is the greenhouse gas it takes to produce that, from the farm to the shop. Beef, cheese, chicken, tofu, peas.",
+          "seconds": 5.5
+        },
+        {
+          "figure": "50 kg",
+          "unit": "CO₂e per 100 g of beef protein",
+          "caption": "Peas: 0.4 kg. Beef emits 113 times as much.",
+          "facts": [
+            "beef-protein",
+            "peas-protein",
+            "beef-vs-peas"
+          ],
+          "notes": "(Let the camera climb before you speak.) Beef from a beef herd: about fifty kilos of CO₂-equivalent for that much protein. Peas: less than half a kilo. Same protein, a hundred and thirteen times the gas. These are global averages and farms vary a lot. The gap is still huge.",
+          "seconds": 7,
+          "source": "Poore & Nemecek 2018 · Our World in Data · global means, farm to retail"
+        },
+        {
+          "caption": "Transport: 0.5 % of beef's emissions.",
+          "fact": "beef-transport",
+          "notes": "See the thin glowing ring at the very top? That's transport. Half a percent. So buying local beef barely moves the column. What you eat counts for far more than where it came from.",
+          "seconds": 6
+        }
+      ]
+    },
+    "land": {
+      "title": "The farmland valley",
+      "module": "./scenes/land.js",
+      "transition": "fade",
+      "soundBed": "lamp",
+      "options": {
+        "share": "@livestock-land/100",
+        "rise": "@animal-calories/100",
+        "labels": [
+          "80 %: livestock",
+          "17 % of calories"
+        ],
+        "palette": "gold"
+      },
+      "facts": [
+        "livestock-land",
+        "animal-calories"
+      ],
+      "beats": [
+        {
+          "caption": "One valley stands for all farmland on Earth.",
+          "notes": "We drop through the clouds into a valley. Think of it as every field and every pasture on the planet, squeezed into one place.",
+          "seconds": 5
+        },
+        {
+          "figure": "80 %",
+          "unit": "of farmland grazes or feeds livestock",
+          "caption": "Pasture, plus the fields that grow animal feed.",
+          "fact": "livestock-land",
+          "notes": "Eight in ten fields turn red. That's grazing land, plus the cropland whose harvest goes into animals before anything reaches us.",
+          "seconds": 5
+        },
+        {
+          "caption": "It returns 17 % of our calories.",
+          "facts": [
+            "animal-calories",
+            "animal-protein"
+          ],
+          "source": "Ritchie & Roser 2019, Our World in Data · meat, dairy, farmed fish · 38 % of protein",
+          "notes": "And this is what comes back, the gold fields: seventeen percent of the world's calories. Protein does a bit better at thirty-eight percent. (Pause.)",
+          "seconds": 5
+        }
+      ]
+    },
+    "rewild": {
+      "title": "Land given back",
+      "module": "./scenes/rewild.js",
+      "transition": "daybreak",
+      "soundBed": "futures",
+      "options": {
+        "share": "@plant-land-cut/100"
+      },
+      "facts": [
+        "plant-land-cut",
+        "land-now",
+        "land-plant",
+        "land-freed",
+        "land-compare"
+      ],
+      "beats": [
+        {
+          "figure": "75 %",
+          "unit": "less farmland if everyone ate plant-based",
+          "caption": "From 4.1 to 1 billion hectares.",
+          "facts": [
+            "plant-land-cut",
+            "land-now",
+            "land-plant"
+          ],
+          "notes": "The same researchers modelled the other direction. If the whole world ate plant-based, farmland would shrink by three quarters, from about four billion hectares to one. Watch the forest come back across the fields.",
+          "seconds": 7,
+          "source": "Ritchie 2021, Our World in Data · model by Poore & Nemecek 2018"
+        },
+        {
+          "caption": "3.1 billion hectares freed:\nNorth America plus Brazil.",
+          "facts": [
+            "land-freed",
+            "land-compare"
+          ],
+          "notes": "That's an area the size of North America and Brazil together. Nobody's going to do that by Friday. But that's how far the tray reaches.",
+          "seconds": 6,
+          "source": "Ritchie 2021, Our World in Data · model by Poore & Nemecek 2018"
+        }
+      ]
+    },
+    "night": {
+      "title": "One light each",
+      "module": "./scenes/night.js",
+      "transition": "line",
+      "soundBed": "swarm",
+      "options": {},
+      "facts": [
+        "animals-2023",
+        "chickens-2023",
+        "chicken-share",
+        "animals-per-person"
+      ],
+      "beats": [
+        {
+          "caption": "One light for one animal.",
+          "notes": "One more number, and this one has nothing to do with carbon. Every light you'll see stands for one animal raised and killed for meat. Here's the first.",
+          "seconds": 5
+        },
+        {
+          "figure": "85 billion",
+          "unit": "land animals slaughtered for meat in 2023",
+          "caption": "Nine in ten of them were chickens.",
+          "facts": [
+            "animals-2023",
+            "chickens-2023",
+            "chicken-share"
+          ],
+          "notes": "(Let the lights spread.) Eighty-five billion land animals in one year, counted by the UN's food agency. Cattle, pigs, sheep, goats, ducks, turkeys, and above all chickens. We couldn't draw them all, so treat the lights as a picture of scale.",
+          "seconds": 8,
+          "source": "UN FAO (2025), via Our World in Data · cattle, pigs, sheep, goats, chickens, ducks, turkeys"
+        },
+        {
+          "caption": "About 10 a year for every person on Earth.",
+          "fact": "animals-per-person",
+          "notes": "Divide that by eight billion people and you get about ten animals per person, every year. Ten lights around one house. That's our share.",
+          "seconds": 6,
+          "source": "UN FAO (2025) and UN World Population Prospects (2024), via Our World in Data"
+        }
+      ]
+    },
+    "snow": {
+      "title": "Fresh snow",
+      "module": "./scenes/snow.js",
+      "transition": "tear",
+      "soundBed": "lamp",
+      "options": {},
+      "facts": [
+        "habit-cues",
+        "habit-window",
+        "habit-sample"
+      ],
+      "beats": [
+        {
+          "caption": "Habits run on cues:\nsame place, same time.",
+          "fact": "habit-cues",
+          "notes": "Why bring this up in your first week? Because of how habits work. Most of what we eat is a groove more than a decision: same kitchen, same shop, same order. The trail you walked at home for years.",
+          "seconds": 6
+        },
+        {
+          "figure": "3 months",
+          "unit": "after a move, habits change most easily",
+          "caption": "Field experiment with 800 people, half of them movers.",
+          "facts": [
+            "habit-window",
+            "habit-sample"
+          ],
+          "notes": "Two psychologists tested this in a field experiment. Everyone in one group got tips for greener habits, and the tips worked better on the people who had just moved. That window lasted about three months. Most of you moved this month. New kitchen, new canteen, no grooves yet.",
+          "seconds": 7,
+          "source": "Verplanken & Roy 2016, Journal of Environmental Psychology"
+        }
+      ]
+    },
+    "lunch": {
+      "title": "Day one",
+      "module": "./scenes/tray.js",
+      "transition": "slam",
+      "soundBed": "aim",
+      "options": {
+        "mode": "lunch"
+      },
+      "facts": [
+        "vegan-ghg",
+        "vegan-land",
+        "vegan-sample",
+        "trial-days"
+      ],
+      "beats": [
+        {
+          "caption": "Vegan diets: 25 % of a heavy meat-eater's emissions.",
+          "facts": [
+            "vegan-ghg",
+            "vegan-land",
+            "vegan-sample"
+          ],
+          "notes": "Back to the tray. A UK study of fifty-five thousand people found that vegan diets cause about a quarter of the emissions of heavy meat-eaters' diets, and use about a quarter of the land.",
+          "seconds": 6,
+          "source": "Scarborough et al. 2023, Nature Food · UK diets, high meat-eaters: 100 g or more meat a day"
+        },
+        {
+          "caption": "Eat vegan for 30 days.",
+          "fact": "trial-days",
+          "notes": "So here's my ask. Thirty days, thirty lunches, then you decide what stays. That fits easily inside the window, while your habits are still loose.",
+          "seconds": 7,
+          "source": "Trial length: 30 days, inside the 3-month window (Verplanken & Roy 2016)"
+        },
+        {
+          "caption": "Tomorrow's lunch.\nDay one of thirty.",
+          "notes": "(Hold the frame. Don't add anything.) Same tray as at the start. Tomorrow's lunch is day one. Thanks.",
+          "seconds": 5
+        }
+      ]
+    }
+  }
+}

@@ -34,3 +34,11 @@
 - Camera: `shots` keys with spline paths (`via`), easing profiles, log-distance rides, holds, roll, focus and aperture; `kit.dof` depth of field.
 - Templates `summit`, `valley`, `exhibit` updated (paper columns, side light, hall with plinth and DoF). `references/recipes.md`: eight recipes by claim type with world, change per beat, camera, sound, worked example or sketch, and look target. Look targets ship in `references/targets/`.
 - `bench-run.mjs`: runs `?bench` in Chromium on this machine's GPU. Apple M4 (MacBook Air), 1080p, example-new: median 16.7 ms everywhere, worst beat p95 33.2 ms (above the cloud layer).
+
+## M4 End-to-end evaluation
+- Three briefs (vegan talk for first-semester students, heat pump explainer, how habits form) run by fresh agent sessions with only the skill; two rounds. Results, scores and bench in `evals/README.md`.
+- Round-1 fixes: adaptive caption scrim and a `caption` readability check, `--compare all` picks the closest targets, no false name warnings on import, hazy gaps in cloud seas, better broadleaf crowns, `house` shape, terrain `farms: false` and `snow`, hero rule for landscape-wide changes.
+- Round-2 bench fix: during cuts the kit halves cloud and shadow steps and freezes the shadow map and depth of field; lighter tree crowns. All round-2 decks: worst p95 33.4 ms at 1080p on a MacBook Air M4.
+
+## M5 Package
+- `npm run package` → `dist/cinema-deck.zip` with a smoke build from the unzipped copy.

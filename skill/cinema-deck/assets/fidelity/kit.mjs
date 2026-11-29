@@ -39,7 +39,7 @@ export function cinemaKit(ctx) {
       w.xz+=vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))*sway*position.y*position.y; wp=w.xyz; wn=normalize(mat3(m)*normal);
       tint=aTint; glowAmt=aGlow; lh=position.y; part=aPart; gl_Position=projectionMatrix*viewMatrix*w; }`;
   const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC;
-    uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll;
+    uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod;
     uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
     uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
     float occl=1., gloss=0.;   // set before shade(): extra occlusion of the key (terrain or cloud shadow), specular strength
@@ -86,7 +86,7 @@ export function cinemaKit(ctx) {
       sunC: { value: color(pal.sun) }, sky0: { value: color(pal.sky[0]) }, sky1: { value: color(pal.sky[1]) }, sky2: { value: color(pal.sky[2]) },
       groundC: { value: color(pal.ground) }, farC: { value: color(pal.far || pal.fog) }, fogFall: { value: fogFall },
       fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
-      snowAll: { value: 0 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
+      snowAll: { value: 0 }, lod: { value: 1 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
       shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 } };
     return S;
   }
@@ -199,11 +199,11 @@ export function cinemaKit(ctx) {
         bool inside=camPos.y>lo&&camPos.y<hi; float above=step(cH,camPos.y);
         if(!inside&&((top>.5)!=(camPos.y>hi))) discard;
         float ta=(lo-camPos.y)/d.y, tb=(hi-camPos.y)/d.y; float t0=inside?0.:min(ta,tb), t1=inside?tHit:max(ta,tb);
-        t1=min(t1,t0+cThick*6.); float dt=(t1-t0)/${steps}.; float T=1.; vec3 acc=vec3(0.);
+        t1=min(t1,t0+cThick*6.); float ns=max(4.,floor(${steps}.*lod)); float dt=(t1-t0)/ns; float T=1.; vec3 acc=vec3(0.);
         float s=max(dot(d,sunDir),0.); float phase=.6+1.1*pow(s,10.)+.3*pow(s,2.);
         vec3 amb=mix(mix(sky1,farC,.5)*.42,sky0*.35+fillC*.22,.4);
         float jit=.5+.35*(hash(gl_FragCoord.xy)-.5);
-        for(int i=0;i<${steps};i++){ vec3 p=camPos+d*(t0+dt*(float(i)+jit)); float cov=cloudDensity(p.xz); if(cov<.02) continue;
+        for(int i=0;i<${steps};i++){ if(float(i)>=ns) break; vec3 p=camPos+d*(t0+dt*(float(i)+jit)); float cov=cloudDensity(p.xz); if(cov<.02) continue;
           float k=dens(p,cov); if(k<.01) continue;
           float ls=dens(p+sunDir*cThick*.18,cov)+dens(p+sunDir*cThick*.45,cloudDensity(p.xz+sunDir.xz*cThick*.45));   // light march toward the sun
           float beer=exp(-ls*3.4), powder=1.-exp(-k*4.);
@@ -279,8 +279,8 @@ export function cinemaKit(ctx) {
       hmap: { value: hmap }, tSize: { value: size }, tMax: { value: hMax }, farms: { value: farms ? 1 : 0 }, snowCover: { value: snow }, snowLine: { value: snowline } };
     const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
       uniform float fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
-      float terrainShadow(vec3 p){ float t=1.5, sh=1.; for(int i=0;i<28;i++){ vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
-          if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,uv).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=1.24; }
+      float terrainShadow(vec3 p){ float t=1.5, sh=1., n=28.*lod, g=lod<.99?1.55:1.24; for(int i=0;i<28;i++){ if(float(i)>=n) break; vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
+          if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,uv).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=g; }
         return sh; }
       void main(){ vec3 n=normalize(wn); float slope=1.-n.y; float dist=length(camPos-wp);
         occl=terrainShadow(wp);
@@ -356,7 +356,7 @@ export function cinemaKit(ctx) {
     return out;
   }
   function lumpy(radius, seed, squash = 1) {
-    const g = new THREE.SphereGeometry(radius, 14, 10), p = g.attributes.position, v = V();
+    const g = new THREE.SphereGeometry(radius, 9, 6), p = g.attributes.position, v = V();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = Math.sin(v.x * 7.1 + seed) * Math.sin(v.y * 6.3 + seed * 1.7) * Math.sin(v.z * 5.9 + seed * .7);
       v.multiplyScalar(1 + .22 * n); v.y *= squash; p.setXYZ(i, v.x, v.y, v.z); }
     g.computeVertexNormals(); return g;
@@ -609,7 +609,10 @@ export function cinemaKit(ctx) {
   }
 
   // Per-frame shared values, then draw, post and overlay with the palette's settings.
+  // During a cut both scenes render; each then runs cheaper (half the cloud and shadow steps, shadow map and depth of
+  // field kept from the last frame), so the transition holds 60 fps on a laptop GPU.
   function tick(S, state, light = 0) {
+    S.cut = (state.enter ?? 1) < .999 || (state.exit ?? 0) > .001; S.shared.lod.value = S.cut ? .5 : 1;
     S.shared.seconds.value = state.t; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); if (S.dust) S.dust.px.value = S.frame.height;
     const c = S.camera.position;
     (S.follow || []).forEach(({ mesh, y, snap }) => { const q = snap || 1; mesh.position.x = Math.round(c.x / q) * q; mesh.position.z = Math.round(c.z / q) * q; if (y) mesh.position.y = c.y; });
@@ -621,7 +624,7 @@ export function cinemaKit(ctx) {
     S.shared.shadowMat.value.multiplyMatrices(L.cam.projectionMatrix, L.cam.matrixWorldInverse);
   }
   function finish(S, target, state, post = {}) {
-    if (S.shadow) shadowPass(S);
+    if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
     let img = S.frame;
     if (S.rays) {
@@ -632,7 +635,7 @@ export function cinemaKit(ctx) {
       R.mix.u.tA.value = img.texture; R.mix.u.tR.value = R.half.texture; R.mix.render(R.full); img = R.full;
     }
     const ap = (S.aperture ?? 0) * (S.dof?.aperture ?? 0);
-    if (S.dof && ap > .001) {
+    if (S.dof && ap > .001 && !S.cut) {
       const D = S.dof.pass.u; D.tA.value = img.texture; D.tD.value = S.frame.depthTexture; D.uNear.value = S.camera.near; D.uFar.value = S.camera.far;
       D.uFocus.value = S.focus ?? 10; D.uAp.value = ap; S.dof.pass.render(S.dof.t); img = S.dof.t;
     }

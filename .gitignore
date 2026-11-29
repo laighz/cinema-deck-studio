@@ -9,3 +9,8 @@ evals/*/deck*.html
 evals/*/review/*.png
 !evals/*/review/contact.png
 evals/*/*.bak
+evals/**/deck.html
+evals/**/review/*.png
+!evals/**/review/contact.png
+evals/**/review/*.html
+evals/**/*.bak

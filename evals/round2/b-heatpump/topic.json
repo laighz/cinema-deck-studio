@@ -1,0 +1,443 @@
+{
+  "title": "How a heat pump works",
+  "locale": "en",
+  "story": {
+    "thesis": "A heat pump moves heat instead of making it, so each kWh of electricity delivers about three kWh of heat.",
+    "audience": "Adults at a public evening talk run by a city energy agency; many are homeowners deciding how to heat their house, no engineering background.",
+    "minutes": 6,
+    "action": "Before you choose, ask your installer which flow temperature your house needs and which seasonal performance factor they expect.",
+    "arc": {
+      "hook": "fridge.1",
+      "shock": "units.2",
+      "why": [
+        "zero.1",
+        "zero.2",
+        "zero.3"
+      ],
+      "escalation": [
+        "cycle.1",
+        "cycle.2",
+        "cycle.3",
+        "cycle.4"
+      ],
+      "turn": "winter.1",
+      "act": "radiator.3"
+    },
+    "callback": {
+      "detail": "the warm coil on the back of the fridge",
+      "plant": "fridge.2",
+      "return": "radiator.2",
+      "first": "proof that a fridge pushes the heat of its food out into the kitchen",
+      "last": "the radiator is that warm back now: the house is the kitchen, the garden is the cold box"
+    }
+  },
+  "facts": [
+    {
+      "id": "iea-fridge",
+      "qualitative": true,
+      "claim": "A heat pump uses the same kind of technology as a refrigerator or an air conditioner",
+      "value": "qualitative",
+      "unit": "-",
+      "source": "IEA, The Future of Heat Pumps",
+      "year": 2022,
+      "url": "https://www.iea.org/reports/the-future-of-heat-pumps/how-a-heat-pump-works",
+      "checked": "2026-11-29",
+      "quote": "A heat pump uses technology similar to that found in a refrigerator or an air conditioner."
+    },
+    {
+      "id": "fraunhofer-spf",
+      "claim": "Average seasonal performance factor of 49 air-source heat pumps in existing one- to three-family homes in Germany (built 1826-2001), main evaluation year 2024; range 2.6 to 4.9",
+      "value": 3.4,
+      "unit": "kWh of heat per kWh of electricity, year-round average (SPF)",
+      "source": "Fraunhofer ISE field test WP-QS im Bestand",
+      "year": 2025,
+      "url": "https://www.ise.fraunhofer.de/en/research-projects/wp-qs-im-bestand.html",
+      "checked": "2026-11-29",
+      "quote": "49 air-source heat pumps achieved seasonal performance factors (SPF) between 2.6 and 4.9, with an average of 3.4."
+    },
+    {
+      "id": "eoh-spf",
+      "claim": "Median seasonal performance factor (SPF H4, including backup heater and pumps) of 291 air-source heat pumps in British homes, monitored November 2020 to August 2022",
+      "value": 2.8,
+      "unit": "kWh of heat per kWh of electricity, year-round median (SPF)",
+      "source": "Energy Systems Catapult, Electrification of Heat trial",
+      "year": 2023,
+      "url": "https://es.catapult.org.uk/news/heat-pumps-shown-to-be-three-times-more-efficient-than-gas-boilers/",
+      "checked": "2026-11-29",
+      "quote": "The median SPF observed in ASHP systems during the EoH Demonstration Project was 2.80 (280%)."
+    },
+    {
+      "id": "cop-about-3",
+      "claim": "Year-round average heat delivered per 1 kWh of electricity by air-source heat pumps in existing homes, measured in two field trials, rounded to about 3",
+      "value": 3,
+      "unit": "kWh of heat per 1 kWh of electricity",
+      "derivedFrom": [
+        "fraunhofer-spf",
+        "eoh-spf"
+      ],
+      "formula": "UK median 2.80 and German mean 3.4 bracket 3; shown as 'about 3' (≈ 3)"
+    },
+    {
+      "id": "from-air",
+      "claim": "Of about 3 kWh of heat per 1 kWh of electricity, about 2 kWh come from the outside air (energy balance)",
+      "value": 2,
+      "unit": "kWh from the outside air",
+      "derivedFrom": [
+        "cop-about-3"
+      ],
+      "formula": "3 kWh heat out - 1 kWh electricity in = 2 kWh from the air"
+    },
+    {
+      "id": "zero-celsius",
+      "claim": "Zero degrees Celsius is 273.15 K above absolute zero (0 K)",
+      "value": 273.15,
+      "unit": "K at 0 °C",
+      "source": "NIST, SI Units - Temperature",
+      "year": 2026,
+      "url": "https://www.nist.gov/pml/weights-and-measures/si-units-temperature",
+      "checked": "2026-11-29",
+      "quote": "One Celsius degree is an interval of 1 K, and zero degrees Celsius is 273.15 K."
+    },
+    {
+      "id": "absolute-zero",
+      "claim": "Absolute zero (0 K) expressed in degrees Celsius",
+      "value": -273.15,
+      "unit": "°C",
+      "derivedFrom": [
+        "zero-celsius"
+      ],
+      "formula": "0 K = 0 °C - 273.15 = -273.15 °C, shown as -273 °C"
+    },
+    {
+      "id": "propane-tboil",
+      "claim": "Normal boiling point of propane (refrigerant R290)",
+      "value": 231.1,
+      "unit": "K",
+      "source": "NIST Chemistry WebBook, propane phase-change data",
+      "year": 2026,
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4",
+      "checked": "2026-11-29",
+      "quote": "Tboil 231.1 ± 0.2 K, AVG, Average of 17 out of 21 values"
+    },
+    {
+      "id": "propane-boil",
+      "claim": "Normal boiling point of propane in degrees Celsius",
+      "value": -42.05,
+      "unit": "°C",
+      "derivedFrom": [
+        "propane-tboil",
+        "zero-celsius"
+      ],
+      "formula": "231.1 K - 273.15 = -42.05 °C, shown as -42 °C",
+      "display": [
+        "minus 42 °C"
+      ]
+    },
+    {
+      "id": "hpt-compress",
+      "qualitative": true,
+      "claim": "In the compressor the pressure and the temperature of the refrigerant both rise",
+      "value": "qualitative",
+      "unit": "-",
+      "source": "IEA Heat Pumping Technologies TCP, How does a heat pump work",
+      "year": 2016,
+      "url": "https://heatpumpingtechnologies.org/articles/heat-pump-work/",
+      "checked": "2026-11-29",
+      "quote": "During compression not only the pressure but also the temperature of the refrigerant will increase."
+    },
+    {
+      "id": "hpt-valve",
+      "qualitative": true,
+      "claim": "An expansion valve lowers the pressure of the liquid refrigerant, and its temperature drops",
+      "value": "qualitative",
+      "unit": "-",
+      "source": "IEA Heat Pumping Technologies TCP, How does a heat pump work",
+      "year": 2016,
+      "url": "https://heatpumpingtechnologies.org/articles/heat-pump-work/",
+      "checked": "2026-11-29",
+      "quote": "This is usually achieved by a throttling device known as the expansion valve."
+    },
+    {
+      "id": "eoh-flow-mean",
+      "claim": "Mean operating flow temperature across all air-source and hybrid heat pumps in the British trial",
+      "value": 38.3,
+      "unit": "°C",
+      "source": "Energy Systems Catapult, Electrification of Heat interim report",
+      "year": 2023,
+      "url": "https://es.catapult.org.uk/wp-content/uploads/2023/03/EoH-Interim-Heat-Pump-Performance-Data-Analysis-Report-1.pdf",
+      "checked": "2026-11-29",
+      "quote": "The mean flow temperature across all ASHPs and heat pumps in hybrid systems was 38.3 °C."
+    },
+    {
+      "id": "eoh-flow-effect",
+      "qualitative": true,
+      "claim": "In the British trial, installations with a lower mean flow temperature had a higher seasonal performance factor",
+      "value": "qualitative",
+      "unit": "-",
+      "source": "Energy Systems Catapult, Electrification of Heat interim report",
+      "year": 2023,
+      "url": "https://es.catapult.org.uk/wp-content/uploads/2023/03/EoH-Interim-Heat-Pump-Performance-Data-Analysis-Report-1.pdf",
+      "checked": "2026-11-29",
+      "quote": "The observed SPF is higher for installations that have a lower mean operating flow temperature."
+    },
+    {
+      "id": "eoh-cold",
+      "claim": "Median COP (H4) of 484 air-source heat pumps on the coldest day of monitoring, mean outdoor temperature −0.4 °C, British trial",
+      "value": 2.44,
+      "unit": "kWh of heat per kWh of electricity",
+      "source": "Energy Systems Catapult, Electrification of Heat interim report",
+      "year": 2023,
+      "url": "https://es.catapult.org.uk/wp-content/uploads/2023/03/EoH-Interim-Heat-Pump-Performance-Data-Analysis-Report-1.pdf",
+      "checked": "2026-11-29",
+      "quote": "The median COP (H4) on the coldest day (mean temperature -0.4 °C) was: Median coldest day COP (H4) = 2.44"
+    },
+    {
+      "id": "iea-norway",
+      "claim": "Share of buildings in Norway equipped with heat pumps",
+      "value": 60,
+      "unit": "%",
+      "source": "IEA, The Future of Heat Pumps",
+      "year": 2022,
+      "url": "https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary",
+      "checked": "2026-11-29",
+      "quote": "In Norway, 60% of buildings are equipped with heat pumps,"
+    },
+    {
+      "id": "iea-nordic",
+      "claim": "Share of buildings in Sweden and in Finland equipped with heat pumps: over 40 %",
+      "value": 40,
+      "unit": "%",
+      "source": "IEA, The Future of Heat Pumps",
+      "year": 2022,
+      "url": "https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary",
+      "checked": "2026-11-29",
+      "quote": "with Sweden and Finland at over 40%, undercutting the argument that heat pumps are unsuitable for cold climates."
+    }
+  ],
+  "sequence": [
+    "fridge",
+    "units",
+    "zero",
+    "cycle",
+    "winter",
+    "radiator"
+  ],
+  "scenes": {
+    "fridge": {
+      "title": "The fridge",
+      "module": "./scenes/fridge.js",
+      "transition": "fade",
+      "soundBed": "swarm",
+      "beats": [
+        {
+          "caption": "Your fridge is already a heat pump.",
+          "fact": "iea-fridge",
+          "notes": "Quick question before we start: who has a fridge at home? Everyone. Then everyone here already owns a heat pump. (Wait for the door to open.) The light inside is cold because something is pulling heat out of that box all day, every day. It works like the machine we're here to talk about tonight.",
+          "seconds": 5
+        },
+        {
+          "caption": "Its back is warm: heat pulled out of your food.",
+          "fact": "iea-fridge",
+          "notes": "Now walk round the back. (Let the camera arrive.) That coil is warm. Put your hand on it at home tonight. The fridge didn't make that heat. It came out of your milk and your leftovers and went into the kitchen. Keep this warm coil in mind, we'll need it again at the end.",
+          "seconds": 6
+        }
+      ]
+    },
+    "units": {
+      "title": "One in, three out",
+      "module": "./scenes/units.js",
+      "transition": "fade",
+      "soundBed": "aim",
+      "facts": [
+        "cop-about-3"
+      ],
+      "options": {
+        "labels": [
+          "1 kWh electricity",
+          "3 kWh heat"
+        ]
+      },
+      "beats": [
+        {
+          "caption": "1 kWh of electricity goes in.",
+          "fact": "cop-about-3",
+          "notes": "Let's count. This blue cube is one kilowatt-hour of electricity, what a heat pump takes from the socket. A one-kilowatt fan heater burns through exactly that in an hour, and gives you one kilowatt-hour of heat back. What does a heat pump give back for it?",
+          "seconds": 4.5,
+          "source": "Field trials: Fraunhofer ISE 2025 · Energy Systems Catapult 2023"
+        },
+        {
+          "figure": "≈ 3 kWh",
+          "unit": "of heat per 1 kWh of electricity",
+          "caption": "Year-round average, air-source heat pumps in existing homes.",
+          "facts": [
+            "cop-about-3",
+            "fraunhofer-spf",
+            "eoh-spf"
+          ],
+          "notes": "(Let the three cubes land.) About three kilowatt-hours of heat. This was measured over a whole year, in ordinary older houses that people live in. Engineers call it the seasonal performance factor, SPF. Remember that word, you'll want it at the end.",
+          "seconds": 6,
+          "source": "Field trials: Fraunhofer ISE 2025 · Energy Systems Catapult 2023"
+        },
+        {
+          "caption": "Measured: 3.4 in German homes, 2.8 in British ones.",
+          "facts": [
+            "fraunhofer-spf",
+            "eoh-spf"
+          ],
+          "notes": "Two big field trials. Fraunhofer measured 49 air-source heat pumps in German houses, some built over a century ago: 3.4 on average. The British trial with 291 of them: a median of 2.8. So about three is the honest middle. Two of these three cubes never came out of the socket.",
+          "seconds": 5,
+          "source": "Field trials: Fraunhofer ISE 2025 · Energy Systems Catapult 2023"
+        }
+      ]
+    },
+    "zero": {
+      "title": "Heat in cold air",
+      "module": "./scenes/zero.js",
+      "transition": "fold",
+      "soundBed": "tower",
+      "facts": [
+        "absolute-zero",
+        "zero-celsius",
+        "eoh-flow-mean"
+      ],
+      "options": {
+        "labels": [
+          "absolute zero · −273 °C",
+          "0 °C",
+          "38 °C"
+        ]
+      },
+      "beats": [
+        {
+          "caption": "Two of the three kWh come out of freezing air.",
+          "fact": "from-air",
+          "notes": "They come from outside. From air like this, in winter. Most of us feel that cold air can't have any heat in it. Let's measure it from the bottom up.",
+          "seconds": 5,
+          "source": "Energy balance of the field-trial average: 3 kWh out, 1 kWh in"
+        },
+        {
+          "figure": "273 degrees",
+          "unit": "between absolute zero and 0 °C",
+          "caption": "Freezing air is still full of heat.",
+          "facts": [
+            "zero-celsius",
+            "absolute-zero"
+          ],
+          "notes": "(Let the camera ride up.) The foot of this column is absolute zero, minus 273 degrees, the point where there's no heat left at all. Freezing air sits 273 degrees up this scale. Everything below the clouds is heat that's already in the air.",
+          "seconds": 7
+        },
+        {
+          "caption": "The pump only lifts the tip: 0 °C air to 38 °C water.",
+          "facts": [
+            "zero-celsius",
+            "eoh-flow-mean"
+          ],
+          "notes": "Up here, above the clouds, is the only part a heat pump has to work on. It takes heat that's already there and lifts it the last few degrees, from freezing air to water at about 38. Because the lift is small, one kilowatt-hour of electricity is enough to deliver about three of heat.",
+          "seconds": 6
+        }
+      ]
+    },
+    "cycle": {
+      "title": "The loop",
+      "module": "./scenes/cycle.js",
+      "transition": "line",
+      "soundBed": "loop",
+      "facts": [
+        "propane-boil",
+        "eoh-flow-mean"
+      ],
+      "options": {
+        "labels": [
+          "evaporator",
+          "compressor",
+          "water tank",
+          "expansion valve"
+        ]
+      },
+      "beats": [
+        {
+          "caption": "Propane boils at −42 °C, so freezing air boils it.",
+          "fact": "propane-boil",
+          "notes": "Here's the machine, cut open. Outside, on the left, the pipes are full of a refrigerant. Many new units use propane. Propane boils at minus 42, so even frosty air is warm enough to boil it. Boiling soaks up heat from the air.",
+          "seconds": 6
+        },
+        {
+          "caption": "The compressor squeezes the gas, and it heats up.",
+          "fact": "hpt-compress",
+          "notes": "Now the compressor. This is where the one kilowatt-hour of electricity goes. Squeeze a gas and it gets hot, you know that from pumping up a bike tyre. The gas leaves the compressor much hotter than the water in your heating.",
+          "seconds": 6
+        },
+        {
+          "caption": "It condenses in the tank and warms water to about 38 °C.",
+          "fact": "eoh-flow-mean",
+          "notes": "Through the wall, into the house. In this tank the hot gas turns back into liquid and hands its heat to the heating water. In the British trial that water ran at about 38 degrees on average. That's warm, not hot, and it matters later.",
+          "seconds": 6
+        },
+        {
+          "caption": "A valve drops the pressure. Cold again, round again.",
+          "fact": "hpt-valve",
+          "notes": "Last part: a valve. The liquid squeezes through it, the pressure falls, and it comes out cold again, colder than the air outside. Back to the start. Boil, squeeze, condense, release, all day long. Your fridge runs the same kind of loop.",
+          "seconds": 6
+        }
+      ]
+    },
+    "winter": {
+      "title": "Coldest day",
+      "module": "./scenes/winter.js",
+      "transition": "daybreak",
+      "soundBed": "lamp",
+      "facts": [
+        "eoh-cold",
+        "iea-norway"
+      ],
+      "beats": [
+        {
+          "figure": "2.44",
+          "unit": "kWh of heat per kWh on the coldest day",
+          "caption": "British trial, 484 heat pumps, mean −0.4 °C outside.",
+          "fact": "eoh-cold",
+          "notes": "Now the question a lot of you came with. What about a real winter? On the coldest day of the British trial, the median heat pump still gave 2.44 kilowatt-hours of heat for every one it used. Lower than three, yes. Still well over double. (Pause.)",
+          "seconds": 6
+        },
+        {
+          "figure": "60 %",
+          "unit": "of buildings in Norway have a heat pump",
+          "caption": "Sweden and Finland: over 40 %.",
+          "facts": [
+            "iea-norway",
+            "iea-nordic"
+          ],
+          "notes": "If cold were the problem, the north would have none. In Norway, six in ten buildings have a heat pump. In Sweden and Finland it's over 40 percent.",
+          "seconds": 7
+        }
+      ]
+    },
+    "radiator": {
+      "title": "Your radiator",
+      "module": "./scenes/radiator.js",
+      "transition": "fade",
+      "soundBed": "calendar",
+      "beats": [
+        {
+          "caption": "Cooler heating water, higher yearly SPF.",
+          "fact": "eoh-flow-effect",
+          "notes": "What decides whether you get two and a half or closer to four? The weather matters less than your house. In the British trial, homes whose heating water ran cooler got more heat per kilowatt-hour. Bigger radiators, or underfloor heating, let the water run cooler.",
+          "seconds": 6
+        },
+        {
+          "caption": "Your radiator is now the warm back of the fridge.",
+          "fact": "iea-fridge",
+          "notes": "Remember the warm coil on the back of the fridge? (Let the camera arrive.) This is it. With a heat pump your radiator is that warm back, and your garden is the cold box. You're living behind the fridge, and the whole outdoors is inside it.",
+          "seconds": 6
+        },
+        {
+          "caption": "Ask your installer: flow temperature? Yearly SPF?",
+          "fact": "eoh-flow-effect",
+          "notes": "One thing to do before you decide. Ask whoever quotes you two questions: what flow temperature will my house need, and what seasonal performance factor do you expect? If they can answer both, you know what your three will really be. (Hold. Take questions.)",
+          "seconds": 5,
+          "hold": 5
+        }
+      ]
+    }
+  }
+}

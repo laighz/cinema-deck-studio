@@ -1,0 +1,193 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "rows": [
+    {
+      "label": "fridge 1",
+      "frames": 179,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "fridge 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> meter",
+      "frames": 192,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "meter 1",
+      "frames": 161,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 300,
+      "resolution": 1
+    },
+    {
+      "label": "meter 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "meter 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> kelvin",
+      "frames": 194,
+      "median": 16.7,
+      "p95": 33.3,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "kelvin 1",
+      "frames": 172,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 116.7,
+      "resolution": 1
+    },
+    {
+      "label": "kelvin 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "kelvin 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> cycle",
+      "frames": 134,
+      "median": 16.7,
+      "p95": 33.3,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "cycle 1",
+      "frames": 177,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 33.3,
+      "resolution": 1
+    },
+    {
+      "label": "cycle 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "cycle 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "cycle 4",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> north",
+      "frames": 42,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "north 1",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "north 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "-> radiator",
+      "frames": 41,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 33.4,
+      "resolution": 1
+    },
+    {
+      "label": "radiator 1",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "radiator 2",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "radiator 3",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.7,
+      "worst": 16.8,
+      "resolution": 1
+    },
+    {
+      "label": "radiator 4",
+      "frames": 178,
+      "median": 16.7,
+      "p95": 16.8,
+      "worst": 16.8,
+      "resolution": 1
+    }
+  ]
+}
