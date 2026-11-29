@@ -66,7 +66,8 @@ export function parseScript(text) {
 
 const nums = (s, locale) => numbersIn(s || '', locale).map(n => n.value).sort((a, b) => a - b).join(',');
 // capitalised words not at the start of a sentence: names, places, organisations
-const names = s => new Set([...String(s || '').matchAll(/(?<![.!?:]\s|^|\n)\b([A-ZÄÖÜ][\p{L}’'-]{1,})/gu)].map(m => m[1]));
+const STOP = new Set(['I', 'OK', 'TV', 'CO']);
+const names = s => new Set([...String(s || '').matchAll(/(?<=[\p{Ll}\d,;]\s)([A-ZÄÖÜ][\p{L}-]+)(?![’'][a-z])/gu)].map(m => m[1]).filter(w => !STOP.has(w)));
 
 /** Merge an edited script into a topic. Returns { topic, errors, warnings, changed }. */
 export function importScript(topic, text) {

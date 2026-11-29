@@ -83,11 +83,13 @@ try {
       }, [scene.id, beat]);
       const name = scene.id + '-' + (beat + 1) + '.png';
       await page.screenshot({ path: join(out, name) });
-      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id });
+      const cap = await page.evaluate(() => globalThis.__cinemaCaption ?? null);
+      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap });
     }
   }
-  const metrics = await measure(shots.map(s => join(out, s.file)));
-  report = shots.map((s, i) => ({ ...s, ...metrics[i], misses: s.cut ? [] : judge(metrics[i]) }));
+  const boxes = shots.map(s => s.caption ? [s.caption.box[0] / 1920, s.caption.box[1] / 1080, s.caption.box[2] / 1920, s.caption.box[3] / 1080] : null);
+  const metrics = await measure(shots.map(s => join(out, s.file)), undefined, boxes);
+  report = shots.map((s, i) => { const m = { ...metrics[i], ...(s.caption ? { ink: s.caption.ink } : {}) }; return { ...s, ...m, misses: s.cut ? [] : judge(m) }; });
   await writeFile(join(out, 'metrics.json'), JSON.stringify(report, null, 2) + '\n');
   const tag = r => r.misses.length ? ' <b>' + r.misses.map(m => m.key).join(', ') + '</b>' : '';
   await sheet('contact', report.map(r => `<figure><img src="${r.file}"><figcaption>${r.label}${tag(r)}</figcaption></figure>`).join(''), 3, 480);
@@ -98,15 +100,20 @@ try {
     const key = spec.slice(0, eq), targets = await expand(spec.slice(eq + 1));
     if (!targets.length) { console.error('No target images for ' + spec); process.exitCode = 1; continue; }
     const ids = key === 'all' ? active.map(s => s.id) : [key];
-    const targetMetrics = await measure(targets);
+    const allMetrics = await measure(targets);
+    // With many targets ("all"), each scene is compared with the 4 targets closest to it in value, saturation and warmth.
+    const dist = (a, b) => Math.abs(a.mean - b.mean) + Math.abs(a.p5 - b.p5) + Math.abs(a.p95 - b.p95) + Math.abs(a.saturation - b.saturation) + Math.abs(a.warmth - b.warmth);
     for (const id of ids) {
       const mine = report.filter(r => r.scene === id && !r.cut);
       if (!mine.length) { console.error('No reviewed frames for scene ' + id); process.exitCode = 1; continue; }
-      const rows = Math.max(mine.length, targets.length);
+      let pick = targets.map((f, i) => i);
+      if (pick.length > 6) pick = pick.map(i => [i, Math.min(...mine.map(m => dist(m, allMetrics[i])))]).sort((a, b) => a[1] - b[1]).slice(0, 4).map(([i]) => i);
+      const targetsHere = pick.map(i => targets[i]), targetMetrics = pick.map(i => allMetrics[i]);
+      const rows = Math.max(mine.length, targetsHere.length);
       let body = '<h2>' + id + ' (left) · look targets (right)</h2>';
       const fmt = m => `range ${m.contrast} · p5 ${m.p5} · p95 ${m.p95} · haze ${m.haze}`;
       for (let i = 0; i < rows; i++) {
-        const a = mine[i], b = targets[i], bm = targetMetrics[i];
+        const a = mine[i], b = targetsHere[i], bm = targetMetrics[i];
         body += a ? `<figure><img src="${a.file}"><figcaption>${a.label} · ${fmt(a)}${tag(a)}</figcaption></figure>` : '<figure></figure>';
         body += b ? `<figure><img src="${pathToFileURL(b).href}"><figcaption>${basename(b)} · ${fmt(bm)}</figcaption></figure>` : '<figure></figure>';
       }

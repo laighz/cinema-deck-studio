@@ -23,7 +23,8 @@ Study [frames.jpg](frames.jpg) before you design. Every frame follows the same r
 - Heavy fog or bloom that turns the frame into a beige veil. Haze is for depth, not for hiding a weak picture.
 - Text drawn with DOM elements, canvas `fillText` or sprites instead of `ctx.text`.
 - Captions that describe a mood instead of the fact on screen (see [writing](writing.md)).
-- Labels or objects under the caption block in the top left.
+- Labels or objects under the caption block in the top left, and bright objects (a glowing radiator, the sun, white paper) behind light type. `review.mjs` flags a caption whose background is too bright (`caption`).
+- A landscape-wide change with nothing to look at: a forest, a city or a field of lights still needs one hero in it (a single tree in a clearing, one lit house, the lake), framed right of centre.
 - Skipping `ctx.gfx.post`: without it, nothing gets bloom, grain, vignette or halation.
 
 ## Start from a recipe
@@ -59,14 +60,14 @@ Every custom scene receives `ctx.kit`. Compare your frames with the look targets
 | `card(S, { at, size })` | A floating card for `portal-in` and `portal-out` when the scene has no screen. |
 | `horizon(S, { ridges, ridgeHeight })` | A cheaper exterior: flat ridges and a plain ground. Prefer `sky` with `terrain` or `ocean`. |
 | `material(S, { tint, glow, kind })` | A lit solid with shadows, rim and fog. `kind`: `matte`, `paper` (fibres, light through it), `plaster`, `stone`, `metal` (reflects sky or room), `glass` (transparent, fresnel), `wet`. `glow` lights it in its own colour as `light` rises. |
-| `field(S, { layout, shape, size, tint, sway, ao })` | Many instanced objects; shapes `box` (rounded edges), `sphere`, `cylinder`, `cone`, `pine`, `tree`, `rock`. `apply(i => ({ h, s, y, tint, glow }))` sets height, scale, lift, colour and glow per instance. `grid(cols, rows, spacing, origin)` makes a layout. `roundedBox(w, h, d, r)` gives a geometry with soft edges for single objects. |
+| `field(S, { layout, shape, size, tint, sway, ao })` | Many instanced objects; shapes `box` (rounded edges), `sphere`, `cylinder`, `cone`, `pine`, `tree`, `rock`, `house` (gable roof in the `trunk` colour). `apply(i => ({ h, s, y, tint, glow }))` sets height, scale, lift, colour and glow per instance. `grid(cols, rows, spacing, origin)` makes a layout. `roundedBox(w, h, d, r)` gives a geometry with soft edges for single objects. |
 | `dust(S, { count, area, tint })` | Floating particles that catch the light. |
 | `line(S, points, { tint, width })` | A glowing line; `set(k)` reveals it from 0 to 1. |
 | `screen(S, { at, turn, width, tilt })` | A wall screen that shows the previous slide, with `portal` and `anchor` ready for the cuts. |
 | `shots(S, [{ pos, look, fov, via, ease, log, hold, roll, focus, aperture }, …])` | One camera key per beat. Beat i moves from key i-1 to key i: along a spline through `via` points, with an `ease` (`inOut`, `out`, `in`, `glide`, `expo`, `linear`), on a log distance scale with `log: true`, ending in a held frame (`hold`, default .15 of the beat). `focus` and `aperture` drive `dof`. |
 | `shadows(S, { center, radius, soft })` | A soft shadow map over a circle around the hero; every kit surface receives it. Use it in every scene with objects on a ground. |
 | `dof(S, { aperture, maxBlur })` | Depth of field with bokeh on highlights; strength per shot via the keys' `aperture`. |
-| `captions(S, spec.beats)` | Reference caption grammar. Beats with `figure` and `unit` lead with a very large number. Labels avoid the visible caption block. |
+| `captions(S, spec.beats, { scrim })` | Reference caption grammar. Beats with `figure` and `unit` lead with a very large number. Labels avoid the visible caption block. Behind the text the picture is locally softened and darkened (lifted for dark type) only as far as needed (`scrim` 0–1, default 1). |
 | `label(S, text, { size, tint, font })` | A label pinned to a 3D point; `place(at, show)`. |
 | `cues()` | Sound cues that fire once while playing forward: `update(state, [[condition, 'thud', { gain }], …])`. |
 | `tick(S, state, light)` and `finish(S, target, state, post)` | Per-frame uniforms, then draw, post-processing with the palette's values, and overlay. |
