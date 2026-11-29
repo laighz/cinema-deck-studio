@@ -1,0 +1,493 @@
+{
+  "title": "How a heat pump works",
+  "locale": "en",
+  "story": {
+    "thesis": "A heat pump doesn't make heat, it moves it: one unit of electricity carries about three units of heat in from cold outdoor air.",
+    "audience": "Adults at a public evening talk run by a city energy agency; many are homeowners deciding how to heat their house, and many suspect a heat pump struggles in winter and in old houses.",
+    "minutes": 6,
+    "action": "On a cold day this week, set the boiler's flow temperature to 55 °C and note which rooms stay cold: those radiators are the ones to enlarge before a heat pump.",
+    "arc": {
+      "hook": "fridge.1",
+      "shock": "meter.2",
+      "why": "kelvin.2",
+      "escalation": [
+        "cycle.1",
+        "cycle.2",
+        "cycle.3",
+        "north.2"
+      ],
+      "turn": "radiator.1",
+      "act": "radiator.4"
+    },
+    "callback": {
+      "detail": "the warm zigzag coil on the back of a fridge",
+      "plant": "fridge.2",
+      "return": "radiator.3",
+      "first": "proof that a fridge does not make cold; it carries heat out of its box and dumps it into the kitchen",
+      "last": "a heat pump is the same warm coil turned to face the living room, with the winter air outside as the box it empties"
+    }
+  },
+  "facts": [
+    {
+      "id": "iea-fridge",
+      "qualitative": true,
+      "claim": "A heat pump uses the same kind of technology as a refrigerator or an air conditioner",
+      "value": "same technology as a refrigerator",
+      "unit": "finding",
+      "source": "IEA, The Future of Heat Pumps",
+      "year": 2022,
+      "url": "https://www.iea.org/reports/the-future-of-heat-pumps/how-a-heat-pump-works",
+      "checked": "2026-11-29",
+      "quote": "A heat pump uses technology similar to that found in a refrigerator or an air conditioner."
+    },
+    {
+      "id": "iea-moved",
+      "qualitative": true,
+      "claim": "In a heat pump most of the heat is transferred rather than generated",
+      "value": "transferred rather than generated",
+      "unit": "finding",
+      "source": "IEA, The Future of Heat Pumps",
+      "year": 2022,
+      "url": "https://www.iea.org/reports/the-future-of-heat-pumps/how-a-heat-pump-works",
+      "checked": "2026-11-29",
+      "quote": "most of the heat is transferred rather than generated."
+    },
+    {
+      "id": "ise-air-spf",
+      "claim": "Average seasonal performance factor (kWh of heat delivered per 1 kWh of electricity) of 49 air-source heat pumps in existing 1-3 family homes in Germany, field measurement in 2024",
+      "value": 3.4,
+      "unit": "kWh of heat per kWh of electricity",
+      "source": "Fraunhofer ISE field study, older homes",
+      "year": 2025,
+      "url": "https://www.ise.fraunhofer.de/en/research-projects/wp-qs-im-bestand.html",
+      "checked": "2026-11-29",
+      "quote": "49 air-source heat pumps achieved seasonal performance factors (SPF) between 2.6 and 4.9, with an average of 3.4."
+    },
+    {
+      "id": "ise-air-range",
+      "claim": "Range of seasonal performance factors of the 49 air-source heat pumps in the same 2024 field measurement: lowest 2.6, highest 4.9",
+      "value": 2.6,
+      "unit": "kWh of heat per kWh of electricity (lowest)",
+      "display": [
+        "4.9"
+      ],
+      "source": "Fraunhofer ISE field study, older homes",
+      "year": 2025,
+      "url": "https://www.ise.fraunhofer.de/en/research-projects/wp-qs-im-bestand.html",
+      "checked": "2026-11-29",
+      "quote": "49 air-source heat pumps achieved seasonal performance factors (SPF) between 2.6 and 4.9, with an average of 3.4."
+    },
+    {
+      "id": "ise-air-prev",
+      "claim": "Average seasonal performance factor of air/water heat pumps in the previous Fraunhofer ISE field project in existing buildings (WPsmart)",
+      "value": 3.1,
+      "unit": "kWh of heat per kWh of electricity",
+      "source": "Fraunhofer ISE press release",
+      "year": 2025,
+      "url": "https://www.ise.fraunhofer.de/en/press-media/press-releases/2025/fraunhofer-ise-research-project-completed-heat-pumps-provide-climate-friendly-heating-in-existing-buildings.html",
+      "checked": "2026-11-29",
+      "quote": "Air/water heat pumps achieve an average seasonal performance factor (SPF) of 3.4. In the previous project, the average was 3.1."
+    },
+    {
+      "id": "air-share",
+      "claim": "Heat taken from the outdoor air for every 1 kWh of electricity, at the average seasonal performance factor of 3.4",
+      "value": 2.4,
+      "unit": "kWh from outdoor air per kWh of electricity",
+      "derivedFrom": [
+        "ise-air-spf"
+      ],
+      "formula": "3.4 kWh of heat out - 1 kWh of electricity in = 2.4 kWh from the air (energy balance)"
+    },
+    {
+      "id": "abs-zero",
+      "claim": "Absolute zero, the bottom of the thermodynamic temperature scale (0 K), in degrees Celsius",
+      "value": -273.15,
+      "unit": "°C",
+      "source": "NIST, SI redefinition: kelvin",
+      "year": 2018,
+      "url": "https://www.nist.gov/si-redefinition/kelvin-introduction",
+      "checked": "2026-11-29",
+      "quote": "0 K = -273.15 degrees C = -459.67 degrees F"
+    },
+    {
+      "id": "kelvin-0c",
+      "claim": "Outdoor air at 0 °C measured from absolute zero",
+      "value": 273,
+      "unit": "K (degrees above absolute zero)",
+      "derivedFrom": [
+        "abs-zero"
+      ],
+      "formula": "0 - (-273.15) = 273.15 K, shown as 273"
+    },
+    {
+      "id": "kelvin-20c",
+      "claim": "A room at 20 °C measured from absolute zero",
+      "value": 293,
+      "unit": "K (degrees above absolute zero)",
+      "derivedFrom": [
+        "abs-zero"
+      ],
+      "formula": "20 - (-273.15) = 293.15 K, shown as 293"
+    },
+    {
+      "id": "kelvin-55c",
+      "claim": "Heating water at 55 °C measured from absolute zero",
+      "value": 328,
+      "unit": "K (degrees above absolute zero)",
+      "derivedFrom": [
+        "abs-zero"
+      ],
+      "formula": "55 - (-273.15) = 328.15 K, shown as 328"
+    },
+    {
+      "id": "temp-lift",
+      "claim": "Temperature step a heat pump makes from 0 °C outdoor air to 55 °C heating water",
+      "value": 55,
+      "unit": "K",
+      "derivedFrom": [
+        "kelvin-0c",
+        "kelvin-55c"
+      ],
+      "formula": "328 K - 273 K = 55 K"
+    },
+    {
+      "id": "propane-bp",
+      "claim": "Boiling point of propane at atmospheric pressure (1 atm)",
+      "value": -42.1,
+      "unit": "°C",
+      "source": "The Merck Index, 13th ed., via PubChem (HSDB)",
+      "year": 2001,
+      "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/6334/JSON?heading=Boiling+Point",
+      "checked": "2026-11-29",
+      "quote": "-42.1 °C at 1 atm"
+    },
+    {
+      "id": "propane-r290",
+      "qualitative": true,
+      "claim": "Propane (R290) is used as the refrigerant in heat pumps",
+      "value": "propane refrigerant",
+      "unit": "finding",
+      "source": "Fraunhofer ISE press release",
+      "year": 2024,
+      "url": "https://www.ise.fraunhofer.de/content/dam/ise/en/documents/press-releases/2024/2024_ISE_e_PI_Efficient%20Propane%20Heat%20Pump%20Replaces%20Gas%20and%20Oil%20Heating%20Systems.pdf",
+      "checked": "2026-11-29",
+      "quote": "The research focus is on heat pumps that use the refrigerant propane (R290)."
+    },
+    {
+      "id": "ise-r290-test",
+      "claim": "Sink (heating water) temperature in a laboratory test of a propane heat pump demonstrator delivering 6 kW from a 0 °C source",
+      "value": 55,
+      "unit": "°C",
+      "source": "Fraunhofer ISE press release",
+      "year": 2024,
+      "url": "https://www.ise.fraunhofer.de/content/dam/ise/en/documents/press-releases/2024/2024_ISE_e_PI_Efficient%20Propane%20Heat%20Pump%20Replaces%20Gas%20and%20Oil%20Heating%20Systems.pdf",
+      "checked": "2026-11-29",
+      "quote": "a heating output of 6 kW at a source temperature of 0 °C and a sink temperature of 55 °C"
+    },
+    {
+      "id": "ise-rod",
+      "claim": "Share of the electricity used by air/water heat pumps that went to electric backup heating rods, in the Fraunhofer ISE field study of existing homes",
+      "value": 1.3,
+      "unit": "% of electrical work",
+      "source": "Fraunhofer ISE press release",
+      "year": 2025,
+      "url": "https://www.ise.fraunhofer.de/en/press-media/press-releases/2025/fraunhofer-ise-research-project-completed-heat-pumps-provide-climate-friendly-heating-in-existing-buildings.html",
+      "checked": "2026-11-29",
+      "quote": "They accounted for only 1.3 percent of the electrical work in air/water heat pumps."
+    },
+    {
+      "id": "norway-hp",
+      "claim": "Share of buildings in Norway equipped with heat pumps (2021 data); Sweden and Finland over 40 %",
+      "value": 60,
+      "unit": "% of buildings",
+      "source": "IEA, The Future of Heat Pumps",
+      "year": 2022,
+      "url": "https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary",
+      "checked": "2026-11-29",
+      "quote": "In Norway, 60% of buildings are equipped with heat pumps, with Sweden and Finland at over 40%"
+    },
+    {
+      "id": "ise-age",
+      "claim": "In 77 heat pumps measured in homes built between 1826 and 2001, no correlation was found between the year of construction and heat pump efficiency",
+      "value": 77,
+      "unit": "heat pumps measured",
+      "source": "Fraunhofer ISE press release",
+      "year": 2025,
+      "url": "https://www.ise.fraunhofer.de/en/press-media/press-releases/2025/fraunhofer-ise-research-project-completed-heat-pumps-provide-climate-friendly-heating-in-existing-buildings.html",
+      "checked": "2026-11-29",
+      "quote": "No correlation between the year of construction of the buildings and the efficiency of the heat pump was found."
+    },
+    {
+      "id": "ise-radiators",
+      "qualitative": true,
+      "claim": "Adequately sized radiators can run at similarly low temperatures as underfloor heating",
+      "value": "radiators as low as floor heating",
+      "unit": "finding",
+      "source": "Fraunhofer ISE press release",
+      "year": 2025,
+      "url": "https://www.ise.fraunhofer.de/en/press-media/press-releases/2025/fraunhofer-ise-research-project-completed-heat-pumps-provide-climate-friendly-heating-in-existing-buildings.html",
+      "checked": "2026-11-29",
+      "quote": "adequately sized radiators can be operated at similarly low temperatures as underfloor heating"
+    },
+    {
+      "id": "nesta-55",
+      "claim": "Flow temperature that radiators and pipework of a low-temperature (heat pump ready) heating system should handle: 55 °C or below",
+      "value": 55,
+      "unit": "°C flow temperature",
+      "source": "Nesta, Should we be making homes heat pump-ready?",
+      "year": 2026,
+      "url": "https://www.nesta.org.uk/report/should-we-be-making-homes-heat-pump-ready/full/",
+      "checked": "2026-11-29",
+      "quote": "systems with radiators and pipework suitable for 55 degree flow temperature or below"
+    }
+  ],
+  "sequence": [
+    "fridge",
+    "meter",
+    "kelvin",
+    "cycle",
+    "north",
+    "radiator"
+  ],
+  "scenes": {
+    "fridge": {
+      "title": "The fridge",
+      "module": "./scenes/fridge.js",
+      "transition": "fade",
+      "soundBed": "swarm",
+      "beats": [
+        {
+          "caption": "Your kitchen already runs a heat pump.",
+          "fact": "iea-fridge",
+          "notes": "(Let the room settle before you speak.) Quick show of hands: who has ever put a hand behind their fridge? It's warm back there. Hold on to that. The fridge in your kitchen is a heat pump. Same parts and the same trick as the one we're talking about tonight.",
+          "seconds": 5
+        },
+        {
+          "caption": "Its warm back is heat pulled out of the food.",
+          "fact": "iea-moved",
+          "notes": "(Wait for the coil to light up.) A fridge doesn't make cold. It picks up the heat inside the box, carries it out, and dumps it here, into your kitchen, through this coil on its back. Remember this coil. We'll meet it again at the end.",
+          "seconds": 6
+        }
+      ]
+    },
+    "meter": {
+      "title": "One in, three out",
+      "module": "./scenes/meter.js",
+      "transition": "portal-in",
+      "soundBed": "lamp",
+      "options": {
+        "values": [
+          "@ise-air-spf"
+        ],
+        "labels": [
+          "Electricity in",
+          "Heat out"
+        ],
+        "valueLabels": [
+          "1 kWh",
+          "3.4 kWh"
+        ],
+        "airLabel": "2.4 kWh from outdoor air"
+      },
+      "facts": [
+        "ise-air-spf",
+        "air-share"
+      ],
+      "beats": [
+        {
+          "caption": "1 kWh of electricity goes in.",
+          "fact": "ise-air-spf",
+          "notes": "Now a real heat pump, the kind that sits outside a house. We feed it one kilowatt hour of electricity. That's the short bar. A plain electric heater turns that into one kilowatt hour of heat. Not a bit more.",
+          "seconds": 4.5
+        },
+        {
+          "figure": "3.4 kWh",
+          "unit": "of heat comes out",
+          "caption": "Average of 49 air-source heat pumps in older German homes, 2024.",
+          "facts": [
+            "ise-air-spf",
+            "ise-air-range",
+            "ise-air-prev"
+          ],
+          "notes": "(Let the bar finish climbing.) These are meter readings. Researchers metered 49 heat pumps in ordinary old houses for a whole year. Worst one: 2.6. Best: 4.9. The earlier study averaged 3.1, and 2024 was a mild winter. So say about three.",
+          "seconds": 5.5
+        },
+        {
+          "caption": "2.4 kWh of it came from cold outdoor air.",
+          "fact": "air-share",
+          "notes": "One part came out of the socket. The other 2.4 parts were sitting in the air in your garden. The pump just carried them in. How can freezing air still hold heat?",
+          "seconds": 5
+        }
+      ]
+    },
+    "kelvin": {
+      "title": "Heat in cold air",
+      "module": "./scenes/kelvin.js",
+      "transition": "daybreak",
+      "soundBed": "tower",
+      "options": {
+        "values": [
+          "@kelvin-0c",
+          "@kelvin-20c",
+          "@kelvin-55c"
+        ],
+        "labels": [
+          "Winter air, 0 °C",
+          "Room, 20 °C",
+          "Heating water, 55 °C"
+        ],
+        "valueLabels": [
+          "273 K",
+          "293 K",
+          "328 K"
+        ],
+        "band": "@kelvin-0c",
+        "cloud": 200,
+        "tickEvery": 50,
+        "palette": "sunset"
+      },
+      "facts": [
+        "kelvin-0c",
+        "kelvin-20c",
+        "kelvin-55c"
+      ],
+      "beats": [
+        {
+          "caption": "Heat counted from absolute zero: −273 °C.",
+          "facts": [
+            "abs-zero",
+            "kelvin-0c",
+            "kelvin-20c",
+            "kelvin-55c"
+          ],
+          "notes": "Physicists don't count from the freezing point of water. They count from absolute zero, where molecules stop moving. On that scale, here are three columns: winter air, your living room, and the water in a radiator. Each line on the paper is fifty degrees.",
+          "seconds": 5.5,
+          "source": "NIST, SI redefinition: kelvin, 2018"
+        },
+        {
+          "caption": "Air at 0 °C is still 273 degrees above absolute zero.",
+          "fact": "kelvin-0c",
+          "notes": "(Ride up with the camera.) The winter air column disappears into the clouds. To us, 0 °C is cold. Measured from absolute zero it's 273 degrees, and its molecules are still jiggling. That warmth is what a heat pump harvests.",
+          "seconds": 6,
+          "source": "NIST, SI redefinition: kelvin, 2018"
+        },
+        {
+          "caption": "The pump lifts only the last 55 of 328 degrees.",
+          "facts": [
+            "kelvin-55c",
+            "temp-lift"
+          ],
+          "notes": "Above the clouds, the three columns look almost the same height. None of that warmth comes from the pump. It only lifts it the last small step, the glowing top. A small lift is cheap. That's why it gets three units for one.",
+          "seconds": 6,
+          "source": "NIST, 2018 · 328 K − 273 K = 55 K"
+        }
+      ]
+    },
+    "cycle": {
+      "title": "The loop",
+      "module": "./scenes/cycle.js",
+      "transition": "line",
+      "soundBed": "loop",
+      "options": {
+        "labels": [
+          "Outdoor coil",
+          "Compressor",
+          "Heating water",
+          "Valve"
+        ]
+      },
+      "beats": [
+        {
+          "figure": "−42 °C",
+          "unit": "Propane, a heat pump refrigerant, boils here",
+          "caption": "So freezing air is warm enough to boil it.",
+          "facts": [
+            "propane-bp",
+            "propane-r290"
+          ],
+          "notes": "So how does it carry the heat? Outside sits a coil full of a liquid called refrigerant. Some heat pumps use propane. Propane boils at −42 °C. A fan blows winter air across the coil, the liquid boils, and boiling soaks up heat. Same as sweat cooling your skin.",
+          "seconds": 5.5
+        },
+        {
+          "caption": "The compressor squeezes the gas until it's hotter than the water.",
+          "fact": "ise-r290-test",
+          "notes": "(Point at the compressor.) Now the gas goes into the compressor. Squeeze a gas and it heats up. You feel it at the valve of a bike pump. This is where the electricity goes: into squeezing.",
+          "seconds": 5
+        },
+        {
+          "figure": "55 °C",
+          "unit": "heating water, from 0 °C outdoor air",
+          "caption": "Lab test of a propane heat pump, 6 kW.",
+          "fact": "ise-r290-test",
+          "notes": "Through the wall, inside the house. The hot gas runs through a coil in the heating water and gives up its heat. In a lab test, air at 0 °C outside became water at 55 °C inside. The gas cools and turns back into liquid.",
+          "seconds": 5.5
+        },
+        {
+          "caption": "A valve drops the pressure, and the loop starts again.",
+          "notes": "Last part: a small valve. The pressure drops, the liquid gets cold again, and it goes back outside to boil once more. Four steps. Boil, squeeze, give up the heat, relax. Round and round, all winter.",
+          "seconds": 5.5
+        }
+      ]
+    },
+    "north": {
+      "title": "Winter",
+      "module": "./scenes/north.js",
+      "transition": "fade",
+      "soundBed": "swarm",
+      "options": {
+        "share": "@norway-hp/100"
+      },
+      "beats": [
+        {
+          "caption": "Backup heaters used 1.3 % of the electricity.",
+          "fact": "ise-rod",
+          "notes": "But what about a really cold night? A heat pump can have a small electric heating rod for the coldest days. In the field study, those rods took 1.3 percent of the electricity. The pump did the rest, even in old houses.",
+          "seconds": 5
+        },
+        {
+          "figure": "60 %",
+          "unit": "of buildings in Norway have a heat pump",
+          "caption": "Sweden and Finland: over 40 %. Data from 2021.",
+          "fact": "norway-hp",
+          "notes": "(Let the lights come on.) And if you want proof from a cold country: in Norway, six in ten buildings have one. Sweden and Finland are over 40 percent. Winters there are long and cold.",
+          "seconds": 6.5
+        }
+      ]
+    },
+    "radiator": {
+      "title": "Your radiators",
+      "module": "./scenes/radiator.js",
+      "transition": "fade",
+      "soundBed": "lamp",
+      "beats": [
+        {
+          "caption": "Homes built 1826 to 2001: age didn't predict efficiency.",
+          "fact": "ise-age",
+          "notes": "(Pause. Let the light change.) Most of you came with one question: is my house too old? The researchers measured 77 heat pumps in homes up to two centuries old. The year it was built made no difference to how well the pump worked.",
+          "seconds": 5.5
+        },
+        {
+          "caption": "Big enough radiators run as cool as floor heating.",
+          "fact": "ise-radiators",
+          "notes": "The water temperature does make a difference. Remember the columns: a smaller lift is cheaper. A bigger radiator warms the room with cooler water. So check your radiators.",
+          "seconds": 5.5
+        },
+        {
+          "caption": "Your fridge's warm back, turned to face the sofa.",
+          "fact": "iea-fridge",
+          "notes": "(Wait for the coil to glow.) And that's the whole machine. Remember the warm coil on the back of the fridge? Same thing. Only now the box it empties is the winter air outside, and the warm side faces your living room.",
+          "seconds": 5.5
+        },
+        {
+          "figure": "55 °C",
+          "unit": "Set your boiler's flow here on a cold day",
+          "caption": "Rooms that stay cold show which radiators to enlarge.",
+          "fact": "nesta-55",
+          "notes": "Your homework for this week: On a cold day, turn the flow temperature on your boiler down to 55. Walk through the house. The rooms that stay warm are ready. The ones that don't tell you which radiator to change. (Hold. End here.)",
+          "seconds": 5,
+          "hold": 5
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "title": "The Ring on the Table",
+  "locale": "en",
+  "story": {
+    "thesis": "Habits form when one small action repeats in the same place until the place starts it for you, over weeks to months.",
+    "audience": "Curious adults at a public evening talk, no psychology background.",
+    "minutes": 6,
+    "action": "Pick one small action, attach it to a cue you already have every day (the cup landing), and expect it to take weeks to months.",
+    "arc": {
+      "hook": "cup.1",
+      "shock": "trails.2",
+      "why": "trails.3",
+      "escalation": [
+        "popcorn.2",
+        "popcorn.3",
+        "path.2",
+        "path.3"
+      ],
+      "turn": "snow.2",
+      "act": "table.3"
+    },
+    "callback": {
+      "detail": "the coffee ring the morning cup leaves in the same spot on the table",
+      "plant": "cup.2",
+      "return": "table.3",
+      "first": "a stain nobody chose: the visible trace of an old habit",
+      "last": "the cue for a new habit, with a faint new ring beside it that will darken with repetition"
+    }
+  },
+  "facts": [
+    {
+      "id": "wood-s2",
+      "claim": "Share of behaviours listed in hourly diaries that were habits (done just about every day, usually in the same location), Study 2, US college students",
+      "value": 43,
+      "unit": "% of listed behaviours",
+      "source": "Wood, Quinn & Kashy, Journal of Personality and Social Psychology",
+      "year": 2002,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/Wood.Quinn_.Kashy_.2002_Habits_in_everyday_life.pdf",
+      "checked": "2026-11-29",
+      "quote": "This estimate was greater in Study 2 (43%) than in Study 1 (35%)"
+    },
+    {
+      "id": "wood-s1",
+      "claim": "Share of behaviours listed in hourly diaries that were habits, Study 1 (one behaviour per hourly entry)",
+      "value": 35,
+      "unit": "% of listed behaviours",
+      "source": "Wood, Quinn & Kashy, Journal of Personality and Social Psychology",
+      "year": 2002,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/Wood.Quinn_.Kashy_.2002_Habits_in_everyday_life.pdf",
+      "checked": "2026-11-29",
+      "quote": "This estimate was greater in Study 2 (43%) than in Study 1 (35%)"
+    },
+    {
+      "id": "wood-mind",
+      "claim": "While performing habits, participants' thoughts wandered from what they were doing about 50–60 % of the time (both diary studies)",
+      "value": 60,
+      "unit": "% of habit episodes (upper end of 50–60 %)",
+      "source": "Wood, Quinn & Kashy, Journal of Personality and Social Psychology",
+      "year": 2002,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/Wood.Quinn_.Kashy_.2002_Habits_in_everyday_life.pdf",
+      "checked": "2026-11-29",
+      "quote": "participants' thoughts wandered from their behavior during habit performance about 50%-60% of the time"
+    },
+    {
+      "id": "popcorn-age",
+      "claim": "Age of the stale popcorn handed out in the cinema experiment",
+      "value": 7,
+      "unit": "days since popping",
+      "source": "Neal, Wood, Wu & Kurlander, Personality and Social Psychology Bulletin",
+      "year": 2011,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/neal.wood_.wu_.kurlander.2011.the_pull_of_the_past.pdf",
+      "checked": "2026-11-29",
+      "quote": "Participants were randomly assigned to receive popcorn that was either fresh (popped 1 hr before the session) or stale (popped 7 days before the session)."
+    },
+    {
+      "id": "popcorn-habit",
+      "claim": "Habitual cinema popcorn eaters ate equal amounts of stale and fresh popcorn at a campus cinema (98 participants)",
+      "value": "equal amounts of stale and fresh",
+      "qualitative": true,
+      "unit": "amount eaten",
+      "source": "Neal, Wood, Wu & Kurlander, Personality and Social Psychology Bulletin",
+      "year": 2011,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/neal.wood_.wu_.kurlander.2011.the_pull_of_the_past.pdf",
+      "checked": "2026-11-29",
+      "quote": "Habitual popcorn eaters at a cinema were minimally influenced by their hunger or how much they liked the food, and they ate equal amounts of stale and fresh popcorn."
+    },
+    {
+      "id": "popcorn-context",
+      "claim": "Habitual eating regardless of freshness happened only in the cinema; in a campus meeting room watching music videos (60 participants), people ate by taste",
+      "value": "only in the cinema",
+      "qualitative": true,
+      "unit": "context effect",
+      "source": "Neal, Wood, Wu & Kurlander, Personality and Social Psychology Bulletin",
+      "year": 2011,
+      "url": "https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/neal.wood_.wu_.kurlander.2011.the_pull_of_the_past.pdf",
+      "checked": "2026-11-29",
+      "quote": "Participants ate out of habit, regardless of freshness, only when currently in the context associated with past performance (i.e., a cinema; Study 1)"
+    },
+    {
+      "id": "lally-n",
+      "claim": "Participants who each repeated one new health behaviour daily, in the same situation, for 84 days (Lally et al. 2010)",
+      "value": 96,
+      "unit": "participants",
+      "source": "BPS Research Digest (Jarrett) on Lally et al., European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://bps.org.uk/research-digest/how-form-habit",
+      "checked": "2026-11-29",
+      "quote": "recruited 96 undergrads (mean age 27) and asked them to adopt a new health-related behaviour, to be repeated once a day for the next 84 days"
+    },
+    {
+      "id": "lally-example",
+      "claim": "Example behaviour chosen by a participant: doing 50 sit-ups after morning coffee",
+      "value": 50,
+      "unit": "sit-ups",
+      "source": "BPS Research Digest (Jarrett) on Lally et al., European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://bps.org.uk/research-digest/how-form-habit",
+      "checked": "2026-11-29",
+      "quote": "doing 50 sit-ups after morning coffee"
+    },
+    {
+      "id": "lally-median",
+      "claim": "Median time for a new daily behaviour to reach 95 % of its own automaticity plateau (Lally et al. 2010)",
+      "value": 66,
+      "unit": "days",
+      "source": "Lally et al. 2010, reported in Singh et al., Healthcare",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "reported that the median time to reach 95% automaticity was 66 days (range: 18 to 254 days)."
+    },
+    {
+      "id": "lally-min",
+      "claim": "Shortest time to reach 95 % of the automaticity plateau among modelled participants (Lally et al. 2010)",
+      "value": 18,
+      "unit": "days",
+      "source": "Lally et al. 2010, reported in Singh et al., Healthcare",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "the median time to reach 95% automaticity was 66 days (range: 18 to 254 days)."
+    },
+    {
+      "id": "lally-max",
+      "claim": "Longest (model-predicted) time to reach 95 % of the automaticity plateau (Lally et al. 2010)",
+      "value": 254,
+      "unit": "days",
+      "source": "Lally et al. 2010, reported in Singh et al., Healthcare",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "the median time to reach 95% automaticity was 66 days (range: 18 to 254 days)."
+    },
+    {
+      "id": "lally-missed",
+      "claim": "A single missed day had little impact on later gains in automaticity (Lally et al. 2010)",
+      "value": "little impact",
+      "qualitative": true,
+      "unit": "effect of one missed day",
+      "source": "BPS Research Digest (Jarrett) on Lally et al., European Journal of Social Psychology",
+      "year": 2010,
+      "url": "https://bps.org.uk/research-digest/how-form-habit",
+      "checked": "2026-11-29",
+      "quote": "a single missed day had little impact on later automaticity gains, either early in the study or later on"
+    },
+    {
+      "id": "review-range",
+      "claim": "Range of individual times to form a health habit across studies in a 2024 systematic review (4–335 days; medians 59–66 days)",
+      "value": 335,
+      "unit": "days (upper end of 4–335)",
+      "source": "Singh, Murphy, Maher & Smith, Healthcare",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/",
+      "checked": "2026-11-29",
+      "quote": "ranging from 59–66 days (median) and 106–154 days (means), with substantial individual variability (4–335 days)"
+    },
+    {
+      "id": "relocation-effect",
+      "claim": "A sustainability intervention among 800 participants worked better for households that had recently moved",
+      "value": 800,
+      "unit": "participants",
+      "source": "Verplanken & Roy, Journal of Environmental Psychology",
+      "year": 2016,
+      "url": "https://pure.ulster.ac.uk/en/publications/empowering-interventions-to-promote-sustainable-lifestyles-testin/",
+      "checked": "2026-11-29",
+      "quote": "the intervention was more effective among recently relocated participants."
+    },
+    {
+      "id": "relocation-window",
+      "claim": "Duration of the window of opportunity after moving house, during which the intervention worked better",
+      "value": 3,
+      "unit": "months after relocation",
+      "source": "Verplanken & Roy, Journal of Environmental Psychology",
+      "year": 2016,
+      "url": "https://pure.ulster.ac.uk/en/publications/empowering-interventions-to-promote-sustainable-lifestyles-testin/",
+      "checked": "2026-11-29",
+      "quote": "the duration of the 'window of opportunity' was three months after relocation."
+    },
+    {
+      "id": "ifthen",
+      "claim": "Independent tests in a meta-analysis of if-then plans (implementation intentions); pooled effect on goal attainment d = .65, medium-to-large",
+      "value": 94,
+      "unit": "independent tests",
+      "source": "Gollwitzer & Sheeran, Advances in Experimental Social Psychology",
+      "year": 2006,
+      "url": "https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f",
+      "checked": "2026-11-29",
+      "quote": "Findings from 94 independent tests showed that implementation intentions had a positive effect of medium-to-large magnitude (d= .65) on goal attainment."
+    },
+    {
+      "id": "rings",
+      "illustration": true,
+      "claim": "The coffee rings on the table: an invented stack of earlier mornings in the same spot"
+    }
+  ],
+  "sequence": [
+    "cup",
+    "trails",
+    "popcorn",
+    "path",
+    "snow",
+    "table"
+  ],
+  "scenes": {
+    "cup": {
+      "title": "The cup",
+      "module": "./scenes/cup.js",
+      "transition": "fade",
+      "soundBed": "aim",
+      "options": {
+        "mode": "first",
+        "rings": 34
+      },
+      "beats": [
+        {
+          "caption": "Where did your cup land this morning?",
+          "notes": "(Let the cup settle before you speak.) Think of your first coffee or tea today. Where did you put the cup down? Most of you could point at the spot without thinking about it. Keep that spot in mind. We'll come back to it at the very end.",
+          "seconds": 5
+        },
+        {
+          "caption": "Same spot as yesterday. And the day before.",
+          "source": "Illustration",
+          "fact": "rings",
+          "notes": "The cup lifts and there's the ring. Under it, older rings, nearly all in the same place. Nobody decided to put the cup there each morning. It just keeps landing there. That's a habit seen from the outside: the same small act in the same place, day after day.",
+          "seconds": 6
+        }
+      ]
+    },
+    "trails": {
+      "title": "An ordinary day",
+      "module": "./scenes/trails.js",
+      "transition": "fade",
+      "soundBed": "swarm",
+      "options": {
+        "share": "@wood-s2/100",
+        "lines": 60
+      },
+      "beats": [
+        {
+          "caption": "Every hour, a beep. Students wrote down what they were doing.",
+          "source": "Diary studies · Wood, Quinn & Kashy, 2002",
+          "facts": [
+            "wood-s2"
+          ],
+          "notes": "How much of a day is like that cup? In 2002, psychologists Wendy Wood, Jeffrey Quinn and Deborah Kashy gave students a watch that beeped every hour. Each time, they wrote down what they were doing, thinking and feeling. Each glowing route here stands for one entry.",
+          "seconds": 5
+        },
+        {
+          "figure": "43 %",
+          "unit": "of what they did was habit",
+          "caption": "Done just about every day, usually in the same place.",
+          "notes": "Then the researchers sorted the entries. Anything done just about every day, usually in the same place, counted as a habit. In the second study that was 43 percent of everything people wrote down. In the first study it was 35. The bright bundle keeps tracing the same route.",
+          "seconds": 6,
+          "facts": [
+            "wood-s2",
+            "wood-s1"
+          ],
+          "source": "Wood, Quinn & Kashy, 2002 · Study 2 (Study 1: 35 %)"
+        },
+        {
+          "caption": "During habits, thoughts wandered 50–60 % of the time.",
+          "fact": "wood-mind",
+          "notes": "This is why we miss them. While people were doing their habits, their thoughts were somewhere else about half the time or more. The routes keep running while nobody watches them. So we remember our decisions and barely notice our habits.",
+          "seconds": 6
+        }
+      ]
+    },
+    "popcorn": {
+      "title": "Week-old popcorn",
+      "module": "./scenes/popcorn.js",
+      "transition": "fade",
+      "soundBed": "calendar",
+      "options": {
+        "labels": [
+          "Fresh",
+          "Stale"
+        ]
+      },
+      "beats": [
+        {
+          "figure": "7 days",
+          "unit": "old: popcorn served stale on purpose",
+          "caption": "Handed out at a campus cinema before a film.",
+          "fact": "popcorn-age",
+          "notes": "So what starts a habit, if it isn't the decision? In 2011 David Neal, Wendy Wood and colleagues gave free popcorn to filmgoers at a campus cinema. Some got fresh popcorn. Others got popcorn that had been popped seven days earlier. Soft and chewy.",
+          "seconds": 5
+        },
+        {
+          "caption": "Regular popcorn eaters ate as much stale as fresh.",
+          "fact": "popcorn-habit",
+          "notes": "People who usually eat popcorn at the movies ate as much of the stale box as of the fresh one. Hunger barely mattered. Whether they liked it barely mattered. (Point at the two boxes.) Both go down at the same speed.",
+          "seconds": 6
+        },
+        {
+          "caption": "In a meeting room, they ate less of the stale.",
+          "fact": "popcorn-context",
+          "notes": "Then they ran it again in a plain meeting room, with music videos instead of trailers. There, even the habitual popcorn eaters went by taste and left the stale popcorn. The habit lived in the cinema: the dark, the screen, the seat.",
+          "seconds": 6
+        }
+      ]
+    },
+    "path": {
+      "title": "A path in the grass",
+      "module": "./scenes/path.js",
+      "transition": "fade",
+      "soundBed": "lamp",
+      "options": {
+        "mode": "grass",
+        "median": "@lally-median",
+        "min": "@lally-min",
+        "max": "@lally-max",
+        "labels": [
+          "Day 18",
+          "Day 66",
+          "Day 254"
+        ]
+      },
+      "facts": [
+        "lally-min",
+        "lally-median",
+        "lally-max"
+      ],
+      "beats": [
+        {
+          "caption": "96 people. One new daily action each. 84 days.",
+          "notes": "So how long does it take for a place to take over? Phillippa Lally's team at University College London asked 96 people to pick one new thing and do it every day in the same situation. A piece of fruit with lunch, a run before dinner, even 50 sit-ups after the morning coffee. Every day they rated how automatic it felt.",
+          "seconds": 5,
+          "facts": [
+            "lally-n",
+            "lally-example"
+          ],
+          "source": "Lally et al. 2010, via BPS Research Digest · e.g. 50 sit-ups after morning coffee"
+        },
+        {
+          "figure": "66 days",
+          "unit": "median to near-full automaticity",
+          "caption": "Early repetitions wear the path most; then it levels off.",
+          "fact": "lally-median",
+          "source": "Lally et al. 2010, via Singh et al. 2024 · path shape: illustration",
+          "notes": "For the person in the middle of the group, it took 66 days until the action was nearly as automatic as it would get. Watch the path: it wears in fast at first, and later each extra day adds less. The first weeks do most of the work.",
+          "seconds": 6
+        },
+        {
+          "caption": "The range: 18 to 254 days.",
+          "facts": [
+            "lally-min",
+            "lally-max",
+            "review-range"
+          ],
+          "notes": "But that's the middle. The fastest person got there in 18 days. For the slowest, the model predicted 254, far beyond the end of the study. A 2024 review of more studies found anything from 4 to 335 days. So when someone promises you a fixed number of days, ask where it comes from.",
+          "seconds": 7
+        },
+        {
+          "caption": "Missing a single day barely set people back.",
+          "fact": "lally-missed",
+          "notes": "One more result from the same study. Missing one day did not wipe out the progress. The path doesn't disappear because you skipped a Tuesday. You wear it in by coming back the next day.",
+          "seconds": 5
+        }
+      ]
+    },
+    "snow": {
+      "title": "Fresh snow",
+      "module": "./scenes/path.js",
+      "transition": "daybreak",
+      "soundBed": "lamp",
+      "options": {
+        "mode": "snow"
+      },
+      "beats": [
+        {
+          "caption": "After a move, the same green tips worked better.",
+          "fact": "relocation-effect",
+          "notes": "Now the turn. Bas Verplanken and Deborah Roy gave 800 people tips for a greener everyday life. Half of them had just moved house. The tips worked better for the people who had just moved. Their old cues were gone, like paths under fresh snow.",
+          "seconds": 6
+        },
+        {
+          "figure": "3 months",
+          "unit": "after moving: a window for new habits",
+          "caption": "The old path is covered. A new one is easiest now.",
+          "fact": "relocation-window",
+          "notes": "The window was about three months after the move. A new flat, a new job, a new term: these are the moments when the old paths are covered and new footprints show clearly. And you don't have to wait for a move. You can pick the cue yourself.",
+          "seconds": 6,
+          "hold": 4
+        }
+      ]
+    },
+    "table": {
+      "title": "Back at the table",
+      "module": "./scenes/cup.js",
+      "transition": "fade",
+      "soundBed": "aim",
+      "options": {
+        "mode": "return",
+        "rings": 34
+      },
+      "beats": [
+        {
+          "figure": "94 tests",
+          "unit": "of if-then plans: “After X, I do Y.”",
+          "caption": "A medium-to-large effect on reaching goals.",
+          "fact": "ifthen",
+          "notes": "How do you pick it? Peter Gollwitzer and Paschal Sheeran pooled 94 tests of one simple trick: a plan that says when and where. After X happens, I do Y. Across those tests, the effect on reaching goals was medium to large. And you already have an X. (Point at the cup.)",
+          "seconds": 5
+        },
+        {
+          "caption": "After the cup lands, pour one glass of water.",
+          "notes": "Pick one small thing and hang it on a cue you already have. The cup lands, you pour a glass of water. Or you stretch, or write one line. Keep it small enough that you'd still do it on a bad day.",
+          "seconds": 6
+        },
+        {
+          "caption": "Same spot, every day. Give it 18 to 254 days.",
+          "facts": [
+            "lally-min",
+            "lally-max",
+            "rings"
+          ],
+          "source": "Lally et al. 2010, via Singh et al. 2024 · rings: illustration",
+          "notes": "Look at the table. The old ring is dark: years of mornings. The new ring is faint. It will stay faint for weeks, maybe months, and one missed morning won't wipe it out. Tomorrow, when your cup lands, you'll know what comes next.",
+          "seconds": 6,
+          "hold": 5
+        }
+      ]
+    }
+  }
+}
