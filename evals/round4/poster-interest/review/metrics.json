@@ -1,0 +1,499 @@
+[
+  {
+    "file": "seed-1.png",
+    "label": "seed · beat 1",
+    "scene": "seed",
+    "caption": {
+      "box": [
+        86,
+        80,
+        1264.511474609375,
+        335.6
+      ],
+      "ink": 0.007034137319898572
+    },
+    "look": null,
+    "hero": {
+      "t": 191.19999998807907,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        475,
+        385,
+        965,
+        875
+      ],
+      "area": 0.1158,
+      "onscreen": true
+    },
+    "mean": 0.583,
+    "p2": 0.027,
+    "p5": 0.031,
+    "p95": 0.773,
+    "p50": 0.71,
+    "p98": 0.788,
+    "contrast": 0.761,
+    "black": 0.149,
+    "clip": 0,
+    "haze": 0.008,
+    "saturation": 0.783,
+    "warmth": 0.605,
+    "capP10": 0.412,
+    "capP50": 0.712,
+    "capP90": 0.735,
+    "ink": 0.007034137319898572,
+    "captionBox": [
+      86,
+      80,
+      1264.511474609375,
+      335.6
+    ],
+    "misses": []
+  },
+  {
+    "file": "seed-2.png",
+    "label": "seed · beat 2",
+    "scene": "seed",
+    "caption": {
+      "box": [
+        86,
+        80,
+        948.2748413085938,
+        484.16
+      ],
+      "ink": 0.007034137319898572
+    },
+    "look": null,
+    "hero": {
+      "t": 1695.699999988079,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        140,
+        500,
+        1180,
+        1000
+      ],
+      "area": 0.2508,
+      "onscreen": true
+    },
+    "mean": 0.646,
+    "p2": 0.078,
+    "p5": 0.22,
+    "p95": 0.741,
+    "p50": 0.698,
+    "p98": 0.773,
+    "contrast": 0.694,
+    "black": 0.02,
+    "clip": 0,
+    "haze": 0.005,
+    "saturation": 0.34,
+    "warmth": 0.21,
+    "capP10": 0.223,
+    "capP50": 0.681,
+    "capP90": 0.724,
+    "ink": 0.007034137319898572,
+    "captionBox": [
+      86,
+      80,
+      948.2748413085938,
+      484.16
+    ],
+    "misses": []
+  },
+  {
+    "file": "seed-3.png",
+    "label": "seed · beat 3",
+    "scene": "seed",
+    "caption": {
+      "box": [
+        86,
+        80,
+        1254.1754150390625,
+        335.6
+      ],
+      "ink": 0.007034137319898572
+    },
+    "look": null,
+    "hero": {
+      "t": 1877.800000011921,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        820,
+        440,
+        1212,
+        984
+      ],
+      "area": 0.1028,
+      "onscreen": true
+    },
+    "mean": 0.72,
+    "p2": 0.188,
+    "p5": 0.325,
+    "p95": 0.808,
+    "p50": 0.765,
+    "p98": 0.812,
+    "contrast": 0.624,
+    "black": 0.009,
+    "clip": 0,
+    "haze": 0,
+    "saturation": 0.369,
+    "warmth": -0.05,
+    "capP10": 0.413,
+    "capP50": 0.773,
+    "capP90": 0.798,
+    "ink": 0.007034137319898572,
+    "captionBox": [
+      86,
+      80,
+      1254.1754150390625,
+      335.6
+    ],
+    "misses": []
+  },
+  {
+    "file": "cut-doubling.png",
+    "label": "cut into doubling",
+    "scene": "doubling",
+    "cut": true,
+    "mean": 0.79,
+    "p2": 0.02,
+    "p5": 0.02,
+    "p95": 0.969,
+    "p50": 0.91,
+    "p98": 0.969,
+    "contrast": 0.949,
+    "black": 0.089,
+    "clip": 0.014,
+    "haze": 0.107,
+    "saturation": 0.015,
+    "warmth": 0.003,
+    "misses": []
+  },
+  {
+    "file": "doubling-1.png",
+    "label": "doubling · beat 1",
+    "scene": "doubling",
+    "caption": {
+      "box": [
+        86,
+        80,
+        1331.988037109375,
+        335.6
+      ],
+      "ink": 0.005605391621829108
+    },
+    "look": null,
+    "hero": {
+      "t": 2720,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        140,
+        430,
+        1460,
+        910
+      ],
+      "area": 0.3056,
+      "onscreen": true
+    },
+    "mean": 0.751,
+    "p2": 0.016,
+    "p5": 0.02,
+    "p95": 0.965,
+    "p50": 0.898,
+    "p98": 0.969,
+    "contrast": 0.953,
+    "black": 0.123,
+    "clip": 0.015,
+    "haze": 0.081,
+    "saturation": 0.057,
+    "warmth": 0.034,
+    "capP10": 0.451,
+    "capP50": 0.925,
+    "capP90": 0.962,
+    "ink": 0.005605391621829108,
+    "captionBox": [
+      86,
+      80,
+      1331.988037109375,
+      335.6
+    ],
+    "misses": []
+  },
+  {
+    "file": "doubling-2.png",
+    "label": "doubling · beat 2",
+    "scene": "doubling",
+    "caption": {
+      "box": [
+        86,
+        80,
+        1209.031494140625,
+        335.6
+      ],
+      "ink": 0.005605391621829108
+    },
+    "look": null,
+    "hero": {
+      "t": 2946.5999999940395,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        140,
+        480,
+        1180,
+        950
+      ],
+      "area": 0.2357,
+      "onscreen": true
+    },
+    "mean": 0.763,
+    "p2": 0.298,
+    "p5": 0.322,
+    "p95": 0.859,
+    "p50": 0.804,
+    "p98": 0.863,
+    "contrast": 0.565,
+    "black": 0.001,
+    "clip": 0,
+    "haze": 0.678,
+    "saturation": 0.195,
+    "warmth": -0.024,
+    "capP10": 0.333,
+    "capP50": 0.817,
+    "capP90": 0.855,
+    "ink": 0.005605391621829108,
+    "captionBox": [
+      86,
+      80,
+      1209.031494140625,
+      335.6
+    ],
+    "misses": []
+  },
+  {
+    "file": "doubling-3.png",
+    "label": "doubling · beat 3",
+    "scene": "doubling",
+    "caption": {
+      "box": [
+        86,
+        80,
+        1222.5478515625,
+        335.6
+      ],
+      "ink": 0.005605391621829108
+    },
+    "look": null,
+    "hero": {
+      "t": 3268.4000000059605,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        300,
+        430,
+        940,
+        970
+      ],
+      "area": 0.1667,
+      "onscreen": true
+    },
+    "mean": 0.727,
+    "p2": 0.149,
+    "p5": 0.322,
+    "p95": 0.839,
+    "p50": 0.784,
+    "p98": 0.843,
+    "contrast": 0.694,
+    "black": 0.009,
+    "clip": 0,
+    "haze": 0.855,
+    "saturation": 0.24,
+    "warmth": 0.195,
+    "capP10": 0.335,
+    "capP50": 0.796,
+    "capP90": 0.836,
+    "ink": 0.005605391621829108,
+    "captionBox": [
+      86,
+      80,
+      1222.5478515625,
+      335.6
+    ],
+    "misses": []
+  },
+  {
+    "file": "cut-debt.png",
+    "label": "cut into debt",
+    "scene": "debt",
+    "cut": true,
+    "mean": 0.137,
+    "p2": 0.024,
+    "p5": 0.031,
+    "p95": 0.365,
+    "p50": 0.098,
+    "p98": 0.514,
+    "contrast": 0.49,
+    "black": 0.4,
+    "clip": 0,
+    "haze": 0.032,
+    "saturation": 0.279,
+    "warmth": 0.039,
+    "misses": []
+  },
+  {
+    "file": "debt-1.png",
+    "label": "debt · beat 1",
+    "scene": "debt",
+    "caption": {
+      "box": [
+        86,
+        80,
+        1061.9677734375,
+        484.16
+      ],
+      "ink": 0.8573948794810448
+    },
+    "look": null,
+    "hero": {
+      "t": 4085,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        1040,
+        420,
+        1800,
+        900
+      ],
+      "area": 0.1759,
+      "onscreen": true
+    },
+    "mean": 0.168,
+    "p2": 0.027,
+    "p5": 0.031,
+    "p95": 0.624,
+    "p50": 0.035,
+    "p98": 0.804,
+    "contrast": 0.776,
+    "black": 0.727,
+    "clip": 0,
+    "haze": 0.05,
+    "saturation": 0.555,
+    "warmth": 0.099,
+    "capP10": 0.031,
+    "capP50": 0.035,
+    "capP90": 0.636,
+    "ink": 0.8573948794810448,
+    "captionBox": [
+      86,
+      80,
+      1061.9677734375,
+      484.16
+    ],
+    "misses": []
+  },
+  {
+    "file": "debt-2.png",
+    "label": "debt · beat 2",
+    "scene": "debt",
+    "caption": {
+      "box": [
+        86,
+        80,
+        1307.135986328125,
+        366.96000000000004
+      ],
+      "ink": 0.8573948794810448
+    },
+    "look": null,
+    "hero": {
+      "t": 4278.199999988079,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        140,
+        460,
+        1540,
+        900
+      ],
+      "area": 0.2971,
+      "onscreen": true
+    },
+    "mean": 0.122,
+    "p2": 0.035,
+    "p5": 0.059,
+    "p95": 0.51,
+    "p50": 0.067,
+    "p98": 0.655,
+    "contrast": 0.62,
+    "black": 0.844,
+    "clip": 0,
+    "haze": 0.041,
+    "saturation": 0.45,
+    "warmth": -0.003,
+    "capP10": 0.063,
+    "capP50": 0.067,
+    "capP90": 0.57,
+    "ink": 0.8573948794810448,
+    "captionBox": [
+      86,
+      80,
+      1307.135986328125,
+      366.96000000000004
+    ],
+    "misses": []
+  },
+  {
+    "file": "debt-3.png",
+    "label": "debt · beat 3",
+    "scene": "debt",
+    "caption": {
+      "box": [
+        86,
+        80,
+        1279.0919189453125,
+        335.6
+      ],
+      "ink": 0.8573948794810448
+    },
+    "look": null,
+    "hero": {
+      "t": 4463.0999999940395,
+      "flat": true,
+      "underwater": false,
+      "box": [
+        330,
+        450,
+        1770,
+        910
+      ],
+      "area": 0.3194,
+      "onscreen": true
+    },
+    "mean": 0.109,
+    "p2": 0.027,
+    "p5": 0.031,
+    "p95": 0.514,
+    "p50": 0.035,
+    "p98": 0.824,
+    "contrast": 0.796,
+    "black": 0.84,
+    "clip": 0,
+    "haze": 0.05,
+    "saturation": 0.557,
+    "warmth": 0.028,
+    "capP10": 0.031,
+    "capP50": 0.035,
+    "capP90": 0.487,
+    "ink": 0.8573948794810448,
+    "captionBox": [
+      86,
+      80,
+      1279.0919189453125,
+      335.6
+    ],
+    "misses": []
+  }
+]

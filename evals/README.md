@@ -59,3 +59,7 @@ A fresh session got only the skill and the request "Here is my finished research
 - Facts: 5 imported with `research.mjs`, 5 transcribed with verbatim quotes, 1 derived (−42 °C from 231.1 K). No number from outside the file; the build reports no fact that is not from the file.
 - Scenes: frost (snowy valley, house, thermometer), kelvin (thermometer in the sea, half-under-water split, 0 °C at the surface), cycle (cutaway), north (snowy night village of house shapes), radiator (callback: the thermometer on the flow pipe).
 - Evaluator scores: frost 13, kelvin 12, cycle 13, north 12, radiator 13: pass. Bench (MacBook Air M4, 1080p): worst p95 33.3 ms.
+
+## Round 4: flat 2D posters with design research (`evals/round4/poster-interest`)
+
+Fresh session, "2 minutes, 3 scenes, compound interest, flat print posters, no questions". It opened design examples, built three poster scenes (bauhaus, swiss, night palettes) and passed its own rubric (13, 14, 13); evaluator agrees. Skill problems it found and that are fixed: duplicated source lines for derived facts, counter digits with fixed width and running off the sheet, `rect(…, null)` filling with the previous colour, sound names undocumented, "three templates" in the docs, rubric lines 3 and 5 undefined for posters, humanize output file name, exposure warnings on white posters.

@@ -33,7 +33,7 @@ Pick the [scene recipe](recipes.md) for the claim type first. Three recipes come
 
 ## Templates
 
-Run `node /path/to/assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [exhibit|summit|valley]`. It copies a template to `<topic-folder>/scenes/<scene-id>.js` and prints the JSON entry. Both templates already work in the reference look, with cuts, captions, labels, sound cues and audio parameters.
+Run `node /path/to/assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [exhibit|summit|valley|poster]`. It copies a template to `<topic-folder>/scenes/<scene-id>.js` and prints the JSON entry. All four templates already work in the reference look, with cuts, captions, labels, sound cues and audio parameters.
 
 | Template | World | Built for | Options |
 |---|---|---|---|
@@ -74,6 +74,7 @@ Every custom scene receives `ctx.kit`. Compare your frames with the look targets
 | `dof(S, { aperture, maxBlur })` | Depth of field with bokeh on highlights; strength per shot via the keys' `aperture`. |
 | `captions(S, spec.beats, { scrim })` | Reference caption grammar. Beats with `figure` and `unit` lead with a very large number. Labels avoid the visible caption block. Behind the text the picture is locally softened and darkened (lifted for dark type) only as far as needed (`scrim` 0–1, default 1). |
 | `label(S, text, { size, tint, font })` | A label pinned to a 3D point; `place(at, show)`. |
+| sounds | Names for `cues()`, `ctx.sfx(name, { gain, pitch, pan })`: `bell`, `boom`, `click`, `creak`, `delete`, `domino`, `paper`, `pop`, `rise`, `riser`, `select`, `shimmer`, `snap`, `sub`, `thud`, `tick`, `type`, `wave`, `whoosh`. Beds: `soundBed` takes a reference scene id. |
 | `cues()` | Sound cues that fire once while playing forward: `update(state, [[condition, 'thud', { gain }], …])`. |
 | `tick(S, state, light)` and `finish(S, target, state, post)` | Per-frame uniforms, then draw, post-processing with the palette's values, and overlay. |
 
@@ -91,13 +92,13 @@ const water = kit.shader(S, `in vec3 wp, wn; in vec2 suv; out vec4 o;
 | Drawing call | Draws |
 |---|---|
 | `field(c)` | The sheet's colour. Colours are palette names (`red`, `blue`, `yellow`, `mint`, `pink`, `sky`, `orange`, `green`, `white`, `ink`, `paper`, `grey`) or hex. |
-| `rect(x, y, w, h, c, { r, rot, outline })`, `block(x, y, w, h, c)` | A flat shape; a painted block with dry-brush strokes and ragged edges. |
+| `rect(x, y, w, h, c, { r, rot, outline })` (`c: null` draws the outline only), `block(x, y, w, h, c)` | A flat shape; a painted block with dry-brush strokes and ragged edges. |
 | `circle(x, y, r, c, { stroke })`, `ring(x, y, r0, r1, c, { from, to })`, `pie(x, y, r, share, c, { base })` | Discs, rings, shares of a disc from 12 o'clock. |
 | `fan(x, y, r, { n, lit, spread, open })` | n blades, `lit` of them in the accent: a share out of n at a glance. |
 | `gear(x, y, r, c, { teeth, rot, hole, outline })` | A gear; two gears with teeth in a ratio and rotations in the inverse ratio show a mechanism. |
 | `dots(x, y, n, gap, r, { share, phase })`, `weave(…)`, `stripes(…)`, `halftone(…)`, `cards(…)` | Rhythms, patterns, fanned paper cards. |
 | `line(…, { dash })`, `arc(…, { dash })` | Strokes and dashed guides. |
-| `text(str, x, y, { size, font, c, align })`, `counter(value, x, y, { size, suffix })` | Type as an image element (fonts `display`, `displayBold`, `text`, `textMed`, `mono`, `anton`, `serif`); a number whose digits roll like a mechanical counter. |
+| `text(str, x, y, { size, font, c, align })`, `counter(value, x, y, { size, prefix, suffix })` (shrinks to stay on the sheet) | Type as an image element (fonts `display`, `displayBold`, `text`, `textMed`, `mono`, `anton`, `serif`); a number whose digits roll like a mechanical counter. |
 | `colorBar(y)` | The printer's colour bar with registration marks. |
 | `slot(x, y, w, h, { tilt })` | Where the next sheet is printed as a card; the zoom flies into it. Keep it 16:9. |
 

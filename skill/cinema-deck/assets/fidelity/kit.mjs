@@ -755,7 +755,7 @@ export function cinemaKit(ctx) {
   const HB = { box: new THREE.Box3(), c: V(), p: V() };
   function hero(S, target) { S.hero = target; return target; }
   function heroFrame(S) {
-    const out = { t: performance.now(), underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < S.shared.waterLvl.value || S.shared.waterSplit.value > -1.5) };
+    const out = { t: performance.now(), flat: !!S.flat, underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < S.shared.waterLvl.value || S.shared.waterSplit.value > -1.5) };
     if (!S.hero) { globalThis.__cinemaHero = { ...out, none: true }; return; }
     if (S.flat) { const r = typeof S.hero === 'function' ? S.hero() : S.hero; if (!r || r.w === undefined) { globalThis.__cinemaHero = { ...out, none: true }; return; }
       const a = Math.max(0, Math.min(1920, r.x + r.w) - Math.max(0, r.x)) * Math.max(0, Math.min(1080, r.y + r.h) - Math.max(0, r.y)) / (1920 * 1080);
@@ -840,7 +840,7 @@ export function cinemaKit(ctx) {
       const d = {
         P, t, w, h,
         field(c) { fill(c); g.fillRect(0, 0, w, h); },
-        rect(x, y, rw, rh, c, { r = 0, rot = 0, alpha = 1, outline, lw = 5 } = {}) { g.save(); g.translate(x + rw / 2, y + rh / 2); g.rotate(rot); fill(c, alpha); g.beginPath(); g.roundRect(-rw / 2, -rh / 2, rw, rh, r); g.fill();
+        rect(x, y, rw, rh, c, { r = 0, rot = 0, alpha = 1, outline, lw = 5 } = {}) { g.save(); g.translate(x + rw / 2, y + rh / 2); g.rotate(rot); g.beginPath(); g.roundRect(-rw / 2, -rh / 2, rw, rh, r); if (c) { fill(c, alpha); g.fill(); } g.globalAlpha = alpha;
           if (outline) { g.strokeStyle = col(outline === true ? 'ink' : outline); g.lineWidth = lw; g.stroke(); } g.restore(); },
         // a painted block: dry-brush strokes inside, slightly ragged edges
         block(x, y, bw, bh, c, { rot = 0 } = {}) { g.save(); g.translate(x + bw / 2, y + bh / 2); g.rotate(rot); g.beginPath();
@@ -885,13 +885,16 @@ export function cinemaKit(ctx) {
           g.font = font(f, size); fill(c, alpha); g.textAlign = align; g.textBaseline = base;
           String(str).split('\n').forEach((line, i) => g.fillText(line, x, y + i * size * leading, maxWidth)); },
         // a number whose digits roll like a mechanical counter; value can be fractional while it counts
-        counter(value, x, y, { size = 190, font: f = 'displayBold', c = 'ink', digits = 0, align = 'left', suffix = '' } = {}) {
-          g.font = font(f, size); fill(c); g.textBaseline = 'alphabetic'; const whole = Math.max(0, value), str = Math.floor(whole).toLocaleString('en-US'), frac = whole - Math.floor(whole);
-          const dw = g.measureText('0').width; let cx = align === 'left' ? x : x - g.measureText(str + suffix).width * (align === 'center' ? .5 : 1);
-          g.save(); g.beginPath(); g.rect(cx - 10, y - size * .95, g.measureText(str + suffix).width + 40, size * 1.15); g.clip();
+        counter(value, x, y, { size = 190, font: f = 'displayBold', c = 'ink', digits = 0, align = 'left', suffix = '', prefix = '' } = {}) {
+          const whole = Math.max(0, value), str = (prefix || '') + Math.floor(whole).toLocaleString('en-US'), frac = whole - Math.floor(whole);
+          g.font = font(f, size); const full = g.measureText(str + suffix).width, room = align === 'left' ? w - x - 40 : align === 'center' ? Math.min(x, w - x) * 2 - 80 : x - 40;
+          if (full > room) { size = Math.floor(size * room / full); g.font = font(f, size); }   // shrink to stay on the sheet
+          fill(c); g.textBaseline = 'alphabetic'; const tw = g.measureText(str + suffix).width;
+          let cx = align === 'left' ? x : x - tw * (align === 'center' ? .5 : 1);
+          g.save(); g.beginPath(); g.rect(cx - 10, y - size * .95, tw + 40, size * 1.15); g.clip();
           [...str].forEach((ch, i) => { const last = i === str.length - 1 && /\d/.test(ch); g.textAlign = 'left';
             if (last && frac > .001) { const k = frac * frac * (3 - 2 * frac); g.fillText(ch, cx, y - k * size); g.fillText(String((+ch + 1) % 10), cx, y + (1 - k) * size); }
-            else g.fillText(ch, cx, y); cx += /\d/.test(ch) ? dw : g.measureText(ch).width; });
+            else g.fillText(ch, cx, y); cx += g.measureText(ch).width; });
           if (suffix) g.fillText(suffix, cx, y); g.restore(); },
         // where the next poster sits; the kit prints it there and the zoom flies into it
         slot(x, y, sw, sh = sw * h / w, { tilt = 0, border = 14, shadow = .25 } = {}) { lv.slot = { x, y, w: sw, h: sh, tilt, border };

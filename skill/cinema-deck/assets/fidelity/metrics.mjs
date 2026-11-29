@@ -93,10 +93,10 @@ export async function measure(files, page, boxes = []) {
 }
 
 // A beat can declare its intended look ("look": "dark" | "bright" | "even") so the rules that a deliberate choice breaks are skipped.
-const INTENT = { dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
+const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
 export function judge(m, look) {
-  const skip = new Set(INTENT[look || (m.hero?.underwater ? 'even' : '')] || []);
+  const skip = new Set(INTENT[look || (m.hero?.flat ? 'flat' : m.hero?.underwater ? 'even' : '')] || []);   // posters choose their own values; the caption and hero checks still apply
   const misses = m.clip > 0.7 && m.saturation < 0.03 ? [] : RULES.filter(r => !skip.has(r.key) && r.test(m)).map(r => ({ key: r.key, why: r.why }));
   // Hero (from kit.hero): declared, on screen, big enough, not hidden under the caption block.
   if (m.hero) {

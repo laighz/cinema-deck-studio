@@ -1,0 +1,284 @@
+{
+  "title": "Interest on interest",
+  "locale": "en",
+  "story": {
+    "thesis": "Compound interest pays interest on earlier interest, so time does most of the work, and on debt it works against you.",
+    "audience": "First-semester university students in a lecture hall; they know percentages but have never calculated growth over decades.",
+    "minutes": 2,
+    "action": "Divide 72 by any rate you are offered or charged to see how many years it takes to double.",
+    "arc": {
+      "hook": "seed.1",
+      "shock": "seed.2",
+      "why": "seed.3",
+      "escalation": [
+        "doubling.1",
+        "doubling.2",
+        "doubling.3"
+      ],
+      "turn": "debt.1",
+      "act": "debt.3"
+    },
+    "callback": {
+      "detail": "one red €100 coin",
+      "plant": "seed.1",
+      "return": "debt.3",
+      "first": "an example sum of money left in an account",
+      "last": "your own money, the number you test the rule of 72 on tonight"
+    }
+  },
+  "facts": [
+    {
+      "id": "example",
+      "illustration": true,
+      "claim": "Example: €100 deposited once at 7 % a year, compounded yearly, nothing added or withdrawn. 7 % is an example rate, not a forecast."
+    },
+    {
+      "id": "after-40",
+      "claim": "Value of the €100 example after 40 years",
+      "value": 1497.45,
+      "unit": "€",
+      "derivedFrom": [
+        "example"
+      ],
+      "formula": "100 × 1.07^40 = 1497.45, shown as €1,497"
+    },
+    {
+      "id": "after-30",
+      "claim": "Value of the €100 example after 30 years",
+      "value": 761.23,
+      "unit": "€",
+      "derivedFrom": [
+        "example"
+      ],
+      "formula": "100 × 1.07^30 = 761.23, shown as €761"
+    },
+    {
+      "id": "simple-40",
+      "claim": "Simple interest on €100 at 7 % over 40 years",
+      "value": 280,
+      "unit": "€",
+      "derivedFrom": [
+        "example"
+      ],
+      "formula": "40 × 7 = 280"
+    },
+    {
+      "id": "interest-on-interest",
+      "claim": "Part of the 40-year result that is interest earned on earlier interest",
+      "value": 1117.45,
+      "unit": "€",
+      "derivedFrom": [
+        "after-40",
+        "simple-40"
+      ],
+      "formula": "1497.45 − 100 − 280 = 1117.45, shown as €1,117"
+    },
+    {
+      "id": "last-10",
+      "claim": "Growth in years 31 to 40 of the example",
+      "value": 736.22,
+      "unit": "€",
+      "derivedFrom": [
+        "after-40",
+        "after-30"
+      ],
+      "formula": "1497.45 − 761.23 = 736.22"
+    },
+    {
+      "id": "first-30",
+      "claim": "Growth in years 1 to 30 of the example",
+      "value": 661.23,
+      "unit": "€",
+      "derivedFrom": [
+        "after-30"
+      ],
+      "formula": "761.23 − 100 = 661.23"
+    },
+    {
+      "id": "doubling-7",
+      "claim": "Doubling time at 7 % a year by the rule of 72",
+      "value": 10.3,
+      "unit": "years",
+      "derivedFrom": [
+        "rule-72",
+        "example"
+      ],
+      "formula": "72 / 7 = 10.29; exact ln 2 / ln 1.07 = 10.24"
+    },
+    {
+      "id": "rule-72",
+      "claim": "Rule of 72: 72 divided by the annual interest rate in percent gives the approximate years to double",
+      "value": 72,
+      "unit": "divided by the rate in percent",
+      "source": "Nebraska Department of Banking and Finance, Make Cents Make Sense",
+      "year": 2025,
+      "url": "https://makecentsmakesense.nebraska.gov/node/806",
+      "checked": "2026-11-29",
+      "quote": "Take 72 and divide it by the annual interest rate (or return) you expect on your investment."
+    },
+    {
+      "id": "compound-def",
+      "qualitative": true,
+      "claim": "Definition of compound interest",
+      "value": "interest on interest",
+      "unit": "definition",
+      "source": "Consumer Financial Protection Bureau",
+      "year": 2024,
+      "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-compound-interest-en-1683/",
+      "checked": "2026-11-29",
+      "quote": "Compound interest is when you earn interest on the money you've saved and on the interest you earn along the way."
+    },
+    {
+      "id": "card-rate",
+      "claim": "Average credit card interest rate, all accounts, US commercial banks, 2025",
+      "value": 21.22,
+      "unit": "% APR",
+      "source": "Federal Reserve, G.19 Consumer Credit",
+      "year": 2026,
+      "url": "https://www.federalreserve.gov/releases/g19/current/",
+      "checked": "2026-11-29",
+      "quote": "Credit card plans, All accounts: 2025 21.22"
+    },
+    {
+      "id": "card-doubling",
+      "claim": "Doubling time of an unpaid card balance at 21.22 % by the rule of 72",
+      "value": 3.4,
+      "unit": "years",
+      "derivedFrom": [
+        "rule-72",
+        "card-rate"
+      ],
+      "formula": "72 / 21.22 = 3.39, shown as about 3.4"
+    }
+  ],
+  "sequence": [
+    "seed",
+    "doubling",
+    "debt"
+  ],
+  "scenes": {
+    "seed": {
+      "title": "One coin, forty years",
+      "module": "./scenes/seed.js",
+      "transition": "fade",
+      "soundBed": "loop",
+      "options": {
+        "palette": "bauhaus"
+      },
+      "beats": [
+        {
+          "caption": "€100 in an account at 7 % a year.",
+          "source": "Illustration · 7 % is an example rate, not a forecast",
+          "fact": "example",
+          "notes": "Quick show of hands: who has a savings account? Here's one red coin, a hundred euros. Seven percent is just an example rate. We put it in once and don't touch it.",
+          "seconds": 4.5
+        },
+        {
+          "figure": "€1,497",
+          "unit": "after 40 years, nothing added",
+          "caption": "The same €100, interest left in the account.",
+          "source": "Illustration · 100 × 1.07 per year, 40 times",
+          "facts": [
+            "example",
+            "after-40"
+          ],
+          "notes": "(Let the counter finish.) Forty years later the hundred euros are almost fifteen hundred. Nobody paid in a single extra euro. Look at the curve: flat for decades, then steep.",
+          "seconds": 6
+        },
+        {
+          "caption": "€1,117 of that is interest on interest.",
+          "source": "Illustration · simple interest would add only €280",
+          "facts": [
+            "example",
+            "compound-def",
+            "simple-40",
+            "interest-on-interest"
+          ],
+          "notes": "Each square is a hundred euros. Red is your coin. Blue is the plain seven euros a year, two hundred eighty in total. Yellow is interest earned by earlier interest, and it's most of the pile.",
+          "seconds": 5.5
+        }
+      ]
+    },
+    "doubling": {
+      "title": "Every ten years, twice",
+      "module": "./scenes/doubling.js",
+      "transition": "slam",
+      "soundBed": "loop",
+      "options": {
+        "palette": "swiss"
+      },
+      "beats": [
+        {
+          "caption": "72 ÷ 7 ≈ 10: it doubles about every 10 years.",
+          "source": "Illustration · rule of 72, Nebraska Dept. of Banking and Finance 2025",
+          "facts": [
+            "example",
+            "rule-72",
+            "doubling-7"
+          ],
+          "notes": "No calculator needed. Take 72 and divide by the rate. At seven percent that's about ten years per doubling. One coin, two, four, eight, almost sixteen.",
+          "seconds": 5.5
+        },
+        {
+          "caption": "Years 31 to 40 add €736. Years 1 to 30: €661.",
+          "source": "Illustration · same €100 at 7 %",
+          "facts": [
+            "example",
+            "last-10",
+            "first-30"
+          ],
+          "notes": "Grey is time, colour is money. The short grey bar, the last ten years, earns more than the first thirty together. You only get that part if you leave the money alone.",
+          "seconds": 5
+        },
+        {
+          "caption": "Start ten years later and you end with €761.",
+          "source": "Illustration · same €100, 30 years instead of 40",
+          "facts": [
+            "example",
+            "after-30",
+            "after-40"
+          ],
+          "notes": "Two students, same coin, same rate. One starts at twenty, one at thirty. The late one misses a single doubling and ends with half. The red outline shows what those ten years cost.",
+          "seconds": 5
+        }
+      ]
+    },
+    "debt": {
+      "title": "The same rule on a card",
+      "module": "./scenes/debt.js",
+      "transition": "line",
+      "soundBed": "loop",
+      "options": {
+        "palette": "night"
+      },
+      "beats": [
+        {
+          "figure": "21.2 %",
+          "unit": "average US credit card rate, 2025",
+          "caption": "The same math, now working against you.",
+          "fact": "card-rate",
+          "notes": "(Pause on the dark sheet.) Now flip it. Interest on a card balance compounds too. US banks charged about 21 percent on average in 2025, says the Federal Reserve.",
+          "seconds": 5
+        },
+        {
+          "caption": "At 21.2 %, card debt doubles in about 3.4 years.",
+          "facts": [
+            "card-rate",
+            "card-doubling",
+            "rule-72"
+          ],
+          "notes": "Same rule of 72: divide 72 by 21 and you get about three and a half years. Leave a balance unpaid and it doubles while your savings are still waiting for their first doubling.",
+          "seconds": 5,
+          "source": "Federal Reserve G.19, 2026 · rule of 72, Nebraska Dept. of Banking and Finance 2025"
+        },
+        {
+          "caption": "72 ÷ your rate = years until it doubles.",
+          "source": "Rule of 72 · try it on your savings rate and on any loan",
+          "fact": "rule-72",
+          "notes": "Here's the red coin again. Tonight, look up two rates: what your account pays and what your overdraft or card charges. Divide 72 by each. (Hold until people write it down.)",
+          "seconds": 5
+        }
+      ]
+    }
+  }
+}

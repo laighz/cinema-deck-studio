@@ -62,3 +62,6 @@
 ## 2D kit
 - `kit.flat`: flat poster scenes in the reference's print look. Canvas drawing API (fields, painted blocks, discs, rings, pies, fans, gears with outlines, dots, weaves, stripes, halftone, fanned cards, colour bar, type, rolling counters), four palettes (`bauhaus`, `swiss`, `editorial`, `night`) with the embedded fonts, a print shader (paper tooth, fibres, red-plate misregistration) and a nested zoom that flies from sheet to sheet with the child sheet at full resolution.
 - Template `poster` (`new-scene.mjs <id> <folder> poster`), recipe 9 "the poster chain", hero rectangles for flat scenes, no caption scrim on posters.
+
+## Round 4 fixes
+- Source lines name each source once when a beat links a derived fact and its inputs; poster `counter` uses real glyph widths, takes a `prefix` and shrinks to stay on the sheet; `rect(…, null)` draws only the outline; flat frames skip the photographic look rules; sound names, four templates, poster rubric reading and the humanize output file documented.

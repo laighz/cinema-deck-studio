@@ -227,7 +227,7 @@ export function applyFacts(content) {
       if ((beat.source || '').trim() || !refs.length) {
         return beat.illustration && !(beat.source || '').trim() ? { ...beat, source: 'Illustration' } : beat;
       }
-      const lines = [...new Set(refs.map(r => byId.get(r)).filter(Boolean).map(sourceOf))];
+      const lines = [...new Set(refs.map(r => byId.get(r)).filter(Boolean).flatMap(f => sourceOf(f).split(' · ')))];   // a derived fact and its inputs name each source once
       return { ...beat, source: lines.join(' · ') };
     }),
   }]));

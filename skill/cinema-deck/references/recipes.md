@@ -1,6 +1,6 @@
 # Scene recipes
 
-A recipe is a method for turning one kind of claim into one world. It is not a template to fill: pick the recipe for the claim type, then decide the world, the hero, the change per beat and the camera for *your* claim. Three recipes have a working template (`new-scene.mjs <id> <folder> exhibit|summit|valley`); the others are built from kit calls (see [author a new scene](custom-scenes.md)). Every recipe below names its look target in `targets/` — compare against it with `review.mjs --compare 'scene=<skill>/references/targets/<name>-*.jpg'`.
+A recipe is a method for turning one kind of claim into one world. It is not a template to fill: pick the recipe for the claim type, then decide the world, the hero, the change per beat and the camera for *your* claim. Four recipes have a working template (`new-scene.mjs <id> <folder> exhibit|summit|valley|poster`); the others are built from kit calls (see [author a new scene](custom-scenes.md)). Every recipe below names its look target in `targets/` — compare against it with `review.mjs --compare 'scene=<skill>/references/targets/<name>-*.jpg'`.
 
 General rules for every recipe:
 
