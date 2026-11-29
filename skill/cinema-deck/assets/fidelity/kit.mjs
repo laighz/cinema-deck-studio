@@ -11,77 +11,137 @@ export function cinemaKit(ctx) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
   // Value structure: dark or bright ground, one warm key, one cool fill, one accent. Text colours included.
+  // far: the haze colour away from the sun (distance turns blue-violet), sky[2]: the horizon toward the sun (warm).
+  // post: ACES tone curve with a palette contrast, so blacks stay black and only real highlights bloom.
   const PALETTES = {
-    night: { sky: ['#02050b', '#0a1424', '#1d3049'], sun: '#ffd7a1', key: '#ffcf8a', fill: '#4f6f96', ground: '#0a0f15', fog: '#14243a', bg: 0x04070c,
-      ink: '#eef2f4', muted: '#a9b6be', accent: '#e8b06a', post: { exposure: 1.05, bloom: .6, threshold: .85, radius: 1.1, vignette: .42, grain: .028, halation: .12 } },
-    dusk: { sky: ['#0d1430', '#463b63', '#f08f5f'], sun: '#ffd29a', key: '#ffb27a', fill: '#6c76b4', ground: '#141119', fog: '#c77a68', bg: 0x0d1430,
-      ink: '#fff6ec', muted: '#e9d6c7', accent: '#ffcf8a', post: { exposure: 1, bloom: .7, threshold: .8, radius: 1.2, vignette: .36, grain: .03, halation: .3 } },
-    dawn: { sky: ['#2c4b7c', '#9fb3cf', '#f6d2a8'], sun: '#fff1d6', key: '#ffe3b8', fill: '#9db7d6', ground: '#6f746f', fog: '#e7d9c6', bg: 0x9fb3cf,
-      ink: '#10182a', muted: '#3a4456', accent: '#d4331a', post: { exposure: 1, bloom: .35, threshold: 1, radius: 1, vignette: .2, grain: .02, halation: .1 } },
-    sunset: { sky: ['#101a36', '#5b4a6e', '#ffa25e'], sun: '#fff0cc', key: '#ffbf80', fill: '#5a6a9a', ground: '#1a1420', fog: '#d9886a', bg: 0x101a36,
-      ink: '#fff7ee', muted: '#f1dccb', accent: '#ffc778', water: ['#06121f', '#2a6470'], post: { exposure: .95, bloom: .45, threshold: 1.1, radius: 1.15, vignette: .38, grain: .03, halation: .2, contrast: 1.06, saturation: 1.08 } },
-    gold: { sky: ['#2a5896', '#86acd8', '#f7dcb4'], sun: '#fff3d8', key: '#ffe2b4', fill: '#86a6d2', ground: '#4f5b3f', fog: '#b9c6d4', bg: 0x86acd8,
-      ink: '#ffffff', muted: '#f4f1ea', accent: '#ffb347', water: ['#0d2a3d', '#3f8a92'], post: { exposure: .92, bloom: .45, threshold: 1.05, radius: 1.1, vignette: .34, grain: .025, halation: .15, contrast: 1.08, saturation: 1.12 } },
-    studio: { sky: ['#e9e4da', '#e9e4da', '#e9e4da'], sun: '#fff8ee', key: '#fff4e6', fill: '#c9d3dc', ground: '#ddd7cb', fog: '#e9e4da', bg: 0xe9e4da,
-      ink: '#15181d', muted: '#5d6670', accent: '#d4331a', post: { exposure: 1, bloom: .15, threshold: 1.1, radius: .9, vignette: .18, grain: .02, halation: 0 } },
+    night: { sky: ['#02050b', '#0a1424', '#1d3049'], far: '#101c30', sun: '#ffd7a1', key: '#ffcf8a', fill: '#4f6f96', ground: '#0a0f15', fog: '#14243a', bg: 0x04070c,
+      ink: '#eef2f4', muted: '#a9b6be', accent: '#e8b06a', post: { tone: 'aces', exposure: 1.1, bloom: .55, threshold: .9, radius: 1, vignette: .4, grain: .028, halation: .35, contrast: 1.08, saturation: 1.05, lift: [-.004, .0, .008] } },
+    dusk: { sky: ['#0d1430', '#463b63', '#f08f5f'], far: '#5b5a86', sun: '#ffd29a', key: '#ffb27a', fill: '#6c76b4', ground: '#141119', fog: '#c77a68', bg: 0x0d1430,
+      ink: '#fff6ec', muted: '#e9d6c7', accent: '#ffcf8a', post: { tone: 'aces', exposure: 1.05, bloom: .5, threshold: .95, radius: 1.1, vignette: .34, grain: .03, halation: .35, contrast: 1.1, saturation: 1.08 } },
+    dawn: { sky: ['#2c4b7c', '#9fb3cf', '#f6d2a8'], far: '#93a6c8', sun: '#fff1d6', key: '#ffe3b8', fill: '#9db7d6', ground: '#6f746f', fog: '#e7d9c6', bg: 0x9fb3cf,
+      ink: '#10182a', muted: '#3a4456', accent: '#d4331a', post: { tone: 'aces', exposure: 1.05, bloom: .3, threshold: 1.1, radius: .9, vignette: .2, grain: .02, halation: .2, contrast: 1.06, saturation: 1.05 } },
+    sunset: { sky: ['#0b1430', '#4a4470', '#ff9a52'], far: '#5d6596', sun: '#fff0cc', key: '#ffb46e', fill: '#4e5f94', ground: '#1a1420', fog: '#b97a72', bg: 0x101a36,
+      ink: '#fff7ee', muted: '#f1dccb', accent: '#ffc778', water: ['#030b16', '#1f5964'], post: { tone: 'aces', exposure: 1.08, bloom: .42, threshold: 1.15, radius: 1.1, vignette: .36, grain: .03, halation: .45, contrast: 1.14, saturation: 1.12, lift: [-.006, -.002, .006] } },
+    gold: { sky: ['#1f4f92', '#7fa6d6', '#f7d6a4'], far: '#7d93c4', sun: '#fff3d8', key: '#ffd9a0', fill: '#7d9ccc', ground: '#46523a', fog: '#a9b8d2', bg: 0x86acd8,
+      ink: '#ffffff', muted: '#f4f1ea', accent: '#ffb347', water: ['#082234', '#357f8a'], post: { tone: 'aces', exposure: 1.02, bloom: .38, threshold: 1.15, radius: 1, vignette: .3, grain: .025, halation: .35, contrast: 1.12, saturation: 1.12, lift: [-.004, -.002, .004] } },
+    hall: { sky: ['#3b3530', '#8c7a66', '#f2cf9e'], far: '#6d6a72', sun: '#fff0d6', key: '#ffd6a0', keyI: 2.6, fill: '#6f7c98', ground: '#4a3a2c', fog: '#2b231d', bg: 0x1a1512,
+      ink: '#fbf4ea', muted: '#e6d9c8', accent: '#f0a64e', post: { tone: 'aces', exposure: .95, bloom: .4, threshold: 1.1, radius: 1, vignette: .34, grain: .028, halation: .45, contrast: 1.1, saturation: 1.06, lift: [-.004, -.002, .002] } },
+    studio: { sky: ['#e9e4da', '#e9e4da', '#e9e4da'], far: '#e9e4da', sun: '#fff8ee', key: '#fff4e6', fill: '#c9d3dc', ground: '#ddd7cb', fog: '#e9e4da', bg: 0xe9e4da,
+      ink: '#15181d', muted: '#5d6670', accent: '#d4331a', post: { tone: 'aces', exposure: 1.1, bloom: .15, threshold: 1.2, radius: .9, vignette: .18, grain: .02, halation: .1, contrast: 1.04 } },
   };
 
   const VERT = `precision highp float; in vec3 position, normal; in vec2 uv;
     uniform mat4 modelMatrix, viewMatrix, projectionMatrix; out vec3 wp, wn; out vec2 suv;
     void main(){ vec4 w=modelMatrix*vec4(position,1.); wp=w.xyz; wn=normalize(mat3(modelMatrix)*normal); suv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`;
-  const VERT_INST = `precision highp float; in vec3 position, normal; in mat4 instanceMatrix; in vec3 aTint; in float aGlow;
-    uniform mat4 modelMatrix, viewMatrix, projectionMatrix; out vec3 wp, wn; out vec3 tint; out float glowAmt;
-    void main(){ mat4 m=modelMatrix*instanceMatrix; vec4 w=m*vec4(position,1.); wp=w.xyz; wn=normalize(mat3(m)*normal); tint=aTint; glowAmt=aGlow; gl_Position=projectionMatrix*viewMatrix*w; }`;
-  const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, groundC; uniform float fogDensity, seconds, light;
+  const VERT_INST = `precision highp float; in vec3 position, normal; in mat4 instanceMatrix; in vec3 aTint; in float aGlow, aPart;
+    uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway; out vec3 wp, wn; out vec3 tint; out float glowAmt, lh, part;
+    void main(){ mat4 m=modelMatrix*instanceMatrix; vec4 w=m*vec4(position,1.); float ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.21;
+      w.xz+=vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))*sway*position.y*position.y; wp=w.xyz; wn=normalize(mat3(m)*normal);
+      tint=aTint; glowAmt=aGlow; lh=position.y; part=aPart; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC;
+    uniform float fogDensity, fogFall, fogSky, seconds, light;
+    uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
+    uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
+    float occl=1., gloss=0.;   // set before shade(): extra occlusion of the key (terrain or cloud shadow), specular strength
     float hash(vec2 p){ return fract(sin(dot(p,vec2(91.13,67.73)))*43758.5453); }
     float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
     float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p*=2.03; a*=.5; } return s; }
-    vec3 fogged(vec3 c, vec3 p){ float f=1.-exp(-fogDensity*length(camPos-p)); return mix(c,fogC,f); }
-    vec3 skyBase(vec3 d){ float h=d.y; vec3 c=mix(sky2,sky1,smoothstep(0.,.22,h)); c=mix(c,sky0,smoothstep(.2,.75,h));
-      float s=max(dot(d,sunDir),0.); c+=sunC*(pow(s,60.)*.35+pow(s,8.)*.1+pow(s,2.5)*.07*exp(-abs(h)*5.));
-      if(h<0.) c=mix(c,fogC*.9,smoothstep(0.,-.12,h)); return c; }
-    vec3 shade(vec3 base, vec3 n, vec3 p, float glow){ vec3 v=normalize(camPos-p); float d=max(dot(n,keyDir),0.);
-      vec3 L=keyC*d*.95+fillC*(.5+.5*n.y)*.32+keyC*.12*(.5+.5*n.y)+.025; float l=dot(L,vec3(.3,.59,.11));
+    // Horizon colour: warm toward the sun, blue-violet away from it. Haze takes this colour, so distance reads as air, not as beige.
+    vec3 horizonC(vec3 d){ vec2 a=normalize(d.xz+1e-5), b=normalize(sunDir.xz+1e-5); float t=.5+.5*dot(a,b); return mix(farC,sky2,pow(t,2.2)); }
+    vec3 skyBase(vec3 d){ float h=d.y; vec3 c=mix(horizonC(d),sky1,smoothstep(0.,.24,h)); c=mix(c,sky0,smoothstep(.22,.8,h));
+      float s=max(dot(d,sunDir),0.); c+=sunC*(pow(s,60.)*.35+pow(s,8.)*.12+pow(s,2.5)*.08*exp(-abs(h)*5.));
+      if(h<0.) c=mix(c,mix(fogC,horizonC(d),fogSky)*.9,smoothstep(0.,-.12,h)); return c; }
+    // What shiny surfaces reflect: the sky outdoors (ground below the horizon), a room with a bright window indoors.
+    vec3 envC(vec3 r){ if(fogSky>.5) return r.y>0.?skyBase(r):mix(groundC*.5+fillC*.08,skyBase(vec3(r.x,-r.y,r.z))*.35,.3);
+      vec3 room=mix(groundC*.9+keyC*.05,mix(sky1,sky0,clamp(r.y,0.,1.))*.9,smoothstep(-.15,.15,r.y));
+      float w=smoothstep(.82,.9,dot(r,keyDir)); return room+keyC*w*3.; }
+    // Height fog: thick low down, thin with altitude (fogFall), coloured by the sky in that direction (fogSky).
+    vec3 fogged(vec3 c, vec3 p){ vec3 v=p-camPos; float d=length(v); vec3 dir=v/max(d,1e-4); float dens=fogDensity*d;
+      if(fogFall>0.){ float dy=v.y*fogFall; dens*=exp(-fogFall*max(camPos.y,0.))*(abs(dy)>1e-3?(1.-exp(-dy))/dy:1.); }
+      float f=1.-exp(-dens); vec3 hd=normalize(vec3(dir.x,max(dir.y,0.)*.35+.015,dir.z)); vec3 hz=mix(horizonC(hd),sky1,.25)+sunC*pow(max(dot(dir,sunDir),0.),12.)*.25;
+      return mix(c,mix(fogC,hz,fogSky),f); }
+    float cloudDensity(vec2 x){ vec2 q=x*cScale+cWind*seconds*.006; float w=fbm(q*.45+3.1); float n=fbm(q+vec2(w*1.8,w*1.2)); return smoothstep(1.-cCover,1.-cCover+.3,n); }
+    float cloudShadow(vec3 p){ if(cloudOn<.5||p.y>cH) return 1.; vec2 q=p.xz+sunDir.xz/max(sunDir.y,.1)*(cH-p.y); return 1.-.7*cloudDensity(q); }
+    // Shadow map of kit.shadows(): 12-tap rotated Poisson PCF.
+    float shadowAt(vec3 p, vec3 n){ if(shadowOn<.5) return 1.; vec4 q=shadowMat*vec4(p+n*.04,1.); vec3 s=q.xyz/q.w*.5+.5;
+      if(s.x<0.||s.y<0.||s.x>1.||s.y>1.||s.z>1.) return 1.; vec2 px=shadowSoft/vec2(textureSize(shadowMap,0)); float sum=0., r0=hash(gl_FragCoord.xy)*6.283;
+      for(int i=0;i<12;i++){ float a=float(i)*2.39996+r0, r=sqrt((float(i)+.5)/12.); sum+=step(s.z-.0012,texture(shadowMap,s.xy+vec2(cos(a),sin(a))*r*px).r); } return sum/12.; }
+    vec3 shade(vec3 base, vec3 n, vec3 p, float glow){ vec3 v=normalize(camPos-p); float d=max(dot(n,keyDir),0.)*occl*shadowAt(p,n)*cloudShadow(p);
+      vec3 L=keyC*d*1.05+fillC*(.5+.5*n.y)*.3+keyC*.08*(.5+.5*n.y)+.018; float l=dot(L,vec3(.3,.59,.11));
       vec3 c=base*mix(vec3(l),L,.5)*1.12;   // light keeps most of the object's own hue, so tints stay readable at dusk
-      float rim=pow(1.-max(dot(n,v),0.),3.); c+=keyC*rim*(.08+.3*max(dot(-v,keyDir),0.));
+      float rim=pow(1.-max(dot(n,v),0.),3.); c+=keyC*rim*(.06+.3*max(dot(-v,keyDir),0.))*(.4+.6*d);
+      c+=keyC*gloss*pow(max(dot(reflect(-keyDir,n),v),0.),40.)*d;
       c*=1.-.32*exp(-max(p.y,0.)*2.6); c+=mix(accent,base*1.5,.6)*glow*(.45+.55*light)*(.92+.08*sin(seconds*2.));   // glow in the object's own colour, warmed by the accent
       return fogged(c,p); }`;
 
-  function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, sun = [-35, 28], key = sun } = {}) {
+  // fogFall: how fast the haze thins with height (0 = even fog, use .01-.05 outdoors); haze: 'sky' takes the sky colour, 'flat' the palette fog.
+  function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4 } = {}) {
     const pal = PALETTES[palette] || PALETTES.night;
-    const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depth: true }),
+    const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
       overlay: ctx.overlay(), ready: false, baseFov: fov };
     const dir = ([a, e]) => { const az = THREE.MathUtils.degToRad(a), el = THREE.MathUtils.degToRad(e); return V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); };
-    S.shared = { seconds: { value: 0 }, light: { value: 0 }, camPos: { value: V() }, keyC: { value: color(pal.key) }, fillC: { value: color(pal.fill) },
+    S.shared = { seconds: { value: 0 }, light: { value: 0 }, camPos: { value: V() }, keyC: { value: color(pal.key).multiplyScalar(pal.keyI || 1) }, fillC: { value: color(pal.fill) },
       fogC: { value: color(pal.fog) }, fogDensity: { value: fog }, accent: { value: color(pal.accent) },
       sunDir: { value: dir(sun) }, keyDir: { value: dir(key) },   // sun = the disc in the sky; key = the light on objects (defaults to the sun)
       sunC: { value: color(pal.sun) }, sky0: { value: color(pal.sky[0]) }, sky1: { value: color(pal.sky[1]) }, sky2: { value: color(pal.sky[2]) },
-      groundC: { value: color(pal.ground) } };
+      groundC: { value: color(pal.ground) }, farC: { value: color(pal.far || pal.fog) }, fogFall: { value: fogFall },
+      fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
+      cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
+      shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 } };
     return S;
   }
+  const blankDepth = new THREE.DataTexture(new Float32Array([1, 1, 1, 1]), 1, 1, THREE.RGBAFormat, THREE.FloatType); blankDepth.needsUpdate = true;
   const raw = (S, fragment, uniforms = {}, extra = {}, vertex = VERT) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex,
     fragmentShader: 'precision highp float;\n' + LIGHT + '\n' + fragment, uniforms: { ...S.shared, ...uniforms }, ...extra });
   const add = (S, geometry, material, at) => { const m = new THREE.Mesh(geometry, material); if (at) m.position.set(...at); S.world.add(m); return m; };
 
-  // A lit solid. glow lights it in the accent colour as `light` rises.
-  function material(S, { tint = '#8a949a', glow = 0 } = {}) {
+  // A lit solid. kind: matte | paper (fibres, light through it) | plaster | stone | metal (reflects the sky) | glass (transparent,
+  // fresnel) | wet (dark, glossy). glow lights it in its own colour as `light` rises.
+  const KINDS = {
+    matte: `float g=.94+.06*noise(wp.xz*9.+wp.y*7.); vec3 c=shade(base*g,n,wp,glow);`,
+    paper: `float fib=fbm(wp.xy*vec2(26.,3.5)+wp.z*7.)*.55+fbm(wp.zy*vec2(24.,4.))*.45; gloss=.06; vec3 c=shade(base*(.95+.07*fib),n,wp,glow);
+      float back=max(dot(-n,keyDir),0.)*shadowAt(wp,-n)*cloudShadow(wp); c+=keyC*base*back*.32;`,
+    plaster: `float mot=fbm(wp.xy*.7+wp.z*.5)*.6+fbm(wp.zy*.9)*.4; vec3 c=shade(base*(.86+.2*mot)*(.97+.03*hash(floor(wp.xy*90.))),n,wp,glow);`,
+    stone: `float f1=fbm(wp.xz*2.1+wp.y*1.7), f2=fbm(wp.xy*7.+wp.z*5.); gloss=.05; vec3 c=shade(base*(.62+.55*f1)*(.85+.3*f2),n,wp,glow)*(.8+.2*smoothstep(.3,.6,f2));`,
+    wet: `gloss=.9; vec3 v=normalize(camPos-wp); float fr=.03+.97*pow(1.-max(dot(n,v),0.),5.); vec3 c=mix(shade(base*.55,n,wp,glow),envC(reflect(-v,n)),fr*.6);`,
+    metal: `vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.55+.45*pow(1.-max(dot(n,v),0.),5.); float sh=shadowAt(wp,n)*cloudShadow(wp)*occl;
+      float br=.9+.1*noise(vec2(dot(wp,vec3(1.,0.,.3))*60.,wp.y*2.)); vec3 c=base*(envC(r)*fr*1.25*br+fillC*.08)+keyC*pow(max(dot(r,keyDir),0.),90.)*2.5*sh; c=fogged(c,wp);`,
+    glass: `vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.04+.96*pow(1.-abs(dot(n,v)),5.); float sh=shadowAt(wp,n);
+      vec3 c=mix(base*(.08+.1*max(dot(n,keyDir),0.))+fillC*.03,envC(r),fr)+keyC*pow(max(dot(r,keyDir),0.),200.)*4.*sh; c=fogged(c,wp); alpha=mix(.22,1.,fr);`,
+  };
+  function material(S, { tint = '#8a949a', glow = 0, kind = 'matte' } = {}) {
+    const body = KINDS[kind] || KINDS.matte;
     return raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 base; uniform float glow;
-      void main(){ vec3 n=normalize(wn); float g=.94+.06*noise(wp.xz*9.+wp.y*7.); o=vec4(shade(base*g,n,wp,glow),1.); }`,
-    { base: { value: color(tint) }, glow: { value: glow } });
+      void main(){ vec3 n=normalize(wn); if(!gl_FrontFacing) n=-n; float alpha=1.; ${body} o=vec4(c,alpha); }`,
+    { base: { value: color(tint) }, glow: { value: glow } }, kind === 'glass' ? { transparent: true, depthWrite: false, side: THREE.DoubleSide } : kind === 'paper' ? { side: THREE.DoubleSide } : {});
   }
 
-  // Interior: floor and back wall with seams, grain, a warm key pool and a cool fill.
-  function room(S, { pool = [-.6, 1], wall = -6 } = {}) {
-    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec2 pool;
-      void main(){ float isWall=step(.01,wp.y); vec2 t=mix(wp.xz,wp.xy,isWall); vec2 g=abs(fract(t*.8)-.5);
-        float seam=smoothstep(.476,.498,max(g.x,g.y)); float grain=hash(floor(t*240.))*.02+hash(floor(t*61.))*.012;
-        vec3 k=wp-vec3(pool.x,0.,pool.y); float key=exp(-dot(k*vec3(.3,.36,.3),k*vec3(.3,.36,.3)));
-        float fill=exp(-length((wp-vec3(4.,2.4,-4.))*vec3(.4,.5,.6))); float fall=exp(-length(wp-camPos)*.035);
-        vec3 c=groundC*.35+accent*key*(.14+.2*light)+fillC*.16*fill; c*=fall*(1.-seam*.6); c+=grain*fillC*.5; o=vec4(c,1.); }`,
-    { pool: { value: new THREE.Vector2(...pool) } });
-    const floor = add(S, new THREE.PlaneGeometry(80, 60), m); floor.rotation.x = -Math.PI / 2;
-    add(S, new THREE.PlaneGeometry(80, 24), m, [0, 12, wall]);
-    return { floor };
+  // Interior: a floor (wood planks or stone) and a plaster back wall, lit by sunlight through a window: the key light falls in a
+  // patch of window panes (gobo) centred on `pool` [x, z], everything else gets bounce and fill. Receives kit.shadows().
+  // window: [panes across, panes up, pane size]; floor: 'wood' | 'stone' | 'concrete'.
+  function room(S, { pool = [-.6, 1], wall = -6, floor: floorKind = 'wood', window: win = [4, 3, 1.5], floorTint, wallTint = '#c2b39d' } = {}) {
+    const FT = { wood: '#6a4b33', stone: '#77726a', concrete: '#6f6c66' };
+    const kindId = { wood: 0, stone: 1, concrete: 2 }[floorKind] ?? 0;
+    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec2 pool; uniform vec3 win, floorC, wallC; uniform float fk;
+      float gobo(vec3 p){ vec3 r=normalize(cross(keyDir,vec3(0,1,0))), u=cross(r,keyDir); vec3 c=vec3(pool.x,0.,pool.y);
+        vec2 q=vec2(dot(p-c,r),dot(p-c,u))/win.z+vec2(win.x,win.y)*.5; vec2 f=fract(q); float bars=smoothstep(.0,.05,f.x)*smoothstep(1.,.95,f.x)*smoothstep(.0,.06,f.y)*smoothstep(1.,.94,f.y);
+        float inside=step(0.,q.x)*step(q.x,win.x)*step(0.,q.y)*step(q.y,win.y); return bars*inside; }
+      void main(){ vec3 n=normalize(wn); float isWall=step(.5,abs(n.z)); vec3 base;
+        if(isWall>.5){ float mot=fbm(wp.xy*.6)*.6+fbm(wp.xy*2.3)*.4; base=wallC*(.82+.26*mot)*(.97+.03*hash(floor(wp.xy*80.))); }
+        else if(fk<.5){ float plank=floor(wp.x/.32); float off=hash(vec2(plank,3.))*4.; float joint=floor((wp.z+off)/2.4);
+          float grain=fbm(vec2(wp.x*2.+plank*7.,wp.z*.35)*vec2(6.,1.))*.5+.5*noise(vec2(wp.x*40.,wp.z*3.));
+          base=floorC*(.7+.45*hash(vec2(plank,joint)))*(.85+.25*grain); float seam=1.-smoothstep(.0,.012,min(fract(wp.x/.32),1.-fract(wp.x/.32))*.32);
+          seam=max(seam,1.-smoothstep(0.,.01,abs(fract((wp.z+off)/2.4)-.5)*2.4-1.19)); base*=1.-.55*seam; gloss=.35; }
+        else { float f1=fbm(wp.xz*.8), f2=noise(wp.xz*12.); vec2 t=abs(fract(wp.xz*.5)-.5); float seam=smoothstep(.485,.5,max(t.x,t.y))*step(1.5,fk)*0.+smoothstep(.485,.5,max(t.x,t.y))*step(fk,1.5);
+          base=floorC*(.78+.3*f1)*(.92+.12*f2)*(1.-.4*seam); gloss=.2; }
+        occl=.08+.92*gobo(wp);
+        vec3 c=shade(base,n,wp,0.);
+        vec3 k=wp-vec3(pool.x,0.,pool.y); c+=base*(keyC*.16*exp(-dot(k.xz,k.xz)*.03)+fillC*.06);   // bounce from the sunlit patch and the room
+        o=vec4(c,1.); }`,
+    { pool: { value: new THREE.Vector2(...pool) }, win: { value: V(...win) }, floorC: { value: color(floorTint || FT[floorKind] || FT.wood) }, wallC: { value: color(wallTint) }, fk: { value: kindId } });
+    const floor = add(S, new THREE.PlaneGeometry(80, 60), m); floor.rotation.x = -Math.PI / 2; floor.userData.noCast = true;
+    const back = add(S, new THREE.PlaneGeometry(80, 24), m, [0, 12, wall]); back.userData.noCast = true;
+    return { floor, wall: back };
   }
 
   // Exterior: sky dome with sun, layered ridges with atmospheric perspective, ground with haze.
@@ -119,36 +179,46 @@ export function cinemaKit(ctx) {
           c=mix(c,mix(sky1*.9,sunC*1.2,.35+.65*pow(s,3.)),k*.55); }
         c+=(hash(gl_FragCoord.xy+fract(seconds))-.5)*.004; o=vec4(c,1.); }`,
     { cirrus: { value: cirrus } }, { side: THREE.BackSide, depthWrite: false });
-    const dome = add(S, new THREE.SphereGeometry(S.camera.far * .9, 64, 32), m); dome.renderOrder = -10; dome.frustumCulled = false;
+    const dome = add(S, new THREE.SphereGeometry(S.camera.far * .9, 64, 32), m); dome.renderOrder = -10; dome.frustumCulled = false; dome.userData.noCast = true;
     S.follow = [...(S.follow || []), { mesh: dome, y: true }];
     return { dome };
   }
 
-  // A cloud layer at one height. From below it is a ceiling, from above a sea of clouds; objects pierce it.
-  function clouds(S, { height = 40, coverage = .5, scale = .012, thickness = 8, wind = [1, .35], fade = .55 } = {}) {
-    const u = { cH: { value: height }, cover: { value: coverage }, cScale: { value: scale }, cThick: { value: thickness },
-      wind: { value: new THREE.Vector2(...wind) }, cFade: { value: S.camera.far * fade } };
-    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float cH, cover, cScale, cThick, cFade; uniform vec2 wind;
-      float cd(vec2 x){ vec2 q=x*cScale+wind*seconds*.006; float w=fbm(q*.45+3.1); float n=fbm(q+vec2(w*1.8,w*1.2));
-        return smoothstep(1.-cover,1.-cover+.3,n); }
-      void main(){ vec3 v=wp-camPos; float dist=length(v); vec3 d=v/dist; float above=step(cH,camPos.y);
-        vec2 par=d.xz/max(abs(d.y),.05)*cThick*.5; par*=min(1.,40./length(par)+.0001);
-        float a1=cd(wp.xz), a2=cd(wp.xz+par*.6), a3=cd(wp.xz+par*1.25); float dens=clamp(a1*.55+a2*.35+a3*.3,0.,1.);
-        if(dens<.003&&camPos.y<cH) discard;
-        float occ=cd(wp.xz+sunDir.xz/max(sunDir.y,.12)*cThick*.7);
-        float puff=fbm(wp.xz*cScale*7.+wind*seconds*.01)*.6+fbm(wp.xz*cScale*19.)*.4;
-        float s=max(dot(d,sunDir),0.); vec3 lightC=sunC*(1.+.7*pow(s,6.)); vec3 shadowC=mix(sky1,sky0,.35)*.7+fogC*.12;
-        float lit=clamp(.12+.7*pow(dens,.6)+.75*(puff-.5)-occ*.5+(a1-a3)*.6,0.,1.);
-        vec3 top=mix(shadowC,lightC,lit), under=mix(shadowC*.75,mix(fogC,sunC,.4)*.9,clamp(.2+.6*(1.-dens)+pow(s,4.)*.5-occ*.2,0.,1.));
-        vec3 c=mix(under,top,above);
-        c+=sunC*(pow(s,9.)*(1.-dens)*1.6*(1.-above)+pow(s,5.)*.35*above*lit);
-        float f=exp(-pow(dist/cFade,2.)*2.2); c=mix(skyBase(d),c,f);
-        float alpha=mix(smoothstep(0.,.55,dens),mix(.97,1.,pow(dens,.5)),above)*clamp(f*1.6,0.,1.);   // from above, the gaps are haze, not a window to the ground
-        o=vec4(c,alpha); }`, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false });
-    const size = S.camera.far * 2.2, mesh = add(S, new THREE.PlaneGeometry(size, size, 1, 1), m, [0, height, 0]);
-    mesh.rotation.x = -Math.PI / 2; mesh.frustumCulled = false; mesh.renderOrder = 5;
-    S.follow = [...(S.follow || []), { mesh }];
-    return { mesh, uniforms: u, height };
+  // A cloud layer: a slab of raymarched cloud between height ± thickness/2, lit by the sun with self-shadow, silver edges and
+  // forward scattering. From below it is a ceiling, from above a sea of clouds, from inside fog; objects pierce it.
+  // Terrain, water and kit materials receive its shadows (cloudShadow). steps: quality (8-16).
+  function clouds(S, { height = 40, coverage = .5, scale = .012, thickness = 8, wind = [1, .35], fade = .55, steps = 12 } = {}) {
+    const sh = S.shared; sh.cloudOn.value = 1; sh.cH.value = height; sh.cCover.value = coverage; sh.cScale.value = scale; sh.cWind.value.set(...wind);
+    const u = { cThick: { value: thickness }, cFade: { value: S.camera.far * fade }, top: { value: 0 } };
+    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float cThick, cFade, top;
+      float dens(vec3 p, float cov){ float lo=cH-cThick*.5; float h=clamp((p.y-lo)/cThick,0.,1.);
+        float shape=smoothstep(0.,.22,h)*smoothstep(1.,.35+.5*(1.-cov),h);   // flat bases, rounded tops where the cover is dense
+        float det=noise(p.xz*cScale*6.+p.y*.07+cWind*seconds*.01)*.6+noise(p.xz*cScale*15.-p.y*.11)*.4;
+        return clamp(cov*shape*1.7-(1.-cov)*.25-det*.55+.12,0.,1.); }
+      void main(){ vec3 v=wp-camPos; float tHit=length(v); vec3 d=v/tHit; float lo=cH-cThick*.5, hi=cH+cThick*.5;
+        bool inside=camPos.y>lo&&camPos.y<hi; float above=step(cH,camPos.y);
+        if(!inside&&((top>.5)!=(camPos.y>hi))) discard;
+        float ta=(lo-camPos.y)/d.y, tb=(hi-camPos.y)/d.y; float t0=inside?0.:min(ta,tb), t1=inside?tHit:max(ta,tb);
+        t1=min(t1,t0+cThick*6.); float dt=(t1-t0)/${steps}.; float T=1.; vec3 acc=vec3(0.);
+        float s=max(dot(d,sunDir),0.); float phase=.6+1.1*pow(s,10.)+.3*pow(s,2.);
+        vec3 amb=mix(mix(sky1,farC,.5)*.42,sky0*.35+fillC*.22,.4);
+        float jit=.5+.35*(hash(gl_FragCoord.xy)-.5);
+        for(int i=0;i<${steps};i++){ vec3 p=camPos+d*(t0+dt*(float(i)+jit)); float cov=cloudDensity(p.xz); if(cov<.02) continue;
+          float k=dens(p,cov); if(k<.01) continue;
+          float ls=dens(p+sunDir*cThick*.18,cov)+dens(p+sunDir*cThick*.45,cloudDensity(p.xz+sunDir.xz*cThick*.45));   // light march toward the sun
+          float beer=exp(-ls*3.4), powder=1.-exp(-k*4.);
+          float hgt=clamp((p.y-lo)/cThick,0.,1.);
+          vec3 col=sunC*beer*phase*(.3+.7*powder)*1.05+amb*(.35+.65*hgt);
+          float a=1.-exp(-k*dt*.32); acc+=T*a*col; T*=1.-a; if(T<.03) break; }
+        float alpha=1.-T; vec3 c=alpha>0.?acc/alpha:amb;
+        float f=exp(-pow(t0/cFade,2.)*2.2); c=mix(skyBase(d),c,f*.9+.1);
+        alpha=mix(alpha,max(alpha,.97),above*(1.-step(.5,float(inside))))*clamp(f*1.6,0.,1.);   // from above, the gaps far away are haze, not a window to the ground
+        if(alpha<.004) discard; o=vec4(c,alpha); }`, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false });
+    const size = S.camera.far * 2.2, mk = (y, isTop) => { const mm = m.clone(); mm.uniforms = { ...m.uniforms, top: { value: isTop ? 1 : 0 } };
+      const mesh = add(S, new THREE.PlaneGeometry(size, size, 1, 1), mm, [0, y, 0]); mesh.rotation.x = -Math.PI / 2; mesh.frustumCulled = false; mesh.renderOrder = 5;
+      mesh.userData.noCast = true; S.follow = [...(S.follow || []), { mesh }]; return mesh; };
+    const lower = mk(height - thickness * .5, false), upper = mk(height + thickness * .5, true);
+    return { mesh: lower, meshes: [lower, upper], uniforms: { ...u, cH: sh.cH, cover: sh.cCover, cScale: sh.cScale, wind: sh.cWind }, height };
   }
 
   // Open water with sharp crests, sky reflection, a sun glitter path and light through the waves. level can rise.
@@ -167,14 +237,15 @@ export function cinemaKit(ctx) {
         vec2 q=wp.xz*1.1+vec2(seconds*.22,seconds*.09); float f0=fbm(q), fx=fbm(q+vec2(.07,0.)), fz=fbm(q+vec2(0.,.07));
         n=normalize(n+vec3(f0-fx,0.,f0-fz)*5.*det);
         vec3 v=normalize(camPos-wp), r=reflect(-v,n); r.y=abs(r.y); float fres=.02+.98*pow(1.-max(dot(n,v),0.),5.);
-        float s=max(dot(r,sunDir),0.); vec3 spec=sunC*(pow(s,1200.)*70.+pow(s,160.)*2.4*(.4+.6*det)+pow(s,14.)*.12);
+        float cs=cloudShadow(wp); float s=max(dot(r,sunDir),0.); vec3 spec=sunC*(pow(s,1200.)*70.+pow(s,160.)*2.4*(.4+.6*det)+pow(s,14.)*.12)*cs*cs;
         float sss=pow(max(dot(-v,sunDir),0.),3.)*clamp(h/(amp+.001),0.,1.);
-        vec3 body=deepC*(.55+.45*max(dot(n,keyDir),0.))+shallowC*(sss*.9+clamp(h/(amp*1.4+.001),0.,1.)*.22);
+        vec3 body=(deepC*(.55+.45*max(dot(n,keyDir),0.))+shallowC*(sss*.9+clamp(h/(amp*1.4+.001),0.,1.)*.22))*(.55+.45*cs);
+        float foam=smoothstep(.62,.95,h/(amp*1.25+.001)+(fbm(wp.xz*.7+seconds*.1)-.5)*.5)*det; body=mix(body,(keyC*.55+fillC*.35)*(.4+.6*cs),foam*.55);
         vec3 c=mix(body,skyBase(r),fres)+spec;
         vec3 hz=normalize(vec3(-v.x,.001,-v.z)); c=mix(c,skyBase(hz),1.-exp(-dist*fogDensity*.9));
         o=vec4(c,1.); }`, u, {}, vertex);
     const span = size || S.camera.far * 2, mesh = add(S, new THREE.PlaneGeometry(span, span, segments, segments).rotateX(-Math.PI / 2), m, [0, level, 0]);
-    mesh.frustumCulled = false; S.follow = [...(S.follow || []), { mesh, snap: span / segments }];
+    mesh.frustumCulled = false; mesh.userData.noCast = true; S.water = { mesh, u }; S.follow = [...(S.follow || []), { mesh, snap: span / segments }];
     return { mesh, uniforms: u, set level(y) { mesh.position.y = y; }, get level() { return mesh.position.y; } };
   }
 
@@ -196,41 +267,66 @@ export function cinemaKit(ctx) {
     const geo = new THREE.PlaneGeometry(size, size, segments, segments).rotateX(-Math.PI / 2), pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
     geo.computeVertexNormals();
+    // Height map for soft terrain self-shadows: mountains cast shadows into the valley and onto each other.
+    const N = 256, hm = new Float32Array(N * N * 4); let hMax = 0;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = heightAt((i / (N - 1) - .5) * size, (j / (N - 1) - .5) * size); hm[(j * N + i) * 4] = h; hMax = Math.max(hMax, h); }
+    const hmap = new THREE.DataTexture(hm, N, N, THREE.RGBAFormat, THREE.FloatType); hmap.magFilter = hmap.minFilter = THREE.LinearFilter; hmap.needsUpdate = true;
     const u = { grassC: { value: color(grass) }, rockC: { value: color(rock) }, fieldA: { value: color(fieldA) }, fieldB: { value: color(fieldB) },
       shareC: { value: color(shareTint || '#c46a2c') }, riseC: { value: color(riseTint || S.pal.accent) }, fieldSize: { value: fieldSize },
-      share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley } };
+      share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley },
+      hmap: { value: hmap }, tSize: { value: size }, tMax: { value: hMax } };
     const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
-      uniform float fieldSize, share, shareMix, rise, riseMix, valleyR;
-      void main(){ vec3 n=normalize(wn); float g=fbm(wp.xz*.06), slope=1.-n.y;
-        vec3 base=mix(grassC*(.75+.5*g),rockC*(.7+.6*fbm(wp.xz*.21+4.)),smoothstep(.16,.38,slope+(g-.5)*.25));
-        base=mix(base,vec3(.93,.94,.96),smoothstep(.62,.8,wp.y/${(height * 1.15).toFixed(1)}+fbm(wp.xz*.05)*.25)*(1.-smoothstep(.5,.75,slope)));
-        float flatK=smoothstep(.1,.03,slope)*(1.-smoothstep(valleyR*.72,valleyR*1.02,length(wp.xz*vec2(1.,1.25))));
+      uniform float fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax; uniform sampler2D hmap;
+      float terrainShadow(vec3 p){ float t=1.5, sh=1.; for(int i=0;i<28;i++){ vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
+          if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,uv).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=1.24; }
+        return sh; }
+      void main(){ vec3 n=normalize(wn); float slope=1.-n.y; float dist=length(camPos-wp);
+        occl=terrainShadow(wp);
+        // meadow: three scales of variation, lush in hollows, dry on ridges
+        float g1=fbm(wp.xz*.012), g2=fbm(wp.xz*.07+3.), g3=noise(wp.xz*.9)*(1.-smoothstep(60.,240.,dist));
+        vec3 meadow=mix(grassC*vec3(.82,.92,.78),grassC*vec3(1.22,1.12,.82),smoothstep(.35,.7,g1))*(.82+.3*g2+.12*g3);
+        // rock: strata and cracks, warm grey, darker in cavities
+        float strata=.5+.5*sin(wp.y*.55+fbm(wp.xz*.05)*6.); float cav=fbm(wp.xz*.35+wp.y*.2);
+        vec3 stone=rockC*(.78+.32*strata)*(.7+.5*cav);
+        float rocky=smoothstep(.2,.42,slope+(g2-.5)*.3);
+        vec3 base=mix(meadow,stone,rocky);
+        // forest floor and scree below the snow line
+        base=mix(base,vec3(.93,.94,.97),smoothstep(.6,.78,wp.y/${(height * 1.15).toFixed(1)}+(fbm(wp.xz*.05)-.5)*.3)*(1.-smoothstep(.55,.8,slope)));
+        // farmland: follows the valley floor, with a ragged edge where meadow and hedges take over
+        float rim=length(wp.xz*vec2(1.,1.25))/valleyR+(fbm(wp.xz*.02+9.)-.5)*.45;
+        float flatK=smoothstep(.12,.04,slope)*(1.-smoothstep(.62,.8,rim));
         vec2 P=mat2(.94,-.34,.34,.94)*wp.xz/(fieldSize*2.6); P+=(vec2(fbm(wp.xz*.012),fbm(wp.xz*.012+5.))-.5)*.7;
         vec2 pc=floor(P), pf=fract(P); float r1=hash(pc), ns=1.+floor(hash(pc+1.3)*3.), along=step(.5,r1);
         float cs=mix(pf.x,pf.y,along), ot=mix(pf.y,pf.x,along), st=floor(cs*ns), fc=fract(cs*ns);
         vec2 cell=pc*4.+vec2(st,along); float id=hash(cell), rank=hash(cell+3.17);
+        flatK*=step(.06,hash(cell+11.))*(1.-step(.75,rim+hash(cell+2.)*.12));   // a few plots left as meadow, the edge plot by plot
         vec3 crop=id<.34?fieldA:id<.58?fieldB:id<.8?mix(fieldA,grassC,.5)*1.15:vec3(.36,.25,.16);
-        crop*=(.84+.3*hash(cell+7.))*(.9+.1*sin(ot*140.))*(.82+.36*fbm(wp.xz*.35+id*9.));
-        float dist=length(camPos-wp); crop=mix(crop,mix(fieldA,fieldB,.45)*.95,smoothstep(300.,900.,dist));
-        float edge=smoothstep(0.,.05,min(min(fc,1.-fc)/ns,min(ot,1.-ot)));
+        float rows=.5+.5*sin(ot*fieldSize*18.); crop*=(.84+.3*hash(cell+7.))*(1.-.16*rows*(1.-smoothstep(40.,160.,dist)))*(.82+.36*fbm(wp.xz*.35+id*9.));
+        crop=mix(crop,mix(fieldA,fieldB,.45)*.95,smoothstep(300.,900.,dist));
+        float e=min(min(fc,1.-fc)/ns,min(ot,1.-ot)); float edge=smoothstep(0.,.035,e);
+        float hedge=(1.-smoothstep(.0,.02,e))*step(.55,hash(pc+4.2));   // some field edges are hedgerows
         float inShare=step(rank,share), inRise=step(rank,rise);
         crop=mix(crop,shareC*(.78+.34*hash(cell+5.)),inShare*shareMix);
-        base=mix(base,mix(grassC*.38,crop,edge),flatK);
+        vec3 farm=mix(mix(grassC*.5,grassC*.22,hedge),crop,edge);
+        base=mix(base,farm,flatK);
+        // wet shore around the water
+        base=mix(base,base*.45+vec3(.05,.06,.05),smoothstep(1.6,.6,wp.y)*(1.-flatK*.5));
         vec3 c=shade(base,n,wp,0.)+riseC*inRise*riseMix*flatK*edge*(1.1+.25*sin(seconds*2.+id*6.));
-        c=mix(c,skyBase(normalize(wp-camPos))*.92,(1.-exp(-dist*.0007))*.8);
         o=vec4(c,1.); }`, u);
-    const mesh = add(S, geo, m);
+    const mesh = add(S, geo, m); mesh.userData.noCast = true;
     return { mesh, uniforms: u, heightAt, set(k, v) { u[k].value = v; } };
   }
 
   // Scatter instanced objects (trees, rocks, people) over a terrain: where(x, z, h) decides, return false to skip.
-  function scatter(S, land, { count = 600, area = [-300, 300, -300, 300], shape = 'cone', size = [1.6, 4.5, 1.6], tint = '#2d3b22', where = () => true, seed = 3 } = {}) {
+  function scatter(S, land, { count = 600, area = [-300, 300, -300, 300], shape = 'pine', size = [3.2, 7, 3.2], tint = '#2d3b22', where = () => true, seed = 3, sway = .04 } = {}) {
     const pts = []; let k = 0;
     while (pts.length < count && k < count * 30) { k++; const a = Math.sin(k * 12.9898 + seed) * 43758.5453, b = Math.sin(k * 78.233 + seed * 2.1) * 12345.6789;
       const x = lerp(area[0], area[1], a - Math.floor(a)), z = lerp(area[2], area[3], b - Math.floor(b)), h = land.heightAt(x, z);
       if (where(x, z, h)) pts.push([x, h - .2, z]); }
-    const f = field(S, { layout: pts, shape, size, tint });
-    f.apply(i => { const v = Math.sin(i * 7.31) * .5 + .5; return { s: .7 + .6 * v, h: .7 + .7 * v }; });
+    const f = field(S, { layout: pts, shape, size, tint, sway });
+    const c0 = color(tint), hsl = {}; c0.getHSL(hsl);
+    const tints = Array.from({ length: 6 }, (_, k) => '#' + new THREE.Color().setHSL(hsl.h + (k - 2.5) * .012, hsl.s * (.85 + k * .05), hsl.l * (.8 + k * .08)).getHexString());
+    f.apply(i => { const v = Math.sin(i * 7.31) * .5 + .5; return { s: .7 + .6 * v, h: .7 + .7 * v, tint: tints[(i * 7) % 6] }; });
     return f;
   }
 
@@ -245,21 +341,62 @@ export function cinemaKit(ctx) {
     return S.rays;
   }
 
-  // Many objects with one material: one to many, accumulation, shares of a whole.
-  // layout: [x,y,z] per item. apply((i) => ({ h, s, tint, glow })) every frame.
-  function field(S, { layout, shape = 'box', size = [.4, 1, .4], tint = '#8a949a' }) {
-    const geo = shape === 'sphere' ? new THREE.SphereGeometry(.5, 24, 16) : shape === 'cylinder' ? new THREE.CylinderGeometry(.5, .5, 1, 24)
-      : shape === 'cone' ? new THREE.ConeGeometry(.5, 1, 24) : new THREE.BoxGeometry(1, 1, 1);
-    geo.translate(0, .5, 0);
+  // Geometry helpers: merge simple geometries (non-indexed), lumpy crowns for trees. aPart marks the trunk (1).
+  function merge(list) {
+    const parts = list.map(([g, part]) => { const n = g.index ? g.toNonIndexed() : g; return [n, part]; });
+    const count = parts.reduce((t, [g]) => t + g.attributes.position.count, 0);
+    const P = new Float32Array(count * 3), N = new Float32Array(count * 3), A = new Float32Array(count); let o = 0;
+    for (const [g, part] of parts) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); A.fill(part, o, o + g.attributes.position.count); o += g.attributes.position.count; }
+    const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setAttribute('aPart', new THREE.BufferAttribute(A, 1));
+    return out;
+  }
+  function lumpy(radius, seed, squash = 1) {
+    const g = new THREE.SphereGeometry(radius, 14, 10), p = g.attributes.position, v = V();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = Math.sin(v.x * 7.1 + seed) * Math.sin(v.y * 6.3 + seed * 1.7) * Math.sin(v.z * 5.9 + seed * .7);
+      v.multiplyScalar(1 + .22 * n); v.y *= squash; p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g;
+  }
+  // A box with rounded edges (radius r): real objects catch a highlight on their edges, primitives do not.
+  function roundedBox(w, h, d, r = .1, seg = 3) {
+    const g = new THREE.BoxGeometry(w, h, d, seg * 2, seg * 2, seg * 2), p = g.attributes.position, nrm = g.attributes.normal, v = V(), c = V(), o = V();
+    const lim = V(Math.max(0, w / 2 - r), Math.max(0, h / 2 - r), Math.max(0, d / 2 - r)), neg = lim.clone().negate();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.copy(v).clamp(neg, lim); o.subVectors(v, c); if (o.lengthSq() < 1e-12) continue;
+      o.normalize(); v.copy(c).addScaledVector(o, r); p.setXYZ(i, v.x, v.y, v.z); nrm.setXYZ(i, o.x, o.y, o.z); }
+    return g;
+  }
+  const SHAPES = {
+    box: () => roundedBox(1, 1, 1, .04).translate(0, .5, 0),
+    sphere: () => new THREE.SphereGeometry(.5, 24, 16).translate(0, .5, 0),
+    cylinder: () => new THREE.CylinderGeometry(.5, .5, 1, 24).translate(0, .5, 0),
+    cone: () => new THREE.ConeGeometry(.5, 1, 24).translate(0, .5, 0),
+    // conifer: trunk and three stacked, slightly ragged cones
+    pine: () => merge([[new THREE.CylinderGeometry(.05, .07, .3, 6).translate(0, .15, 0), 1],
+      ...[[.5, .55, .22], [.4, .45, .45], [.28, .38, .66]].map(([r, h, y], k) => [new THREE.ConeGeometry(r, h, 9, 1).rotateY(k).translate(0, y + h / 2 - .02, 0), 0])]),
+    // broadleaf: trunk and a lumpy crown of three blobs
+    tree: () => merge([[new THREE.CylinderGeometry(.05, .08, .45, 6).translate(0, .22, 0), 1],
+      [lumpy(.34, 1).translate(0, .66, 0), 0], [lumpy(.24, 2).translate(.18, .58, .08), 0], [lumpy(.22, 3, .9).translate(-.16, .6, -.1), 0]]),
+    rock: () => lumpy(.5, 4, .6).translate(0, .25, 0),
+  };
+  // Many objects with one material: one to many, accumulation, shares of a whole, forests.
+  // shape: box | sphere | cylinder | cone | pine | tree | rock. layout: [x,y,z] per item. apply((i) => ({ h, s, y, tint, glow })) every frame.
+  // ao darkens the base of each object (default .45 for trees and rocks), sway moves the tops in the wind.
+  function field(S, { layout, shape = 'box', size = [.4, 1, .4], tint = '#8a949a', trunk = '#3b2c20', ao, sway = 0, rotate = shape === 'pine' || shape === 'tree' || shape === 'rock' }) {
+    const geo = (SHAPES[shape] || SHAPES.box)();
     const n = layout.length, tints = new Float32Array(n * 3), glows = new Float32Array(n);
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tints, 3)); geo.setAttribute('aGlow', new THREE.InstancedBufferAttribute(glows, 1));
-    const m = raw(S, `in vec3 wp, wn; in vec3 tint; in float glowAmt; out vec4 o; void main(){ o=vec4(shade(tint,normalize(wn),wp,glowAmt),1.); }`, {}, {}, VERT_INST);
+    const organic = shape === 'pine' || shape === 'tree';
+    const m = raw(S, `in vec3 wp, wn; in vec3 tint; in float glowAmt, lh, part; out vec4 o; uniform vec3 trunkC; uniform float ao, leafy;
+      void main(){ vec3 n=normalize(wn); vec3 b=mix(tint,trunkC,part); float cl=leafy*(fbm(wp.xz*4.+wp.y*3.)-.5);
+        b*=(1.-ao+ao*smoothstep(0.,1.,lh))*(1.+cl*.5); vec3 c=shade(b,n,wp,glowAmt);
+        c+=leafy*(1.-part)*tint*keyC*pow(max(dot(normalize(wp-camPos),keyDir),0.),4.)*.45*lh;   // sun through the leaves when backlit
+        o=vec4(c,1.); }`, { trunkC: { value: color(trunk) }, ao: { value: ao ?? (organic || shape === 'rock' ? .45 : 0) }, leafy: { value: organic ? 1 : 0 }, sway: { value: sway } }, {}, VERT_INST);
     const mesh = new THREE.InstancedMesh(geo, m, n); mesh.frustumCulled = false; S.world.add(mesh);
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), Sc = V(), base = color(tint), cache = new Map();
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), Sc = V(), Y = V(0, 1, 0), base = color(tint), cache = new Map();
     const col = h => { let v = cache.get(h); if (!v) cache.set(h, v = color(h)); return v; };
     const apply = fn => {
       for (let i = 0; i < n; i++) {
         const r = fn ? fn(i) || {} : {}, h = r.h ?? 1, s = r.s ?? 1;
+        if (rotate) Q.setFromAxisAngle(Y, i * 2.399);
         P.set(layout[i][0], layout[i][1] + (r.y ?? 0), layout[i][2]); Sc.set(size[0] * s, Math.max(1e-4, size[1] * h), size[2] * s); M.compose(P, Q, Sc); mesh.setMatrixAt(i, M);
         const c = r.tint ? col(r.tint) : base; tints[i * 3] = c.r; tints[i * 3 + 1] = c.g; tints[i * 3 + 2] = c.b; glows[i] = r.glow ?? 0;
       }
@@ -282,7 +419,7 @@ export function cinemaKit(ctx) {
         void main(){ vec3 p=position+vec3(cos(seconds*.17+seed*40.)*.09,sin(seconds*.11+seed*31.)*.13,sin(seconds*.2+seed*9.)*.07);
           vec4 e=modelViewMatrix*vec4(p,1.); k=(.06+.14*seed)*smoothstep(80.,2.,-e.z); gl_PointSize=clamp(px*(.008+seed*.02)/max(1.,-e.z),.8,3.6); gl_Position=projectionMatrix*e; }`,
       fragmentShader: `precision highp float; in float k; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint,max(0.,1.-d)*k); }` }));
-    S.world.add(p); S.dust = u; return p;
+    p.userData.noCast = true; S.world.add(p); S.dust = u; return p;
   }
 
   // A glowing line through points: paths, connections, trajectories. reveal 0..1 draws it.
@@ -334,22 +471,86 @@ export function cinemaKit(ctx) {
     } };
   }
 
-  // Camera: one shot per beat ({ pos, look, fov }); moves blend with beat progress, breathe, follow the mouse a little.
+  // Camera: one shot per beat. A key is { pos, look, fov } plus optional
+  //   via: [[x,y,z], ...]  a spline path from the previous key through these points (centripetal Catmull-Rom, constant speed)
+  //   ease: 'inOut' | 'out' | 'in' | 'glide' | 'expo' | 'linear'   velocity profile of the move (default inOut)
+  //   log: true            distance to the look point changes on a log scale (rides from 1 m to 1 km stay readable)
+  //   hold: 0..1           share of the beat that holds the composed end frame (default .15); start: share to wait first
+  //   roll: degrees, focus: distance in world units (default: distance to look), aperture: depth-of-field strength (kit.dof)
+  // The first key is the entry shot. pose(state) adds a short entry dolly, slow breathing, mouse parallax and aspect correction.
+  const EASE = {
+    inOut: t => smooth(t), linear: t => clamp(t), out: t => 1 - Math.pow(1 - clamp(t), 3), in: t => Math.pow(clamp(t), 3),
+    glide: t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); },
+    expo: t => { t = clamp(t); return t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2; },
+  };
   function shots(S, keys) {
-    const pos = V(), look = V(), a = V(), b = V();
+    const K = keys.map(s => ({ p: V(...s.pos), l: V(...s.look), f: s.fov ?? S.baseFov, via: (s.via || []).map(v => V(...v)), ease: EASE[s.ease] || EASE.inOut,
+      log: !!s.log, hold: s.hold ?? .15, start: s.start ?? 0, roll: s.roll ?? 0, focus: s.focus, aperture: s.aperture }));
+    // Catmull-Rom through the points, resampled by arc length so the camera moves at the speed the ease gives it.
+    const spline = pts => { const P = [pts[0].clone().multiplyScalar(2).sub(pts[1]), ...pts, pts[pts.length - 1].clone().multiplyScalar(2).sub(pts[pts.length - 2])];
+      const samples = [], lens = [0], n = 96;
+      for (let j = 0; j <= n; j++) { const u = j / n * (pts.length - 1), seg = Math.min(pts.length - 2, Math.floor(u)), f = u - seg; const [a0, a1, a2, a3] = [P[seg], P[seg + 1], P[seg + 2], P[seg + 3]];
+        const q = V(); for (const ax of ['x', 'y', 'z']) q[ax] = .5 * ((2 * a1[ax]) + (-a0[ax] + a2[ax]) * f + (2 * a0[ax] - 5 * a1[ax] + 4 * a2[ax] - a3[ax]) * f * f + (-a0[ax] + 3 * a1[ax] - 3 * a2[ax] + a3[ax]) * f * f * f);
+        if (j) lens.push(lens[j - 1] + q.distanceTo(samples[j - 1])); samples.push(q); }
+      const total = lens[n] || 1;
+      return { getPointAt(t) { const L = clamp(t) * total; let j = 1; while (j < n && lens[j] < L) j++; const f = (L - lens[j - 1]) / Math.max(1e-9, lens[j] - lens[j - 1]); return samples[j - 1].clone().lerp(samples[j], clamp(f)); } }; };
+    const curves = K.map((k, i) => i && k.via.length ? spline([K[i - 1].p, ...k.via, k.p]) : null);
+    const pos = V(), look = V(), a = V(), b = V(), o0 = V(), o1 = V();
     const rig = {
+      keys: K,
+      /** Segment index and eased progress for a state: beat i moves from key i-1 to key i. */
+      at(state) {
+        let i = 0; for (let j = 1; j < K.length; j++) if ((state.p?.[j] ?? 0) > 0) i = j;
+        if (!i) return { i, t: 1 };
+        const k = K[i], raw = state.p[i] ?? 0; return { i, t: k.ease(clamp((raw - k.start) / Math.max(1e-3, 1 - k.hold - k.start))) };
+      },
       pose(state) {
-        const k = keys.map(s => ({ p: V(...s.pos), l: V(...s.look), f: s.fov ?? S.baseFov }));
-        pos.copy(k[0].p); look.copy(k[0].l); let fov = k[0].f;
-        for (let i = 1; i < k.length; i++) { const t = smooth(state.p?.[i] ?? 0); pos.lerp(k[i].p, t); look.lerp(k[i].l, t); fov = lerp(fov, k[i].f, t); }
+        const { i, t } = rig.at(state), k = K[i], prev = K[Math.max(0, i - 1)];
+        let fov = k.f, roll = k.roll, ap = k.aperture;
+        if (!i) { pos.copy(k.p); look.copy(k.l); }
+        else {
+          look.lerpVectors(prev.l, k.l, t); fov = lerp(prev.f, k.f, t); roll = lerp(prev.roll, k.roll, t); ap = lerp(prev.aperture ?? 0, k.aperture ?? 0, t);
+          if (curves[i]) pos.copy(curves[i].getPointAt(t));
+          else if (k.log) { o0.subVectors(prev.p, prev.l); o1.subVectors(k.p, k.l); const d0 = Math.max(1e-4, o0.length()), d1 = Math.max(1e-4, o1.length());
+            o0.normalize().lerp(o1.normalize(), t).normalize(); pos.copy(look).addScaledVector(o0, Math.exp(lerp(Math.log(d0), Math.log(d1), t))); }
+          else pos.lerpVectors(prev.p, k.p, t);
+        }
         const aspect = gfx.W / gfx.H; S.camera.aspect = aspect; S.camera.fov = fov * (aspect < 1.58 ? 1.15 : 1);
-        a.subVectors(pos, look); a.multiplyScalar(Math.max(1, Math.pow(1.6 / aspect, .8)) * (1 + .12 * (1 - smooth((state.enter ?? 1) * 1.35))));
-        b.copy(look).add(a); b.x += Math.sin((state.t || 0) * .21) * .08 * a.length() * .1 + (ctx.mouse?.x ?? 0) * .02 * a.length();
-        b.y += Math.sin((state.t || 0) * .17) * .03 * a.length() * .1 + (ctx.mouse?.y ?? 0) * .01 * a.length();
-        S.camera.position.copy(b); S.camera.lookAt(look); S.camera.updateProjectionMatrix(); S.camera.updateMatrixWorld(); S.ready = true;
+        a.subVectors(pos, look); const dist = a.length(); a.multiplyScalar(Math.max(1, Math.pow(1.6 / aspect, .8)) * (1 + .12 * (1 - smooth((state.enter ?? 1) * 1.35))));
+        b.copy(look).add(a); b.x += Math.sin((state.t || 0) * .21) * .008 * dist + (ctx.mouse?.x ?? 0) * .02 * dist;
+        b.y += Math.sin((state.t || 0) * .17) * .003 * dist + (ctx.mouse?.y ?? 0) * .01 * dist;
+        S.camera.position.copy(b); S.camera.up.set(0, 1, 0); S.camera.lookAt(look);
+        if (roll) S.camera.rotateZ(THREE.MathUtils.degToRad(roll));
+        S.camera.updateProjectionMatrix(); S.camera.updateMatrixWorld(); S.ready = true;
+        S.focus = (i ? lerp(prev.focus ?? prev.p.distanceTo(prev.l), k.focus ?? dist, t) : (k.focus ?? dist)); S.aperture = ap ?? 0;
       },
     };
     S.rig = rig; return rig;
+  }
+
+  // Shadow map for the hero and everything near it: an orthographic light camera over a circle of `radius` around `center`.
+  // Every kit surface receives it; meshes with userData.noCast (sky, clouds, water, terrain, dust) do not cast.
+  function shadows(S, { center = [0, 0, 0], radius = 20, size = 2048, soft = 1.6 } = {}) {
+    const t = gfx.target({ w: size, h: size, depthTexture: true });
+    const cam = new THREE.OrthographicCamera(-radius, radius, radius, -radius, .1, radius * 10);
+    const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fragmentShader: 'void main(){}',
+      vertexShader: 'void main(){ vec3 transformed=position;\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' });
+    S.shadow = { t, cam, mat, center: V(...center), radius };
+    S.shared.shadowMap.value = t.depthTexture; S.shared.shadowOn.value = 1; S.shared.shadowSoft.value = soft;
+    return S.shadow;
+  }
+
+  // Depth of field on the HDR frame before post: focus follows the camera key (focus, aperture), bokeh on highlights.
+  function dof(S, { aperture = 1, maxBlur = 14 } = {}) {
+    const pass = gfx.pass(`uniform sampler2D tA, tD; uniform float uNear, uFar, uFocus, uAp, uMax;
+      float lin(float z){ return uNear*uFar/(uFar-z*(uFar-uNear)); }
+      float coc(vec2 uv){ float d=lin(texture(tD,uv).r); return clamp(abs(d-uFocus)/max(d,1e-3)*uAp,0.,1.)*uMax; }
+      void main(){ float c0=coc(vUv); vec3 acc=texture(tA,vUv).rgb; float ws=1.;
+        if(c0>.4){ for(int i=0;i<32;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/32.)*c0; vec2 uv=vUv+vec2(cos(a),sin(a))*r/uRes;
+          float cs=coc(uv); float w=smoothstep(r-1.5,r,max(cs,c0*.6)); vec3 s=texture(tA,uv).rgb; w*=1.+.6*smoothstep(1.,3.,dot(s,vec3(.3,.59,.11))); acc+=s*w; ws+=w; } }
+        o=vec4(acc/ws,1.); }`, { tA: null, tD: null, uNear: .1, uFar: 100, uFocus: 10, uAp: 0, uMax: maxBlur });
+    S.dof = { pass, t: gfx.target({}), aperture };
+    return S.dof;
   }
 
   // Caption grammar of the reference: one statement top left in the display face, a source line under it.
@@ -399,21 +600,33 @@ export function cinemaKit(ctx) {
     const c = S.camera.position;
     (S.follow || []).forEach(({ mesh, y, snap }) => { const q = snap || 1; mesh.position.x = Math.round(c.x / q) * q; mesh.position.z = Math.round(c.z / q) * q; if (y) mesh.position.y = c.y; });
   }
+  function shadowPass(S) {
+    const L = S.shadow; L.cam.position.copy(S.shared.keyDir.value).multiplyScalar(L.radius * 4).add(L.center); L.cam.lookAt(L.center); L.cam.updateMatrixWorld();
+    const hidden = []; S.world.traverse(o => { if (o.userData.noCast && o.visible) { o.visible = false; hidden.push(o); } });
+    S.world.overrideMaterial = L.mat; gfx.draw(S.world, L.cam, L.t, { color: 0 }); S.world.overrideMaterial = null; hidden.forEach(o => { o.visible = true; });
+    S.shared.shadowMat.value.multiplyMatrices(L.cam.projectionMatrix, L.cam.matrixWorldInverse);
+  }
   function finish(S, target, state, post = {}) {
+    if (S.shadow) shadowPass(S);
+    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
+    let img = S.frame;
     if (S.rays) {
       const R = S.rays; S.camera.getWorldDirection(R.dir); const facing = R.dir.dot(S.shared.sunDir.value);
       R.sun.copy(S.shared.sunDir.value).multiplyScalar(S.camera.far * .5).add(S.camera.position).project(S.camera);
       const vis = facing > 0 ? smooth((facing - .1) / .5) * smooth(1.5 - Math.max(Math.abs(R.sun.x), Math.abs(R.sun.y)) * .75) : 0;
-      gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
-      R.pass.u.tA.value = S.frame.texture; R.pass.u.uSun.value.set(R.sun.x * .5 + .5, R.sun.y * .5 + .5); R.pass.u.uVis.value = vis * R.strength; R.pass.render(R.half);
-      R.mix.u.tA.value = S.frame.texture; R.mix.u.tR.value = R.half.texture; R.mix.render(R.full);
-      gfx.post(R.full, target, { ...S.pal.post, ...post, time: state.t }); S.overlay.render(target); return;
+      R.pass.u.tA.value = img.texture; R.pass.u.uSun.value.set(R.sun.x * .5 + .5, R.sun.y * .5 + .5); R.pass.u.uVis.value = vis * R.strength; R.pass.render(R.half);
+      R.mix.u.tA.value = img.texture; R.mix.u.tR.value = R.half.texture; R.mix.render(R.full); img = R.full;
     }
-    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg }); gfx.post(S.frame, target, { ...S.pal.post, ...post, time: state.t }); S.overlay.render(target);
+    const ap = (S.aperture ?? 0) * (S.dof?.aperture ?? 0);
+    if (S.dof && ap > .001) {
+      const D = S.dof.pass.u; D.tA.value = img.texture; D.tD.value = S.frame.depthTexture; D.uNear.value = S.camera.near; D.uFar.value = S.camera.far;
+      D.uFocus.value = S.focus ?? 10; D.uAp.value = ap; S.dof.pass.render(S.dof.t); img = S.dof.t;
+    }
+    gfx.post(img, target, { ...S.pal.post, ...post, time: state.t }); S.overlay.render(target);
   }
 
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, PALETTES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, rays, card, field, grid, dust, line, screen, shots, captions, label, cues, tick, finish };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, rays, card, field, grid, dust, line, screen, shots, shadows, dof, captions, label, cues, tick, finish, merge, lumpy };
 }

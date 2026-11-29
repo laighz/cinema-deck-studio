@@ -6,15 +6,17 @@
 (ctx, spec) => {
   const { kit } = ctx;
   const o = spec.options || {};
-  const S = kit.stage({ palette: o.palette || 'gold', fov: 40, near: .5, far: 2600, fog: .0003, sun: [160, 9], key: [150, 18] });
+  const S = kit.stage({ palette: o.palette || 'gold', fov: 40, near: .5, far: 2600, fog: .0005, fogFall: .012, sun: [95, 15], key: [95, 20] });   // sun right of the view: mountains throw shadows across the valley
   kit.sky(S, { cirrus: .5 });
   const land = kit.terrain(S, { valley: 150, height: 110, seed: o.seed ?? 2, fieldSize: 8, lake: [70, -60, 34],
     share: o.share ?? .6, rise: o.rise ?? .2, shareTint: o.shareTint || '#c9783a', riseTint: o.riseTint || '#ffd27a' });
   const lake = kit.ocean(S, { level: .2, amp: .06, speed: .4 });
   // Forests in clumps on the lower slopes, not an even sprinkle.
   const clump = (x, z) => Math.sin(x * .031 + Math.sin(z * .017) * 2) * Math.sin(z * .027 + Math.cos(x * .013) * 2);
-  kit.scatter(S, land, { count: 1800, area: [-420, 420, -420, 300], tint: '#22301c', size: [1.3, 3.6, 1.3],
-    where: (x, z, h) => { const r = Math.hypot(x, z * 1.25) / 150; return r > .92 && r < 2 && h > 1.5 && h < 45 && clump(x, z) > .25; } });
+  kit.scatter(S, land, { count: 2600, area: [-420, 420, -420, 300], tint: '#2c4224', size: [4.5, 11, 4.5], shape: 'pine',
+    where: (x, z, h) => { const r = Math.hypot(x, z * 1.25) / 150; return r > .8 && r < 2.1 && h > 1.5 && h < 55 && clump(x, z) > .15; } });
+  kit.scatter(S, land, { count: 500, area: [-200, 200, -200, 200], tint: '#35502a', size: [5, 7, 5], shape: 'tree', seed: 9,
+    where: (x, z, h) => { const r = Math.hypot(x, z * 1.25) / 150; return r > .55 && r < 1.05 && h > 1.2 && h < 20 && clump(x * 1.7, z * 1.7) > .35; } });
   kit.clouds(S, { height: 260, coverage: .42, scale: .0035, thickness: 30 });
   kit.rays(S, { strength: .5 });
   const shareLabel = kit.label(S, o.labels?.[0], { size: 34, tint: S.pal.ink, font: 'display' });

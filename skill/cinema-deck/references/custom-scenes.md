@@ -26,7 +26,11 @@ Study [frames.jpg](frames.jpg) before you design. Every frame follows the same r
 - Labels or objects under the caption block in the top left.
 - Skipping `ctx.gfx.post`: without it, nothing gets bloom, grain, vignette or halation.
 
-## Start from a template
+## Start from a recipe
+
+Pick the [scene recipe](recipes.md) for the claim type first. Three recipes come with a template:
+
+## Templates
 
 Run `node /path/to/assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [exhibit|summit|valley]`. It copies a template to `<topic-folder>/scenes/<scene-id>.js` and prints the JSON entry. Both templates already work in the reference look, with cuts, captions, labels, sound cues and audio parameters.
 
@@ -40,32 +44,34 @@ A template is a starting point, not the scene. Replace the object, the materials
 
 ## The scene kit
 
-Every custom scene receives `ctx.kit`. It wraps the reference's look into a few calls, so a new scene starts at the right quality instead of at black.
+Every custom scene receives `ctx.kit`. Compare your frames with the look targets in [targets/](targets/) (`review.mjs --compare`). It wraps the reference's look into a few calls, so a new scene starts at the right quality instead of at black.
 
 | Call | Gives you |
 |---|---|
-| `stage({ palette, fov, fog, near, far, sun: [az°, el°], key: [az°, el°] })` | Scene, camera, render target, overlay and shared light uniforms. Palettes: `night`, `dusk`, `dawn`, `studio`, and for open worlds `sunset` and `gold`. Use `far: 2600` for skies, seas and valleys. `sun` places the disc in the sky, `key` the light on objects (defaults to the sun). |
-| `room(S, { pool, wall })` | Interior floor and back wall with seams, grain, a warm key pool and a cool fill. |
+| `stage({ palette, fov, fog, fogFall, haze, near, far, sun: [az°, el°], key: [az°, el°], msaa })` | Scene, camera, multisampled render target with depth, overlay and shared light uniforms. Palettes: `night`, `dusk`, `dawn`, `studio`, `hall` (warm interior, sunlight through a window), and for open worlds `sunset` and `gold`; each has an ACES grade with its own contrast. Use `far: 2600` for skies, seas and valleys. `fogFall` (.004–.02 outdoors) thins the haze with height; `haze: 'sky'` (default when `far > 1000`) colours it like the sky in that direction: blue-violet away from the sun, warm toward it. `sun` places the disc, `key` the light on objects. |
+| `room(S, { pool, wall, floor, window })` | Interior: wood plank, stone or concrete floor and a plaster wall, sunlight falling through a window as a patch of panes centred on `pool` [x, z]. |
 | `sky(S, { cirrus })` | A sky dome that follows the camera: palette gradient, sun disc and glow, thin high cirrus. |
-| `clouds(S, { height, coverage, scale, thickness, wind })` | A cloud layer at one height: a ceiling from below, a sea of clouds from above. Objects pierce it; from above, things under it disappear. |
+| `clouds(S, { height, coverage, scale, thickness, wind, steps })` | A raymarched cloud slab with self-shadow, silver edges and forward scattering: a ceiling from below, a sea of clouds from above, fog from inside. Its shadows fall on terrain, water and every kit material. |
 | `ocean(S, { level, amp, speed, deep, shallow })` | Open water with sharp crests, sky reflection, a sun glitter path and light through the waves. `level` can rise for a flood. |
-| `terrain(S, { valley, height, seed, fieldSize, lake, share, rise, shareTint, riseTint })` | A valley floor of patchwork fields ringed by hills, rocky slopes and snowy peaks. `heightAt(x, z)` places things on it; `set('shareMix', k)` and `set('riseMix', k)` colour and light the fields. |
-| `scatter(S, land, { count, area, where, shape, size, tint })` | Instanced trees, rocks or people on a terrain; `where(x, z, h)` decides each spot. |
+| `terrain(S, { valley, height, seed, fieldSize, lake, share, rise, shareTint, riseTint })` | A valley floor of patchwork fields with hedgerows and a ragged edge, meadows, rock strata, snowy peaks and soft mountain shadows. `heightAt(x, z)` places things on it; `set('shareMix', k)` and `set('riseMix', k)` colour and light the fields. |
+| `scatter(S, land, { count, area, where, shape, size, tint, sway })` | Instanced forests (`pine`, `tree`), `rock`s or other shapes on a terrain with colour variation and wind; `where(x, z, h)` decides each spot. |
 | `rays(S, { strength })` | Light shafts from the sun through gaps between clouds, columns and mountains. |
 | `card(S, { at, size })` | A floating card for `portal-in` and `portal-out` when the scene has no screen. |
 | `horizon(S, { ridges, ridgeHeight })` | A cheaper exterior: flat ridges and a plain ground. Prefer `sky` with `terrain` or `ocean`. |
-| `material(S, { tint, glow })` | A lit solid: key, fill, rim, contact shadow, fog. `glow` lights it in its own colour as `light` rises. |
-| `field(S, { layout, shape, size, tint })` | Many instanced objects. `apply(i => ({ h, s, y, tint, glow }))` sets height, scale, lift, colour and glow per instance. `grid(cols, rows, spacing, origin)` makes a layout. |
+| `material(S, { tint, glow, kind })` | A lit solid with shadows, rim and fog. `kind`: `matte`, `paper` (fibres, light through it), `plaster`, `stone`, `metal` (reflects sky or room), `glass` (transparent, fresnel), `wet`. `glow` lights it in its own colour as `light` rises. |
+| `field(S, { layout, shape, size, tint, sway, ao })` | Many instanced objects; shapes `box` (rounded edges), `sphere`, `cylinder`, `cone`, `pine`, `tree`, `rock`. `apply(i => ({ h, s, y, tint, glow }))` sets height, scale, lift, colour and glow per instance. `grid(cols, rows, spacing, origin)` makes a layout. `roundedBox(w, h, d, r)` gives a geometry with soft edges for single objects. |
 | `dust(S, { count, area, tint })` | Floating particles that catch the light. |
 | `line(S, points, { tint, width })` | A glowing line; `set(k)` reveals it from 0 to 1. |
 | `screen(S, { at, turn, width, tilt })` | A wall screen that shows the previous slide, with `portal` and `anchor` ready for the cuts. |
-| `shots(S, [{ pos, look, fov }, …])` | One camera key per beat. `pose(state)` blends between them with an entry dolly, breathing, mouse parallax and aspect correction. |
+| `shots(S, [{ pos, look, fov, via, ease, log, hold, roll, focus, aperture }, …])` | One camera key per beat. Beat i moves from key i-1 to key i: along a spline through `via` points, with an `ease` (`inOut`, `out`, `in`, `glide`, `expo`, `linear`), on a log distance scale with `log: true`, ending in a held frame (`hold`, default .15 of the beat). `focus` and `aperture` drive `dof`. |
+| `shadows(S, { center, radius, soft })` | A soft shadow map over a circle around the hero; every kit surface receives it. Use it in every scene with objects on a ground. |
+| `dof(S, { aperture, maxBlur })` | Depth of field with bokeh on highlights; strength per shot via the keys' `aperture`. |
 | `captions(S, spec.beats)` | Reference caption grammar. Beats with `figure` and `unit` lead with a very large number. Labels avoid the visible caption block. |
 | `label(S, text, { size, tint, font })` | A label pinned to a 3D point; `place(at, show)`. |
 | `cues()` | Sound cues that fire once while playing forward: `update(state, [[condition, 'thud', { gain }], …])`. |
 | `tick(S, state, light)` and `finish(S, target, state, post)` | Per-frame uniforms, then draw, post-processing with the palette's values, and overlay. |
 
-`kit.THREE`, `kit.smooth`, `kit.clamp`, `kit.lerp` and `kit.PALETTES` are there too. For a surface of your own, `kit.shader(S, fragment, uniforms)` returns a GLSL 3 material whose fragment receives `wp`, `wn` and `suv`, writes `o`, and can call `shade(base, normal, wp, glow)`, `fogged(colour, wp)`, `noise` and `fbm`, so it gets the same light and haze as the rest of the scene:
+`kit.THREE`, `kit.smooth`, `kit.clamp`, `kit.lerp`, `kit.EASE` and `kit.PALETTES` are there too. For a surface of your own, `kit.shader(S, fragment, uniforms)` returns a GLSL 3 material whose fragment receives `wp`, `wn` and `suv`, writes `o`, and can call `shade(base, normal, wp, glow)` (with shadows, cloud shadows and the key light), `fogged(colour, wp)`, `skyBase(dir)`, `envC(dir)` (what a shiny surface reflects), `shadowAt(wp, n)`, `cloudShadow(wp)`, `noise` and `fbm`. Set the globals `gloss` (specular, 0–1) and `occl` (extra key occlusion) before calling `shade`:
 
 ```js
 const water = kit.shader(S, `in vec3 wp, wn; in vec2 suv; out vec4 o;

@@ -22,3 +22,15 @@
 - References: `storyline.md` (arc, story block, storyboard table), `research.md` (intake questions, research rules, ledger fields), "Sound like a person" in `writing.md`. SKILL.md rewritten as an 11-step workflow with the rubric.
 - All examples carry a ledger and a story. Numbers re-checked against the opened sources: the hybrid example's visible range is now 380–700 nm (NASA), the qualitative example cites Rowe 1987.
 - `scripts/test-tools.mjs` unit checks, part of `npm test`.
+
+## M3 Visual parity (first pass)
+- Grade: every palette uses ACES with its own contrast, lift and gain; a new `hall` palette for warm interiors with HDR sunlight.
+- Atmosphere: height fog (`fogFall`) coloured by the sky in the view direction (blue-violet away from the sun, warm toward it) instead of a flat beige fog; no double haze on terrain.
+- Clouds: raymarched slab with self-shadow, powder and forward scattering; cloud shadows on terrain, water and all kit materials.
+- Light: soft shadow maps (`kit.shadows`, 12-tap PCF), terrain self-shadows from a height map, window light with pane shadows in `room`, specular `gloss`, a reflection environment (`envC`) for shiny surfaces indoors and out.
+- Materials: `kind` matte, paper (fibres, transmission), plaster, stone, metal, glass, wet; `roundedBox` for soft edges; tree, pine and rock shapes with trunk, ambient occlusion, backlit leaves and wind; colour variation in `scatter`.
+- Land: meadow variation, rock strata, snow, farmland with a ragged edge, hedgerows and crop rows, wet shores.
+- Water: foam on crests, cloud shadows dim the glitter.
+- Camera: `shots` keys with spline paths (`via`), easing profiles, log-distance rides, holds, roll, focus and aperture; `kit.dof` depth of field.
+- Templates `summit`, `valley`, `exhibit` updated (paper columns, side light, hall with plinth and DoF). `references/recipes.md`: eight recipes by claim type with world, change per beat, camera, sound, worked example or sketch, and look target. Look targets ship in `references/targets/`.
+- `bench-run.mjs`: runs `?bench` in Chromium on this machine's GPU. Apple M4 (MacBook Air), 1080p, example-new: median 16.7 ms everywhere, worst beat p95 33.2 ms (above the cloud layer).
