@@ -21,10 +21,11 @@
   kit.rays(S, { strength: .5 });
   const shareLabel = kit.label(S, o.labels?.[0], { size: 34, tint: S.pal.ink, font: 'display' });
   const riseLabel = kit.label(S, o.labels?.[1], { size: 34, tint: S.pal.ink, font: 'display' });
+  const above = ([x, y, z], clear) => [x, Math.max(y, land.heightAt(x, z) + clear), z];   // never inside a mountain
   const rig = kit.shots(S, [
-    { pos: [-40, 150, 290], look: [10, 0, -60], fov: 42 },
-    { pos: [-95, 62, 150], look: [20, 0, -40], fov: 40 },
-    { pos: [-30, 14, 95], look: [30, 8, -80], fov: 38 },
+    { pos: above([-40, 150, 250], 40), look: [10, 30, -160], fov: 44 },
+    { pos: above([-95, 62, 150], 25), look: [20, 0, -40], fov: 40, via: [above([-80, 110, 210], 30)], ease: 'glide' },
+    { pos: above([-30, 14, 95], 8), look: [30, 8, -80], fov: 38 },
   ].slice(0, Math.max(1, spec.beats.length)));
   const caps = kit.captions(S, spec.beats), cue = kit.cues(), frame = kit.card(S);
 
