@@ -1,0 +1,148 @@
+{
+  "title": "A Different Angle",
+  "locale": "en",
+  "sequence": [
+    "office",
+    "loop",
+    "refraction-lab",
+    "pile",
+    "questions"
+  ],
+  "opening": {
+    "subtitle": "A short talk about seeing what a measurement hides",
+    "agenda": [
+      "Read the lux meter",
+      "Repeat the reading",
+      "Split the light with a prism",
+      "Measure each band"
+    ],
+    "critique": "This slide gives us the agenda.",
+    "repair": "Start with the lamp on the desk.",
+    "montageWord": "Observe.",
+    "thesis": "One number can hide a whole spectrum.",
+    "chartTitle": "A steady reading",
+    "sketchLabel": "Illustrative sketch"
+  },
+  "chart": {
+    "title": "A steady reading",
+    "source": "Illustrative measurements",
+    "points": [
+      {
+        "x": 1,
+        "y": 4
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 4
+      }
+    ]
+  },
+  "closing": {
+    "title": "Any questions?",
+    "fake": "One more.",
+    "ask": "What would you see from a different angle?",
+    "tilt": 1
+  },
+  "scenes": {
+    "office": {
+      "title": "A Different Angle",
+      "beats": [
+        {
+          "notes": "Introduce the problem of seeing only what a measurement reports."
+        },
+        {
+          "notes": "A steady reading can hide properties the instrument does not separate."
+        },
+        {
+          "notes": "The line is an illustration. Ask what a flat total allows us to conclude."
+        }
+      ]
+    },
+    "loop": {
+      "title": "Repeat the measurement",
+      "beats": [
+        {
+          "caption": "A lux meter reads 320 lx.",
+          "notes": "Imagine taking one reading of the brightness.",
+          "source": "Illustrative reading"
+        },
+        {
+          "caption": "Same lamp, next day: 320 lx.",
+          "notes": "Write down a single number."
+        },
+        {
+          "caption": "Ten readings, one number.",
+          "notes": "A second total can confirm the first under the same conditions."
+        },
+        {
+          "caption": "Now split the light by colour.",
+          "notes": "Pause for the approach to the screen. We're about to take a different kind of reading."
+        }
+      ]
+    },
+    "refraction-lab": {
+      "title": "Refraction lab",
+      "module": "./scenes/refraction-lab.js",
+      "transition": "portal-in",
+      "soundBed": "lamp",
+      "beats": [
+        {
+          "caption": "One white beam: 400 to 700 nm.",
+          "notes": "Let the white beam establish the shot. The slight angle of the receiving screen's bottom edge reads as an incidental alignment detail.",
+          "seconds": 4.5,
+          "source": "Visible light, approximate range"
+        },
+        {
+          "caption": "Glass bends violet more than red.",
+          "notes": "Watch the light emerge in several colors. The prism makes the different wavelengths visible.",
+          "seconds": 4.5,
+          "source": "Dispersion: the refractive index falls as wavelength grows"
+        },
+        {
+          "caption": "A light meter gives one number for all of it.",
+          "notes": "Let the receiving screen fill the frame before advancing. Ask which detail a single brightness number would capture.",
+          "seconds": 4
+        }
+      ]
+    },
+    "pile": {
+      "title": "Put the readings together",
+      "transition": "portal-out",
+      "beats": [
+        {
+          "caption": "320 lx hid a whole spectrum.",
+          "notes": "The recap includes the new lab alongside the earlier scenes. Each measurement tells part of the story.",
+          "source": "Illustrative reading"
+        },
+        {
+          "caption": "Next: measure each colour band.",
+          "notes": "Give the audience a moment to think of something they measure routinely."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Any questions?",
+      "beats": [
+        {
+          "notes": "Return to the plain template and hold."
+        },
+        {
+          "caption": "One more.",
+          "notes": "Wait for the typing animation."
+        },
+        {
+          "caption": "What would you see from a different angle?",
+          "notes": "The closing frame repeats the one-degree tilt from the lab. It now represents a way to choose the next measurement."
+        }
+      ]
+    }
+  }
+}

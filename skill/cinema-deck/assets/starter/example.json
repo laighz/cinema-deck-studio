@@ -1,0 +1,87 @@
+{
+  "title": "The Feedback Garden",
+  "locale": "en",
+  "opening": {
+    "subtitle": "A practical story about tending a shared space",
+    "agenda": ["Count what changed", "Watch one problem grow", "Build a better response", "Choose one experiment"],
+    "montageWord": "Tend.",
+    "thesis": "What we notice changes what we grow."
+  },
+  "theme": { "accent": "#e99f76", "accent2": "#83ccba" },
+  "chart": {
+    "title": "Change in beds ready to plant",
+    "source": "Illustration from a fictional four-week garden log",
+    "points": [{"x":1,"y":-1},{"x":2,"y":0},{"x":3,"y":2},{"x":4,"y":2,"label":"Two more beds"}]
+  },
+  "scenes": [
+    {"kind":"office","title":"The Feedback Garden","beats":[
+      {"notes":"Introduce the shared garden. (Read the title plainly.)"},
+      {"notes":"Read the agenda and pause before the slide edits itself."},
+      {"notes":"Let the visual interruption finish. The clean chart is a fictional example."}
+    ]},
+    {"kind":"tower","title":"See the change","beats":[
+      {"caption":"Start from the same baseline.","source":"Illustration · fictional garden log","notes":"The first week has one fewer prepared bed. (Point to zero.)"},
+      {"caption":"Equal changes have equal heights.","notes":"Compare weeks three and four. Both are two beds above baseline."},
+      {"caption":"A longer view changes the question.","notes":"Ask what helped the count change, and what a count leaves out."},
+      {"caption":"Which changes can we keep?","notes":"Let the camera reach its highest point before returning to the practical question."}
+    ]},
+    {"kind":"boat","title":"A fixed plan meets a moving season","beats":[
+      {"caption":"The plan felt safe at first.","notes":"The anchor represents the original watering plan."},
+      {"caption":"The conditions kept changing.","notes":"Hold while the chain comes into view."},
+      {"caption":"Keep the aim. Move the plan.","notes":"A flexible schedule can serve the same plants better."}
+    ]},
+    {"kind":"loop","title":"A smaller feedback loop","options":{"labels":["Notice","Record","Try","Repeat"]},"beats":[
+      {"caption":"Notice a small signal.","notes":"Start with a sign such as soil needing water sooner than expected."},
+      {"caption":"Give observations a place to land.","notes":"Show how a shared note makes an observation reusable."},
+      {"caption":"Try a change you can check.","notes":"Name one test that could be rolled back easily."},
+      {"caption":"The next cycle starts better informed.","notes":"Pause as the panels accelerate. A short loop is useful only if it preserves evidence."}
+    ]},
+    {"kind":"swarm","title":"One habit becomes shared practice","options":{"rate":1.5,"counterLabel":"Illustration · notes logged"},"beats":[
+      {"caption":"Start at one desk.","notes":"The previous poster appears on a single screen."},
+      {"caption":"Make the habit easy to copy.","notes":"Each light is a visual stand-in for another contributor."},
+      {"caption":"Connect the observations.","notes":"The fragments represent individual notes becoming a shared picture."},
+      {"caption":"Many small observations add up.","source":"Illustration · 1.5 notes per second","notes":"The counter runs at the stated illustrative rate. Let it run for a moment."}
+    ]},
+    {"kind":"dominoes","title":"Small habits compound","options":{"ratio":1.13,"count":24},"beats":[
+      {"caption":"Begin with a small task.","notes":"Picture the smallest change you could make this week."},
+      {"caption":"The next step can carry more.","notes":"The domino sizes use an illustrative fixed ratio. Watch the camera follow the chain."},
+      {"caption":"Make a sequence you can sustain.","notes":"A large ending depends on the small beginning."}
+    ]},
+    {"kind":"calendar","title":"Give time to the important work","options":{"columns":7,"rows":4,"focus":19},"beats":[
+      {"caption":"Every slot starts the same size.","notes":"Use this as a neutral planning grid."},
+      {"caption":"Work expands at different rates.","source":"Illustrative weights","notes":"The relative weights show where attention is spent."},
+      {"caption":"Choose one window to protect.","notes":"Point to the selected cell."},
+      {"caption":"Look inside that decision.","notes":"Wait for the cell to fill the screen before advancing."}
+    ]},
+    {"kind":"lamp","title":"Share what you can see","beats":[
+      {"caption":"One person sees one patch.","notes":"Compare what an individual notices with what the group can see."},
+      {"caption":"Combine different vantage points.","notes":"Each light is a contributor, shown as a visual metaphor."},
+      {"caption":"A wider view changes the work.","notes":"Let sunrise reveal the landscape. Ask what had been out of view."}
+    ]},
+    {"kind":"selectall","title":"Scale creates new responsibilities","options":{"labels":["A single plot","The whole garden network"]},"beats":[
+      {"caption":"A small system is easy to inspect.","notes":"Start with one part of the garden."},
+      {"caption":"More connections raise the stakes.","notes":"Follow the selection box as additional panels appear."},
+      {"caption":"Decide what you will maintain.","notes":"At larger scale, decide which dependencies you can care for."}
+    ]},
+    {"kind":"aim","title":"Small mismatches grow with distance","options":{"labels":["First check","Second check","Long view"],"distances":[10,40,160],"unit":"m","angle":2,"action":"Undo","outcome":"Unavailable after planting"},"beats":[
+      {"caption":"Two paths start close together.","notes":"The paths begin at the same point."},
+      {"caption":"A small mismatch is visible nearby.","source":"Geometry illustration · two-degree angle","notes":"Distance times the tangent of two degrees gives the displayed separation."},
+      {"caption":"Farther away, the difference grows.","notes":"The picture changes scale as the paths remain distinct."},
+      {"caption":"Catch the mismatch before committing.","notes":"Tie this to a point where a reversible test is still possible."}
+    ]},
+    {"kind":"futures","title":"Compare two responses","options":{"labels":["Keep the plan","Adapt the plan"]},"beats":[
+      {"caption":"See two paths side by side.","notes":"Drag the divider or use the bracket keys to compare the two versions."},
+      {"caption":"What does each choice preserve?","notes":"Look for benefits worth carrying across either path."},
+      {"caption":"Make a decision you can revisit.","notes":"Let the second view open. Name what evidence would make you change course."}
+    ]},
+    {"kind":"pile","title":"Back to the beginning","beats":[
+      {"caption":"You can start where you are.","notes":"The tiles show earlier scenes. Pause when the date appears."},
+      {"caption":"One observation starts the next cycle.","notes":"Pick a signal to watch and a time to check it again."}
+    ]},
+    {"kind":"questions","title":"Any questions?","beats":[
+      {"notes":"Return to the familiar slide and give the room a moment."},
+      {"caption":"One more.","notes":"Give the typing animation time to finish."},
+      {"caption":"What will you watch first?","notes":"Leave this question on screen for discussion."}
+    ]}
+  ]
+}

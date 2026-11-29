@@ -1,0 +1,47 @@
+{
+  "title": "Erst zuhören",
+  "locale": "de-DE",
+  "opening": {
+    "subtitle": "Eine kurze Übung für bessere Gespräche",
+    "agendaTitle": "Ablauf",
+    "agenda": ["Wahrnehmen", "Nachfragen", "Zusammenfassen"],
+    "critique": "Die Folie redet schon wieder.",
+    "repair": "Versuchen wir es anders.",
+    "montageWord": "Zuhören.",
+    "thesis": "Neugier schafft Raum für eine bessere Frage."
+  },
+  "scenes": [
+    {"kind":"office","title":"Erst zuhören","options":{"sketchLabel":"Schematische Skizze"},"beats":[
+      {"notes":"Den Titel ruhig lesen."},
+      {"notes":"Den Ablauf kurz nennen."},
+      {"notes":"Die Animation abwarten."}
+    ]},
+    {"kind":"tower","id":"gedanken-ordnen","title":"Gedanken ordnen","beats":[
+      {"caption":"Zuerst die Frage hören.","notes":"Die Formen stehen für Gedanken und bilden keine Zahlen ab."},
+      {"caption":"Den ersten Eindruck zurückstellen.","notes":"Eine kurze Pause lassen."},
+      {"caption":"Mehr als eine Deutung zulassen.","notes":"Ein anderes Beispiel aus dem Alltag nennen."},
+      {"caption":"Den eigenen Blickwinkel erkennen.","notes":"Vom Bild zu einer konkreten Frage wechseln."}
+    ]},
+    {"kind":"loop","id":"erste-runde","title":"Nachfragen","options":{"labels":["Hören","Spiegeln","Fragen","Beobachten"]},"beats":[
+      {"caption":"Wichtige Worte wahrnehmen.","notes":"Ein Beispiel nennen."},
+      {"caption":"Die Aussage in eigenen Worten wiedergeben.","notes":"Auf eine Reaktion warten."},
+      {"caption":"Eine offene Frage stellen.","notes":"Einen Moment für die Antwort lassen."},
+      {"caption":"Die Antwort verändert die nächste Frage.","notes":"Die Schleife sichtbar werden lassen."}
+    ]},
+    {"kind":"loop","id":"zweite-runde","title":"Rückfragen","transition":"line","options":{"labels":["Prüfen","Klären","Pause","Weiter"]},"beats":[
+      {"caption":"Ein Detail erneut aufnehmen.","notes":"Die Mehrdeutigkeit benennen."},
+      {"caption":"Den Kontext abgleichen.","notes":"Eine Rückmeldung erbitten."},
+      {"caption":"Einen Moment still bleiben.","notes":"Die Stille aushalten."},
+      {"caption":"Dann bewusst weiterfragen.","notes":"Langsam zur Zusammenfassung übergehen."}
+    ]},
+    {"kind":"pile","title":"Gespräch zusammenfassen","options":{"showDate":false},"beats":[
+      {"caption":"Was haben wir tatsächlich gehört?","notes":"Zwei Stationen des Gesprächs aufgreifen."},
+      {"caption":"Was lässt sich jetzt überprüfen?","notes":"Eine offene Frage im Raum lassen."}
+    ]},
+    {"kind":"questions","title":"Zum Abschluss","beats":[
+      {"notes":"Den Schluss ankündigen."},
+      {"caption":"Eine letzte Frage.","notes":"Die Einblendung abwarten."},
+      {"caption":"Was möchtest du besser verstehen?","notes":"Die Frage ans Publikum richten."}
+    ]}
+  ]
+}

@@ -1,0 +1,185 @@
+import { cinemaKit } from './kit.mjs';
+import { customScene } from './custom.mjs';
+
+const refs = Object.freeze({
+  office: '$3', tower: 'My', boat: 'Ky', loop: 'n5', swarm: 'g5', dominoes: 'X5',
+  calendar: 'ib', lamp: 'lb', selectall: 'yb', aim: 'Pb', futures: 'Bb', pile: 'Gb', questions: 'qb',
+});
+export const beatCounts = Object.freeze({
+  office: 3, tower: 4, boat: 3, loop: 4, swarm: 4, dominoes: 3, calendar: 4,
+  lamp: 3, selectall: 3, aim: 4, futures: 3, pile: 2, questions: 3,
+});
+export const transitions = ['fade', 'portal-in', 'portal-out', 'fold', 'wash', 'flaps',
+  'slam', 'daybreak', 'line', 'tear'];
+
+export function occurrence(source, old, replace, location) {
+  const at = source.indexOf(old);
+  if (at < 0 || source.indexOf(old, at + old.length) >= 0) {
+    throw new Error('Expected exactly one reference site for ' + location + '.');
+  }
+  return source.slice(0, at) + replace + source.slice(at + old.length);
+}
+
+export function script(value) {
+  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g,
+    char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
+}
+
+export function escapeMarkup(value) {
+  return String(value).replace(/[<>&"']/g,
+    char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[char]);
+}
+
+function readLiteral(source, offset) {
+  let depth = 0, quoted = false, escape = false;
+  for (let i = offset; i < source.length; i++) {
+    const c = source[i];
+    if (quoted) {
+      if (escape) escape = false;
+      else if (c === '\\') escape = true;
+      else if (c === '"') quoted = false;
+      continue;
+    }
+    if (c === '"') quoted = true;
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return source.slice(offset, i + 1);
+  }
+  throw new Error('The original embedded asset map is malformed.');
+}
+
+function card(title) {
+  const words = title.trim().split(/\s+/);
+  const rows = [''];
+  for (const word of words) {
+    const index = rows.length - 1;
+    if ((rows[index] + ' ' + word).length > 31 && rows[index] && rows.length < 3) rows.push(word);
+    else rows[index] = (rows[index] + ' ' + word).trim();
+  }
+  const copy = rows.map((line, i) =>
+    '<text x="73" y="' + (178 + i * 43) + '" fill="#151e2b" font-family="sans-serif" font-size="35">' +
+    escapeMarkup(line.length > 40 ? line.slice(0, 38) + '…' : line) + '</text>').join('');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">' +
+    '<rect width="640" height="360" fill="#ece9dc"/><rect x="74" y="96" width="88" height="7" fill="#395a75"/>' +
+    copy + '<path d="M430 309h131" stroke="#92a2ad" stroke-width="2"/></svg>';
+  return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+}
+
+function updateAssets(source, content) {
+  const anchor = 'window.__ASSETS=';
+  const begin = source.indexOf(anchor);
+  if (begin < 0) throw new Error('The original embedded asset map is missing.');
+  const old = readLiteral(source, begin + anchor.length);
+  const assets = JSON.parse(old);
+  for (const key of Object.keys(assets)) if (key.startsWith('thumb-')) delete assets[key];
+  if (!content.sequence.includes('selectall')) delete assets['selectall-earth.jpg'];
+  for (const id of content.sequence) assets['thumb-' + id + '.jpg'] = card(content.scenes[id].title);
+  return source.slice(0, begin) + anchor + script(assets) + source.slice(begin + anchor.length + old.length);
+}
+
+const previewHelper = `function cinemaPreview(deck, scene) {
+  const fallback = deck.ctx.asset("thumb-" + scene + ".jpg");
+  const target = deck.ctx.snapshots[scene];
+  if (!target) return fallback;
+  try {
+    const { width, height } = target;
+    const buffer = new Uint8Array(width * height * 4);
+    deck.ctx.gfx.r.readRenderTargetPixels(target, 0, 0, width, height, buffer);
+    if (!buffer.some((value, index) => index % 4 !== 3 && value > 15)) return fallback;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    const frame = context.createImageData(width, height);
+    const stride = width * 4;
+    for (let y = 0; y < height; y++) {
+      frame.data.set(buffer.subarray(y * stride, (y + 1) * stride), (height - 1 - y) * stride);
+    }
+    context.putImageData(frame, 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.77);
+  } catch { return fallback; }
+}`;
+
+function customBindings(content, files) {
+  const declarations = [];
+  const variables = new Map(Object.entries(refs));
+  const sound = [];
+  content.sequence.forEach((id, index) => {
+    if (variables.has(id)) return;
+    const scene = content.scenes[id];
+    const file = files.get(id);
+    if (!file) throw new Error('Load the custom scene module for ' + id + ' before building.');
+    const variable = '__cinemaCustomScene' + index;
+    const spec = {
+      ...scene, id, locale: content.locale || 'en', transition: scene.transition ?? 'fade',
+      options: scene.options || {}, assets: file.assets || {},
+    };
+    declarations.push('const ' + variable + '=__cinemaCreateCustom(JSON.parse(' + script(JSON.stringify(spec)) + '),(' +
+      file.expression + '\n),' + script(content.sequence[index - 1] ?? null) + ');');
+    variables.set(id, variable);
+    // The unknown key falls through to the reference's generic bed class.
+    sound.push([id, scene.soundBed ?? '__cinema_generic_scene__']);
+  });
+  const custom = declarations.length
+    ? 'const __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
+      declarations.join('\n') + '\n'
+    : '';
+  const transitionOverrides = content.sequence.filter(id => Object.hasOwn(refs, id) && content.scenes[id].transition)
+    .map(id => refs[id] + '.enterWith=' + script(content.scenes[id].transition) + ';').join('');
+  return { variables, custom, transitionOverrides };
+}
+
+function patchCustomHooks(source) {
+  const old = '/^#([a-z]+)(?:-(\\d+))?$/';
+  const next = '/^#([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)(?:-(\\d+))?$/';
+  let html = occurrence(source, 'let y=' + old + '.exec(location.hash)',
+    'let y=' + next + '.exec(location.hash)', 'custom scene position changes');
+  html = occurrence(html, 'let l=' + old + '.exec(location.hash||"")',
+    'let l=' + next + '.exec(location.hash||"")', 'custom scene start position');
+  html = occurrence(html, 'snapshots:{},deck:null}',
+    'snapshots:Object.create(null),cinemaIncoming:Object.create(null),deck:null}', 'custom scene frame records');
+  html = occurrence(html, 'ht.park(!1),ht.reset(pt,z),!z&&pt)',
+    'ht.park(!1),ht.reset(pt,z),__cinemaSoundBeds.has(ht.def.id)&&(ht.s.dir=z?-1:1),!z&&pt)',
+    'custom scene entry direction');
+  html = occurrence(html, 'if(z===g&&!b){m[z].reset(D);',
+    'if(z===g&&!b){m[z].reset(D);if(__cinemaSoundBeds.has(t[z].id))m[z].s.dir=1;',
+    'custom scene direct jump direction');
+  html = occurrence(html, 'try{nt(g)}catch{}b={from:g,to:W',
+    'try{nt(g)}catch{}if(!z)h.cinemaIncoming[t[W].id]=t[g].id;b={from:g,to:W', 'custom live incoming frame');
+  html = occurrence(html, 'g=z-1;try{nt(g)}catch{}let gt=t[z].enterWith',
+    'g=z-1;try{nt(g)}catch{}h.cinemaIncoming[t[z].id]=t[g].id;let gt=t[z].enterWith', 'custom test incoming frame');
+  return occurrence(html, 'O3(M,y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)',
+    'O3(M,__cinemaSoundBeds.get(y)??y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)', 'custom audio bed');
+}
+
+export function patchRuntime(source, content, files = new Map()) {
+  const all = Object.values(refs).join(',');
+  const beforePile = content.sequence.slice(0, content.sequence.indexOf('pile'));
+  const { variables, custom, transitionOverrides } = customBindings(content, files);
+  let next = updateAssets(source, content);
+  next = occurrence(next, 'var Eh=' + JSON.stringify(Object.keys(refs).slice(0, 11)) + ',_h=16',
+    'var Eh=' + script(content.sequence.includes('pile') ? beforePile : ['office']) + ',_h=16', 'recap scene order');
+  next = occurrence(next, 'function R3(i,t){', previewHelper + '\nfunction R3(i,t){', 'overview helper');
+  next = occurrence(next,
+    'M.innerHTML=`<div class="th"></div><span>${y.title}</span>`,M.querySelector(".th").style.backgroundImage=`url(${i.ctx.asset("thumb-"+y.id+".jpg")})`',
+    'M.innerHTML=\'<div class="th"></div><span></span>\',M.querySelector("span").textContent=y.title,M.querySelector(".th").style.backgroundImage="url(\\""+cinemaPreview(i,y.id)+"\\")"',
+    'overview labels and images');
+  next = occurrence(next, 'W.step(1e-4),W.render(p);let z=A(W.def.enterWith||"fade");',
+    'W.step(1e-4),W.render(p);nt(W.i);let z=A(W.def.enterWith||"fade");', 'warm-up thumbnail capture');
+  next = occurrence(next, 'if(window.__deck=r,!o&&!s.has("quick"))',
+    'if(window.__deck=r,!o&&s.has("prewarm")&&!s.has("quick")&&!location.hash)', 'optional full prewarm');
+  next = occurrence(next, 'r.start(c,l&&l[2]?+l[2]-1:0)',
+    'r.start(c,l&&l[1]===c&&l[2]?Math.max(0,Math.min(e.find(k=>k.id===c).beats.length-1,+l[2]-1)):0)',
+    'bounded start position');
+  next = occurrence(next,
+    '(y[1]!==S.scene||(y[2]?+y[2]-1:0)!==S.beat)&&i.jump(y[1],y[2]?+y[2]-1:0)',
+    't.some(k=>k.id===y[1])&&(y[1]!==S.scene||(y[2]?+y[2]-1:0)!==S.beat)&&i.jump(y[1],y[2]?Math.max(0,Math.min(t.find(k=>k.id===y[1]).beats.length-1,+y[2]-1)):0)',
+    'bounded scene links');
+  next = occurrence(next, '<!doctype html><html><head>',
+    '<!doctype html><html lang="' + escapeMarkup(content.locale || 'en') + '"><head>' +
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'">',
+    'local HTML wrapper');
+  if (custom) next = patchCustomHooks(next);
+  return occurrence(next, 'C3({createDeck:A3,scenes:[' + all + '],transitions:',
+    custom + transitionOverrides + 'C3({createDeck:A3,scenes:[' +
+    content.sequence.map(id => variables.get(id)).join(',') + '],transitions:', 'scene order');
+}

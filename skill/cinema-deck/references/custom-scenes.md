@@ -1,0 +1,111 @@
+# Author a new scene
+
+New scenes are the default. Each claim of the talk gets its own world, built in the reference renderer so it shares the post-processing, typography, cuts and sound of the reference. Begin with what the audience should see change at each advance. Then build that change with the scene kit, look at the frames, and revise until they hold up next to [the reference frames](frames.jpg). Those frames are a look target only: never reuse their words, numbers or subjects.
+
+## What makes the reference look expensive
+
+Study [frames.jpg](frames.jpg) before you design. Every frame follows the same rules.
+
+1. **A world fills the frame.** Sky, sea, clouds, a lit room, a landscape to the horizon. Never an object floating on flat black or flat colour, and never a grid of boxes on a floor.
+2. **One hero object, big.** A wall, a boat, a calendar, a sphere. It takes a third of the frame or more and sits right of centre or low, because the caption owns the top left.
+3. **Light with a direction.** One warm key (often a low sun), a cool fill, atmospheric haze that lightens distant things, bloom only on real highlights.
+4. **Few colours.** One palette per scene, one accent for the thing that matters. The accent appears when the claim lands.
+5. **The camera moves with intent.** Each beat ends on a composed shot. The move between shots reveals something: scale, a hidden part, a second object.
+6. **Type is large and short.** One statement in the display face, a small source line under it. A key number can be the hero: very large, unit underneath.
+7. **The change is physical.** Things grow, tilt, rise, flood, split or light up. The audience can explain the claim from the motion alone.
+
+## Avoid what makes scenes look cheap
+
+- `MeshBasicMaterial` or `MeshNormalMaterial`, default Three.js lights, untextured primitives on black.
+- A static camera, or one that orbits without purpose.
+- Rainbow colours, many accents, saturated pure red/green/blue.
+- Dozens of small objects of equal weight with no hero, or boxes standing in for land, people or money. Use `terrain`, `ocean`, `scatter` and real shapes instead.
+- Heavy fog or bloom that turns the frame into a beige veil. Haze is for depth, not for hiding a weak picture.
+- Text drawn with DOM elements, canvas `fillText` or sprites instead of `ctx.text`.
+- Captions that describe a mood instead of the fact on screen (see [writing](writing.md)).
+- Labels or objects under the caption block in the top left.
+- Skipping `ctx.gfx.post`: without it, nothing gets bloom, grain, vignette or halation.
+
+## Start from a template
+
+Run `node /path/to/assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [exhibit|summit|valley]`. It copies a template to `<topic-folder>/scenes/<scene-id>.js` and prints the JSON entry. Both templates already work in the reference look, with cuts, captions, labels, sound cues and audio parameters.
+
+| Template | World | Built for | Options |
+|---|---|---|---|
+| [`exhibit`](../assets/fidelity/scenes/exhibit.js) | A dark room with a key-light pool, dust, a plinth and a wall screen | One comparison on a linear scale, an accumulation, a single symbolic object | `object` (`bars`, `stack`, `sphere`), `values`, `labels`, `valueLabels`, `highlight`, `palette`, `tilt` |
+| [`summit`](../assets/fidelity/scenes/summit.js) | A sunset sea under a cloud ceiling, paper columns with a ruler line, light shafts | One number that dwarfs the others: the camera rides the tallest column up through the clouds, and above them only that one is left | `values`, `labels`, `valueLabels`, `highlight`, `cloud` (value at the cloud layer), `ground` (`sea`, `land`), `tickEvery`, `palette`, `tint`, `rays` |
+| [`valley`](../assets/fidelity/scenes/valley.js) | A mountain valley of patchwork fields at golden hour, a lake, forests in clumps, high clouds | Shares of land, area or resources: a share of all fields changes colour, then a smaller share lights up | `share`, `rise`, `shareTint`, `riseTint`, `labels`, `palette`, `seed` |
+
+A template is a starting point, not the scene. Replace the object, the materials and the camera path with the picture your claim needs. Keep the kit calls that give you the look.
+
+## The scene kit
+
+Every custom scene receives `ctx.kit`. It wraps the reference's look into a few calls, so a new scene starts at the right quality instead of at black.
+
+| Call | Gives you |
+|---|---|
+| `stage({ palette, fov, fog, near, far, sun: [az°, el°], key: [az°, el°] })` | Scene, camera, render target, overlay and shared light uniforms. Palettes: `night`, `dusk`, `dawn`, `studio`, and for open worlds `sunset` and `gold`. Use `far: 2600` for skies, seas and valleys. `sun` places the disc in the sky, `key` the light on objects (defaults to the sun). |
+| `room(S, { pool, wall })` | Interior floor and back wall with seams, grain, a warm key pool and a cool fill. |
+| `sky(S, { cirrus })` | A sky dome that follows the camera: palette gradient, sun disc and glow, thin high cirrus. |
+| `clouds(S, { height, coverage, scale, thickness, wind })` | A cloud layer at one height: a ceiling from below, a sea of clouds from above. Objects pierce it; from above, things under it disappear. |
+| `ocean(S, { level, amp, speed, deep, shallow })` | Open water with sharp crests, sky reflection, a sun glitter path and light through the waves. `level` can rise for a flood. |
+| `terrain(S, { valley, height, seed, fieldSize, lake, share, rise, shareTint, riseTint })` | A valley floor of patchwork fields ringed by hills, rocky slopes and snowy peaks. `heightAt(x, z)` places things on it; `set('shareMix', k)` and `set('riseMix', k)` colour and light the fields. |
+| `scatter(S, land, { count, area, where, shape, size, tint })` | Instanced trees, rocks or people on a terrain; `where(x, z, h)` decides each spot. |
+| `rays(S, { strength })` | Light shafts from the sun through gaps between clouds, columns and mountains. |
+| `card(S, { at, size })` | A floating card for `portal-in` and `portal-out` when the scene has no screen. |
+| `horizon(S, { ridges, ridgeHeight })` | A cheaper exterior: flat ridges and a plain ground. Prefer `sky` with `terrain` or `ocean`. |
+| `material(S, { tint, glow })` | A lit solid: key, fill, rim, contact shadow, fog. `glow` lights it in its own colour as `light` rises. |
+| `field(S, { layout, shape, size, tint })` | Many instanced objects. `apply(i => ({ h, s, y, tint, glow }))` sets height, scale, lift, colour and glow per instance. `grid(cols, rows, spacing, origin)` makes a layout. |
+| `dust(S, { count, area, tint })` | Floating particles that catch the light. |
+| `line(S, points, { tint, width })` | A glowing line; `set(k)` reveals it from 0 to 1. |
+| `screen(S, { at, turn, width, tilt })` | A wall screen that shows the previous slide, with `portal` and `anchor` ready for the cuts. |
+| `shots(S, [{ pos, look, fov }, …])` | One camera key per beat. `pose(state)` blends between them with an entry dolly, breathing, mouse parallax and aspect correction. |
+| `captions(S, spec.beats)` | Reference caption grammar. Beats with `figure` and `unit` lead with a very large number. Labels avoid the visible caption block. |
+| `label(S, text, { size, tint, font })` | A label pinned to a 3D point; `place(at, show)`. |
+| `cues()` | Sound cues that fire once while playing forward: `update(state, [[condition, 'thud', { gain }], …])`. |
+| `tick(S, state, light)` and `finish(S, target, state, post)` | Per-frame uniforms, then draw, post-processing with the palette's values, and overlay. |
+
+`kit.THREE`, `kit.smooth`, `kit.clamp`, `kit.lerp` and `kit.PALETTES` are there too. For a surface of your own, `kit.shader(S, fragment, uniforms)` returns a GLSL 3 material whose fragment receives `wp`, `wn` and `suv`, writes `o`, and can call `shade(base, normal, wp, glow)`, `fogged(colour, wp)`, `noise` and `fbm`, so it gets the same light and haze as the rest of the scene:
+
+```js
+const water = kit.shader(S, `in vec3 wp, wn; in vec2 suv; out vec4 o;
+  void main(){ vec3 n = normalize(wn + vec3(fbm(wp.xz * 2. + seconds * .3) - .5, 0., 0.)); o = vec4(shade(vec3(.05, .12, .16), n, wp, 0.), 1.); }`);
+```
+
+## Put it in the sequence
+
+For a new deck, keep the topic JSON and scene files together in the task workspace. Give the scene a unique lowercase ID with optional internal hyphens, such as `signal-room`, without a digits-only last segment. Add the ID to `sequence` and give it an entry in `scenes`:
+
+```json
+{
+  "title": "Land for livestock",
+  "module": "./scenes/land.js",
+  "transition": "portal-out",
+  "soundBed": "lamp",
+  "options": { "count": 100, "share": 0.8, "rise": 0.17, "labels": ["Livestock: 80 % of farmland", "17 % of calories"] },
+  "beats": [
+    { "caption": "100 plots: all the farmland on Earth.", "notes": "Each plot is one percent.", "seconds": 4.5 },
+    { "figure": "80 %", "unit": "of farmland feeds livestock", "source": "Our World in Data, FAO", "notes": "Eighty plots change colour." }
+  ]
+}
+```
+
+Each beat accepts `caption`, `figure`, `unit`, `source`, `notes`, `seconds` (default `4`), `delay` (default `0`), `hold` (default `3`) and `page`. `soundBed` accepts any reference scene ID. `assets` maps names to local PNG, JPEG or WebP files; `ctx.cinema.asset(name)` returns the embedded data URL. The [all-new example](../assets/fidelity/example-new.json) runs `summit` and `valley` into the closing questions: the cloud sea of the first scene dissolves into the valley of the second. The [hybrid example](../assets/fidelity/example-hybrid.json) puts a hand-built [prism scene](../assets/fidelity/scenes/refraction-lab.js) between two reference scenes.
+
+## The factory contract
+
+Write the module as one synchronous `(ctx, spec) => { … }` factory expression. An `export default` prefix is optional. Define helpers inside the factory and use the bundled `ctx.THREE` (r187). Return `update(state)` and `render(target, state)`, plus any of `resize`, `enter`, `exit`, `dispose`, `portal` and `anchor`. Allocate render targets during factory creation. Derive everything from `state.beat`, `state.p[i]` (progress of beat i, 0 to 1), `state.t`, `state.dt`, `state.dir`, `state.enter` and `state.exit`, so a shot can be reached directly or stepped backward. Gate one-time sounds to forward playback (`kit.cues` does this).
+
+Without the kit, use `ctx.gfx.draw(scene, camera, frame)`, then `ctx.gfx.post(frame, target, { exposure, bloom, threshold, radius, vignette, grain, halation })`, `ctx.overlay()` and `ctx.text()` for type, `ctx.sfx(name, { gain, pitch, pan })` and `ctx.audio.param(name, value)` for sound.
+
+## Join the shots
+
+Set the transition on the destination. A `portal-in` uses the destination's `portal.in(state)`, a `portal-out` the source's `portal.out(state)`. `kit.screen` provides both. For your own surface, `ctx.cinema.projectQuad(mesh, camera, width, height)` returns its clip-space corners and `ctx.cinema.portalQuad(corners, weight)` interpolates from full frame to that surface; return `{ c, a, shade }`. A `fold` can use `anchor(state)` with the screen position, size and angle of a shared motif. `ctx.cinema.previousFrame()` returns the previous scene's image for a surface, or `null` on a cold direct link; design a fallback for that case.
+
+## Review it like a director
+
+1. Build, then fix every caption warning.
+2. Run `node /path/to/assets/fidelity/review.mjs deck.html review/`. It saves the end frame of every beat, the midpoint of every cut and `review/contact.png`.
+3. Look at `contact.png` next to [frames.jpg](frames.jpg). For each frame ask: does a world fill the frame, is there one hero, does the light have a direction, is the caption free and readable, does the frame say the claim without the caption?
+4. Fix the weakest frame first, rebuild and look again. Two rounds are normal.
+5. Play the deck once in a browser with sound, forward and backward over every cut, and open each new scene directly with `deck.html#scene-id`.

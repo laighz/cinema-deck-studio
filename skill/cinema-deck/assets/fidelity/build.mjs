@@ -1,0 +1,159 @@
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
+import { beatCounts, patchRuntime, transitions } from './runtime.mjs';
+import { patchBookends } from './bookends.mjs';
+import { patchLoop } from './loop.mjs';
+import { patchScenes } from './scenes.mjs';
+import { patchSwarm } from './swarm.mjs';
+import { patchTower } from './tower.mjs';
+import { loadCustomFiles } from './custom.mjs';
+import { patchBench } from './bench.mjs';
+import { lintCaptions, placeholders } from './lint.mjs';
+import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
+
+const fingerprint = 'c0219937cce2590e6fbbb54894c54e8bcb89b4a9c564c3b61b9ae1328d53fb96';
+const reference = new URL('./source.html', import.meta.url);
+const example = fileURLToPath(new URL('./example.json', import.meta.url));
+
+export const topicalKinds = Object.keys(beatCounts);
+
+function quiet(task, sequence) {
+  const warn = console.warn;
+  console.warn = (...args) => { const text = String(args[0]); if (sequence.some(id => text.startsWith('Cinema Deck: ' + id + ' '))) warn(...args); };
+  try { return task(); } finally { console.warn = warn; }
+}
+
+function normalized(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Provide a JSON deck object.');
+  if (typeof value.title !== 'string' || !value.title.trim()) throw new Error('Give the deck a title.');
+  if (value.locale !== undefined) {
+    try { new Intl.DateTimeFormat(value.locale); } catch { throw new Error('Use a valid language tag in locale.'); }
+    if (typeof value.locale !== 'string') throw new Error('Use a valid language tag in locale.');
+  }
+  const sequence = value.sequence;
+  if (!Array.isArray(sequence) || !sequence.length || new Set(sequence).size !== sequence.length) {
+    throw new Error('List at least one scene, without duplicate IDs, in sequence.');
+  }
+  const scenes = Object.create(null);
+  for (const id of sequence) {
+    if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /-\d+$/.test(id)) {
+      throw new Error('Choose a lowercase scene ID without a numeric suffix after a hyphen: ' + id);
+    }
+    const original = Object.hasOwn(beatCounts, id);
+    const src = value.scenes?.[id];
+    if (!src || typeof src !== 'object' || Array.isArray(src)) {
+      throw new Error('Add a scene object for ' + id + ' to scenes.');
+    }
+    if (typeof src.title !== 'string' || !src.title.trim()) throw new Error('Add a title in scenes.' + id + '.');
+    if (original && src.module !== undefined) throw new Error('Choose a new ID for your custom scene: ' + id);
+    if (!original && (typeof src.module !== 'string' || !src.module.trim())) {
+      throw new Error('Specify a local scene module for ' + id + '.');
+    }
+    if (src.transition !== undefined && !transitions.includes(src.transition)) throw new Error('Choose a valid transition for ' + id + '.');
+    if (!Array.isArray(src.beats) || (original ? src.beats.length !== beatCounts[id] : src.beats.length === 0)) {
+      throw new Error(original ? 'Add ' + beatCounts[id] + ' beats to scenes.' + id + '.'
+        : 'Give scenes.' + id + ' at least one beat.');
+    }
+    if (!original) {
+      for (const field of ['options', 'hud', 'assets']) {
+        if (src[field] !== undefined && (!src[field] || typeof src[field] !== 'object' || Array.isArray(src[field]))) {
+          throw new Error('Use an object in scenes.' + id + '.' + field + '.');
+        }
+      }
+      for (const [name, file] of Object.entries(src.assets || {})) {
+        if (!name.trim() || typeof file !== 'string' || !file.trim()) {
+          throw new Error('Use a named image path in scenes.' + id + '.assets.');
+        }
+      }
+      if (src.soundBed !== undefined && (typeof src.soundBed !== 'string' || !Object.hasOwn(beatCounts, src.soundBed))) {
+        throw new Error('Choose a reference scene ID for the sound bed in ' + id + '.');
+      }
+    }
+    const beats = src.beats.map((beat, i) => {
+      if (!beat || typeof beat !== 'object' || Array.isArray(beat)) {
+        throw new Error('Add a beat object at scenes.' + id + '.beats[' + i + '].');
+      }
+      const result = { caption: '', source: '', notes: '', ...beat };
+      for (const key of ['figure', 'unit']) if (result[key] !== undefined && typeof result[key] !== 'string' && !Number.isFinite(result[key])) throw new Error('Use text in scenes.' + id + '.beats[' + i + '].' + key + '.');
+      for (const key of ['caption', 'source', 'notes']) {
+        if (typeof result[key] !== 'string') throw new Error('Use text in scenes.' + id + '.beats[' + i + '].' + key + '.');
+      }
+      if (!original) {
+        const timing = (key, fallback, minimum) => {
+          if (beat[key] === undefined) return fallback;
+          if (!Number.isFinite(beat[key]) || beat[key] < minimum) {
+            throw new Error('Use ' + (minimum ? 'positive' : 'nonnegative') + ' seconds for ' + key + ' in ' + id + '.');
+          }
+          return beat[key];
+        };
+        result.dur = timing('seconds', 4, 0.001);
+        result.delay = timing('delay', 0, 0);
+        result.hold = timing('hold', 3, 0);
+        if (beat.page !== undefined && typeof beat.page !== 'string' && !Number.isFinite(beat.page)) {
+          throw new Error('Use text or a number for the page label in ' + id + '.');
+        }
+        result.page = String(beat.page ?? i + 1);
+      }
+      return result;
+    });
+    scenes[id] = { ...src, beats };
+  }
+  if (sequence[0] === 'pile') throw new Error('Put a recap after at least one other scene.');
+  return { ...value, sequence, scenes };
+}
+
+export function makeReferenceDeck(source, input, customFiles = new Map()) {
+  const actual = createHash('sha256').update(source).digest('hex');
+  if (actual !== fingerprint) throw new Error('The bundled reference HTML did not match the source these scene bindings support.');
+  const base = normalized(input);
+  pageMode(base);
+  const content = countPages(base, input);
+  const left = placeholders(content);
+  if (left.length) throw new Error('Replace the placeholders before building:\n  ' + left.join('\n  '));
+  const custom = new Set(content.sequence.filter(id => !Object.hasOwn(beatCounts, id)));
+  for (const warning of lintCaptions(content, custom)) console.warn('Cinema Deck: caption ' + warning);
+  // Every reference scene is rebound, also the ones the deck does not use: their code stays in the
+  // file, but none of the reference talk's captions, notes or labels do.
+  const filler = id => ({ title: 'Scene', beats: Array.from({ length: beatCounts[id] }, () => ({ caption: '-', source: '', notes: '' })) });
+  const full = { ...content, scenes: { ...Object.fromEntries(Object.keys(beatCounts).map(id => [id, filler(id)])), ...content.scenes } };
+  let html = source;
+  html = patchBookends(html, full);
+  html = patchTower(html, full);
+  html = patchLoop(html, full);
+  html = patchSwarm(html, full);
+  const captionBindings = Object.fromEntries(Object.entries(full.scenes)
+    .filter(([id]) => Object.hasOwn(beatCounts, id) && id !== 'swarm' && id !== 'tower'));
+  html = quiet(() => patchScenes(html, { ...full, scenes: captionBindings }), content.sequence);
+  html = patchPages(html, content, new Set(Object.keys(beatCounts)));
+  html = patchLocale(html, content);
+  html = patchCaptionShadow(html, content);
+  html = patchRuntime(html, content, customFiles);
+  html = scrubReference(html);
+  html = patchBench(html);
+  reportTraces(html, input);
+
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+  if (scripts.length !== 2) throw new Error('The reference HTML has an unexpected script layout.');
+  scripts.forEach((match, i) => new Script(match[1], { filename: 'reference-script-' + (i + 1) + '.js' }));
+  return html;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const input = resolve(process.argv[2] || example);
+  const output = resolve(process.argv[3] || 'cinema-deck.html');
+  try {
+    const conf = JSON.parse(await readFile(input, 'utf8'));
+    const content = normalized(conf);
+    const customFiles = await loadCustomFiles(content, dirname(input));
+    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles);
+    await mkdir(dirname(output), { recursive: true });
+    await writeFile(output, result);
+    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Buffer.byteLength(result) + ' bytes)');
+  } catch (error) {
+    console.error('Cinema Deck: ' + error.message);
+    process.exitCode = 1;
+  }
+}

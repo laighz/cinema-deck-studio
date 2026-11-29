@@ -1,0 +1,82 @@
+{
+  "title": "What a kilo costs",
+  "locale": "en",
+  "sequence": ["kilo", "land", "questions"],
+  "scenes": {
+    "kilo": {
+      "title": "Emissions per kilo",
+      "module": "./scenes/summit.js",
+      "transition": "fade",
+      "soundBed": "lamp",
+      "options": {
+        "values": [99.5, 23.9, 9.9, 3.2, 1.0],
+        "labels": ["Beef", "Cheese", "Poultry", "Tofu", "Peas"],
+        "valueLabels": ["99.5", "23.9", "9.9", "3.2", "1.0"],
+        "cloud": 45,
+        "palette": "sunset"
+      },
+      "beats": [
+        {
+          "caption": "One kilo of food, its emissions as height.",
+          "source": "kg CO₂e per kg · Poore & Nemecek 2018, Science · Our World in Data",
+          "notes": "Five columns rise from the sea. Each stands for one kilogram of food, its height for the greenhouse gases in kilograms of CO₂ equivalent. A line on the columns marks every 10 kg.",
+          "seconds": 5
+        },
+        {
+          "figure": "99.5 kg",
+          "unit": "CO₂e for 1 kg of beef",
+          "caption": "Global average, from farm to shop shelf.",
+          "source": "Poore & Nemecek 2018, Science · Our World in Data",
+          "notes": "The camera rides up the beef column into the clouds. Let it climb before you say the number.",
+          "seconds": 6
+        },
+        {
+          "caption": "Above 45 kg, only beef is left.",
+          "source": "Cheese 23.9 · poultry 9.9 · tofu 3.2 · peas 1.0 kg CO₂e",
+          "notes": "Above the cloud layer only beef stands in the sun. Beef emits 31 times as much as tofu. Global means, wide range between farms.",
+          "seconds": 6
+        }
+      ]
+    },
+    "land": {
+      "title": "Land for livestock",
+      "module": "./scenes/valley.js",
+      "transition": "fade",
+      "soundBed": "lamp",
+      "options": {
+        "share": 0.8,
+        "rise": 0.17,
+        "labels": ["Livestock: 80 % of farmland", "17 % of calories"],
+        "palette": "gold"
+      },
+      "beats": [
+        {
+          "caption": "A valley of farmland.",
+          "notes": "We drop below the clouds into a valley of fields. Think of it as all the farmland on Earth.",
+          "seconds": 5
+        },
+        {
+          "figure": "80 %",
+          "unit": "of farmland feeds livestock",
+          "caption": "Pasture plus cropland grown for animal feed.",
+          "source": "Our World in Data, based on FAO and Poore & Nemecek 2018",
+          "notes": "Eight in ten fields turn rust red. That is grazing land plus the fields that grow feed."
+        },
+        {
+          "caption": "That land returns 17 % of our calories.",
+          "source": "Our World in Data · meat, dairy and farmed fish; 38 % of protein",
+          "notes": "A few fields light up: the calories that come back. Illustration, the lit share matches 17 percent. Protein is higher at 38 percent, say so if asked."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Questions",
+      "transition": "portal-out",
+      "beats": [
+        { "notes": "Return to the plain template and hold." },
+        { "caption": "One more.", "notes": "Wait for the typing animation." },
+        { "caption": "Which kilo is on your plate tonight?", "notes": "Hold the question. Do not answer it for the audience." }
+      ]
+    }
+  }
+}

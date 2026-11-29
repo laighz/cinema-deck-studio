@@ -1,0 +1,356 @@
+{
+  "title": "The Feedback Garden",
+  "locale": "en",
+  "sequence": [
+    "office",
+    "tower",
+    "boat",
+    "loop",
+    "swarm",
+    "dominoes",
+    "calendar",
+    "lamp",
+    "selectall",
+    "aim",
+    "futures",
+    "pile",
+    "questions"
+  ],
+  "opening": {
+    "subtitle": "How 14 gardeners at Plot 9 halved their watering",
+    "agendaTitle": "Agenda",
+    "agenda": [
+      "20 beds, one season",
+      "One notebook per bed",
+      "Mulch test on beds 4 to 6",
+      "Saturday log review"
+    ],
+    "critique": "This slide tells us very little.",
+    "repair": "Start with bed 4.",
+    "montageWord": "Measure.",
+    "thesis": "Written readings cut our watering in half.",
+    "chartTitle": "Beds ready to plant, weeks 1 to 4",
+    "sketchLabel": "Illustrative sketch"
+  },
+  "chart": {
+    "title": "Beds ready to plant, weeks 1 to 4",
+    "source": "Fictional garden log, illustration",
+    "points": [
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "label": "7 of 20 beds"
+      }
+    ]
+  },
+  "loop": {},
+  "closing": {
+    "title": "Any questions?",
+    "fake": "One more.",
+    "ask": "Which bed will you check first?"
+  },
+  "scenes": {
+    "office": {
+      "title": "The Feedback Garden",
+      "beats": [
+        {
+          "notes": "Open plainly. Introduce the shared garden."
+        },
+        {
+          "notes": "Read the agenda. Give the room a second to recognize the format."
+        },
+        {
+          "notes": "Let the animation finish. The chart is a fictional illustration."
+        }
+      ]
+    },
+    "tower": {
+      "title": "Four weeks of readings",
+      "beats": [
+        {
+          "caption": "20 beds,\n14 gardeners.",
+          "notes": "Introduce Plot 9: twenty beds, fourteen gardeners, one season. The garden is a fictional case study.",
+          "source": "Fictional garden log, illustration"
+        },
+        {
+          "caption": "Week 1:\n3 beds ready.",
+          "notes": "Point at the chart card on the ground. Three of twenty beds could be planted."
+        },
+        {
+          "caption": "Week 4:\n7 beds ready.",
+          "notes": "The wall keeps rising. Seven of twenty, more than twice as many."
+        },
+        {
+          "caption": "What changed\nin between?",
+          "notes": "Pause at the top. The next scene answers the question."
+        }
+      ],
+      "ascentLabel": "Illustrative ascent"
+    },
+    "boat": {
+      "title": "The old watering rota",
+      "beats": [
+        {
+          "caption": "Rota: every bed at 7 a.m.",
+          "notes": "The paper boat is the garden's plan. The anchor is the fixed watering rota."
+        },
+        {
+          "caption": "June: 9 dry days in a row.",
+          "notes": "Hold while the chain comes into view. The rota watered wet and dry beds alike.",
+          "source": "Fictional garden log, illustration"
+        },
+        {
+          "caption": "New rule: water when the soil reads dry.",
+          "notes": "Let the anchor go. The goal stays, the schedule follows the readings."
+        }
+      ]
+    },
+    "loop": {
+      "title": "One bed, one test",
+      "beats": [
+        {
+          "caption": "Bed 4 dried out in 2 days.",
+          "notes": "Start with one observation from the log.",
+          "source": "Fictional garden log, illustration"
+        },
+        {
+          "caption": "Every reading goes in one notebook.",
+          "notes": "A shared notebook makes one observation usable for everyone."
+        },
+        {
+          "caption": "Test: mulch on beds 4 to 6.",
+          "notes": "One reversible test with a control: beds 7 to 9 stay bare. The gears stand for the weekly cycle."
+        },
+        {
+          "caption": "Two weeks later: half the watering.",
+          "notes": "Let the nested panels accelerate. Each cycle starts from the last result."
+        }
+      ]
+    },
+    "swarm": {
+      "title": "From one notebook to 14",
+      "beats": [
+        {
+          "caption": "One gardener, one notebook.",
+          "notes": "Point at the single lit desk."
+        },
+        {
+          "caption": "14 gardeners, one shared sheet.",
+          "notes": "The city of lights stands for the whole group.",
+          "source": "Fictional garden log, illustration"
+        },
+        {
+          "caption": "212 entries by August.",
+          "notes": "Let the text stream run.",
+          "secondary": "Beds by the wall dried first."
+        },
+        {
+          "caption": "Every bed has a reading now.",
+          "notes": "Name the one rule that made it work: one line per bed per visit."
+        }
+      ]
+    },
+    "dominoes": {
+      "title": "One bed per week",
+      "beats": [
+        {
+          "caption": "Domino 1: one mulched bed.",
+          "notes": "Each domino is 1.5 times the size of the one before. A geometric illustration of a steady factor.",
+          "source": "Geometry illustration: each domino 1.5 × the last"
+        },
+        {
+          "caption": "",
+          "notes": "Let the dominoes grow in silence. Each mulched bed freed time for the next one; by week 6 all 20 beds were mulched."
+        },
+        {
+          "caption": "Domino 30: 128,000 times the first.",
+          "notes": "The garden's weekly gains were smaller. The dominoes show what any steady factor does over 30 steps.",
+          "source": "Geometry: 1.5^29 ≈ 128,000"
+        }
+      ]
+    },
+    "calendar": {
+      "title": "Saturday is review day",
+      "beats": [
+        {
+          "caption": "April to September:\n26 Saturdays.",
+          "notes": "Every slot starts the same size.",
+          "source": "Illustrative schedule"
+        },
+        {
+          "caption": "Planting weeks need\n3 times the hours.",
+          "notes": "The day sizes illustrate workload, not a measurement.",
+          "source": "Illustrative schedule"
+        },
+        {
+          "caption": "Saturday, 10 a.m.: 20-minute log review.",
+          "notes": "Point at the first review date.",
+          "source": "Illustrative dates",
+          "secondary": "Same time every week."
+        },
+        {
+          "caption": "Open one Saturday.",
+          "notes": "Give the date cell time to open into the next scene.",
+          "source": "Illustration"
+        }
+      ],
+      "header": "2026"
+    },
+    "lamp": {
+      "title": "Two readings, one garden",
+      "labels": [
+        "Bed 4",
+        "Bed 5"
+      ],
+      "beats": [
+        {
+          "caption": "One gardener sees one bed.",
+          "notes": "Compare what one person notices with what the neighbour sees."
+        },
+        {
+          "caption": "Bed 4 dry, bed 5 wet: same rain.",
+          "notes": "The second lantern is the second reading. Let the camera pull back.",
+          "source": "Fictional garden log, illustration"
+        },
+        {
+          "caption": "14 notebooks map the whole garden.",
+          "notes": "Let the sunrise reveal the terrain."
+        }
+      ]
+    },
+    "selectall": {
+      "title": "The tank behind the beds",
+      "beats": [
+        {
+          "caption": "One garden: 20 beds.",
+          "notes": "Start with the plot everyone knows.",
+          "secondary": "All fed by one 3,000-litre tank."
+        },
+        {
+          "caption": "A dry week empties the tank.",
+          "notes": "The scale change is symbolic.",
+          "source": "Fictional garden log, illustration",
+          "secondary": "Rain refills it in about 10 days."
+        },
+        {
+          "caption": "Plan for the dry week first.",
+          "notes": "Mulch and readings stretch the same tank further.",
+          "secondary": "Tank, mulch, readings."
+        }
+      ]
+    },
+    "aim": {
+      "title": "Small drift, big gap",
+      "beats": [
+        {
+          "caption": "Two rotas, 5 minutes apart.",
+          "notes": "Two gardeners start almost on the same schedule.",
+          "source": "Fictional garden log, illustration"
+        },
+        {
+          "caption": "Week 4: 30 minutes apart.",
+          "notes": "The arrow is still close to the target."
+        },
+        {
+          "caption": "Week 12: a whole morning apart.",
+          "notes": "The diverging lines are a visual metaphor for drift."
+        },
+        {
+          "caption": "Compare rotas every Saturday.",
+          "notes": "Correct while the gap is still minutes."
+        }
+      ],
+      "labels": [
+        "Week 1",
+        "Week 4",
+        "Week 12"
+      ]
+    },
+    "futures": {
+      "title": "Rota or readings",
+      "labels": [
+        "Old rota",
+        "Soil readings"
+      ],
+      "beats": [
+        {
+          "caption": "Old rota",
+          "notes": "Drag the divider between the two seasons.",
+          "secondary": "Soil readings"
+        },
+        {
+          "caption": "Same beds, same rain,\nhalf the water.",
+          "notes": "Make space for questions before advancing.",
+          "source": "Fictional garden log, illustration"
+        },
+        {
+          "caption": "The tank lasted 9 days longer.",
+          "notes": "Name the result in litres if the audience asks: about 1,500 saved per dry week.",
+          "source": "Fictional garden log, illustration"
+        }
+      ]
+    },
+    "pile": {
+      "title": "Back to week 1",
+      "beats": [
+        {
+          "caption": "Week 1 to today: 212 entries.",
+          "notes": "Pause when the date appears.",
+          "source": "Fictional garden log, illustration"
+        },
+        {
+          "caption": "Next reading: Saturday, 10 a.m.",
+          "notes": "Name the next concrete step."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Any questions?",
+      "beats": [
+        {
+          "notes": "Return to the plain template. Give the room a moment."
+        },
+        {
+          "caption": "One more.",
+          "notes": "Wait for the typing animation."
+        },
+        {
+          "caption": "Which bed will you check first?",
+          "notes": "Leave the question on screen for discussion."
+        }
+      ]
+    }
+  },
+  "swarm": {
+    "words": [
+      "notice",
+      "record",
+      "check",
+      "repeat",
+      "water",
+      "soil",
+      "shade",
+      "paths",
+      "seed",
+      "stock",
+      "notes",
+      "tending",
+      "beds",
+      "garden",
+      "share",
+      "review"
+    ]
+  }
+}

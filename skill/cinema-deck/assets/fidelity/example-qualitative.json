@@ -1,0 +1,88 @@
+{
+  "title": "Give the Other Person a Turn",
+  "locale": "en",
+  "sequence": [
+    "office",
+    "loop",
+    "questions"
+  ],
+  "opening": {
+    "subtitle": "A short practice for difficult conversations",
+    "agendaTitle": "Practice",
+    "agenda": [
+      "Wait 3 seconds",
+      "Repeat their point",
+      "Ask what or how"
+    ],
+    "critique": "We have started by talking.",
+    "repair": "Let's try listening.",
+    "montageWord": "Listen.",
+    "thesis": "Understanding starts with a pause.",
+    "sketchLabel": "Illustrative sketch"
+  },
+  "loop": {
+    "versionPrefix": "r"
+  },
+  "closing": {
+    "title": "One last thought",
+    "fake": "Wait.",
+    "ask": "What would you ask next?"
+  },
+  "scenes": {
+    "office": {
+      "title": "Give the Other Person a Turn",
+      "beats": [
+        {
+          "notes": "Open by recalling a time you were interrupted."
+        },
+        {
+          "notes": "Introduce the three moves without explaining the exercise yet."
+        },
+        {
+          "notes": "Give the visual pause a few beats."
+        }
+      ]
+    },
+    "loop": {
+      "title": "Practise listening",
+      "transition": "wash",
+      "beats": [
+        {
+          "caption": "Wait 3 seconds after they stop.",
+          "notes": "Count three seconds in silence before you answer. In Rowe's classroom studies, longer pauses led to longer and more complete answers.",
+          "source": "Mary Budd Rowe, wait-time studies, 1972 and 1986"
+        },
+        {
+          "caption": "Repeat their point in one sentence.",
+          "source": "Discussion exercise",
+          "notes": "Restate the idea in your own words and ask if it is right."
+        },
+        {
+          "caption": "Ask one question with what or how.",
+          "notes": "Open questions start with what or how. Choose one whose answer might change your mind."
+        },
+        {
+          "caption": "Build the next question\nfrom their last answer.",
+          "notes": "Let the nested paper panels keep moving while the room thinks."
+        }
+      ]
+    },
+    "questions": {
+      "title": "One last thought",
+      "transition": "line",
+      "beats": [
+        {
+          "notes": "Give the room a moment to collect its thoughts."
+        },
+        {
+          "caption": "Wait.",
+          "notes": "Hold for the typing animation."
+        },
+        {
+          "caption": "What would you ask next?",
+          "notes": "Ask for one practical line the room can use."
+        }
+      ]
+    }
+  }
+}

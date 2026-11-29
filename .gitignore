@@ -1,0 +1,6 @@
+node_modules/
+out/
+dist/
+reference/recording.mp4
+*.log
+.DS_Store

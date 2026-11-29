@@ -1,0 +1,45 @@
+// Template "valley": a valley of fields at golden hour, ringed by hills, forests and mountains, with a lake.
+// Use it for shares of land, area and resources: beat 2 colours a share of all fields, beat 3 lights up a smaller share.
+// The camera glides from a high aerial view down over the fields toward the low sun.
+// options: share (0..1, fields coloured in beat 2), rise (0..1, fields lit in beat 3, ranked so they lie inside the share when rise <= share),
+//          shareTint, riseTint, labels [share label, rise label], palette "gold"|"sunset"|"dusk", seed, tilt
+(ctx, spec) => {
+  const { kit } = ctx;
+  const o = spec.options || {};
+  const S = kit.stage({ palette: o.palette || 'gold', fov: 40, near: .5, far: 2600, fog: .0003, sun: [160, 9], key: [150, 18] });
+  kit.sky(S, { cirrus: .5 });
+  const land = kit.terrain(S, { valley: 150, height: 110, seed: o.seed ?? 2, fieldSize: 8, lake: [70, -60, 34],
+    share: o.share ?? .6, rise: o.rise ?? .2, shareTint: o.shareTint || '#c9783a', riseTint: o.riseTint || '#ffd27a' });
+  const lake = kit.ocean(S, { level: .2, amp: .06, speed: .4 });
+  // Forests in clumps on the lower slopes, not an even sprinkle.
+  const clump = (x, z) => Math.sin(x * .031 + Math.sin(z * .017) * 2) * Math.sin(z * .027 + Math.cos(x * .013) * 2);
+  kit.scatter(S, land, { count: 1800, area: [-420, 420, -420, 300], tint: '#22301c', size: [1.3, 3.6, 1.3],
+    where: (x, z, h) => { const r = Math.hypot(x, z * 1.25) / 150; return r > .92 && r < 2 && h > 1.5 && h < 45 && clump(x, z) > .25; } });
+  kit.clouds(S, { height: 260, coverage: .42, scale: .0035, thickness: 30 });
+  kit.rays(S, { strength: .5 });
+  const shareLabel = kit.label(S, o.labels?.[0], { size: 34, tint: S.pal.ink, font: 'display' });
+  const riseLabel = kit.label(S, o.labels?.[1], { size: 34, tint: S.pal.ink, font: 'display' });
+  const rig = kit.shots(S, [
+    { pos: [-40, 150, 290], look: [10, 0, -60], fov: 42 },
+    { pos: [-95, 62, 150], look: [20, 0, -40], fov: 40 },
+    { pos: [-30, 14, 95], look: [30, 8, -80], fov: 38 },
+  ].slice(0, Math.max(1, spec.beats.length)));
+  const caps = kit.captions(S, spec.beats), cue = kit.cues(), frame = kit.card(S);
+
+  return {
+    enter() { cue.reset(); },
+    update(state) {
+      rig.pose(state);
+      const open = kit.smooth(state.p[0] ?? 0), split = kit.smooth(state.p[1] ?? 0), glow = kit.smooth(state.p[2] ?? 0);
+      kit.tick(S, state, Math.max(split, glow));
+      land.set('shareMix', split); land.set('riseMix', glow);
+      shareLabel.place([-10, 6, -10], split * kit.clamp(1 - glow * 2.5, 0, 1));
+      riseLabel.place([10, 6, -30], glow);
+      cue.update(state, [[open > .3, 'thud', { gain: .35 }], [split > .5, 'shimmer', { gain: .45 }], [glow > .5, 'bell', { gain: .3 }]]);
+      if (state.dt > 0) { ctx.audio.param('wind', .25 + .3 * open); ctx.audio.param('hum', .1 + .3 * glow); }
+      caps.update(state);
+    },
+    render(target, state) { kit.finish(S, target, state); },
+    portal: frame.portal,
+  };
+}

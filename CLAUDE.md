@@ -1,0 +1,48 @@
+# cinema-deck-studio
+
+This repo develops the **cinema-deck** agent skill (`skill/cinema-deck/`). The skill turns a topic into a cinematic, presenter-driven talk: one offline WebGL 2 HTML file with 3D scenes, cuts, procedural sound and speaker notes, in the look of a reference deck whose full source and a screen recording live in this repo.
+
+Read `HANDOFF.md` first. It has the goal, the current state, known gaps and the milestone plan.
+
+## Non-negotiable rules
+
+1. **Nothing of the reference talk in a finished deck.** No caption, note, label, number, chart data or subject of the reference (a talk about AI progress) may appear in a deck built for another topic. The build scrubs all reference text; `reportTraces` warns if anything slips through. Treat any trace warning as a failing test.
+2. **No credit, attribution or author mention** of the reference anywhere in a built deck or in its notes. Do not add one, not even as an HTML comment.
+3. **Deck language is English** unless the user asks for another language.
+4. **Facts only from sources.** Every real number on screen has a `source` line and an entry in the topic's facts ledger. Invented quantities are labelled as illustrations.
+5. **Humanize every text.** Captions and speaker notes go through the `humanize` skill (`/humanize`) before the final build. Numbers, units, names and source lines stay unchanged.
+6. **One offline file.** No network requests at runtime, CSP stays strict, all assets embedded.
+7. **Do not edit `skill/cinema-deck/assets/fidelity/source.html`.** The build checks its sha256 fingerprint and patches it by exact string replacement. Change behaviour in the patch modules instead.
+8. **Do not invent references.** Never cite a paper, dataset or URL you did not open and check.
+
+## Layout
+
+- `skill/cinema-deck/SKILL.md`: the skill entry point the agent reads.
+- `skill/cinema-deck/references/`: guides the skill links to (writing, custom scenes, fidelity, creative direction, frames.jpg).
+- `skill/cinema-deck/assets/fidelity/`: the reference renderer. `build.mjs` (topic JSON → deck), `kit.mjs` (scene kit serialized into decks as `ctx.kit`), `scenes/` (templates `exhibit`, `summit`, `valley` and the hand-built `refraction-lab`), `lint.mjs`, `review.mjs`, `test.mjs`, `bench.mjs`, `new-scene.mjs`, examples `example*.json`.
+- `skill/cinema-deck/assets/starter/`: a simpler standalone engine. Low priority.
+- `reference/`: frames from the screen recording of the reference deck every 4 s (`frames/tNNN.jpg`, t = 4·NNN − 4 seconds), `overview.jpg` (one frame per 10 s), `cuts.txt` (raw scene-change times in seconds; includes montage flashes, cluster before use). Put the recording itself at `reference/recording.mp4` (not in git, see `.gitignore`).
+- `docs/reference-anatomy.md`: notes on how each reference scene is built (shaders, passes, camera, beats, sound).
+- `scripts/`: helper scripts.
+
+## Commands
+
+Run from the repo root. Node 20+ and Playwright with Chromium are needed for tests.
+
+```bash
+npm install                      # playwright (dev)
+npm run build:examples           # builds every skill/cinema-deck/assets/fidelity/example*.json into out/
+npm test                         # test.mjs on every built example (software WebGL)
+npm run review -- out/example-new.html out/review-new   # beat end frames, cut midpoints, contact.png
+node skill/cinema-deck/assets/fidelity/build.mjs topic.json deck.html
+```
+
+In containers or as root, Chromium runs without its sandbox automatically. Headless tests use SwiftShader: they catch errors and blank frames, not frame rates. Real performance needs `deck.html?bench` on a real GPU.
+
+## Working style
+
+- Look at what you build. After every visual change run `review.mjs` and read `contact.png` next to the matching frames in `reference/frames/`. Describe the gap in concrete terms (light direction, haze, material, framing, motion) and fix the largest one first.
+- Keep scenes deterministic: everything derives from `state.p[i]`, `state.t`, `state.beat`, so beats can be opened directly and stepped backward.
+- Keep the kit serializable: `kit.mjs` is injected with `Function.prototype.toString()`, so no imports, no closures over module scope.
+- GLSL 3 (`THREE.GLSL3`); `flat`, `smooth`, `sample` and similar are reserved words.
+- Commit in small steps with a message that says what changed and why.

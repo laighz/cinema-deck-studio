@@ -1,0 +1,32 @@
+// node new-scene.mjs <scene-id> [topic-folder] [template]
+// Copies a kit template (exhibit: object in a dark room; summit: columns from a sunset sea through the clouds;
+// valley: fields in a mountain valley at golden hour)
+// to <topic-folder>/scenes/<scene-id>.js and prints the entry for the topic JSON.
+import { copyFile, mkdir, access } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const [id, folder = '.', template = 'exhibit'] = process.argv.slice(2);
+const templates = ['exhibit', 'summit', 'valley'];
+if (!templates.includes(template)) { console.error('Templates: ' + templates.join(', ') + '.'); process.exit(1); }
+if (!id || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /-\d+$/.test(id)) {
+  console.error('Use a lowercase scene ID like signal-room (no number after the last hyphen).');
+  process.exit(1);
+}
+const target = join(resolve(folder), 'scenes', id + '.js');
+try { await access(target); console.error('Cinema Deck: ' + target + ' exists already.'); process.exit(1); } catch {}
+await mkdir(join(resolve(folder), 'scenes'), { recursive: true });
+await copyFile(fileURLToPath(new URL('./scenes/' + template + '.js', import.meta.url)), target);
+console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this entry to "scenes":\n' + JSON.stringify({ [id]: {
+  title: '<scene title>', module: './scenes/' + id + '.js', transition: template === 'exhibit' ? 'portal-in' : 'fade', soundBed: 'lamp',
+  options: {
+    exhibit: { object: 'bars', values: [3, 5, 8], labels: ['<name A>', '<name B>', '<name C>'], valueLabels: ['3', '5', '8'], highlight: 2, palette: 'night' },
+    summit: { values: [100, 24, 10, 3], labels: ['<name A>', '<name B>', '<name C>', '<name D>'], valueLabels: ['100', '24', '10', '3'], cloud: 45, palette: 'sunset' },
+    valley: { share: .6, rise: .2, labels: ['<share label>', '<rise label>'], palette: 'gold' },
+  }[template],
+  beats: [
+    { figure: '<the number>', unit: '<unit and what it measures>', caption: '<one line of context>', source: '<organisation or author, year>', notes: '<what you say while this beat plays>', seconds: 4.5 },
+    { caption: '<the comparison the picture makes, with a number>', source: '<source>', notes: '<what you point at>', seconds: 4 },
+    { caption: '<what follows from it, in one concrete sentence>', notes: '<where you pause>', seconds: 4 },
+  ],
+} }, null, 2) + '\nReplace every <placeholder>: the build refuses to finish while one is left. Captions: references/writing.md.');
