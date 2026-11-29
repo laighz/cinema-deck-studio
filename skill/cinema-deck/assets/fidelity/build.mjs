@@ -109,15 +109,15 @@ function normalized(value) {
 }
 
 /** Facts ledger and storyline checks. Errors stop the build unless draft is set (then they print as warnings). */
-export function checkContent(content, { draft = false } = {}) {
-  const facts = checkFacts(applyFacts(content)), story = checkStory(content);
+export function checkContent(content, { draft = false, research = null } = {}) {
+  const facts = checkFacts(applyFacts(content), research), story = checkStory(content);
   const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors];
   const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings];
   if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
   return { errors, warnings };
 }
 
-export function makeReferenceDeck(source, input, customFiles = new Map(), { draft = false } = {}) {
+export function makeReferenceDeck(source, input, customFiles = new Map(), { draft = false, research = null } = {}) {
   const actual = createHash('sha256').update(source).digest('hex');
   if (actual !== fingerprint) throw new Error('The bundled reference HTML did not match the source these scene bindings support.');
   const base = normalized(input);
@@ -125,7 +125,7 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   const counted = countPages(base, input);
   const left = placeholders(counted);
   if (left.length) throw new Error('Replace the placeholders before building:\n  ' + left.join('\n  '));
-  const checked = checkContent(counted, { draft });
+  const checked = checkContent(counted, { draft, research });
   for (const warning of checked.warnings) console.warn('Cinema Deck: ' + warning);
   if (checked.errors.length) throw new Error('Fix the facts and storyline first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
   const content = applyFacts(counted);
@@ -166,7 +166,9 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     const conf = JSON.parse(await readFile(input, 'utf8'));
     const content = normalized(conf);
     const customFiles = await loadCustomFiles(content, dirname(input));
-    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft });
+    let research = null;
+    if (typeof conf.research === 'string') { try { research = await readFile(resolve(dirname(input), conf.research), 'utf8'); } catch {} }
+    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result);
     console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts and storyline not enforced' : '') + ')');

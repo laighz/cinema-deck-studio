@@ -57,8 +57,10 @@ export function matches(n, fact, context = '') {
   return numbersIn(literal).some(x => x.value === n.value);
 }
 
-/** Validate the ledger itself. */
-export function checkLedger(facts) {
+const squash = t => String(t).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** Validate the ledger itself. research: text of the user's research file, when the topic names one. */
+export function checkLedger(facts, research = null) {
   const errors = [], warnings = [];
   if (facts === undefined) return { errors, warnings, byId: new Map() };
   if (!Array.isArray(facts)) return { errors: ['facts: use an array of fact objects.'], warnings, byId: new Map() };
@@ -82,6 +84,15 @@ export function checkLedger(facts) {
       for (const key of ['claim', 'value', 'unit', 'formula']) if (f[key] === undefined || f[key] === '') errors.push(where + ': a derived fact needs "' + key + '".');
       continue;
     }
+    if (f.from !== undefined) {   // a fact taken from the research file the user attached
+      for (const key of ['claim', 'value', 'unit', 'source', 'quote']) if (f[key] === undefined || f[key] === '') errors.push(where + ': missing "' + key + '" (copy it from the research file).');
+      if (research === null) errors.push(where + ': "from" points at a research file, but the topic has no "research" entry.');
+      else if (f.quote && !squash(research).includes(squash(f.quote))) errors.push(where + ': the quote is not in the research file word for word. Copy the passage exactly.');
+      if (!f.url) warnings.push(where + ': the research file gives no URL for this fact; the source line shows only "' + f.source + '".');
+      if (f.url !== undefined && !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(String(f.url))) errors.push(where + ': "url" must be an http(s) address.');
+      continue;
+    }
+    if (research !== null) warnings.push(where + ': not from the research file. You sourced it yourself; make sure the user wants numbers beyond their research.');
     for (const key of SOURCED) if (f[key] === undefined || f[key] === '') errors.push(where + ': missing "' + key + '".');
     if (f.url !== undefined && !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(String(f.url))) errors.push(where + ': "url" must be the http(s) address you opened.');
     if (f.year !== undefined && !(Number.isInteger(f.year) && f.year > 1500 && f.year < 2200)) errors.push(where + ': "year" must be the publication year as a number.');
@@ -107,9 +118,10 @@ function strings(value, path, out) {
  * Check every number on screen against the ledger. Returns { errors, warnings }.
  * customIds: scenes built with the kit. Original scenes are checked the same way.
  */
-export function checkFacts(content) {
+export function checkFacts(content, research = null) {
   const locale = content.locale || 'en';
-  const { errors, warnings, byId } = checkLedger(content.facts);
+  const { errors, warnings, byId } = checkLedger(content.facts, research);
+  if (content.research !== undefined && research === null) errors.push('research: the research file "' + content.research + '" could not be read. Put it next to the topic JSON.');
   const hasLedger = Array.isArray(content.facts);
   const used = new Set();
   const unknown = (ref, where) => { if (!byId.has(ref)) { errors.push(where + ': unknown fact "' + ref + '". Add it to "facts".'); return true; } used.add(ref); return false; };

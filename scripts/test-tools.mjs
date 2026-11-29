@@ -5,6 +5,8 @@ import { numbersIn, matches, checkFacts, applyFacts } from '../skill/cinema-deck
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { judge } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
+import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
+import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 
 const dir = 'skill/cinema-deck/assets/fidelity/';
 let passed = 0;
@@ -74,6 +76,16 @@ test('script: round trip, number and source guards', () => {
   assert.match(importScript(d, md.replace('It is 12.3 now.', 'It is 13 now.')).errors.join(), /numbers changed/);
   assert.match(importScript(d, md.replace('S, 2020', 'S, 2021')).errors.join(), /locked field/);
   assert.match(importScript(d, md.replace('### b.1', '### b.9')).errors.join(), /missing/);
+});
+
+test('research file: table import and verbatim quotes', () => {
+  const md = '# R\n\n| id | claim | value | unit | source | year | url | quote |\n|---|---|---|---|---|---|---|---|\n| a | Share of x | 1,234.5 | t | Office | 2020 | https://ex.org/a | x was 1,234.5 t |\n| | Share of y | 12 | % | Office | 2021 | | |\n\nFree text: y rose to 12 % in 2021.\n';
+  const f = factsFromResearch(md, 'r.md');
+  assert.equal(f.length, 2); assert.equal(f[0].value, 1234.5); assert.equal(f[0].from, 'r.md#L5'); assert.equal(f[1].id, 'share-of-y');
+  assert.deepEqual(checkLedger(f, md).errors, []);
+  assert.match(checkLedger([{ ...f[0], quote: 'x was 1,300 t' }], md).errors.join(), /word for word/);
+  assert.deepEqual(checkLedger([{ id: 'y', claim: 'c', value: 12, unit: '%', source: 'Office', from: 'r.md', quote: 'y  rose to 12 %\nin 2021' }], md).errors, []);
+  assert.match(checkLedger([{ id: 'z', claim: 'c', value: 1, unit: 'u', source: 's', year: 2020, url: 'https://e.org/x', checked: '2026-01-01' }], md).warnings.join(), /not from the research file/);
 });
 
 test('metrics rules', () => {

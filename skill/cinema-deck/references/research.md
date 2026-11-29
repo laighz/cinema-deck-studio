@@ -11,6 +11,18 @@ Ask the user before research only when the answer changes the deck. Ask at most 
 
 If the request already answers a question, do not ask it. If the user wants no questions, or the answers are obvious, write the assumptions in one short list, say that you proceed with them, and proceed. Never ask about visual style, transitions or scene choice: those are yours.
 
+## When the user attaches a research file
+
+A research file the user hands over (Markdown, usually; [template](research-template.md)) is the fact base. It replaces web research for everything it covers.
+
+1. **Read it completely** before the intake. Do not ask what it already answers (thesis, audience, length, must-use material).
+2. **Point the topic at it:** `"research": "research.md"` (path relative to the topic JSON).
+3. **Import the facts.** If it has a facts table: `node assets/fidelity/research.mjs facts research.md > facts.json` and put the entries into `facts`. If it is free text: write each ledger entry by hand with `"from": "research.md"` and the passage that states the number, **copied word for word**, in `quote`. The build checks that every quote of a `from` fact occurs in the file and stops if it does not.
+4. **Stay inside it.** Use only numbers from the file. If the storyline needs a number the file does not have, ask the user first; if they agree, research it as below (open the source, `url`, `checked`). The build marks every fact that does not come from the file.
+5. **Keep its wording of scope.** If the file says "in German homes, 2024", the caption must not say "in homes".
+
+Derived numbers (ratios, sums) still get their own `derivedFrom` entries; illustrations still say so on screen.
+
 ## Research: every number from a source you opened
 
 1. **Search** for the strongest facts that prove the thesis: one scale shock, the facts for each escalation step, the fact behind the turn. Prefer primary sources (papers, statistical offices, international agencies, the organisation's own report) and well-maintained secondary sources that cite them (Our World in Data, IPCC, national statistics).
