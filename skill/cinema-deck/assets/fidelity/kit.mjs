@@ -430,6 +430,35 @@ export function cinemaKit(ctx) {
     const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: curve });
     g.translate(0, 0, -depth / 2); g.computeVertexNormals(); return g;
   }
+  // A downloaded 3D model (models.mjs get) as a hero: only its shape is used, the kit gives it light, shadows and a material
+  // kind. The GLB is embedded through the scene's "assets"; uncompressed meshes only. Returns the mesh, scaled to `height`,
+  // standing on `at`, centred.  kit.model(S, 'boat', { height: 4, at: [0, 0, 0], kind: 'paper', tint: '#efe8da', rotY: .6 })
+  function parseGLB(buf) {
+    const dv = new DataView(buf), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
+    const binOff = 20 + jl + 8, P = [], N = [], I = [];
+    const read = (ai, comps) => { const a = J.accessors[ai], bv = J.bufferViews[a.bufferView], stride = bv.byteStride || 0, off = binOff + (bv.byteOffset || 0) + (a.byteOffset || 0);
+      const out = new Float32Array(a.count * comps), size = { 5126: 4, 5125: 4, 5123: 2, 5121: 1, 5122: 2, 5120: 1 }[a.componentType], step = stride || size * comps;
+      const get = { 5126: o => dv.getFloat32(o, true), 5125: o => dv.getUint32(o, true), 5123: o => dv.getUint16(o, true), 5121: o => dv.getUint8(o), 5122: o => dv.getInt16(o, true) / (a.normalized ? 32767 : 1), 5120: o => dv.getInt8(o) / (a.normalized ? 127 : 1) }[a.componentType];
+      for (let i = 0; i < a.count; i++) for (let c = 0; c < comps; c++) out[i * comps + c] = get(off + i * step + c * size); return out; };
+    const visit = (ni, parent) => { const n = J.nodes[ni], m = new THREE.Matrix4();
+      if (n.matrix) m.fromArray(n.matrix); else m.compose(V(...(n.translation || [0, 0, 0])), new THREE.Quaternion(...(n.rotation || [0, 0, 0, 1])), V(...(n.scale || [1, 1, 1])));
+      m.premultiply(parent);
+      if (n.mesh !== undefined) for (const pr of J.meshes[n.mesh].primitives) { if ((pr.mode ?? 4) !== 4 || pr.attributes.POSITION === undefined) continue;
+        const base = P.length / 3, pos = read(pr.attributes.POSITION, 3), nor = pr.attributes.NORMAL !== undefined ? read(pr.attributes.NORMAL, 3) : null, nm = new THREE.Matrix3().getNormalMatrix(m), v = V();
+        for (let i = 0; i < pos.length; i += 3) { v.set(pos[i], pos[i + 1], pos[i + 2]).applyMatrix4(m); P.push(v.x, v.y, v.z); if (nor) { v.set(nor[i], nor[i + 1], nor[i + 2]).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); } else N.push(0, 0, 0); }
+        if (pr.indices !== undefined) for (const k of read(pr.indices, 1)) I.push(base + k); else for (let k = 0; k < pos.length / 3; k++) I.push(base + k); }
+      for (const c of n.children || []) visit(c, m); };
+    for (const r of J.scenes[J.scene || 0].nodes) visit(r, new THREE.Matrix4());
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I);
+    if (N.every(x => x === 0)) g.computeVertexNormals();
+    g.computeBoundingBox(); const b = g.boundingBox, c = V(); b.getCenter(c); g.translate(-c.x, -b.min.y, -c.z); g.computeBoundingBox(); return g;
+  }
+  function model(S, name, { height = 1, at = [0, 0, 0], rotY = 0, kind = 'matte', tint = '#c9c3b8', glow = 0 } = {}) {
+    const url = ctx.cinema.asset(name), bin = atob(url.slice(url.indexOf(',') + 1)), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const g = parseGLB(bytes.buffer), h = g.boundingBox.max.y - g.boundingBox.min.y || 1, mesh = new THREE.Mesh(g, material(S, { tint, kind, glow }));
+    mesh.scale.setScalar(height / h); mesh.position.set(...at); mesh.rotation.y = rotY; S.world.add(mesh); return mesh;
+  }
   // Geometry helpers: merge simple geometries (non-indexed), lumpy crowns for trees. aPart marks the trunk (1).
   function merge(list) {
     const parts = list.map(([g, part]) => { const n = g.index ? g.toNonIndexed() : g; return [n, part]; });
@@ -947,5 +976,5 @@ export function cinemaKit(ctx) {
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, hero, flat, POSTER, captions, label, cues, tick, finish, merge, lumpy };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, hero, flat, POSTER, model, captions, label, cues, tick, finish, merge, lumpy };
 }

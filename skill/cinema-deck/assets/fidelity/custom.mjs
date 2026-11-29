@@ -7,6 +7,7 @@ const imageTypes = Object.freeze({
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.glb': 'model/gltf-binary',
 });
 
 async function localFile(directory, name, extensions) {

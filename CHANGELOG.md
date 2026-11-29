@@ -65,3 +65,7 @@
 
 ## Round 4 fixes
 - Source lines name each source once when a beat links a derived fact and its inputs; poster `counter` uses real glyph widths, takes a `prefix` and shrinks to stay on the sheet; `rect(…, null)` draws only the outline; flat frames skip the photographic look rules; sound names, four templates, poster rubric reading and the humanize output file documented.
+
+## 3D models from Objaverse
+- `models.mjs search/get/categories`: finds objects in Objaverse 1.0 (Allen Institute for AI, 800k+ Sketchfab models) by LVIS category, keeps CC0 / CC BY / CC BY-SA, ranks by usable detail, refuses Draco-compressed or >4 MB files, records the credit in `models/credits.json`.
+- `kit.model`: a minimal GLB reader (node hierarchy, positions, normals, indices) that gives the shape kit materials, light and shadows; `.glb` scene assets; the build appends model credits to the scene notes and stops on a model without credit.

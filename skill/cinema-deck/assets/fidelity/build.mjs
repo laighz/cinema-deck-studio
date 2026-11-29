@@ -165,6 +165,11 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
   try {
     const conf = JSON.parse(await readFile(input, 'utf8'));
     const content = normalized(conf);
+    // 3D models need their credit: every .glb asset must be in models/credits.json; the credit goes into the scene's last notes
+    for (const id of conf.sequence || []) { const sc = conf.scenes?.[id]; const glbs = Object.entries(sc?.assets || {}).filter(([, f]) => /\.glb$/i.test(f)); if (!glbs.length) continue;
+      let credits = {}; try { credits = JSON.parse(await readFile(resolve(dirname(input), 'models/credits.json'), 'utf8')); } catch {}
+      const lines = glbs.map(([, f]) => { const c = credits[f.replace(/^.*\/|\.glb$/gi, '')]; if (!c) throw new Error('Model ' + f + ' has no entry in models/credits.json. Download models with models.mjs get, which records the credit.'); return '3D model: "' + c.name + '" by ' + c.author + ', ' + c.licence + ', ' + c.url; });
+      const last = sc.beats[sc.beats.length - 1]; if (!String(last.notes || '').includes(lines[0])) last.notes = (last.notes ? last.notes + '\n\n' : '') + lines.join('\n'); }
     const customFiles = await loadCustomFiles(content, dirname(input));
     let research = null;
     if (typeof conf.research === 'string') { try { research = await readFile(resolve(dirname(input), conf.research), 'utf8'); } catch {} }

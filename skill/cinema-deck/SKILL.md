@@ -45,7 +45,7 @@ Deck level: build clean without `--draft`, no reference-trace warning, `test.mjs
 
 - Nothing of the reference talk's text or subject in a deck, and no credit or attribution to it. Treat a "reference text still in the file" warning as a failure.
 - Every real number on screen has a ledger fact and a source line; invented quantities say "illustration".
-- One offline file: no network requests, all assets embedded.
+- One offline file: no network requests, all assets embedded. 3D models come only through `models.mjs` (usable licences, credit recorded); never embed models, images or fonts from elsewhere without checking their licence.
 - Use the [standalone starter](assets/starter/) and [authoring guide](references/authoring.md) only when the user explicitly wants an engine without the reference renderer; say first that its visuals are much simpler.
 
 ## Presenter controls
