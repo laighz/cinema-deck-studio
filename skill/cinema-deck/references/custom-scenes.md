@@ -39,6 +39,7 @@ Run `node /path/to/assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [exhi
 |---|---|---|---|
 | [`exhibit`](../assets/fidelity/scenes/exhibit.js) | A dark room with a key-light pool, dust, a plinth and a wall screen | One comparison on a linear scale, an accumulation, a single symbolic object | `object` (`bars`, `stack`, `sphere`), `values`, `labels`, `valueLabels`, `highlight`, `palette`, `tilt` |
 | [`summit`](../assets/fidelity/scenes/summit.js) | A sunset sea under a cloud ceiling, paper columns with a ruler line, light shafts | One number that dwarfs the others: the camera rides the tallest column up through the clouds, and above them only that one is left | `values`, `labels`, `valueLabels`, `highlight`, `cloud` (value at the cloud layer), `ground` (`sea`, `land`), `tickEvery`, `palette`, `tint`, `rays` |
+| [`poster`](../assets/fidelity/scenes/poster.js) | Flat print graphics in signal colours: four sheets, each printed as a card in the previous one; the camera zooms from sheet to sheet | Shares (a fan of n blades), mechanisms and ratios (gears), rhythms and counts (dots, a rolling counter), anything iterative | `share`, `blades`, `ratio`, `steps`, `fields`, `labels`, `palette` (`bauhaus`, `swiss`, `editorial`, `night`) |
 | [`valley`](../assets/fidelity/scenes/valley.js) | A mountain valley of patchwork fields at golden hour, a lake, forests in clumps, high clouds | Shares of land, area or resources: a share of all fields changes colour, then a smaller share lights up | `share`, `rise`, `shareTint`, `riseTint`, `labels`, `palette`, `seed` |
 
 A template is a starting point, not the scene. Replace the object, the materials and the camera path with the picture your claim needs. Keep the kit calls that give you the look.
@@ -82,6 +83,25 @@ Every custom scene receives `ctx.kit`. Compare your frames with the look targets
 const water = kit.shader(S, `in vec3 wp, wn; in vec2 suv; out vec4 o;
   void main(){ vec3 n = normalize(wn + vec3(fbm(wp.xz * 2. + seconds * .3) - .5, 0., 0.)); o = vec4(shade(vec3(.05, .12, .16), n, wp, 0.), 1.); }`);
 ```
+
+## Flat 2D scenes
+
+`kit.flat(S, { palette })` replaces the 3D world with posters: `bauhaus` (signal red, ultramarine, chrome yellow, mint, pink on paper), `swiss`, `editorial`, `night`. `F.poster((d, t) => { … })` adds a sheet drawn in a 1920 × 1080 frame; `F.zoom` (0 … sheets − 1, fractional) flies into each sheet's slot on a log scale while the next sheet stays sharp. The print shader adds paper tooth, fibres and a slight misregistration of the red plate. Captions, sound, cuts and the hero check work as in 3D; declare the hero as a rectangle in sheet units, `kit.hero(S, () => ({ x, y, w, h }))`.
+
+| Drawing call | Draws |
+|---|---|
+| `field(c)` | The sheet's colour. Colours are palette names (`red`, `blue`, `yellow`, `mint`, `pink`, `sky`, `orange`, `green`, `white`, `ink`, `paper`, `grey`) or hex. |
+| `rect(x, y, w, h, c, { r, rot, outline })`, `block(x, y, w, h, c)` | A flat shape; a painted block with dry-brush strokes and ragged edges. |
+| `circle(x, y, r, c, { stroke })`, `ring(x, y, r0, r1, c, { from, to })`, `pie(x, y, r, share, c, { base })` | Discs, rings, shares of a disc from 12 o'clock. |
+| `fan(x, y, r, { n, lit, spread, open })` | n blades, `lit` of them in the accent: a share out of n at a glance. |
+| `gear(x, y, r, c, { teeth, rot, hole, outline })` | A gear; two gears with teeth in a ratio and rotations in the inverse ratio show a mechanism. |
+| `dots(x, y, n, gap, r, { share, phase })`, `weave(…)`, `stripes(…)`, `halftone(…)`, `cards(…)` | Rhythms, patterns, fanned paper cards. |
+| `line(…, { dash })`, `arc(…, { dash })` | Strokes and dashed guides. |
+| `text(str, x, y, { size, font, c, align })`, `counter(value, x, y, { size, suffix })` | Type as an image element (fonts `display`, `displayBold`, `text`, `textMed`, `mono`, `anton`, `serif`); a number whose digits roll like a mechanical counter. |
+| `colorBar(y)` | The printer's colour bar with registration marks. |
+| `slot(x, y, w, h, { tilt })` | Where the next sheet is printed as a card; the zoom flies into it. Keep it 16:9. |
+
+Rules that keep posters at reference quality: one field colour per sheet, one hero shape that fills a third of the sheet, two or three palette colours plus ink, outlines on mechanical shapes, the caption on a calm area of the field (a paper band if the picture is busy), the next sheet as a small card on the right.
 
 ## Put it in the sequence
 

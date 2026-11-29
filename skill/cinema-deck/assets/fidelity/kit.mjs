@@ -757,6 +757,9 @@ export function cinemaKit(ctx) {
   function heroFrame(S) {
     const out = { t: performance.now(), underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < S.shared.waterLvl.value || S.shared.waterSplit.value > -1.5) };
     if (!S.hero) { globalThis.__cinemaHero = { ...out, none: true }; return; }
+    if (S.flat) { const r = typeof S.hero === 'function' ? S.hero() : S.hero; if (!r || r.w === undefined) { globalThis.__cinemaHero = { ...out, none: true }; return; }
+      const a = Math.max(0, Math.min(1920, r.x + r.w) - Math.max(0, r.x)) * Math.max(0, Math.min(1080, r.y + r.h) - Math.max(0, r.y)) / (1920 * 1080);
+      globalThis.__cinemaHero = { ...out, box: [r.x, r.y, r.x + r.w, r.y + r.h], area: +a.toFixed(4), onscreen: a > 0 }; return; }
     const b = typeof S.hero === 'function' ? S.hero() : HB.box.setFromObject(S.hero);
     if (!b || b.isEmpty()) { globalThis.__cinemaHero = { ...out, none: true }; return; }
     b.getCenter(HB.c); if (S.dof && !S.focusSet) S.focus = HB.c.distanceTo(S.camera.position);
@@ -772,7 +775,7 @@ export function cinemaKit(ctx) {
     heroFrame(S);
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     if (S.mirror) mirrorPass(S);
-    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
+    if (S.flat) S.flat.render(S.frame, state.t); else gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
     let img = S.frame;
     if (S.ao && !S.cut) { const A = S.ao.pass.u; A.tA.value = img.texture; A.tD.value = S.frame.depthTexture; A.uNear.value = S.camera.near; A.uFar.value = S.camera.far;
       A.uR.value = S.ao.radius; A.uK.value = S.ao.strength; A.uFov.value = THREE.MathUtils.degToRad(S.camera.fov); S.ao.pass.render(S.ao.t); img = S.ao.t; }
@@ -788,7 +791,7 @@ export function cinemaKit(ctx) {
       const D = S.dof.pass.u; D.tA.value = img.texture; D.tD.value = S.frame.depthTexture; D.uNear.value = S.camera.near; D.uFar.value = S.camera.far;
       D.uFocus.value = S.focus ?? 10; D.uAp.value = ap; S.dof.pass.render(S.dof.t); img = S.dof.t;
     }
-    if (S.captionBox && S.captionVis > 0 && (S.scrim ?? 1) > 0) {
+    if (S.captionBox && S.captionVis > 0 && (S.scrim ?? 1) > 0 && !S.flat) {   // posters keep a calm caption area by design
       if (!S.scrimPass) { S.scrimT = gfx.target({}); S.scrimPass = gfx.pass(`uniform sampler2D tA; uniform vec4 uBox; uniform float uK, uInk;
         void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); float m=exp(-dot(d,d)/45000.);
           if(m<.003){ o=vec4(c,1.); return; } float L=0.;
@@ -806,8 +809,140 @@ export function cinemaKit(ctx) {
     gfx.post(img, target, { ...S.pal.post, ...post, time: state.t }); S.overlay.render(target);
   }
 
+  // ---------------------------------------------------------------------------------------------------------------
+  // 2D: flat poster graphics in print quality. Posters are drawn with a small Canvas 2D API in a 1920 × 1080 frame,
+  // printed on paper in a shader (paper tooth, fibres, ink that soaks in, slight misregistration) and can contain the
+  // next poster in a slot, so the camera zooms from poster to poster without losing resolution.
+  //   const F = kit.flat(S, { palette: 'bauhaus' });
+  //   const a = F.poster((d, t) => { d.field('yellow'); d.block(240, 380, 520, 440, 'red'); d.slot(1180, 520, 560, 315); });
+  //   const b = F.poster((d, t) => { d.field('pink'); d.fan(960, 900, 620, { n: 26, lit: 1 }); });
+  //   update: F.zoom = kit.smooth(state.p[1]);  render: kit.finish(S, target, state) draws F instead of a 3D world.
+  const POSTER = {
+    bauhaus: { paper: '#f4efe2', ink: '#151412', red: '#ef4129', blue: '#292ba3', yellow: '#f9c41a', mint: '#9fe3c6', pink: '#f2b3a8', sky: '#2fa0dc', orange: '#f39a3c', green: '#1f8f5f', white: '#fbf7ee', grey: '#8e8b84' },
+    swiss: { paper: '#f2f0eb', ink: '#111111', red: '#e3241b', blue: '#1d4fd8', yellow: '#ffd23f', mint: '#cfe8dc', pink: '#f6d6d0', sky: '#9cc3e6', orange: '#ff7a1a', green: '#0f8a5f', white: '#ffffff', grey: '#9a9a96' },
+    editorial: { paper: '#efe8da', ink: '#1d1a16', red: '#b8432f', blue: '#2e4a6b', yellow: '#e2b14a', mint: '#b9cdb7', pink: '#e7c4b4', sky: '#9bb4c7', orange: '#d0773b', green: '#4f6b45', white: '#faf6ee', grey: '#8d867b' },
+    night: { paper: '#14161c', ink: '#f2eee6', red: '#ff5a3c', blue: '#5b6cff', yellow: '#ffd23f', mint: '#5fd1b0', pink: '#ff9fb3', sky: '#4fb3ff', orange: '#ff9a3c', green: '#3fbf7f', white: '#f2eee6', grey: '#5d6270' },
+  };
+  const FONTS = { display: [300, 'Unb'], displayBold: [800, 'Unb'], text: [400, 'Geist'], textMed: [500, 'Geist'], textBold: [650, 'Geist'],
+    mono: [400, 'GeistMono'], monoMed: [500, 'GeistMono'], anton: [400, 'Anton'], serif: [400, 'Newsreader'], pixel: [400, 'Pixel'] };
+  function flat(S, { palette = 'bauhaus', paper = 1, w = 1920, h = 1080 } = {}) {
+    const P = { ...(POSTER[palette] || POSTER.bauhaus) };
+    S.pal = { ...S.pal, ink: P.ink, muted: P.ink, post: { tone: 'none', exposure: 1, bloom: .06, threshold: 1.4, radius: .8, vignette: .1, grain: .022, halation: 0, contrast: 1.02, saturation: 1.02 } };
+    const col = c => P[c] || c;
+    const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    // a streaky dry-brush texture and a halftone dot, made once
+    const brush = mk(); { const g = brush.getContext('2d'); let r = 7; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296);
+      g.fillStyle = '#000'; for (let i = 0; i < 2600; i++) { const y = rnd() * h, x = rnd() * w, len = 40 + rnd() * 420; g.globalAlpha = .025 + rnd() * .07; g.fillRect(x, y, len, 1 + rnd() * 3); } }
+    const levels = [];
+    const api = (g, lv, t) => {
+      const font = (name, size) => { const [wt, fam] = FONTS[name] || FONTS.display; return wt + ' ' + size + 'px "' + fam + '", Arial, sans-serif'; };
+      const fill = (c, a = 1) => { g.globalAlpha = a; g.fillStyle = col(c); };
+      const d = {
+        P, t, w, h,
+        field(c) { fill(c); g.fillRect(0, 0, w, h); },
+        rect(x, y, rw, rh, c, { r = 0, rot = 0, alpha = 1, outline, lw = 5 } = {}) { g.save(); g.translate(x + rw / 2, y + rh / 2); g.rotate(rot); fill(c, alpha); g.beginPath(); g.roundRect(-rw / 2, -rh / 2, rw, rh, r); g.fill();
+          if (outline) { g.strokeStyle = col(outline === true ? 'ink' : outline); g.lineWidth = lw; g.stroke(); } g.restore(); },
+        // a painted block: dry-brush strokes inside, slightly ragged edges
+        block(x, y, bw, bh, c, { rot = 0 } = {}) { g.save(); g.translate(x + bw / 2, y + bh / 2); g.rotate(rot); g.beginPath();
+          for (let i = 0; i <= 24; i++) { const k = i / 24; g.lineTo(-bw / 2 + bw * k, -bh / 2 + Math.sin(k * 31 + x) * 3); }
+          for (let i = 0; i <= 24; i++) { const k = i / 24; g.lineTo(bw / 2 - bw * k, bh / 2 + Math.sin(k * 27 + y) * 3); }
+          g.closePath(); fill(c); g.fill(); g.clip(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.drawImage(brush, -bw / 2 - x * .3 % 200, -bh / 2, w, h); g.restore(); },
+        circle(x, y, r, c, { stroke, lw = 6, alpha = 1 } = {}) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); if (c) { fill(c, alpha); g.fill(); } if (stroke) { g.globalAlpha = alpha; g.strokeStyle = col(stroke); g.lineWidth = lw; g.stroke(); } },
+        ring(x, y, r0, r1, c, { from = 0, to = Math.PI * 2 } = {}) { fill(c); g.beginPath(); g.arc(x, y, r1, from, to); g.arc(x, y, r0, to, from, true); g.closePath(); g.fill(); },
+        // a disc with a share filled clockwise from 12 o'clock (pie charts that read at a glance)
+        pie(x, y, r, share, c, { base, start = -Math.PI / 2 } = {}) { if (base) d.circle(x, y, r, base); fill(c); g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, start, start + Math.PI * 2 * clamp(share)); g.closePath(); g.fill(); },
+        // a fan of n blades; `lit` blades take the accent (shares, counts out of n)
+        fan(x, y, r, { n = 12, lit = 0, c = 'blue', litC = 'yellow', spread = 120, rot = 0, open = 1 } = {}) {
+          const a0 = -Math.PI / 2 - THREE.MathUtils.degToRad(spread) / 2 * open + rot, da = THREE.MathUtils.degToRad(spread) * open / n;
+          for (let i = 0; i < n; i++) { fill(i < lit ? litC : c); g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0 + da * i + da * .04, a0 + da * (i + 1) - da * .04); g.closePath(); g.fill(); }
+          d.circle(x, y, r * .16, 'red'); d.circle(x, y, r * .07, 'white'); },
+        gear(x, y, r, c, { teeth = 16, rot = 0, hole = .35, holeC = 'paper', depth = .12, outline } = {}) { g.save(); g.translate(x, y); g.rotate(rot); fill(c); g.beginPath();
+          for (let i = 0; i < teeth * 4; i++) { const a = i / (teeth * 4) * Math.PI * 2, rr = (i % 4 < 2) ? r : r * (1 - depth); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+          g.closePath(); g.fill(); if (outline) { g.globalAlpha = 1; g.strokeStyle = col(outline === true ? 'ink' : outline); g.lineWidth = Math.max(3, r * .02); g.lineJoin = 'round'; g.stroke(); } g.restore(); if (hole) d.circle(x, y, r * hole, holeC, outline ? { stroke: outline === true ? 'ink' : outline, lw: Math.max(3, r * .02) } : {}); },
+        // a row of discs, each filled by a fraction (a progress, a count, a rhythm)
+        dots(x, y, n, gap, r, { c = 'ink', share = .5, phase = 0, bg = 'yellow' } = {}) { for (let i = 0; i < n; i++) { const cx = x + i * gap; d.circle(cx, y, r, c); d.pie(cx, y, r * .82, clamp(share), bg, { start: phase + i * .5 }); } },
+        line(x0, y0, x1, y1, c = 'ink', { lw = 6, dash = null, cap = 'round', alpha = 1 } = {}) { g.globalAlpha = alpha; g.strokeStyle = col(c); g.lineWidth = lw; g.lineCap = cap; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); },
+        arc(x, y, r, a0, a1, c = 'ink', { lw = 6, dash = null } = {}) { g.globalAlpha = 1; g.strokeStyle = col(c); g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); g.setLineDash([]); },
+        // woven blocks in palette colours; `cut` (0..1) flips a share of the cells to the accent
+        weave(x, y, ww, wh, { cols = 18, rows = 10, colors = ['red', 'yellow', 'blue', 'pink', 'white'], seed = 1, cut = 0, accent = 'blue' } = {}) {
+          const cw = ww / cols, ch = wh / rows;
+          for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const hsh = Math.sin(i * 12.9898 + j * 78.233 + seed) * 43758.5453 % 1, k = Math.abs(hsh);
+            const horiz = (i + j) % 2 === 0; fill(k < cut ? accent : colors[Math.floor(k * 997) % colors.length]);
+            if (horiz) g.fillRect(x + i * cw + 1.5, y + j * ch + ch * .12, cw - 3, ch * .76); else g.fillRect(x + i * cw + cw * .12, y + j * ch + 1.5, cw * .76, ch - 3); } },
+        stripes(x, y, sw, sh, { n = 12, colors = ['red', 'white'], vertical = true } = {}) { for (let i = 0; i < n; i++) { fill(colors[i % colors.length]);
+          if (vertical) g.fillRect(x + sw / n * i, y, sw / n + .5, sh); else g.fillRect(x, y + sh / n * i, sw, sh / n + .5); } },
+        // fanned paper cards behind a point (piles, versions, choices)
+        cards(x, y, cw, ch, { n = 5, colors = ['red', 'yellow', 'white', 'sky', 'pink'], spread = .5 } = {}) {
+          for (let i = n - 1; i >= 0; i--) { g.save(); g.translate(x, y); g.rotate(-spread / 2 + spread * i / Math.max(1, n - 1)); fill('ink', .18); g.fillRect(-cw / 2 + 6, -ch + 8, cw, ch); fill(colors[i % colors.length]); g.fillRect(-cw / 2, -ch, cw, ch); g.restore(); } },
+        halftone(x, y, hw, hh, c = 'ink', { cell = 14, from = .1, to = .9, angle = .4 } = {}) { fill(c); for (let j = 0; j < hh / cell; j++) for (let i = 0; i < hw / cell; i++) {
+          const k = from + (to - from) * (i / (hw / cell)); g.beginPath(); g.arc(x + i * cell + (j % 2) * cell / 2, y + j * cell, cell * .5 * Math.sqrt(k), 0, 7); g.fill(); } },
+        // the printer's colour bar with registration marks, across the bottom of the sheet
+        colorBar(y = h - 34, { hgt = 26, colors = ['ink', 'pink', 'blue', 'mint', 'orange', 'green', 'red', 'yellow', 'sky', 'grey'] } = {}) {
+          const n = 48, cw = w / n; for (let i = 0; i < n; i++) { fill(colors[i % colors.length]); g.fillRect(i * cw, y, cw + .5, hgt); }
+          for (const cx of [w * .14, w * .52, w * .9]) { d.circle(cx, y + hgt / 2, hgt * .6, 'white'); d.circle(cx, y + hgt / 2, hgt * .32, null, { stroke: 'ink', lw: 2 });
+            d.line(cx - hgt * .55, y + hgt / 2, cx + hgt * .55, y + hgt / 2, 'ink', { lw: 2 }); d.line(cx, y, cx, y + hgt, 'ink', { lw: 2 }); } },
+        text(str, x, y, { size = 72, font: f = 'display', c = 'ink', align = 'left', base = 'alphabetic', maxWidth, alpha = 1, leading = 1.1 } = {}) {
+          g.font = font(f, size); fill(c, alpha); g.textAlign = align; g.textBaseline = base;
+          String(str).split('\n').forEach((line, i) => g.fillText(line, x, y + i * size * leading, maxWidth)); },
+        // a number whose digits roll like a mechanical counter; value can be fractional while it counts
+        counter(value, x, y, { size = 190, font: f = 'displayBold', c = 'ink', digits = 0, align = 'left', suffix = '' } = {}) {
+          g.font = font(f, size); fill(c); g.textBaseline = 'alphabetic'; const whole = Math.max(0, value), str = Math.floor(whole).toLocaleString('en-US'), frac = whole - Math.floor(whole);
+          const dw = g.measureText('0').width; let cx = align === 'left' ? x : x - g.measureText(str + suffix).width * (align === 'center' ? .5 : 1);
+          g.save(); g.beginPath(); g.rect(cx - 10, y - size * .95, g.measureText(str + suffix).width + 40, size * 1.15); g.clip();
+          [...str].forEach((ch, i) => { const last = i === str.length - 1 && /\d/.test(ch); g.textAlign = 'left';
+            if (last && frac > .001) { const k = frac * frac * (3 - 2 * frac); g.fillText(ch, cx, y - k * size); g.fillText(String((+ch + 1) % 10), cx, y + (1 - k) * size); }
+            else g.fillText(ch, cx, y); cx += /\d/.test(ch) ? dw : g.measureText(ch).width; });
+          if (suffix) g.fillText(suffix, cx, y); g.restore(); },
+        // where the next poster sits; the kit prints it there and the zoom flies into it
+        slot(x, y, sw, sh = sw * h / w, { tilt = 0, border = 14, shadow = .25 } = {}) { lv.slot = { x, y, w: sw, h: sh, tilt, border };
+          g.save(); g.translate(x + sw / 2, y + sh / 2); g.rotate(tilt); fill('ink', shadow); g.fillRect(-sw / 2 - border + 10, -sh / 2 - border + 14, sw + border * 2, sh + border * 2);
+          fill('white'); g.fillRect(-sw / 2 - border, -sh / 2 - border, sw + border * 2, sh + border * 2);
+          const ch = levels[lv.index + 1]; if (ch && ch.drawn) g.drawImage(ch.canvas, -sw / 2, -sh / 2, sw, sh); g.restore(); },
+        save() { g.save(); }, restore() { g.restore(); }, rotate(a, x, y) { g.translate(x, y); g.rotate(a); g.translate(-x, -y); }, ctx: g,
+      };
+      return d;
+    };
+    const F = {
+      P, palette, levels, zoom: 0, cycle: false,
+      poster(draw) { const lv = { canvas: mk(), draw, index: levels.length, slot: null, drawn: false }; lv.g = lv.canvas.getContext('2d'); lv.tex = new THREE.CanvasTexture(lv.canvas); lv.tex.colorSpace = THREE.NoColorSpace; levels.push(lv); return lv; },
+      paint(lv, t) { lv.g.setTransform(1, 0, 0, 1, 0, 0); lv.g.globalAlpha = 1; lv.g.globalCompositeOperation = 'source-over'; lv.slot = null; lv.draw(api(lv.g, lv, t), t); lv.drawn = true; lv.tex.needsUpdate = true; },
+    };
+    // print shader: base poster, the child poster inside the slot at full resolution, paper and ink
+    const pass = gfx.pass(`uniform sampler2D tBase, tChild; uniform float uHasChild, uPaper; uniform vec2 uC, uSize; uniform float uTilt, uZoom; uniform vec3 uPaperC;
+      float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+      vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
+      vec2 rot(vec2 v,float a){ float c=cos(a), s=sin(a); return vec2(c*v.x-s*v.y,s*v.x+c*v.y); }
+      vec3 sheet(sampler2D t, vec2 uv, float px){ vec3 c=texture(t,uv).rgb; vec3 cr=texture(t,uv+vec2(px*1.2,0.)).rgb; c.r=mix(c.r,cr.r,.35);   // slight misregistration of the red plate
+        return c; }
+      void main(){ vec2 res=vec2(${w}.,${h}.);
+        // the view: zooming from the base sheet into its slot (log scale, slot centre to screen centre, tilt undone)
+        vec2 p=(vec2(vUv.x,1.-vUv.y)-.5)*res;   // screen position in sheet units, y down like the canvas
+        float s=exp(uZoom*log(res.x/uSize.x)); vec2 bp=rot(p,uTilt*uZoom)/s+res*.5+(uC-res*.5)*uZoom;
+        vec2 uv=vec2(bp.x/res.x,1.-bp.y/res.y); vec3 c=sheet(tBase,uv,1./res.x/s);
+        if(uHasChild>.5){ vec2 lp=rot(bp-uC,-uTilt)/uSize+.5; if(lp.x>0.&&lp.x<1.&&lp.y>0.&&lp.y<1.){ vec2 cuv=vec2(lp.x,1.-lp.y); c=sheet(tChild,cuv,1./uSize.x/s); } }
+        // paper: tooth, fibres and a little ink spread into the grain
+        vec2 g=gl_FragCoord.xy; float tooth=n2(g*.55)*.6+n2(g*1.7)*.4, fib=n2(vec2(g.x*.05,g.y*1.3))*n2(g*.21);
+        float ink=1.-max(c.r,max(c.g,c.b)); c*=1.-uPaper*(.05*tooth+.035*fib)*(1.-ink*.6); c=mix(c,c*uPaperC,uPaper*.08);
+        o=vec4(lin(c),1.); }`, { tBase: null, tChild: null, uHasChild: 0, uPaper: paper, uTime: 0, uC: new THREE.Vector2(), uSize: new THREE.Vector2(w, h), uTilt: 0, uZoom: 0, uPaperC: color(P.paper) });
+    F.render = (target, t) => {
+      if (!levels.length) return;
+      const n = levels.length, z = Math.max(0, F.zoom), wrap = i => F.cycle ? ((i % n) + n) % n : Math.min(i, n - 1);
+      let base = Math.floor(z), f = z - base; if (!F.cycle && base >= n - 1) { base = n - 1; f = 0; }
+      const ib = wrap(base), ic = wrap(base + 1), ig = wrap(base + 2), ig2 = wrap(base + 3);
+      // paint deepest first so each slot shows the poster inside it (four levels deep)
+      const order = [ig2, ig, ic, ib].filter((v, k, a) => a.indexOf(v) === k);
+      for (const i of order) { const prevIdx = levels[i].index; levels[i].index = i; F.paint(levels[i], t); levels[i].index = prevIdx; }
+      const B = levels[ib], C = ib !== ic ? levels[ic] : null, sl = B.slot;
+      const u = pass.u; u.tBase.value = B.tex; u.tChild.value = C ? C.tex : B.tex; u.uHasChild.value = sl && C ? 1 : 0; u.uTime.value = t;
+      if (sl) { u.uC.value.set(sl.x + sl.w / 2, sl.y + sl.h / 2); u.uSize.value.set(sl.w, sl.h); u.uTilt.value = sl.tilt; } else { u.uC.value.set(w / 2, h / 2); u.uSize.value.set(w, h); u.uTilt.value = 0; }
+      u.uZoom.value = sl ? f : 0; pass.render(target);
+    };
+    S.flat = F; return F;
+  }
+
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, hero, captions, label, cues, tick, finish, merge, lumpy };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, hero, flat, POSTER, captions, label, cues, tick, finish, merge, lumpy };
 }

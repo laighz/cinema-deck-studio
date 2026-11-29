@@ -93,6 +93,15 @@ const cold = kit.line(S, [[1.5, .1, 0], [-.4, -.1, .2], [-2, .1, 0]], { tint: '#
 - **Facts:** qualitative talks still need sourced claims (a study's finding, a duration, a share); put them in `figure` beats.
 - **Look target:** `aim-1`, `calendar-1`, `pile-2`.
 
+## 9. Flat graphics: *the poster chain*
+
+- **Claim type:** a share out of n, a ratio or mechanism, a rhythm or count, a version that builds the next, a process in steps; also any talk or section that should feel like print rather than film.
+- **World:** flat posters in signal colours on paper (`kit.flat`), template `poster`. Each sheet holds the next one as a card.
+- **Change per beat:** the hero shape appears or fills (a block grows, blades light up, gears turn at their ratio, digits roll) → the camera flies into the card on the right → the next sheet carries the next fact. Speed the flights up beat by beat when the point is acceleration.
+- **Camera:** none; `F.zoom` with `kit.EASE.glide` per beat, holding each sheet before the next flight.
+- **Sound:** `thud` when a block lands, `whoosh` on each flight, `tick` sounds for counters.
+- **Look target:** `loop-*`, `office-3`.
+
 ## Picking a world when none of these fits
 
 Ask what the claim would look like if it were a physical event: what would rise, flood, split, multiply, tilt or light up, and where would a camera stand to see it change? Build that world from the kit blocks (`sky`, `clouds`, `ocean`, `terrain`, `room`, `field`, `scatter`, `line`, `material` kinds), keep one hero, and review it against the closest look target.

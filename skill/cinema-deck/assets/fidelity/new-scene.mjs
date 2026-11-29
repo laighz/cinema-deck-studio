@@ -1,13 +1,13 @@
 // node new-scene.mjs <scene-id> [topic-folder] [template]
 // Copies a kit template (exhibit: object in a dark room; summit: columns from a sunset sea through the clouds;
-// valley: fields in a mountain valley at golden hour)
+// valley: fields in a mountain valley at golden hour; poster: flat print graphics, zooming from sheet to sheet)
 // to <topic-folder>/scenes/<scene-id>.js and prints the entry for the topic JSON.
 import { copyFile, mkdir, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const [id, folder = '.', template = 'exhibit'] = process.argv.slice(2);
-const templates = ['exhibit', 'summit', 'valley'];
+const templates = ['exhibit', 'summit', 'valley', 'poster'];
 if (!templates.includes(template)) { console.error('Templates: ' + templates.join(', ') + '.'); process.exit(1); }
 if (!id || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /-\d+$/.test(id)) {
   console.error('Use a lowercase scene ID like signal-room (no number after the last hyphen).');
@@ -23,6 +23,7 @@ console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this ent
     exhibit: { object: 'bars', values: [3, 5, 8], labels: ['<name A>', '<name B>', '<name C>'], valueLabels: ['3', '5', '8'], highlight: 2, palette: 'night' },
     summit: { values: [100, 24, 10, 3], labels: ['<name A>', '<name B>', '<name C>', '<name D>'], valueLabels: ['100', '24', '10', '3'], cloud: 45, palette: 'sunset' },
     valley: { share: .6, rise: .2, labels: ['<share label>', '<rise label>'], palette: 'gold' },
+    poster: { share: .26, blades: 26, ratio: 2, labels: ['<label sheet 1>', '<label sheet 2>', '<label sheet 3>', '<label sheet 4>'], palette: 'bauhaus' },
   }[template],
   beats: [
     { figure: '<the number>', unit: '<unit and what it measures>', caption: '<one line of context>', fact: '<ledger fact id>', notes: '<what you say while this beat plays>', seconds: 4.5 },

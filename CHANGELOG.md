@@ -58,3 +58,7 @@
 - `kit.hero(S, object)`: scenes name their hero; the camera focuses on it and the review checks each beat's end frame (`hero` missing or off screen, `hero-small` under about 1 % of the frame, `hero-caption` when more than 30 % of it sits under the caption). All three templates declare theirs.
 - Under-water frames (camera below the surface or in a split) are judged as even light automatically.
 - The bench is optional in the workflow: only for another presenting machine.
+
+## 2D kit
+- `kit.flat`: flat poster scenes in the reference's print look. Canvas drawing API (fields, painted blocks, discs, rings, pies, fans, gears with outlines, dots, weaves, stripes, halftone, fanned cards, colour bar, type, rolling counters), four palettes (`bauhaus`, `swiss`, `editorial`, `night`) with the embedded fonts, a print shader (paper tooth, fibres, red-plate misregistration) and a nested zoom that flies from sheet to sheet with the child sheet at full resolution.
+- Template `poster` (`new-scene.mjs <id> <folder> poster`), recipe 9 "the poster chain", hero rectangles for flat scenes, no caption scrim on posters.
