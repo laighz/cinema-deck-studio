@@ -39,7 +39,7 @@ export function cinemaKit(ctx) {
       w.xz+=vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))*sway*position.y*position.y; wp=w.xyz; wn=normalize(mat3(m)*normal);
       tint=aTint; glowAmt=aGlow; lh=position.y; part=aPart; gl_Position=projectionMatrix*viewMatrix*w; }`;
   const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC;
-    uniform float fogDensity, fogFall, fogSky, seconds, light;
+    uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll;
     uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
     uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
     float occl=1., gloss=0.;   // set before shade(): extra occlusion of the key (terrain or cloud shadow), specular strength
@@ -86,7 +86,7 @@ export function cinemaKit(ctx) {
       sunC: { value: color(pal.sun) }, sky0: { value: color(pal.sky[0]) }, sky1: { value: color(pal.sky[1]) }, sky2: { value: color(pal.sky[2]) },
       groundC: { value: color(pal.ground) }, farC: { value: color(pal.far || pal.fog) }, fogFall: { value: fogFall },
       fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
-      cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
+      snowAll: { value: 0 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
       shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 } };
     return S;
   }
@@ -252,7 +252,8 @@ export function cinemaKit(ctx) {
 
   // Land: a valley floor of fields ringed by hills and mountains. heightAt(x, z) places things on it.
   // Fields can change colour (share, shareMix) and light up (rise, riseMix): field ranks are random, so share is a fraction of all fields.
-  function terrain(S, { size = 1400, segments = 300, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null,
+  // farms: false for open meadow without farmland; snow: 0-1 covers the land (1 = winter); snowline: 0-1 of the height where peaks turn white.
+  function terrain(S, { size = 1400, segments = 300, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, farms = true, snow = 0, snowline = .6,
     grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint } = {}) {
     const hs = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = xf * xf * (3 - 2 * xf), b = yf * yf * (3 - 2 * yf);
@@ -275,9 +276,9 @@ export function cinemaKit(ctx) {
     const u = { grassC: { value: color(grass) }, rockC: { value: color(rock) }, fieldA: { value: color(fieldA) }, fieldB: { value: color(fieldB) },
       shareC: { value: color(shareTint || '#c46a2c') }, riseC: { value: color(riseTint || S.pal.accent) }, fieldSize: { value: fieldSize },
       share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley },
-      hmap: { value: hmap }, tSize: { value: size }, tMax: { value: hMax } };
+      hmap: { value: hmap }, tSize: { value: size }, tMax: { value: hMax }, farms: { value: farms ? 1 : 0 }, snowCover: { value: snow }, snowLine: { value: snowline } };
     const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
-      uniform float fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax; uniform sampler2D hmap;
+      uniform float fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
       float terrainShadow(vec3 p){ float t=1.5, sh=1.; for(int i=0;i<28;i++){ vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
           if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,uv).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=1.24; }
         return sh; }
@@ -292,10 +293,10 @@ export function cinemaKit(ctx) {
         float rocky=smoothstep(.2,.42,slope+(g2-.5)*.3);
         vec3 base=mix(meadow,stone,rocky);
         // forest floor and scree below the snow line
-        base=mix(base,vec3(.93,.94,.97),smoothstep(.6,.78,wp.y/${(height * 1.15).toFixed(1)}+(fbm(wp.xz*.05)-.5)*.3)*(1.-smoothstep(.55,.8,slope)));
+        base=mix(base,vec3(.93,.94,.97),smoothstep(snowLine,snowLine+.18,wp.y/${(height * 1.15).toFixed(1)}+(fbm(wp.xz*.05)-.5)*.3)*(1.-smoothstep(.55,.8,slope)));
         // farmland: follows the valley floor, with a ragged edge where meadow and hedges take over
         float rim=length(wp.xz*vec2(1.,1.25))/valleyR+(fbm(wp.xz*.02+9.)-.5)*.45;
-        float flatK=smoothstep(.12,.04,slope)*(1.-smoothstep(.62,.8,rim));
+        float flatK=farms*smoothstep(.12,.04,slope)*(1.-smoothstep(.62,.8,rim));
         vec2 P=mat2(.94,-.34,.34,.94)*wp.xz/(fieldSize*2.6); P+=(vec2(fbm(wp.xz*.012),fbm(wp.xz*.012+5.))-.5)*.7;
         vec2 pc=floor(P), pf=fract(P); float r1=hash(pc), ns=1.+floor(hash(pc+1.3)*3.), along=step(.5,r1);
         float cs=mix(pf.x,pf.y,along), ot=mix(pf.y,pf.x,along), st=floor(cs*ns), fc=fract(cs*ns);
@@ -312,8 +313,11 @@ export function cinemaKit(ctx) {
         base=mix(base,farm,flatK);
         // wet shore around the water
         base=mix(base,base*.45+vec3(.05,.06,.05),smoothstep(1.6,.6,wp.y)*(1.-flatK*.5));
+        // snow cover: drifts settle on flat ground first, steep rock stays dark; a blue cast in shadow
+        float sn=snowCover*smoothstep(.62,.3,slope+(fbm(wp.xz*.11)-.5)*.35); base=mix(base,vec3(.9,.92,.96)*(.84+.12*fbm(wp.xz*.03)+.06*noise(wp.xz*2.)),clamp(sn*1.15,0.,1.)); gloss=max(gloss,sn*.25);
         vec3 c=shade(base,n,wp,0.)+riseC*inRise*riseMix*flatK*edge*(1.1+.25*sin(seconds*2.+id*6.));
         o=vec4(c,1.); }`, u);
+    S.shared.snowAll.value = snow;
     const mesh = add(S, geo, m); mesh.userData.noCast = true;
     return { mesh, uniforms: u, heightAt, set(k, v) { u[k].value = v; } };
   }
@@ -394,7 +398,7 @@ export function cinemaKit(ctx) {
     if (shape === 'house' && trunk === '#3b2c20') trunk = '#5a3f33';
     const m = raw(S, `in vec3 wp, wn; in vec3 tint; in float glowAmt, lh, part; out vec4 o; uniform vec3 trunkC; uniform float ao, leafy;
       void main(){ vec3 n=normalize(wn); vec3 b=mix(tint,trunkC,part); float cl=leafy*(fbm(wp.xz*4.+wp.y*3.)-.5);
-        b*=(1.-ao+ao*smoothstep(0.,1.,lh))*(1.+cl*.5); vec3 c=shade(b,n,wp,glowAmt);
+        b*=(1.-ao+ao*smoothstep(0.,1.,lh))*(1.+cl*.5); b=mix(b,vec3(.88,.9,.95),snowAll*smoothstep(.45,.95,n.y+cl*.8)*.6); vec3 c=shade(b,n,wp,glowAmt);
         c+=leafy*(1.-part)*tint*keyC*pow(max(dot(normalize(wp-camPos),keyDir),0.),4.)*.45*lh;   // sun through the leaves when backlit
         o=vec4(c,1.); }`, { trunkC: { value: color(trunk) }, ao: { value: ao ?? (organic || shape === 'rock' ? .45 : 0) }, leafy: { value: organic ? 1 : 0 }, sway: { value: sway } }, {}, VERT_INST);
     const mesh = new THREE.InstancedMesh(geo, m, n); mesh.frustumCulled = false; S.world.add(mesh);
