@@ -27,12 +27,12 @@ What works, in addition to v5:
 
 ## Known gaps
 
-1. **Still below the reference in places.** Not built: planar reflections of objects in water, the underwater split view with caustics, SSAO, erosion-quality terrain, grass blades. Agent-built objects often stay rounded boxes; materials are the lowest rubric line in the evals.
-2. **Hero discipline.** Landscape-wide changes still tend to lack one hero object, despite the recipe rule.
-3. **Paywalled sources.** Agents cannot open publisher pages behind logins or CAPTCHAs; they fall back to open copies or summaries and say so. The ledger does not distinguish primary from secondary sources.
-4. **Look rules are hints.** `no-highlight` is sometimes right to ignore (dim wide interiors); there is no way to mark a frame as intentionally dark.
-5. **Bench depends on the machine.** Numbers above are from one MacBook Air M4; other laptops need their own run.
-6. **`#` in paths.** Importing the skill's `.mjs` modules from your own scripts fails when the path contains `#` (URL encoding); the CLI scripts themselves work.
+Closed after v6: planar reflections (`ocean({ reflect })`), the half-under-water split view with meniscus, underwater tint and caustics, SSAO (`kit.ao`), profile geometry (`lathe`, `extrude`), look intent per beat (`look`), source access fields (`access`, `primary`), talk length in the build output, the squint sheet in review.
+
+1. **Still below the reference in places.** Erosion-quality terrain, grass blades, volumetric light shafts under water and hand-tuned bespoke shaders per scene are not in the kit. The kit reaches the reference's techniques, not its exact pictures; exact pictures exist only in `source.html` and are reused through scene binding.
+2. **Hero discipline is judged by eye.** A numeric focus metric was tried and did not separate frames with and without a hero (see commit message); the review now produces `squint.png` instead.
+3. **Paywalled sources.** Agents fall back to abstracts or secondary copies and must now declare it (`access`, `primary`); they still cannot read the original.
+4. **Bench depends on the machine.** Numbers are from one MacBook Air M4.
 
 ## Plan
 

@@ -8,7 +8,7 @@
 //                                                 also point at any folder of JPEG or PNG files.
 //   --compare all=path/to/targets                 one sheet per reviewed scene against every image in the folder
 //
-// Look at contact.png and every compare-*.png before you call a scene finished. metrics.json lists, per frame,
+// Look at contact.png, squint.png (is there one hero shape per frame?) and every compare-*.png before you call a scene finished. metrics.json lists, per frame,
 // the value range, dark anchor, highlights and haze, and the rules a frame misses (see metrics.mjs).
 import { createRequire } from 'node:module';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
@@ -83,16 +83,18 @@ try {
       }, [scene.id, beat]);
       const name = scene.id + '-' + (beat + 1) + '.png';
       await page.screenshot({ path: join(out, name) });
-      const cap = await page.evaluate(() => globalThis.__cinemaCaption ?? null);
-      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap });
+      const [cap, look] = await page.evaluate(([id, i]) => [globalThis.__cinemaCaption ?? null, window.__deck.scenes.find(s => s.id === id).beats[i].look ?? null], [scene.id, beat]);
+      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap, look });
     }
   }
   const boxes = shots.map(s => s.caption ? [s.caption.box[0] / 1920, s.caption.box[1] / 1080, s.caption.box[2] / 1920, s.caption.box[3] / 1080] : null);
   const metrics = await measure(shots.map(s => join(out, s.file)), undefined, boxes);
-  report = shots.map((s, i) => { const m = { ...metrics[i], ...(s.caption ? { ink: s.caption.ink } : {}) }; return { ...s, ...m, misses: s.cut ? [] : judge(m) }; });
+  report = shots.map((s, i) => { const m = { ...metrics[i], ...(s.caption ? { ink: s.caption.ink } : {}) }; return { ...s, ...m, misses: s.cut ? [] : judge(m, s.look) }; });
   await writeFile(join(out, 'metrics.json'), JSON.stringify(report, null, 2) + '\n');
   const tag = r => r.misses.length ? ' <b>' + r.misses.map(m => m.key).join(', ') + '</b>' : '';
   await sheet('contact', report.map(r => `<figure><img src="${r.file}"><figcaption>${r.label}${tag(r)}</figcaption></figure>`).join(''), 3, 480);
+  // Squint test: small, blurred, grey. The hero must still read as one clear shape, away from the caption corner.
+  await sheet('squint', report.filter(r => !r.cut).map(r => `<figure><img src="${r.file}" style="filter:grayscale(1) blur(3px) contrast(1.1)"><figcaption>${r.label}</figcaption></figure>`).join(''), 6, 220);
 
   for (const spec of compare) {
     const eq = spec.indexOf('=');

@@ -12,6 +12,7 @@
   kit.dust(S, { count: 700 });
   kit.shadows(S, { center: [-.4, 1.2, .6], radius: 7, soft: 2.2 });
   kit.dof(S, { aperture: 1 });
+  kit.ao(S, { radius: .5, strength: .75 });   // contact darkening where the objects stand on the plinth
   const add = (geo, mat, at) => { const m = new THREE.Mesh(geo, mat); m.position.set(...at); S.world.add(m); return m; };
   add(kit.roundedBox(4.6, .3, 3.4, .04), kit.material(S, { tint: '#8f877c', kind: 'stone' }), [-.4, .15, .6]);   // a stone plinth
   add(kit.roundedBox(4.5, .03, 3.3, .01), kit.material(S, { tint: '#ece4d6', kind: 'paper' }), [-.4, .31, .6]);   // a paper sheet on it

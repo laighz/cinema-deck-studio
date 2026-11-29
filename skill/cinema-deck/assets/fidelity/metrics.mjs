@@ -92,9 +92,12 @@ export async function measure(files, page, boxes = []) {
   } finally { await browser?.close(); }
 }
 
+// A beat can declare its intended look ("look": "dark" | "bright" | "even") so the rules that a deliberate choice breaks are skipped.
+const INTENT = { dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
-export function judge(m) {
-  const misses = m.clip > 0.7 && m.saturation < 0.03 ? [] : RULES.filter(r => r.test(m)).map(r => ({ key: r.key, why: r.why }));
+export function judge(m, look) {
+  const skip = new Set(INTENT[look] || []);
+  const misses = m.clip > 0.7 && m.saturation < 0.03 ? [] : RULES.filter(r => !skip.has(r.key) && r.test(m)).map(r => ({ key: r.key, why: r.why }));
   // Caption readability: the text pixels are part of the box, so the background shows in the middle quantiles.
   if (m.ink !== undefined && m.capP50 !== undefined) {
     const light = m.ink > .5, bad = light ? m.capP50 > .55 || (m.capP10 > .42) : m.capP50 < .4;

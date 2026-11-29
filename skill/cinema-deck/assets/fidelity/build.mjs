@@ -14,7 +14,7 @@ import { loadCustomFiles } from './custom.mjs';
 import { patchBench } from './bench.mjs';
 import { lintCaptions, placeholders } from './lint.mjs';
 import { applyFacts, checkFacts } from './facts.mjs';
-import { checkStory } from './story.mjs';
+import { checkStory, deckSeconds } from './story.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
 const fingerprint = 'c0219937cce2590e6fbbb54894c54e8bcb89b4a9c564c3b61b9ae1328d53fb96';
@@ -169,7 +169,7 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result);
-    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts and storyline not enforced' : '') + ')');
+    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts and storyline not enforced' : '') + ')');
   } catch (error) {
     console.error('Cinema Deck: ' + error.message);
     process.exitCode = 1;

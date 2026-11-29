@@ -39,7 +39,7 @@ export function cinemaKit(ctx) {
       w.xz+=vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))*sway*position.y*position.y; wp=w.xyz; wn=normalize(mat3(m)*normal);
       tint=aTint; glowAmt=aGlow; lh=position.y; part=aPart; gl_Position=projectionMatrix*viewMatrix*w; }`;
   const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC;
-    uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod;
+    uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod, waterOn, waterLvl, waterClear, waterSplit; uniform vec3 waterC;
     uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
     uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
     float occl=1., gloss=0.;   // set before shade(): extra occlusion of the key (terrain or cloud shadow), specular strength
@@ -59,7 +59,14 @@ export function cinemaKit(ctx) {
     vec3 fogged(vec3 c, vec3 p){ vec3 v=p-camPos; float d=length(v); vec3 dir=v/max(d,1e-4); float dens=fogDensity*d;
       if(fogFall>0.){ float dy=v.y*fogFall; dens*=exp(-fogFall*max(camPos.y,0.))*(abs(dy)>1e-3?(1.-exp(-dy))/dy:1.); }
       float f=1.-exp(-dens); vec3 hd=normalize(vec3(dir.x,max(dir.y,0.)*.35+.015,dir.z)); vec3 hz=mix(horizonC(hd),sky1,.25)+sunC*pow(max(dot(dir,sunDir),0.),12.)*.25;
-      return mix(c,mix(fogC,hz,fogSky),f); }
+      c=mix(c,mix(fogC,hz,fogSky),f);
+      if(waterOn>.5&&min(camPos.y,p.y)<waterLvl){   // light travelling through water: absorbed to the water colour, darker with depth
+        float a=camPos.y-waterLvl, b=p.y-waterLvl; float under=(a<0.&&b<0.)?1.:(a<0.?a/(a-b):b/(b-a)); float wd=d*clamp(under,0.,1.);
+        float depth=max(waterLvl-p.y,0.); vec3 deepTone=waterC*1.6*(.4+.6*exp(-depth*.06));
+        c=mix(c*mix(vec3(1.),waterC*2.6,.4),deepTone*(.6+.4*keyC.r),1.-exp(-wd/waterClear)); }
+      return c; }
+    // Caustics: the bright net that waves focus onto the ground under shallow water.
+    float caustic(vec2 p){ vec2 q=p*.55; float t=seconds*.55, c=0.; for(int i=0;i<3;i++){ q+=vec2(sin(q.y*1.3+t),cos(q.x*1.1-t*.8))*.45; c+=.06/max(abs(sin(q.x)*sin(q.y)),.02); } return clamp(c-.25,0.,2.); }
     float cloudDensity(vec2 x){ vec2 q=x*cScale+cWind*seconds*.006; float w=fbm(q*.45+3.1); float n=fbm(q+vec2(w*1.8,w*1.2)); return smoothstep(1.-cCover,1.-cCover+.3,n); }
     float cloudShadow(vec3 p){ if(cloudOn<.5||p.y>cH) return 1.; vec2 q=p.xz+sunDir.xz/max(sunDir.y,.1)*(cH-p.y); return 1.-.7*cloudDensity(q); }
     // Shadow map of kit.shadows(): 12-tap rotated Poisson PCF.
@@ -68,6 +75,7 @@ export function cinemaKit(ctx) {
       for(int i=0;i<12;i++){ float a=float(i)*2.39996+r0, r=sqrt((float(i)+.5)/12.); sum+=step(s.z-.0012,texture(shadowMap,s.xy+vec2(cos(a),sin(a))*r*px).r); } return sum/12.; }
     vec3 shade(vec3 base, vec3 n, vec3 p, float glow){ vec3 v=normalize(camPos-p); float d=max(dot(n,keyDir),0.)*occl*shadowAt(p,n)*cloudShadow(p);
       vec3 L=keyC*d*1.05+fillC*(.5+.5*n.y)*.3+keyC*.08*(.5+.5*n.y)+.018; float l=dot(L,vec3(.3,.59,.11));
+      if(waterOn>.5&&p.y<waterLvl){ float dep=waterLvl-p.y; L+=keyC*caustic(p.xz)*max(n.y,0.)*exp(-dep*.12)*.9*occl; }
       vec3 c=base*mix(vec3(l),L,.5)*1.12;   // light keeps most of the object's own hue, so tints stay readable at dusk
       float rim=pow(1.-max(dot(n,v),0.),3.); c+=keyC*rim*(.06+.3*max(dot(-v,keyDir),0.))*(.4+.6*d);
       c+=keyC*gloss*pow(max(dot(reflect(-keyDir,n),v),0.),40.)*d;
@@ -86,7 +94,7 @@ export function cinemaKit(ctx) {
       sunC: { value: color(pal.sun) }, sky0: { value: color(pal.sky[0]) }, sky1: { value: color(pal.sky[1]) }, sky2: { value: color(pal.sky[2]) },
       groundC: { value: color(pal.ground) }, farC: { value: color(pal.far || pal.fog) }, fogFall: { value: fogFall },
       fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
-      snowAll: { value: 0 }, lod: { value: 1 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
+      snowAll: { value: 0 }, lod: { value: 1 }, waterOn: { value: 0 }, waterLvl: { value: -1e5 }, waterC: { value: new THREE.Color('#1f5964') }, waterClear: { value: 14 }, waterSplit: { value: -2 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
       shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 } };
     return S;
   }
@@ -177,9 +185,10 @@ export function cinemaKit(ctx) {
         c+=sunC*(smoothstep(.99955,.9999,s)*10.+pow(s,900.)*2.5);
         if(d.y>0.){ vec2 q=d.xz/(d.y+.12); float w=fbm(vec2(q.x*1.1,q.y*4.2)+seconds*.004+3.); float k=smoothstep(.56,.86,w)*cirrus*smoothstep(0.,.2,d.y);
           c=mix(c,mix(sky1*.9,sunC*1.2,.35+.65*pow(s,3.)),k*.55); }
+        if(waterOn>.5&&(camPos.y<waterLvl||(waterSplit>-1.5&&d.y<0.))) c=waterC*1.5*(.3+.7*smoothstep(-.6,.6,d.y))*(.6+.4*keyC.r);   // from under water the world fades into the water colour
         c+=(hash(gl_FragCoord.xy+fract(seconds))-.5)*.004; o=vec4(c,1.); }`,
     { cirrus: { value: cirrus } }, { side: THREE.BackSide, depthWrite: false });
-    const dome = add(S, new THREE.SphereGeometry(S.camera.far * .9, 64, 32), m); dome.renderOrder = -10; dome.frustumCulled = false; dome.userData.noCast = true;
+    const dome = add(S, new THREE.SphereGeometry(S.camera.far * .9, 64, 32), m); dome.renderOrder = -10; dome.frustumCulled = false; dome.userData.noCast = true; dome.userData.noReflect = true;
     S.follow = [...(S.follow || []), { mesh: dome, y: true }];
     return { dome };
   }
@@ -217,37 +226,53 @@ export function cinemaKit(ctx) {
         if(alpha<.004) discard; o=vec4(c,alpha); }`, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false });
     const size = S.camera.far * 2.2, mk = (y, isTop) => { const mm = m.clone(); mm.uniforms = { ...m.uniforms, top: { value: isTop ? 1 : 0 } };
       const mesh = add(S, new THREE.PlaneGeometry(size, size, 1, 1), mm, [0, y, 0]); mesh.rotation.x = -Math.PI / 2; mesh.frustumCulled = false; mesh.renderOrder = 5;
-      mesh.userData.noCast = true; S.follow = [...(S.follow || []), { mesh }]; return mesh; };
+      mesh.userData.noCast = true; mesh.userData.noReflect = true; S.follow = [...(S.follow || []), { mesh }]; return mesh; };
     const lower = mk(height - thickness * .5, false), upper = mk(height + thickness * .5, true);
     return { mesh: lower, meshes: [lower, upper], uniforms: { ...u, cH: sh.cH, cover: sh.cCover, cScale: sh.cScale, wind: sh.cWind }, height };
   }
 
   // Open water with sharp crests, sky reflection, a sun glitter path and light through the waves. level can rise.
-  function ocean(S, { level = 0, amp = 1, size, segments = 320, deep, shallow, speed = 1 } = {}) {
+  // reflect: true mirrors the objects and land above the surface (a half-resolution planar reflection). From below the
+  // surface it is a bright, rippled ceiling with Snell's window; everything below the level is tinted by the water and gets caustics.
+  function ocean(S, { level = 0, amp = 1, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14 } = {}) {
     const W = S.pal.water || ['#06121f', '#2a6470'];
     const WAVES = `uniform float amp, wspeed;
       float waveH(vec2 p, out vec2 g){ float h=0.; g=vec2(0); float a=.32*amp, w=.16, ang=.7;
         for(int i=0;i<10;i++){ vec2 dir=vec2(cos(ang),sin(ang)); float ph=dot(dir,p)*w+seconds*sqrt(9.8*w)*wspeed; float e=exp(sin(ph)-1.);
           h+=a*e; g+=a*e*cos(ph)*w*dir; a*=.7; w*=1.36; ang+=2.4; } return h; }`;
-    const u = { amp: { value: amp }, wspeed: { value: speed }, deepC: { value: color(deep || W[0]) }, shallowC: { value: color(shallow || W[1]) } };
+    const u = { amp: { value: amp }, wspeed: { value: speed }, deepC: { value: color(deep || W[0]) }, shallowC: { value: color(shallow || W[1]) },
+      reflMap: { value: blankDepth }, reflMat: { value: new THREE.Matrix4() }, reflOn: { value: 0 } };
+    const sh = S.shared; sh.waterOn.value = 1; sh.waterLvl.value = level; sh.waterC.value.copy(u.shallowC.value); sh.waterClear.value = clear;
     const vertex = `precision highp float; in vec3 position, normal; in vec2 uv; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds;
       ${WAVES} out vec3 wp, wn; out vec2 suv;
       void main(){ vec4 w=modelMatrix*vec4(position,1.); vec2 g; w.y+=waveH(w.xz,g); wp=w.xyz; wn=vec3(0,1,0); suv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`;
-    const m = raw(S, `${WAVES} in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 deepC, shallowC;
-      void main(){ vec2 g; float h=waveH(wp.xz,g); vec3 n=normalize(vec3(-g.x,1.,-g.y)); float dist=length(camPos-wp); float det=exp(-dist*.015);
+    const m = raw(S, `${WAVES} in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 deepC, shallowC; uniform sampler2D reflMap; uniform mat4 reflMat; uniform float reflOn; uniform mat4 viewMatrix, projectionMatrix;
+      float men=0.; void main(){ if(waterSplit>-1.5&&camPos.y>waterLvl-.5){ vec4 cp=projectionMatrix*viewMatrix*vec4(wp,1.); float k=cp.y/cp.w-waterSplit; if(k<0.) discard; men=1.-smoothstep(0.,.012,k); }   // split view: below the line the camera looks through the surface
+        vec2 g; float h=waveH(wp.xz,g); vec3 n=normalize(vec3(-g.x,1.,-g.y)); float dist=length(camPos-wp); float det=exp(-dist*.015);
         vec2 q=wp.xz*1.1+vec2(seconds*.22,seconds*.09); float f0=fbm(q), fx=fbm(q+vec2(.07,0.)), fz=fbm(q+vec2(0.,.07));
         n=normalize(n+vec3(f0-fx,0.,f0-fz)*5.*det);
-        vec3 v=normalize(camPos-wp), r=reflect(-v,n); r.y=abs(r.y); float fres=.02+.98*pow(1.-max(dot(n,v),0.),5.);
+        vec3 v=normalize(camPos-wp);
+        if(camPos.y<wp.y){   // seen from below: Snell's window to the sky, total reflection of the water around it
+          float cosT=dot(-v,vec3(0,1,0)); float win=smoothstep(.62,.7,cosT); vec3 rf=refract(-v,-n,1.33);
+          float rip=noise(wp.xz*1.5+seconds*.3)*.5+noise(wp.xz*4.-seconds*.5)*.5;
+          vec3 up=mix(skyBase(normalize(rf+vec3(0,.2,0)))*1.4+sunC*pow(max(dot(normalize(rf),sunDir),0.),40.)*3.,waterC*(1.3+.8*rip),1.-win);
+          o=vec4(mix(up,waterC*.5,1.-exp(-dist/(waterClear*2.))),1.); return; }
+        vec3 r=reflect(-v,n); r.y=abs(r.y); float fres=.02+.98*pow(1.-max(dot(n,v),0.),5.);
         float cs=cloudShadow(wp); float s=max(dot(r,sunDir),0.); vec3 spec=sunC*(pow(s,1200.)*70.+pow(s,160.)*2.4*(.4+.6*det)+pow(s,14.)*.12)*cs*cs;
         float sss=pow(max(dot(-v,sunDir),0.),3.)*clamp(h/(amp+.001),0.,1.);
         vec3 body=(deepC*(.55+.45*max(dot(n,keyDir),0.))+shallowC*(sss*.9+clamp(h/(amp*1.4+.001),0.,1.)*.22))*(.55+.45*cs);
         float foam=smoothstep(.62,.95,h/(amp*1.25+.001)+(fbm(wp.xz*.7+seconds*.1)-.5)*.5)*det; body=mix(body,(keyC*.55+fillC*.35)*(.4+.6*cs),foam*.55);
-        vec3 c=mix(body,skyBase(r),fres)+spec;
+        vec3 env=skyBase(r); if(reflOn>.5){ vec4 rq=reflMat*vec4(wp.x,waterLvl,wp.z,1.); vec4 rc=texture(reflMap,rq.xy/rq.w+n.xz*.06*(.3+.7*det)); env=mix(env,rc.rgb,rc.a); }
+        vec3 c=mix(body,env,fres)+spec;
+        c=mix(c,c*.25+waterC*.3,men*.8);   // the meniscus: a dark line where the surface meets the lens
         vec3 hz=normalize(vec3(-v.x,.001,-v.z)); c=mix(c,skyBase(hz),1.-exp(-dist*fogDensity*.9));
-        o=vec4(c,1.); }`, u, {}, vertex);
+        o=vec4(c,1.); }`, u, { side: THREE.DoubleSide }, vertex);
     const span = size || S.camera.far * 2, mesh = add(S, new THREE.PlaneGeometry(span, span, segments, segments).rotateX(-Math.PI / 2), m, [0, level, 0]);
-    mesh.frustumCulled = false; mesh.userData.noCast = true; S.water = { mesh, u }; S.follow = [...(S.follow || []), { mesh, snap: span / segments }];
-    return { mesh, uniforms: u, set level(y) { mesh.position.y = y; }, get level() { return mesh.position.y; } };
+    mesh.frustumCulled = false; mesh.userData.noCast = true; mesh.userData.noReflect = true; S.water = { mesh, u, reflect, level };
+    if (reflect) S.mirror = { t: gfx.target({ scale: .5 }), cam: new THREE.PerspectiveCamera(), water: S.water }; S.follow = [...(S.follow || []), { mesh, snap: span / segments }];
+    return { mesh, uniforms: u, set level(y) { mesh.position.y = y; sh.waterLvl.value = y; S.water.level = y; }, get level() { return mesh.position.y; },
+      // split(y): put the camera half under water, the waterline at clip-space height y (-1 bottom … 1 top); split(null) ends it.
+      split(y) { sh.waterSplit.value = y === null || y === undefined ? -2 : y; } };
   }
 
   // Land: a valley floor of fields ringed by hills and mountains. heightAt(x, z) places things on it.
@@ -346,6 +371,19 @@ export function cinemaKit(ctx) {
     return S.rays;
   }
 
+  // Real objects from profiles, so heroes stop being boxes. lathe: a profile of [radius, height] pairs turned around the
+  // y axis (cups, bottles, vases, lamps, buoys, columns). extrude: a 2D outline [[x, y], ...] pushed out by depth with
+  // rounded edges (signs, slabs, arrows, building fronts, a map of a country).
+  function lathe(profile, { segments = 64, close = true } = {}) {
+    const pts = profile.map(([r, y]) => new THREE.Vector2(Math.max(0, r), y));
+    if (close && pts[0].x > 0) pts.unshift(new THREE.Vector2(0, pts[0].y));
+    const g = new THREE.LatheGeometry(pts, segments); g.computeVertexNormals(); return g;
+  }
+  function extrude(outline, { depth = .2, bevel = .03, curve = 8 } = {}) {
+    const sh = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
+    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: curve });
+    g.translate(0, 0, -depth / 2); g.computeVertexNormals(); return g;
+  }
   // Geometry helpers: merge simple geometries (non-indexed), lumpy crowns for trees. aPart marks the trunk (1).
   function merge(list) {
     const parts = list.map(([g, part]) => { const n = g.index ? g.toNonIndexed() : g; return [n, part]; });
@@ -430,7 +468,7 @@ export function cinemaKit(ctx) {
         void main(){ vec3 p=position+vec3(cos(seconds*.17+seed*40.)*.09,sin(seconds*.11+seed*31.)*.13,sin(seconds*.2+seed*9.)*.07);
           vec4 e=modelViewMatrix*vec4(p,1.); k=(.06+.14*seed)*smoothstep(80.,2.,-e.z); gl_PointSize=clamp(px*(.008+seed*.02)/max(1.,-e.z),.8,3.6); gl_Position=projectionMatrix*e; }`,
       fragmentShader: `precision highp float; in float k; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint,max(0.,1.-d)*k); }` }));
-    p.userData.noCast = true; S.world.add(p); S.dust = u; return p;
+    p.userData.noCast = true; p.userData.noReflect = true; S.world.add(p); S.dust = u; return p;
   }
 
   // A glowing line through points: paths, connections, trajectories. reveal 0..1 draws it.
@@ -623,10 +661,43 @@ export function cinemaKit(ctx) {
     S.world.overrideMaterial = L.mat; gfx.draw(S.world, L.cam, L.t, { color: 0 }); S.world.overrideMaterial = null; hidden.forEach(o => { o.visible = true; });
     S.shared.shadowMat.value.multiplyMatrices(L.cam.projectionMatrix, L.cam.matrixWorldInverse);
   }
+  // Planar reflection for kit.ocean({ reflect: true }): a mirrored camera with an oblique near plane at the water surface.
+  const RP = { n: V(0, 1, 0), p: V(), view: V(), look: V(), target: V(), rot: new THREE.Matrix4(), plane: new THREE.Plane(), clip: new THREE.Vector4(), q: new THREE.Vector4() };
+  function mirrorPass(S) {
+    const M = S.mirror, cam = S.camera, vc = M.cam, W = M.water; W.u.reflOn.value = 0;
+    if (!W.mesh.visible || cam.position.y <= W.level + .01) return;
+    RP.p.set(cam.position.x, W.level, cam.position.z); RP.view.subVectors(RP.p, cam.position).reflect(RP.n).negate().add(RP.p);
+    RP.rot.extractRotation(cam.matrixWorld); RP.look.set(0, 0, -1).applyMatrix4(RP.rot).add(cam.position);
+    RP.target.subVectors(RP.p, RP.look).reflect(RP.n).negate().add(RP.p);
+    vc.position.copy(RP.view); vc.up.set(0, 1, 0).applyMatrix4(RP.rot).reflect(RP.n); vc.lookAt(RP.target); vc.near = cam.near; vc.far = cam.far;
+    vc.updateMatrixWorld(); vc.projectionMatrix.copy(cam.projectionMatrix);
+    W.u.reflMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
+    RP.plane.setFromNormalAndCoplanarPoint(RP.n, RP.p).applyMatrix4(vc.matrixWorldInverse); RP.clip.set(RP.plane.normal.x, RP.plane.normal.y, RP.plane.normal.z, RP.plane.constant);
+    const e = vc.projectionMatrix.elements; RP.q.set((Math.sign(RP.clip.x) + e[8]) / e[0], (Math.sign(RP.clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);
+    RP.clip.multiplyScalar(2 / RP.clip.dot(RP.q)); e[2] = RP.clip.x; e[6] = RP.clip.y; e[10] = RP.clip.z + 1 - .003; e[14] = RP.clip.w;
+    const hidden = []; S.world.traverse(o => { if (o.userData.noReflect && o.visible) { o.visible = false; hidden.push(o); } });
+    const lod = S.shared.lod.value; S.shared.lod.value = .5;
+    gfx.draw(S.world, vc, M.t, { color: 0, alpha: 0 }); S.shared.lod.value = lod; hidden.forEach(o => { o.visible = true; });
+    W.u.reflMap.value = M.t.texture; W.u.reflOn.value = 1;
+  }
+  // Screen-space ambient occlusion: contact darkening where objects meet the ground and in creases (kit.ao).
+  function ao(S, { radius = 1, strength = .7 } = {}) {
+    S.ao = { t: gfx.target({}), radius, strength, pass: gfx.pass(`uniform sampler2D tA, tD; uniform float uNear, uFar, uR, uK, uFov;
+      float lin(float z){ return uNear*uFar/(uFar-z*(uFar-uNear)); }
+      void main(){ vec3 c=texture(tA,vUv).rgb; float d0=lin(texture(tD,vUv).r); if(d0>uFar*.9){ o=vec4(c,1.); return; }
+        float pr=uR/(d0*tan(uFov*.5)*2.); float occ=0., r0=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.283;
+        for(int i=0;i<12;i++){ float a=float(i)*2.39996+r0, rr=sqrt((float(i)+.5)/12.)*pr; vec2 uv=vUv+vec2(cos(a)*uRes.y/uRes.x,sin(a))*rr;
+          float ds=lin(texture(tD,uv).r); float dz=d0-ds; occ+=smoothstep(.02*uR,.2*uR,dz)*(1.-smoothstep(uR,uR*2.5,dz)); }
+        occ/=12.; o=vec4(c*(1.-uK*occ),1.); }`, { tA: null, tD: null, uNear: .1, uFar: 100, uR: radius, uK: strength, uFov: 1 }) };
+    return S.ao;
+  }
   function finish(S, target, state, post = {}) {
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
+    if (S.mirror) mirrorPass(S);
     gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
     let img = S.frame;
+    if (S.ao && !S.cut) { const A = S.ao.pass.u; A.tA.value = img.texture; A.tD.value = S.frame.depthTexture; A.uNear.value = S.camera.near; A.uFar.value = S.camera.far;
+      A.uR.value = S.ao.radius; A.uK.value = S.ao.strength; A.uFov.value = THREE.MathUtils.degToRad(S.camera.fov); S.ao.pass.render(S.ao.t); img = S.ao.t; }
     if (S.rays) {
       const R = S.rays; S.camera.getWorldDirection(R.dir); const facing = R.dir.dot(S.shared.sunDir.value);
       R.sun.copy(S.shared.sunDir.value).multiplyScalar(S.camera.far * .5).add(S.camera.position).project(S.camera);
@@ -660,5 +731,5 @@ export function cinemaKit(ctx) {
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, rays, card, field, grid, dust, line, screen, shots, shadows, dof, captions, label, cues, tick, finish, merge, lumpy };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, captions, label, cues, tick, finish, merge, lumpy };
 }

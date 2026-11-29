@@ -43,6 +43,7 @@ If the request already answers a question, do not ask it. If the user wants no q
 | `url`, `checked` | The address you opened and the date (YYYY-MM-DD). Required. |
 | `quote` | The passage that states the value, under 25 words. Strongly recommended; the build warns without it. |
 | `display` | Optional extra strings that may appear on screen for this fact (e.g. `["1 in 4"]`). |
+| `access`, `primary` | When the original is behind a login or CAPTCHA and you read an abstract, an open copy or a summary instead, set `access` to `abstract` or `secondary` and cite the original in `primary`; the source line then says what you read ("via …"). Never get around a login or CAPTCHA. |
 
 What the build enforces (`facts.mjs`, errors stop the build unless you pass `--draft`):
 
@@ -53,3 +54,7 @@ What the build enforces (`facts.mjs`, errors stop the build unless you pass `--d
 It warns about numbers in the notes that are not in the ledger and facts that never appear on screen. Option values written as `"@fact-id"` (or `"@fact-id/100"` for a share) are replaced by the ledger value at build time, so the geometry and the caption cannot drift apart.
 
 Build with `--draft` only while you work. The final build runs without it.
+
+## Scripting against the skill
+
+If you write a helper script that imports the skill's modules (`facts.mjs`, `story.mjs`, `metrics.mjs`), import them with `pathToFileURL(path).href`: a `#` or space in a folder name otherwise breaks the import. The build prints the beat count and the estimated talk length after every build.

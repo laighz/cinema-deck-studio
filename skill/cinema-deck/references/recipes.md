@@ -82,6 +82,7 @@ const cold = kit.line(S, [[1.5, .1, 0], [-.4, -.1, .2], [-2, .1, 0]], { tint: '#
 - **World:** one terrain or room rendered in two states: dry and green fields (`terrain` tints), low and high water (`ocean.level`), lit and dark windows. Either change it in time (beat 2 floods the valley) or show both halves with two scenes and a `tear` or `line` transition.
 - **Change per beat:** the familiar state → the change happens physically (water rises, fields brown, lights go out) → the camera holds on the consequence.
 - **Hero:** the change spreads over the whole world, so give it one object to look at: a single tree where the first field was, the one house that stays lit, the lake that fills. The camera ends on it.
+- **Under water:** for anything that floods, sinks or lies below a surface, use `ocean({ reflect: true })` and `split(-.05)` for the half-under-water shot: the surface above the line, caustics and the hidden part below it.
 - **Look target:** `futures-*`, `boat-2`.
 
 ## 8. A habit or a qualitative idea: *one object, repeated*

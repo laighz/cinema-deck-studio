@@ -12,7 +12,7 @@
   const hi = Number.isInteger(o.highlight) ? o.highlight : values.indexOf(Math.max(...values));
   const H = 150, k = H / top, cloudY = (Number.isFinite(o.cloud) ? o.cloud : top * .55) * k;   // the tallest column is 150 units
   kit.sky(S, { cirrus: .45 });
-  const sea = o.ground === 'land' ? null : kit.ocean(S, { level: 0, amp: .9 });
+  const sea = o.ground === 'land' ? null : kit.ocean(S, { level: 0, amp: .9, reflect: true });   // the columns stand in their own reflection
   const land = o.ground === 'land' ? kit.terrain(S, { valley: 160, height: 70, share: 0, rise: 0 }) : null;
   const ground = (x, z) => land ? land.heightAt(x, z) : 0;
   const deck = kit.clouds(S, { height: cloudY, coverage: .82, scale: .006, thickness: 30 });

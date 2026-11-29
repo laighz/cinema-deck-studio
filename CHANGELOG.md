@@ -42,3 +42,9 @@
 
 ## M5 Package
 - `npm run package` → `dist/cinema-deck.zip` with a smoke build from the unzipped copy.
+
+## Known gaps, round 1
+- Water: planar reflections of objects and land (`ocean({ reflect: true })`, oblique-clipped mirror camera at half resolution); underwater tint along the submerged part of every view ray, caustics on everything below the surface, the surface seen from below with Snell's window; `split(y)` for the half-under-water shot with a meniscus line. `summit` columns now stand in their reflection.
+- `kit.ao` screen-space ambient occlusion (used in `exhibit`); `kit.lathe` and `kit.extrude` for heroes built from profiles.
+- Review: `squint.png` (blurred grey thumbnails) for the hero test; beats can declare `look: dark|bright|even`. A numeric focus metric was tried and dropped: it scored hero-less forest frames above reference frames with a clear hero.
+- Facts: `access` (`full`, `abstract`, `secondary`) and `primary` for sources read through a copy. Build output shows beats and estimated talk length.

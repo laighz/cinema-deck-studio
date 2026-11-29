@@ -87,6 +87,8 @@ export function checkLedger(facts) {
     if (f.year !== undefined && !(Number.isInteger(f.year) && f.year > 1500 && f.year < 2200)) errors.push(where + ': "year" must be the publication year as a number.');
     if (f.checked !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(f.checked))) errors.push(where + ': "checked" must be the date you opened the source (YYYY-MM-DD).');
     if (f.value !== undefined && typeof f.value !== 'number' && !Number.isFinite(Number(f.value)) && !f.qualitative) errors.push(where + ': "value" must be a number (or set "qualitative": true for a non-numeric finding).');
+    if (f.access !== undefined && !['full', 'abstract', 'secondary'].includes(f.access)) errors.push(where + ': "access" is "full", "abstract" or "secondary".');
+    if ((f.access === 'secondary' || f.access === 'abstract') && !f.primary) errors.push(where + ': you read a ' + f.access + ' copy; name the original study in "primary" (authors, year, journal).');
     if (!f.quote) warnings.push(where + ': add "quote", the short passage of the source that states the value, so a reviewer can check it.');
   }
   return { errors, warnings, byId };
