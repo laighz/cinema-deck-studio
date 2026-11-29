@@ -1,0 +1,105 @@
+{
+  "about": "Scene and beat boundaries of the reference recording. Times in seconds from the start of the recording. Derived from cuts.txt (clustered: a run of cuts less than 1.5 s apart is one transition or one montage) and the 4 s frames in frames/ (frame tNNN shows t = 4*NNN - 4). Beat starts are presenter advances read from the frames, accurate to about +-2 s; transition windows come from cuts.txt and are accurate to 0.1 s. Nominal beat timing (dur, delay, hold) is copied from the scene definitions in source.html. Captions are not reproduced here on purpose.",
+  "recording": { "length": 560, "frameStep": 4, "framePattern": "frames/t%03d.jpg", "frameTime": "4*n-4" },
+  "clusters": [
+    { "from": 54.2, "to": 61.2, "kind": "montage", "scene": "office", "note": "typography montage, 18 cuts in 7 s" },
+    { "from": 66.2, "to": 66.5, "kind": "cut", "scene": "office", "note": "montage ends on the chart card" },
+    { "from": 110.8, "to": 111.4, "kind": "transition", "into": "boat", "type": "fold" },
+    { "from": 135.3, "to": 135.4, "kind": "cut", "scene": "boat", "note": "underwater view snaps back above the surface for the release" },
+    { "from": 152.2, "to": 156.7, "kind": "transition", "into": "loop", "type": "wash" },
+    { "from": 177.2, "to": 177.2, "kind": "cut", "scene": "loop", "note": "zoom passes into the gear panel" },
+    { "from": 183.3, "to": 198.1, "kind": "montage", "scene": "loop", "note": "accelerating poster zoom, about 35 panel cuts, each shorter than the last" },
+    { "from": 198.1, "to": 200, "kind": "transition", "into": "swarm", "type": "portal-in" },
+    { "from": 248.2, "to": 249.8, "kind": "transition", "into": "dominoes", "type": "flaps" },
+    { "from": 252.8, "to": 259.8, "kind": "presenter", "note": "presenter steps back into swarm and forward again (flaps played twice)" },
+    { "from": 263.2, "to": 268.5, "kind": "transition", "into": "dominoes", "type": "flaps" },
+    { "from": 443.5, "to": 445.5, "kind": "cut", "scene": "aim", "note": "ride leaves the atmosphere" },
+    { "from": 475.8, "to": 477.9, "kind": "transition", "into": "futures", "type": "tear" },
+    { "from": 505.3, "to": 505.3, "kind": "transition", "into": "pile", "type": "portal-in" },
+    { "from": 511.6, "to": 511.7, "kind": "cut", "scene": "pile", "note": "ride passes the first tiles" }
+  ],
+  "scenes": [
+    { "id": "office", "start": 0, "end": 68, "enter": "fade", "transitionSeconds": 0.7,
+      "beats": [
+        { "start": 0, "dur": 0.5, "hold": 4, "look": "a plain default title slide in a browser; a fake loading bar from 16 to 30 s" },
+        { "start": 34, "dur": 4.2, "hold": 3.5, "look": "agenda with bullets and a line chart, then a selection box edits the title" },
+        { "start": 50, "dur": "bA (montage)", "hold": 1.5, "look": "big type edit, then a typography montage 54-61 s, ends on a chart card at 66 s" }
+      ] },
+    { "id": "tower", "start": 68, "end": 110.8, "enter": "portal-in", "transitionSeconds": 3.2,
+      "beats": [
+        { "start": 68, "delay": 1.8, "dur": 4, "hold": 4, "look": "the chart card lies on a pale sea at dusk, low camera" },
+        { "start": 82, "dur": 5, "hold": 4, "look": "a paper wall rises from the card, camera tilts up, blue sky" },
+        { "start": 92, "dur": 7, "hold": 4, "look": "climb through the cloud ceiling; sea of clouds below" },
+        { "start": 100, "dur": 9, "hold": 6, "look": "above the clouds, Earth curvature, the wall folds over the horizon" }
+      ] },
+    { "id": "boat", "start": 111.4, "end": 152.2, "enter": "fold", "transitionSeconds": 3.4,
+      "beats": [
+        { "start": 111.4, "delay": 2.2, "dur": 4, "hold": 2.5, "look": "previous slide folds into a paper boat on a sunset sea" },
+        { "start": 122, "dur": 6, "hold": 3.5, "look": "split view: half underwater, turquoise, chain taut to the anchor" },
+        { "start": 135.4, "dur": 6, "hold": 5, "look": "chain released, boat pops up, sun glitter path, side camera" }
+      ] },
+    { "id": "loop", "start": 156.7, "end": 198.1, "enter": "wash", "transitionSeconds": 2.6,
+      "beats": [
+        { "start": 156.7, "delay": 1.8, "dur": 4, "hold": 4, "look": "flat yellow poster, red block, a child poster inset right" },
+        { "start": 166, "dur": 4, "hold": 5, "look": "pink poster, blue fan with one highlighted blade, big percentage" },
+        { "start": 176, "dur": 4, "hold": 5, "look": "mint poster with two gears at 2:1" },
+        { "start": 183.3, "dur": 10, "hold": 7, "look": "accelerating Droste zoom through nested posters with version tags" }
+      ] },
+    { "id": "swarm", "start": 198.1, "end": 248.2, "enter": "portal-in", "transitionSeconds": 3.2,
+      "beats": [
+        { "start": 199, "delay": 1.6, "dur": 4, "hold": 3, "look": "one lit desk screen at night, reflection on wet ground" },
+        { "start": 208, "dur": 6, "hold": 4, "look": "camera pulls back, a city of lit windows" },
+        { "start": 219, "dur": 7, "hold": 4, "look": "a slab rises and bursts with light and a stream of text" },
+        { "start": 228, "dur": 8, "hold": 8, "look": "dark eroded landscape from above, rolling odometer counter" }
+      ] },
+    { "id": "dominoes", "start": 268.5, "end": 299, "enter": "flaps", "transitionSeconds": 2.6,
+      "beats": [
+        { "start": 268.5, "delay": 1.4, "dur": 4, "hold": 3, "look": "white numbered dominoes on a warm desk, shallow depth of field" },
+        { "start": 271, "dur": 14, "hold": 4, "look": "topple chain grows from desk to room to town to city scale" },
+        { "start": 290, "dur": 5, "hold": 1.2, "look": "the last domino taller than the skyline, it falls toward the camera" }
+      ] },
+    { "id": "calendar", "start": 299, "end": 332, "enter": "slam", "transitionSeconds": 1.9,
+      "beats": [
+        { "start": 299, "delay": 0.9, "dur": 3.5, "hold": 2.5, "look": "a paper wall calendar on red, flat and even" },
+        { "start": 305, "dur": 6, "hold": 3, "look": "day cells warp into a spiral, some huge, some lint" },
+        { "start": 313, "dur": 6, "hold": 4, "look": "two dated labels, a selection box on one cell" },
+        { "start": 322, "dur": 6, "hold": 4, "look": "fisheye push into one cell, which opens into the next scene" }
+      ] },
+    { "id": "lamp", "start": 332, "end": 376, "enter": "portal-out", "transitionSeconds": 2.8,
+      "beats": [
+        { "start": 334, "delay": 1.6, "dur": 4.5, "hold": 3, "look": "one lantern on grass and rocks, black night, warm pool" },
+        { "start": 343, "dur": 7, "hold": 4, "look": "a second lantern, then the camera rises over a field of tiny lights" },
+        { "start": 356, "dur": 11, "hold": 8, "look": "sunrise over red rock arches and a blue misty valley, birds" }
+      ] },
+    { "id": "selectall", "start": 376, "end": 420, "enter": "daybreak", "transitionSeconds": 3.4,
+      "beats": [
+        { "start": 380, "delay": 3.1, "dur": 6, "hold": 3, "look": "Earth at night from orbit, city lights growing" },
+        { "start": 394, "dur": 7, "hold": 2.5, "look": "selection box around the Earth, tiles cover it" },
+        { "start": 403, "dur": 12, "hold": 6, "look": "box flies to the Sun, swarm of sheets, god rays" }
+      ] },
+    { "id": "aim", "start": 420, "end": 475.8, "enter": "line", "transitionSeconds": 2.4,
+      "beats": [
+        { "start": 422, "delay": 1.2, "dur": 5, "hold": 3, "look": "wooden hall with arched windows, glowing shoji wall, bow drawn" },
+        { "start": 430, "dur": 5, "hold": 3.5, "look": "paper target with rings and a small measurement label" },
+        { "start": 438, "dur": 14, "hold": 3.5, "look": "ride along the arrow: mountains, atmosphere, Moon, stars; two diverging lines" },
+        { "start": 462, "dur": 5, "hold": 5, "look": "a desktop Edit menu over deep space" }
+      ] },
+    { "id": "futures", "start": 477.9, "end": 505.3, "enter": "tear", "transitionSeconds": 2.8,
+      "beats": [
+        { "start": 478, "delay": 1.2, "dur": 5, "hold": 6, "look": "split world: grey built-up block field left, green bay right" },
+        { "start": 486, "dur": 4, "hold": 5, "look": "divider slides right" },
+        { "start": 494, "dur": 5, "hold": 8, "look": "the green world fills the frame, a tree in sunlight" }
+      ] },
+    { "id": "pile", "start": 505.3, "end": 530, "enter": "portal-in", "transitionSeconds": 3.2,
+      "beats": [
+        { "start": 505.3, "dur": 12, "hold": 3, "look": "ride down a ribbon of earlier slides on a curve, pale sky" },
+        { "start": 522, "dur": 7, "hold": 5, "look": "look up at the wall of slides, paper sheets drifting" }
+      ] },
+    { "id": "questions", "start": 530, "end": 560, "enter": "portal-out", "transitionSeconds": 2.8,
+      "beats": [
+        { "start": 532, "dur": 0.6, "hold": 4, "look": "the plain default template again" },
+        { "start": 536, "dur": 4, "hold": 2.5, "look": "a text box with a typing cursor" },
+        { "start": 542, "dur": 12, "hold": 8, "look": "typed line, selection grows to the frame, the slide tilts by a small angle" }
+      ] }
+  ]
+}

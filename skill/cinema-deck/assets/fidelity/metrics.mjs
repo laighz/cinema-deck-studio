@@ -1,0 +1,99 @@
+// Image metrics for frame review: value range, true blacks, highlights, haze, saturation, colour temperature.
+// node metrics.mjs image.png [more images ...]        prints one JSON line per image
+// import { measure, judge } from './metrics.mjs'      used by review.mjs
+//
+// All values are computed on a 320 px wide copy in display-referred sRGB, luminance per Rec. 709.
+// The top 3 % and bottom 4 % of the frame are ignored so browser chrome in reference captures does not count.
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+
+// Rules calibrated on the 47 cropped reference frames in reference/targets (table in docs/look-targets.md).
+// Every rule passes on at least 45 of them; the plain template slides of the bookends are exempt by design.
+// Daylight reference frames have almost no pixel below 0.08: "real darks" means a dark anchor (p5) next to
+// bright highlights (p95), not crushed black.
+export const RULES = [
+  { key: 'flat', test: m => m.contrast < 0.5 && m.mean > 0.12,
+    why: 'flat value range: p98 - p2 below 0.50 (reference median 0.75); put a dark anchor next to the lit hero' },
+  { key: 'veil', test: m => m.haze > 0.6 && m.contrast < 0.5,
+    why: 'veil: most pixels are low-saturation mid tones and the range is flat; cut fog density, bloom or exposure, keep haze for distance' },
+  { key: 'no-darks', test: m => m.p5 > 0.45 && m.mean < 0.9,
+    why: 'no dark anchor: the darkest 5 % are above 0.45 (reference median 0.24); shadow side, contact shadows or a dark foreground' },
+  { key: 'no-highlight', test: m => m.p95 < 0.5 && m.mean > 0.12,
+    why: 'no highlight: the brightest 5 % stay under 0.50 although the frame is not a night scene; give the key light a hot spot or rim' },
+  { key: 'blown', test: m => m.clip > 0.15 && m.mean < 0.9,
+    why: 'blown out: over 15 % of pixels above 0.97; lower exposure or bloom, keep pure white for the sun and the hero rim' },
+  { key: 'exposure', test: m => m.mean < 0.03 || (m.mean > 0.85 && m.saturation > 0.02),
+    why: 'exposure: mean luminance outside 0.03-0.85' },
+];
+
+const PAGE_SCRIPT = async (sources) => {
+  const out = [];
+  for (const src of sources) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const w = 320, h = Math.max(1, Math.round(img.height * w / img.width));
+    const c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    const y0 = Math.floor(h * .03), y1 = Math.ceil(h * .96);
+    const hist = new Float64Array(256);
+    let n = 0, black = 0, clip = 0, haze = 0, sat = 0, warm = 0, sum = 0;
+    const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+    for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2];
+      // perceptual luminance: luma from linear light, back to display encoding
+      const L = .2126 * lin(r) + .7152 * lin(gg) + .0722 * lin(b);
+      const l = L <= .0031308 ? 12.92 * L : 1.055 * L ** (1 / 2.4) - .055;
+      const mx = Math.max(r, gg, b) / 255, mn = Math.min(r, gg, b) / 255;
+      const s = mx > 0 ? (mx - mn) / mx : 0;
+      hist[Math.min(255, Math.round(l * 255))]++;
+      n++; sum += l; sat += s;
+      if (l < .08) black++;
+      if (l > .97) clip++;
+      if (l > .35 && l < .85 && s < .18) haze++;
+      warm += (r - b) / 255;
+    }
+    const pct = q => { let acc = 0; for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= q * n) return i / 255; } return 1; };
+    out.push({
+      mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
+      contrast: +(pct(.98) - pct(.02)).toFixed(3), black: +(black / n).toFixed(3), clip: +(clip / n).toFixed(3),
+      haze: +(haze / n).toFixed(3), saturation: +(sat / n).toFixed(3), warmth: +(warm / n).toFixed(3),
+    });
+  }
+  return out;
+};
+
+const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+
+/** Measure image files with an existing Playwright page, or launch a browser when none is given. */
+export async function measure(files, page) {
+  let browser;
+  if (!page) {
+    const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+    browser = await chromium.launch({ chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 });
+    page = await (await browser.newContext({ offline: true })).newPage();
+    await page.setContent('<!DOCTYPE html><title>metrics</title>');
+  }
+  try {
+    const sources = await Promise.all(files.map(async f => 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64')));
+    return await page.evaluate(PAGE_SCRIPT, sources);
+  } finally { await browser?.close(); }
+}
+
+/** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt. */
+export function judge(m) {
+  if (m.clip > 0.7 && m.saturation < 0.03) return [];
+  return RULES.filter(r => r.test(m)).map(r => ({ key: r.key, why: r.why }));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const files = process.argv.slice(2);
+  if (!files.length) { console.error('Usage: node metrics.mjs image.png [more ...]'); process.exit(1); }
+  const results = await measure(files);
+  files.forEach((f, i) => console.log(JSON.stringify({ file: f, ...results[i], misses: judge(results[i]).map(m => m.key) })));
+}

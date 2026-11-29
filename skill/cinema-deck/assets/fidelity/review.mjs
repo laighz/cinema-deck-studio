@@ -1,15 +1,46 @@
-// Screenshot review: one frame at the end of every beat and one at the midpoint of every cut, plus a contact sheet.
-// node review.mjs deck.html review-folder [scene-id ...]
-// Look at contact.png next to ../../references/frames.jpg before you call a scene finished.
+// Screenshot review: one frame at the end of every beat and one at the midpoint of every cut, a contact sheet,
+// image metrics per frame (metrics.json) and optional side-by-side sheets against look targets.
+//
+// node review.mjs deck.html review-folder [scene-id ...] [--compare scene=glob ...] [--size 960x540]
+//
+//   --compare land=reference/targets/lamp-*.jpg   puts the frames of scene "land" next to the matching target
+//                                                 frames in compare-land.png. Repeat for more scenes. A glob may
+//                                                 also point at any folder of JPEG or PNG files.
+//   --compare all=path/to/targets                 one sheet per reviewed scene against every image in the folder
+//
+// Look at contact.png and every compare-*.png before you call a scene finished. metrics.json lists, per frame,
+// the value range, dark anchor, highlights and haze, and the rules a frame misses (see metrics.mjs).
 import { createRequire } from 'node:module';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { resolve, join, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { measure, judge } from './metrics.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const [deck, folder = 'review', ...only] = process.argv.slice(2);
-if (!deck) { console.error('Usage: node review.mjs deck.html review-folder [scene-id ...]'); process.exit(1); }
+
+const argv = process.argv.slice(2);
+const compare = [];
+const positional = [];
+let size = [960, 540];
+for (let i = 0; i < argv.length; i++) {
+  if (argv[i] === '--compare') compare.push(argv[++i]);
+  else if (argv[i].startsWith('--compare=')) compare.push(argv[i].slice(10));
+  else if (argv[i] === '--size') size = argv[++i].split('x').map(Number);
+  else positional.push(argv[i]);
+}
+const [deck, folder = 'review', ...only] = positional;
+if (!deck) { console.error('Usage: node review.mjs deck.html review-folder [scene-id ...] [--compare scene=glob ...]'); process.exit(1); }
+
+/** Minimal glob: a folder, or a path whose last segment may contain * and ?. */
+async function expand(pattern) {
+  const full = resolve(pattern);
+  const images = f => /\.(png|jpe?g|webp)$/i.test(f);
+  try { return (await readdir(full)).filter(images).sort().map(f => join(full, f)); } catch {}
+  const dir = dirname(full), re = new RegExp('^' + basename(full).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+  try { return (await readdir(dir)).filter(f => re.test(f) && images(f)).sort().map(f => join(dir, f)); } catch { return []; }
+}
+
 const out = resolve(folder);
 await mkdir(out, { recursive: true });
 const sandbox = process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0;
@@ -17,8 +48,20 @@ const args = process.env.CINEMA_TEST_WEBGL === 'gpu' ? [] : ['--use-angle=swifts
 const browser = await chromium.launch({ chromiumSandbox: sandbox, args });
 const errors = [];
 const shots = [];
+const html = (body, cols, w) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+  body{margin:0;padding:16px;background:#111;color:#ddd;font:14px system-ui;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:14px}
+  figure{margin:0}img{width:${w}px;height:${Math.round(w * 9 / 16)}px;object-fit:cover;display:block}figcaption{padding:4px 2px}
+  figcaption b{color:#f6b26b;font-weight:500}h2{grid-column:1/-1;margin:8px 0 0;font:600 15px system-ui;color:#fff}</style></head><body>${body}</body></html>`;
+async function sheet(name, body, cols, w) {
+  await writeFile(join(out, name + '.html'), html(body, cols, w));
+  const page = await (await browser.newContext({ viewport: { width: cols * (w + 14) + 32, height: 400 } })).newPage();
+  await page.goto(pathToFileURL(join(out, name + '.html')).href);
+  await page.screenshot({ path: join(out, name + '.png'), fullPage: true });
+  await page.close();
+}
+let report = [];
 try {
-  const page = await (await browser.newContext({ offline: true, viewport: { width: 960, height: 540 } })).newPage();
+  const page = await (await browser.newContext({ offline: true, viewport: { width: size[0], height: size[1] } })).newPage();
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto(pathToFileURL(resolve(deck)).href + '?headless');
@@ -31,7 +74,7 @@ try {
       await page.evaluate(id => window.__deck.test.trans(id, .5), scene.id);
       const name = 'cut-' + scene.id + '.png';
       await page.screenshot({ path: join(out, name) });
-      shots.push([name, 'cut into ' + scene.id]);
+      shots.push({ file: name, label: 'cut into ' + scene.id, scene: scene.id, cut: true });
     }
     for (let beat = 0; beat < scene.beats; beat++) {
       await page.evaluate(async ([id, i]) => {
@@ -40,16 +83,37 @@ try {
       }, [scene.id, beat]);
       const name = scene.id + '-' + (beat + 1) + '.png';
       await page.screenshot({ path: join(out, name) });
-      shots.push([name, scene.id + ' · beat ' + (beat + 1)]);
+      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id });
     }
   }
-  const tiles = shots.map(([file, label]) => `<figure><img src="${file}"><figcaption>${label}</figcaption></figure>`).join('');
-  await writeFile(join(out, 'contact.html'), `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-    body{margin:0;padding:16px;background:#111;color:#ddd;font:14px system-ui;display:grid;grid-template-columns:repeat(3,480px);gap:14px}
-    figure{margin:0}img{width:480px;height:270px;display:block}figcaption{padding:4px 2px}</style></head><body>${tiles}</body></html>`);
-  const sheet = await (await browser.newContext({ viewport: { width: 1500, height: 400 } })).newPage();
-  await sheet.goto(pathToFileURL(join(out, 'contact.html')).href);
-  await sheet.screenshot({ path: join(out, 'contact.png'), fullPage: true });
+  const metrics = await measure(shots.map(s => join(out, s.file)));
+  report = shots.map((s, i) => ({ ...s, ...metrics[i], misses: s.cut ? [] : judge(metrics[i]) }));
+  await writeFile(join(out, 'metrics.json'), JSON.stringify(report, null, 2) + '\n');
+  const tag = r => r.misses.length ? ' <b>' + r.misses.map(m => m.key).join(', ') + '</b>' : '';
+  await sheet('contact', report.map(r => `<figure><img src="${r.file}"><figcaption>${r.label}${tag(r)}</figcaption></figure>`).join(''), 3, 480);
+
+  for (const spec of compare) {
+    const eq = spec.indexOf('=');
+    if (eq < 1) { console.error('Use --compare scene=glob, got ' + spec); process.exitCode = 1; continue; }
+    const key = spec.slice(0, eq), targets = await expand(spec.slice(eq + 1));
+    if (!targets.length) { console.error('No target images for ' + spec); process.exitCode = 1; continue; }
+    const ids = key === 'all' ? active.map(s => s.id) : [key];
+    const targetMetrics = await measure(targets);
+    for (const id of ids) {
+      const mine = report.filter(r => r.scene === id && !r.cut);
+      if (!mine.length) { console.error('No reviewed frames for scene ' + id); process.exitCode = 1; continue; }
+      const rows = Math.max(mine.length, targets.length);
+      let body = '<h2>' + id + ' (left) · look targets (right)</h2>';
+      const fmt = m => `range ${m.contrast} · p5 ${m.p5} · p95 ${m.p95} · haze ${m.haze}`;
+      for (let i = 0; i < rows; i++) {
+        const a = mine[i], b = targets[i], bm = targetMetrics[i];
+        body += a ? `<figure><img src="${a.file}"><figcaption>${a.label} · ${fmt(a)}${tag(a)}</figcaption></figure>` : '<figure></figure>';
+        body += b ? `<figure><img src="${pathToFileURL(b).href}"><figcaption>${basename(b)} · ${fmt(bm)}</figcaption></figure>` : '<figure></figure>';
+      }
+      await sheet('compare-' + id, body, 2, 640);
+    }
+  }
 } finally { await browser.close(); }
-console.log(shots.length + ' frames and contact.png in ' + out);
+console.log(shots.length + ' frames, contact.png and metrics.json in ' + out);
+for (const r of report) for (const m of r.misses) console.warn('look: ' + r.label + ': ' + m.why);
 if (errors.length) { console.error('Page errors:\n' + [...new Set(errors)].join('\n')); process.exitCode = 1; }
