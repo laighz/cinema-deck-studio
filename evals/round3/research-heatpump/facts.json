@@ -1,0 +1,57 @@
+[
+  {
+    "id": "fraunhofer-spf",
+    "claim": "Average seasonal performance factor of 49 air-source heat pumps in existing one- to three-family homes in Germany (built 1826-2001), main evaluation year 2024; range 2.6 to 4.9",
+    "value": 3.4,
+    "unit": "kWh of heat per kWh of electricity, year-round average (SPF)",
+    "source": "Fraunhofer ISE field test WP-QS im Bestand",
+    "year": 2025,
+    "url": "https://www.ise.fraunhofer.de/en/research-projects/wp-qs-im-bestand.html",
+    "quote": "49 air-source heat pumps achieved seasonal performance factors (SPF) between 2.6 and 4.9, with an average of 3.4.",
+    "from": "research.md#L9"
+  },
+  {
+    "id": "eoh-spf",
+    "claim": "Median seasonal performance factor (SPF H4, including backup heater and pumps) of 291 air-source heat pumps in British homes, monitored November 2020 to August 2022",
+    "value": 2.8,
+    "unit": "kWh of heat per kWh of electricity, year-round median (SPF)",
+    "source": "Energy Systems Catapult, Electrification of Heat trial",
+    "year": 2023,
+    "url": "https://es.catapult.org.uk/news/heat-pumps-shown-to-be-three-times-more-efficient-than-gas-boilers/",
+    "quote": "The median SPF observed in ASHP systems during the EoH Demonstration Project was 2.80 (280%).",
+    "from": "research.md#L10"
+  },
+  {
+    "id": "eoh-cold",
+    "claim": "Median COP (H4) of 484 air-source heat pumps on the coldest day of monitoring, mean outdoor temperature −0.4 °C, British trial",
+    "value": 2.44,
+    "unit": "kWh of heat per kWh of electricity",
+    "source": "Energy Systems Catapult, Electrification of Heat interim report",
+    "year": 2023,
+    "url": "https://es.catapult.org.uk/wp-content/uploads/2023/03/EoH-Interim-Heat-Pump-Performance-Data-Analysis-Report-1.pdf",
+    "quote": "The median COP (H4) on the coldest day (mean temperature -0.4 °C) was: Median coldest day COP (H4) = 2.44",
+    "from": "research.md#L11"
+  },
+  {
+    "id": "zero-celsius",
+    "claim": "Zero degrees Celsius is 273.15 K above absolute zero (0 K)",
+    "value": 273.15,
+    "unit": "K at 0 °C",
+    "source": "NIST, SI Units - Temperature",
+    "year": 2026,
+    "url": "https://www.nist.gov/pml/weights-and-measures/si-units-temperature",
+    "quote": "One Celsius degree is an interval of 1 K, and zero degrees Celsius is 273.15 K.",
+    "from": "research.md#L12"
+  },
+  {
+    "id": "propane-tboil",
+    "claim": "Normal boiling point of propane (refrigerant R290)",
+    "value": 231.1,
+    "unit": "K",
+    "source": "NIST Chemistry WebBook, propane phase-change data",
+    "year": 2026,
+    "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4",
+    "quote": "Tboil 231.1 ± 0.2 K, AVG, Average of 17 out of 21 values",
+    "from": "research.md#L13"
+  }
+]

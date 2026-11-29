@@ -50,3 +50,12 @@ Medians are 16.7 ms (60 fps) for every beat; the p95 of 33.4 ms is a single drop
 - Agents leave a few `no-highlight` look warnings on purpose (dim wide interior shots); the rule is a hint, not a gate.
 - Wide landscape changes (rewild) still tend to lack a single hero even with the guidance.
 - Sources behind publisher logins or CAPTCHAs could not be opened; agents fell back to open copies, abstracts or secondary summaries and said so on screen.
+
+## Round 3: user-supplied research file (`evals/round3/research-heatpump`)
+
+A fresh session got only the skill and the request "Here is my finished research, attached as research.md. Make a cinematic talk from it." The research file (built from facts verified in round 2) has a facts table for five numbers and free text for six more, plus audience, length, thesis, action and a do-not-use list.
+
+- Intake: no questions asked, because the file answered them; assumptions logged.
+- Facts: 5 imported with `research.mjs`, 5 transcribed with verbatim quotes, 1 derived (−42 °C from 231.1 K). No number from outside the file; the build reports no fact that is not from the file.
+- Scenes: frost (snowy valley, house, thermometer), kelvin (thermometer in the sea, half-under-water split, 0 °C at the surface), cycle (cutaway), north (snowy night village of house shapes), radiator (callback: the thermometer on the flow pipe).
+- Evaluator scores: frost 13, kelvin 12, cycle 13, north 12, radiator 13: pass. Bench (MacBook Air M4, 1080p): worst p95 33.3 ms.

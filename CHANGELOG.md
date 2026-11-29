@@ -48,3 +48,8 @@
 - `kit.ao` screen-space ambient occlusion (used in `exhibit`); `kit.lathe` and `kit.extrude` for heroes built from profiles.
 - Review: `squint.png` (blurred grey thumbnails) for the hero test; beats can declare `look: dark|bright|even`. A numeric focus metric was tried and dropped: it scored hero-less forest frames above reference frames with a clear hero.
 - Facts: `access` (`full`, `abstract`, `secondary`) and `primary` for sources read through a copy. Build output shows beats and estimated talk length.
+
+## Known gaps, round 2
+- User-supplied research file as the fact base: topic `research`, `research.mjs facts` imports a facts table, `from` facts must quote the file word for word (checked by the build), facts from elsewhere are flagged; template in `references/research-template.md`.
+- `kit.grass`, the `oak` hero tree with a leafy, ragged crown, underwater light shafts, ridged peaks with eroded flanks (pure erosion noise was tried and rejected), valley cameras kept above the terrain.
+- Eval round 3: a fresh session built a deck from an attached research file only; passes the rubric, worst p95 33.3 ms.

@@ -1,0 +1,327 @@
+{
+  "title": "Warm in January",
+  "locale": "en",
+  "research": "research.md",
+  "story": {
+    "thesis": "A heat pump keeps an old house warm in frost, because cold air still holds heat; the flow temperature decides how well.",
+    "audience": "Owners of older houses at a homeowners evening run by the city energy agency, who doubt a heat pump keeps them warm in January.",
+    "minutes": 4,
+    "action": "Before buying, ask the installer which flow temperature the house needs on the coldest day.",
+    "arc": {
+      "hook": "frost.1",
+      "shock": "frost.2",
+      "why": "kelvin.2",
+      "escalation": [
+        "kelvin.3",
+        "cycle.2",
+        "north.1",
+        "north.2"
+      ],
+      "turn": "radiator.1",
+      "act": "radiator.3"
+    },
+    "callback": {
+      "detail": "a glass thermometer with a red line",
+      "plant": "frost.1",
+      "return": "radiator.3",
+      "first": "the outdoor thermometer: the frost everyone worries about in January",
+      "last": "the same thermometer on the radiator flow pipe: the number to ask the installer about"
+    }
+  },
+  "facts": [
+    {
+      "id": "fraunhofer-spf",
+      "claim": "Average seasonal performance factor of 49 air-source heat pumps in existing one- to three-family homes in Germany (built 1826-2001), main evaluation year 2024; range 2.6 to 4.9",
+      "value": 3.4,
+      "unit": "kWh of heat per kWh of electricity, year-round average (SPF)",
+      "source": "Fraunhofer ISE field test WP-QS im Bestand",
+      "year": 2025,
+      "url": "https://www.ise.fraunhofer.de/en/research-projects/wp-qs-im-bestand.html",
+      "quote": "49 air-source heat pumps achieved seasonal performance factors (SPF) between 2.6 and 4.9, with an average of 3.4.",
+      "from": "research.md#L9"
+    },
+    {
+      "id": "eoh-cold",
+      "claim": "Median COP (H4) of 484 air-source heat pumps on the coldest day of monitoring, mean outdoor temperature −0.4 °C, British trial",
+      "value": 2.44,
+      "unit": "kWh of heat per kWh of electricity",
+      "source": "Energy Systems Catapult, Electrification of Heat interim report",
+      "year": 2023,
+      "url": "https://es.catapult.org.uk/wp-content/uploads/2023/03/EoH-Interim-Heat-Pump-Performance-Data-Analysis-Report-1.pdf",
+      "quote": "The median COP (H4) on the coldest day (mean temperature -0.4 °C) was: Median coldest day COP (H4) = 2.44",
+      "from": "research.md#L11"
+    },
+    {
+      "id": "zero-celsius",
+      "claim": "Zero degrees Celsius is 273.15 K above absolute zero (0 K)",
+      "value": 273.15,
+      "unit": "K at 0 °C",
+      "source": "NIST, SI Units - Temperature",
+      "year": 2026,
+      "url": "https://www.nist.gov/pml/weights-and-measures/si-units-temperature",
+      "quote": "One Celsius degree is an interval of 1 K, and zero degrees Celsius is 273.15 K.",
+      "from": "research.md#L12"
+    },
+    {
+      "id": "propane-tboil",
+      "claim": "Normal boiling point of propane (refrigerant R290)",
+      "value": 231.1,
+      "unit": "K",
+      "source": "NIST Chemistry WebBook, propane phase-change data",
+      "year": 2026,
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4",
+      "quote": "Tboil 231.1 ± 0.2 K, AVG, Average of 17 out of 21 values",
+      "from": "research.md#L13"
+    },
+    {
+      "id": "propane-tboil-c",
+      "claim": "Normal boiling point of propane in degrees Celsius",
+      "value": -42.05,
+      "unit": "°C",
+      "derivedFrom": [
+        "propane-tboil",
+        "zero-celsius"
+      ],
+      "formula": "231.1 K - 273.15 K = -42.05 °C, shown as −42 °C"
+    },
+    {
+      "id": "iea-norway",
+      "claim": "Share of buildings in Norway equipped with heat pumps",
+      "value": 60,
+      "unit": "%",
+      "source": "IEA, The Future of Heat Pumps",
+      "year": 2022,
+      "url": "https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary",
+      "quote": "In Norway, 60% of buildings are equipped with heat pumps, with Sweden and Finland at over 40%",
+      "from": "research.md"
+    },
+    {
+      "id": "iea-sweden-finland",
+      "claim": "Share of buildings in Sweden and Finland equipped with heat pumps: over 40 %",
+      "value": 40,
+      "unit": "%",
+      "source": "IEA, The Future of Heat Pumps",
+      "year": 2022,
+      "url": "https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary",
+      "quote": "In Norway, 60% of buildings are equipped with heat pumps, with Sweden and Finland at over 40%",
+      "from": "research.md"
+    },
+    {
+      "id": "eoh-flow-spf",
+      "claim": "In the British Electrification of Heat trial, installations with a lower mean operating flow temperature had a higher seasonal performance factor",
+      "value": "lower flow temperature, higher SPF",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "Energy Systems Catapult, Electrification of Heat interim report",
+      "year": 2023,
+      "url": "https://es.catapult.org.uk/wp-content/uploads/2023/03/EoH-Interim-Heat-Pump-Performance-Data-Analysis-Report-1.pdf",
+      "quote": "The observed SPF is higher for installations that have a lower mean operating flow temperature.",
+      "from": "research.md"
+    },
+    {
+      "id": "eoh-flow-mean",
+      "claim": "Mean flow temperature across all air-source heat pumps and heat pumps in hybrid systems in the British Electrification of Heat trial",
+      "value": 38.3,
+      "unit": "°C",
+      "source": "Energy Systems Catapult, Electrification of Heat interim report",
+      "year": 2023,
+      "url": "https://es.catapult.org.uk/wp-content/uploads/2023/03/EoH-Interim-Heat-Pump-Performance-Data-Analysis-Report-1.pdf",
+      "quote": "The mean flow temperature across all ASHPs and heat pumps in hybrid systems was 38.3 °C.",
+      "from": "research.md"
+    },
+    {
+      "id": "iea-compression",
+      "claim": "In a heat pump, compressing the refrigerant raises its pressure and its temperature",
+      "value": "compression raises temperature",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "IEA Heat Pumping Technologies TCP",
+      "year": 2016,
+      "url": "https://heatpumpingtechnologies.org/articles/heat-pump-work/",
+      "quote": "During compression not only the pressure but also the temperature of the refrigerant will increase.",
+      "from": "research.md"
+    },
+    {
+      "id": "iea-valve",
+      "claim": "The refrigerant pressure is lowered again by an expansion valve",
+      "value": "expansion valve lowers pressure",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "IEA Heat Pumping Technologies TCP",
+      "year": 2016,
+      "url": "https://heatpumpingtechnologies.org/articles/heat-pump-work/",
+      "quote": "This is usually achieved by a throttling device known as the expansion valve.",
+      "from": "research.md"
+    }
+  ],
+  "sequence": [
+    "frost",
+    "kelvin",
+    "cycle",
+    "north",
+    "radiator"
+  ],
+  "scenes": {
+    "frost": {
+      "title": "Frost outside",
+      "module": "./scenes/frost.js",
+      "transition": "fade",
+      "soundBed": "lamp",
+      "facts": [
+        "zero-celsius"
+      ],
+      "options": {
+        "zeroLabel": "0 °C"
+      },
+      "beats": [
+        {
+          "caption": "January. Will a heat pump keep this house warm?",
+          "notes": "(Let the thermometer settle first.) A frosty morning, an old house, and a heat pump by the wall. Most of you came tonight with this question. Keep an eye on that thermometer. It's the number everyone watches in January, and we'll come back to it at the very end.",
+          "seconds": 5
+        },
+        {
+          "figure": "2.44",
+          "unit": "kWh of heat per kWh of electricity",
+          "caption": "Median of 484 British heat pumps on the coldest day, −0.4 °C.",
+          "fact": "eoh-cold",
+          "notes": "This comes from a big British field trial. On the coldest day they measured, with a mean outdoor temperature just below freezing, the median heat pump still turned one unit of electricity into 2.44 units of heat. (Pause.) So it does work in frost. Now: why?",
+          "seconds": 6
+        }
+      ]
+    },
+    "kelvin": {
+      "title": "Heat below zero",
+      "module": "./scenes/kelvin.js",
+      "transition": "wash",
+      "soundBed": "boat",
+      "facts": [
+        "zero-celsius",
+        "propane-tboil",
+        "propane-tboil-c"
+      ],
+      "options": {
+        "surfaceLabel": "0 °C",
+        "bottomLabel": "0 K",
+        "bandLabel": "231 K"
+      },
+      "beats": [
+        {
+          "caption": "We call 0 °C zero. Heat runs out much lower.",
+          "notes": "Our gut feeling goes wrong here. The Celsius scale puts zero where water freezes, so frost feels like no heat at all. Think of this sea surface as zero degrees Celsius. Everything below it is heat that is still there.",
+          "seconds": 5,
+          "fact": "zero-celsius"
+        },
+        {
+          "figure": "273 K",
+          "unit": "from absolute zero up to 0 °C",
+          "caption": "Frosty air still holds a lot of heat.",
+          "fact": "zero-celsius",
+          "notes": "(Let the camera reach the bottom.) Down here is absolute zero, zero kelvin, where no heat is left at all. From here up to the surface it's 273 degrees. Zero Celsius is 273 kelvin. Frost is a long way above no heat.",
+          "seconds": 7
+        },
+        {
+          "figure": "−42 °C",
+          "unit": "propane, the refrigerant, boils here",
+          "caption": "That's 231 K, so frosty air can still boil it.",
+          "facts": [
+            "propane-tboil",
+            "propane-tboil-c"
+          ],
+          "notes": "Now we come back up a little. This blue ring is where propane boils, and propane is the refrigerant in many heat pumps. That is −42 degrees Celsius. Air in frost is far warmer than that, so it can still boil the refrigerant. That's where the heat comes from.",
+          "seconds": 6,
+          "source": "NIST Chemistry WebBook, propane, 2026 · NIST SI Units, 2026"
+        }
+      ]
+    },
+    "cycle": {
+      "title": "Inside the pump",
+      "module": "./scenes/cycle.js",
+      "transition": "line",
+      "soundBed": "loop",
+      "options": {
+        "labels": [
+          "Coil",
+          "Compressor",
+          "Valve",
+          "To the radiators"
+        ]
+      },
+      "beats": [
+        {
+          "caption": "Outdoor air boils the propane in this coil.",
+          "notes": "Here's the machine, opened up. Outdoor air blows over this coil. The liquid propane inside is colder than the air, so it takes up heat and boils into a gas. (Point at the blue line.) That works on a frosty morning too.",
+          "seconds": 5
+        },
+        {
+          "caption": "The compressor squeezes the gas, and it gets hot.",
+          "fact": "iea-compression",
+          "facts": [
+            "iea-valve"
+          ],
+          "notes": "The compressor squeezes that gas. The pressure goes up, and so does the temperature. (Follow the orange line.) The hot gas hands its heat to the water that goes to your radiators. Then an expansion valve drops the pressure, the propane gets cold again, and the loop starts over.",
+          "seconds": 7
+        }
+      ]
+    },
+    "north": {
+      "title": "Old houses, cold countries",
+      "module": "./scenes/north.js",
+      "transition": "daybreak",
+      "soundBed": "swarm",
+      "options": {
+        "village": 49,
+        "share": "@iea-norway/100"
+      },
+      "beats": [
+        {
+          "figure": "3.4",
+          "unit": "kWh of heat per kWh of electricity, all year",
+          "caption": "Average of 49 heat pumps in German homes built 1826 to 2001.",
+          "fact": "fraunhofer-spf",
+          "notes": "Fraunhofer ISE checked this in real houses: 49 heat pumps in ordinary existing homes in Germany, the oldest built in 1826. Over the whole year they averaged 3.4 units of heat per unit of electricity. The weakest still reached 2.6, the best 4.9.",
+          "seconds": 6,
+          "look": "dark"
+        },
+        {
+          "figure": "60 %",
+          "unit": "of buildings in Norway have a heat pump",
+          "caption": "Sweden and Finland: over 40 %.",
+          "facts": [
+            "iea-norway",
+            "iea-sweden-finland"
+          ],
+          "notes": "And this is what it looks like where winters are real. In Norway six in ten buildings have a heat pump, in Sweden and Finland more than four in ten. The International Energy Agency says that undercuts the idea that heat pumps don't suit cold climates. (The lit share of houses is drawn to match.)",
+          "seconds": 7,
+          "look": "dark"
+        }
+      ]
+    },
+    "radiator": {
+      "title": "The flow temperature",
+      "module": "./scenes/radiator.js",
+      "transition": "fade",
+      "soundBed": "aim",
+      "beats": [
+        {
+          "caption": "Lower flow temperature, more heat per kWh.",
+          "fact": "eoh-flow-spf",
+          "notes": "(Wait for the light to change.) How well it runs in your house depends most on the water going into your radiators, the flow temperature. The frost outside matters less. In the British trial, pumps that ran cooler water got more heat out of every kilowatt hour.",
+          "seconds": 6
+        },
+        {
+          "figure": "38.3 °C",
+          "unit": "mean flow temperature in the British trial",
+          "caption": "Averaged across all the trial's heat pumps.",
+          "fact": "eoh-flow-mean",
+          "notes": "Across the whole British trial, the average flow temperature was 38.3 degrees. That's lukewarm water. Every house needs its own number.",
+          "seconds": 6
+        },
+        {
+          "caption": "Ask your installer: what flow temperature on the coldest day?",
+          "notes": "(Hold on the thermometer.) Remember the thermometer outside? Watch this one instead. Before you buy, ask your installer one question: which flow temperature does my house need on the coldest day? (Leave the question on screen.)",
+          "seconds": 6
+        }
+      ]
+    }
+  }
+}

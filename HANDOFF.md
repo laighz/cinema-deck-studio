@@ -27,12 +27,12 @@ What works, in addition to v5:
 
 ## Known gaps
 
-Closed after v6: planar reflections (`ocean({ reflect })`), the half-under-water split view with meniscus, underwater tint and caustics, SSAO (`kit.ao`), profile geometry (`lathe`, `extrude`), look intent per beat (`look`), source access fields (`access`, `primary`), talk length in the build output, the squint sheet in review.
+Closed since v6: planar water reflections, the half-under-water split with meniscus, underwater tint, caustics and light shafts, SSAO, `lathe`/`extrude`, grass blades, a hero `oak`, eroded mountain flanks, look intent per beat, source access fields, a user-supplied research file as the fact base (`research`, `research.mjs`, verbatim quote check), the squint sheet.
 
-1. **Still below the reference in places.** Erosion-quality terrain, grass blades, volumetric light shafts under water and hand-tuned bespoke shaders per scene are not in the kit. The kit reaches the reference's techniques, not its exact pictures; exact pictures exist only in `source.html` and are reused through scene binding.
-2. **Hero discipline is judged by eye.** A numeric focus metric was tried and did not separate frames with and without a hero (see commit message); the review now produces `squint.png` instead.
-3. **Paywalled sources.** Agents fall back to abstracts or secondary copies and must now declare it (`access`, `primary`); they still cannot read the original.
-4. **Bench depends on the machine.** Numbers are from one MacBook Air M4.
+1. **Exact pictures of the reference** exist only in `source.html` and are reused through scene binding; the kit reaches the reference's techniques, not its pictures, by design.
+2. **Hero discipline is judged by eye** (`squint.png`); a numeric focus metric was tried and rejected.
+3. **Bench depends on the machine.** Numbers are from one MacBook Air M4.
+4. **Underwater frames are flat by nature** and trip the `flat` rule; mark them `look: "even"` when intended.
 
 ## Plan
 
