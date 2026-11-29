@@ -7,6 +7,7 @@
 // The script lists every scene and beat. Editable: the deck title, scene titles, caption, unit, secondary and the
 // notes paragraph(s). Locked: figure, source and the facts (shown for context). Import fails when a number, a
 // locked field or a beat id changed, and warns when a name (a capitalised word inside a sentence) disappeared.
+import { realpathSync } from 'node:fs';
 import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -110,7 +111,7 @@ export function importScript(topic, text) {
   return { topic: next, errors, warnings, changed };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
   const [cmd, a, b] = process.argv.slice(2);
   try {
     if (cmd === 'export' && a && b) {

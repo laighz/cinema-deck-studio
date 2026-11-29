@@ -4,3 +4,8 @@ dist/
 reference/recording.mp4
 *.log
 .DS_Store
+evals/*/deck.html
+evals/*/deck*.html
+evals/*/review/*.png
+!evals/*/review/contact.png
+evals/*/*.bak

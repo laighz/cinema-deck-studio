@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -156,7 +157,7 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   return html;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const draft = process.argv.includes('--draft');
   const input = resolve(args[0] || example);

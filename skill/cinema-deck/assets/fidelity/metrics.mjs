@@ -4,6 +4,7 @@
 //
 // All values are computed on a 320 px wide copy in display-referred sRGB, luminance per Rec. 709.
 // The top 3 % and bottom 4 % of the frame are ignored so browser chrome in reference captures does not count.
+import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
@@ -91,7 +92,7 @@ export function judge(m) {
   return RULES.filter(r => r.test(m)).map(r => ({ key: r.key, why: r.why }));
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
   const files = process.argv.slice(2);
   if (!files.length) { console.error('Usage: node metrics.mjs image.png [more ...]'); process.exit(1); }
   const results = await measure(files);
