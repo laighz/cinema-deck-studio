@@ -96,8 +96,19 @@ export async function measure(files, page, boxes = []) {
 const INTENT = { dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
 export function judge(m, look) {
-  const skip = new Set(INTENT[look] || []);
+  const skip = new Set(INTENT[look || (m.hero?.underwater ? 'even' : '')] || []);
   const misses = m.clip > 0.7 && m.saturation < 0.03 ? [] : RULES.filter(r => !skip.has(r.key) && r.test(m)).map(r => ({ key: r.key, why: r.why }));
+  // Hero (from kit.hero): declared, on screen, big enough, not hidden under the caption block.
+  if (m.hero) {
+    const h = m.hero;
+    if (h.none) misses.push({ key: 'hero', why: 'no hero declared: call kit.hero(S, object) with the one object this frame is about' });
+    else if (!h.onscreen) misses.push({ key: 'hero', why: 'the hero is not in the frame at the end of this beat' });
+    else {
+      if (h.area < .012) misses.push({ key: 'hero-small', why: 'the hero covers ' + (h.area * 100).toFixed(1) + ' % of the frame; bring the camera closer or make it bigger (reference heroes fill a tenth to a third)' });
+      if (m.captionBox) { const [a0, b0, a1, b1] = h.box, [c0, d0, c1, d1] = m.captionBox; const ov = Math.max(0, Math.min(a1, c1) - Math.max(a0, c0)) * Math.max(0, Math.min(b1, d1) - Math.max(b0, d0));
+        const ha = Math.max(1, (a1 - a0) * (b1 - b0)); if (ov / ha > .3) misses.push({ key: 'hero-caption', why: Math.round(ov / ha * 100) + ' % of the hero sits under the caption block; move it right or down' }); }
+    }
+  }
   // Caption readability: the text pixels are part of the box, so the background shows in the middle quantiles.
   if (m.ink !== undefined && m.capP50 !== undefined) {
     const light = m.ink > .5, bad = light ? m.capP50 > .55 || (m.capP10 > .42) : m.capP50 < .4;

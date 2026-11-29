@@ -30,6 +30,10 @@
   const under = values.map((_, i) => kit.label(S, o.labels?.[i], { size: 26 }));
   const over = values.map((_, i) => kit.label(S, o.valueLabels?.[i], { size: 32, tint: i === hi ? S.pal.ink : S.pal.muted }));
 
+  // The hero: the sphere, the whole stack, or the highlighted bar at its current height.
+  const heroBox = new THREE.Box3();
+  kit.hero(S, sphere || (kind === 'stack' ? object.mesh : () => { const x = -.4 - 1.7 + gap * (hi + .5), w = gap * .31;
+    return heroBox.set(new THREE.Vector3(x - w, .33, .6 - w), new THREE.Vector3(x + w, .33 + Math.max(.05, 2.8 * heights[hi] * (object.grown ?? 1)), .6 + w)); }));
   const screen = kit.screen(S, { at: [3.7, 2.9, -2.2], turn: -.32, tilt: Number.isFinite(o.tilt) ? o.tilt : 0 });
   const focusX = kind === 'bars' ? -.4 - 1.7 + gap * (hi + .5) : -.4, focusY = kind === 'bars' ? .33 + 2.8 * heights[hi] * .6 : 1.5;
   const rig = kit.shots(S, [
@@ -48,6 +52,7 @@
       const lit = kit.smooth(last ? state.p[1] : state.p[0]), final = last > 1 ? kit.smooth(state.p[last]) : 0;
       kit.tick(S, state, lit);
       if (sphere) { sphere.rotation.y = state.t * .2; sphere.scale.setScalar(.2 + .8 * grow); }
+      if (object) object.grown = kit.smooth(grow * 1.3 - hi * .3 / n);
       if (object) object.apply(i => {
         const k = kind === 'stack' ? kit.smooth(grow * n - i) : kit.smooth(grow * 1.3 - i * .3 / n);
         return kind === 'stack' ? { s: k > .01 ? 1 : 0, y: (1 - k) * 1.2, tint: i === n - 1 ? '#f1ece2' : '#7c776f', glow: i === n - 1 ? lit : 0 }

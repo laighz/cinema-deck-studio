@@ -79,17 +79,19 @@ try {
     for (let beat = 0; beat < scene.beats; beat++) {
       await page.evaluate(async ([id, i]) => {
         const d = window.__deck, e = d.scenes.find(s => s.id === id).beats[i];
+        globalThis.__cinemaHero = undefined;   // kit scenes set it again while rendering; reference scenes leave it empty
         await d.test.seek(id, i, (e.delay || 0) + e.dur + .4);
       }, [scene.id, beat]);
       const name = scene.id + '-' + (beat + 1) + '.png';
       await page.screenshot({ path: join(out, name) });
-      const [cap, look] = await page.evaluate(([id, i]) => [globalThis.__cinemaCaption ?? null, window.__deck.scenes.find(s => s.id === id).beats[i].look ?? null], [scene.id, beat]);
-      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap, look });
+      const [cap, look, hero] = await page.evaluate(([id, i]) => { const h = globalThis.__cinemaHero;
+        return [globalThis.__cinemaCaption ?? null, window.__deck.scenes.find(s => s.id === id).beats[i].look ?? null, h ?? null]; }, [scene.id, beat]);
+      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap, look, hero });
     }
   }
   const boxes = shots.map(s => s.caption ? [s.caption.box[0] / 1920, s.caption.box[1] / 1080, s.caption.box[2] / 1920, s.caption.box[3] / 1080] : null);
   const metrics = await measure(shots.map(s => join(out, s.file)), undefined, boxes);
-  report = shots.map((s, i) => { const m = { ...metrics[i], ...(s.caption ? { ink: s.caption.ink } : {}) }; return { ...s, ...m, misses: s.cut ? [] : judge(m, s.look) }; });
+  report = shots.map((s, i) => { const m = { ...metrics[i], ...(s.caption ? { ink: s.caption.ink, captionBox: s.caption.box } : {}), ...(s.hero ? { hero: s.hero } : {}) }; return { ...s, ...m, misses: s.cut ? [] : judge(m, s.look) }; });
   await writeFile(join(out, 'metrics.json'), JSON.stringify(report, null, 2) + '\n');
   const tag = r => r.misses.length ? ' <b>' + r.misses.map(m => m.key).join(', ') + '</b>' : '';
   await sheet('contact', report.map(r => `<figure><img src="${r.file}"><figcaption>${r.label}${tag(r)}</figcaption></figure>`).join(''), 3, 480);

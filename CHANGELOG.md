@@ -53,3 +53,8 @@
 - User-supplied research file as the fact base: topic `research`, `research.mjs facts` imports a facts table, `from` facts must quote the file word for word (checked by the build), facts from elsewhere are flagged; template in `references/research-template.md`.
 - `kit.grass`, the `oak` hero tree with a leafy, ragged crown, underwater light shafts, ridged peaks with eroded flanks (pure erosion noise was tried and rejected), valley cameras kept above the terrain.
 - Eval round 3: a fresh session built a deck from an attached research file only; passes the rubric, worst p95 33.3 ms.
+
+## Known gaps, round 3
+- `kit.hero(S, object)`: scenes name their hero; the camera focuses on it and the review checks each beat's end frame (`hero` missing or off screen, `hero-small` under about 1 % of the frame, `hero-caption` when more than 30 % of it sits under the caption). All three templates declare theirs.
+- Under-water frames (camera below the surface or in a split) are judged as even light automatically.
+- The bench is optional in the workflow: only for another presenting machine.

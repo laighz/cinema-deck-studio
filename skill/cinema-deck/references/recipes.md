@@ -4,7 +4,7 @@ A recipe is a method for turning one kind of claim into one world. It is not a t
 
 General rules for every recipe:
 
-- **One hero, one change per beat.** Write the change as a verb: rises, floods, splits, lights up, multiplies, tilts, opens.
+- **One hero, one change per beat.** Declare it with `kit.hero(S, object)`; the review measures it. Write the change as a verb: rises, floods, splits, lights up, multiplies, tilts, opens.
 - **Light first.** Choose the palette and the sun/key direction before the objects. Side or back light (key 60–120° from the view direction) models shapes; light from behind the camera flattens them.
 - **The camera reveals.** Beat 1 establishes, each later beat moves to show something that was hidden (scale, a second object, the other side). Use `via` for curved moves, `log: true` for scale rides, `hold` for the composed end frame, `aperture` for depth of field on close shots.
 - **Accent arrives with the claim.** Keep the hero neutral (paper, stone, metal) until the beat that states the claim; then glow, colour or light it.

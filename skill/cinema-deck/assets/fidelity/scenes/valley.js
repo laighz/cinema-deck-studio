@@ -19,6 +19,8 @@
     where: (x, z, h) => { const r = Math.hypot(x, z * 1.25) / 150; return r > .55 && r < 1.05 && h > 1.2 && h < 20 && clump(x * 1.7, z * 1.7) > .35; } });
   kit.clouds(S, { height: 260, coverage: .42, scale: .0035, thickness: 30 });
   kit.rays(S, { strength: .5 });
+  const fields = new kit.THREE.Box3(new kit.THREE.Vector3(-110, 0, -120), new kit.THREE.Vector3(110, 8, 60));
+  kit.hero(S, () => fields);   // the farmland in the valley floor
   const shareLabel = kit.label(S, o.labels?.[0], { size: 34, tint: S.pal.ink, font: 'display' });
   const riseLabel = kit.label(S, o.labels?.[1], { size: 34, tint: S.pal.ink, font: 'display' });
   const above = ([x, y, z], clear) => [x, Math.max(y, land.heightAt(x, z) + clear), z];   // never inside a mountain

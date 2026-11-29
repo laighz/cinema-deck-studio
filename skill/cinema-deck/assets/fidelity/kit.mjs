@@ -629,7 +629,7 @@ export function cinemaKit(ctx) {
         S.camera.position.copy(b); S.camera.up.set(0, 1, 0); S.camera.lookAt(look);
         if (roll) S.camera.rotateZ(THREE.MathUtils.degToRad(roll));
         S.camera.updateProjectionMatrix(); S.camera.updateMatrixWorld(); S.ready = true;
-        S.focus = (i ? lerp(prev.focus ?? prev.p.distanceTo(prev.l), k.focus ?? dist, t) : (k.focus ?? dist)); S.aperture = ap ?? 0;
+        S.focus = (i ? lerp(prev.focus ?? prev.p.distanceTo(prev.l), k.focus ?? dist, t) : (k.focus ?? dist)); S.aperture = ap ?? 0; S.focusSet = k.focus !== undefined;
       },
     };
     S.rig = rig; return rig;
@@ -749,7 +749,27 @@ export function cinemaKit(ctx) {
         occ/=12.; o=vec4(c*(1.-uK*occ),1.); }`, { tA: null, tD: null, uNear: .1, uFar: 100, uR: radius, uK: strength, uFov: 1 }) };
     return S.ao;
   }
+  // The hero: the one object the frame is about. Name it, and the camera focuses on it (unless a key sets focus) and the
+  // review checks every beat's end frame: is it on screen, big enough, clear of the caption? target: a mesh or group,
+  // or a function returning a THREE.Box3 (e.g. for one instance of a field), evaluated every frame.
+  const HB = { box: new THREE.Box3(), c: V(), p: V() };
+  function hero(S, target) { S.hero = target; return target; }
+  function heroFrame(S) {
+    const out = { t: performance.now(), underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < S.shared.waterLvl.value || S.shared.waterSplit.value > -1.5) };
+    if (!S.hero) { globalThis.__cinemaHero = { ...out, none: true }; return; }
+    const b = typeof S.hero === 'function' ? S.hero() : HB.box.setFromObject(S.hero);
+    if (!b || b.isEmpty()) { globalThis.__cinemaHero = { ...out, none: true }; return; }
+    b.getCenter(HB.c); if (S.dof && !S.focusSet) S.focus = HB.c.distanceTo(S.camera.position);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, front = 0;
+    for (let k = 0; k < 8; k++) { HB.p.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z);
+      const inFront = HB.p.clone().applyMatrix4(S.camera.matrixWorldInverse).z < 0; if (!inFront) continue; front++;
+      HB.p.project(S.camera); const [sx, sy] = view.fromClip(HB.p.x, HB.p.y); x0 = Math.min(x0, sx); y0 = Math.min(y0, sy); x1 = Math.max(x1, sx); y1 = Math.max(y1, sy); }
+    const cx0 = Math.max(0, x0), cy0 = Math.max(0, y0), cx1 = Math.min(1920, x1), cy1 = Math.min(1080, y1);
+    const area = front && cx1 > cx0 && cy1 > cy0 ? (cx1 - cx0) * (cy1 - cy0) / (1920 * 1080) : 0;
+    globalThis.__cinemaHero = { ...out, box: [x0, y0, x1, y1], area: +area.toFixed(4), onscreen: area > 0 };
+  }
   function finish(S, target, state, post = {}) {
+    heroFrame(S);
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     if (S.mirror) mirrorPass(S);
     gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
@@ -789,5 +809,5 @@ export function cinemaKit(ctx) {
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, captions, label, cues, tick, finish, merge, lumpy };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, hero, captions, label, cues, tick, finish, merge, lumpy };
 }

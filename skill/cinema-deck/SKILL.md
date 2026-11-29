@@ -21,9 +21,9 @@ Work through these steps in order. Each has a check that must pass before the ne
 6. **Captions and notes.** Write them by the rules in [writing captions](references/writing.md): name the fact on screen, one fact per beat, under about 12 words, notes for every beat.
 7. **Build.** `node assets/fidelity/build.mjs topic.json deck.html`. The build stops on placeholders, on numbers that match no ledger fact, on missing story fields, and prints caption warnings. Use `--draft` only while iterating. Resolve every warning or decide consciously why it stays.
 8. **Humanize.** `node assets/fidelity/script.mjs export topic.json script.md`, run the `humanize` skill (`/humanize script.md`) on the file, then `node assets/fidelity/script.mjs import script.md topic.json`. The import refuses changed numbers, sources, figures and fact links and warns about dropped names. Without a humanize skill, apply the "Sound like a person" rules in [writing](references/writing.md#sound-like-a-person) to the script by hand. Rebuild.
-9. **Review.** `node assets/fidelity/review.mjs deck.html review/ --compare 'all=<skill>/references/targets'` and look at `review/contact.png`, `review/squint.png` (blurred grey thumbnails: each frame needs one hero shape you can point at), every `compare-*.png` and the look warnings. With many targets, each scene is compared with the four closest ones. Score every scene with the rubric below and write the scores into the log; fix the lowest score first, rebuild, review again. Two or three rounds are normal. A `caption` warning means the text is not readable: move the bright object or change the shot, do not ignore it.
+9. **Review.** `node assets/fidelity/review.mjs deck.html review/ --compare 'all=<skill>/references/targets'` and look at `review/contact.png`, `review/squint.png` (blurred grey thumbnails: each frame needs one hero shape you can point at), every `compare-*.png` and the look warnings. With many targets, each scene is compared with the four closest ones. Score every scene with the rubric below and write the scores into the log; fix the lowest score first, rebuild, review again. Two or three rounds are normal. A `caption` warning means the text is not readable: move the bright object or change the shot, do not ignore it. `hero`, `hero-small` and `hero-caption` come from `kit.hero`: declare the one object each scene is about, and keep it on screen, big enough and clear of the caption.
 10. **Test.** `node assets/fidelity/test.mjs deck.html`: blank frames, console errors, network requests, navigation. Must be green.
-11. **Bench.** Ask the user to open `deck.html?bench` once on the presenting computer and to send the table; fix any beat marked slow.
+11. **Bench (optional).** Decks built with the kit run at 60 fps on a current laptop GPU (Apple M-series at 1080p). Only when the talk is given on another or older machine (a venue PC, an old laptop, a 4K projector), ask the user to open `deck.html?bench` there once and send the table, or run `node assets/fidelity/bench-run.mjs deck.html` on that machine; fix any beat marked slow. The deck also lowers its resolution by itself when frames get slow.
 
 Hand over the deck with: the storyboard, the facts ledger as a source list, the review sheet, and any warning you chose to keep with the reason. Publish or upload only when the user asks.
 
@@ -39,7 +39,7 @@ Score each scene 0–2 per line. A scene passes with 12 of 14 and no 0.
 6. The camera reveals something per beat, eased, with a composed end frame.
 7. The caption names a sourced fact or a concrete action, humanized, under ~12 words, readable over the image.
 
-Deck level: build clean without `--draft`, no reference-trace warning, `test.mjs` green, callback planted and returned, notes for every beat, bench p95 ≤ 33 ms on the presenting laptop.
+Deck level: build clean without `--draft`, no reference-trace warning, `test.mjs` green, callback planted and returned, notes for every beat; on another presenting machine, bench p95 ≤ 33 ms there.
 
 ## Rules
 

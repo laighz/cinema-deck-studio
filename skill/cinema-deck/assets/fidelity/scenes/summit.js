@@ -39,6 +39,7 @@
     const m = new THREE.Mesh(kit.roundedBox(width, 1, width, .35).translate(0, .5, 0), i === hi ? lit : paper);
     m.position.set(...place[i]); S.world.add(m); return m;
   });
+  kit.hero(S, cols[hi]);   // the tallest column is what the scene is about
   const under = values.map((_, i) => kit.label(S, o.labels?.[i], { size: 30, tint: S.pal.ink }));
   const over = values.map((_, i) => kit.label(S, o.valueLabels?.[i], { size: 36, tint: S.pal.ink, font: 'display' }));
   const T = place[hi];

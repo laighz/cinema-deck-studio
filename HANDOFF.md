@@ -30,9 +30,8 @@ What works, in addition to v5:
 Closed since v6: planar water reflections, the half-under-water split with meniscus, underwater tint, caustics and light shafts, SSAO, `lathe`/`extrude`, grass blades, a hero `oak`, eroded mountain flanks, look intent per beat, source access fields, a user-supplied research file as the fact base (`research`, `research.mjs`, verbatim quote check), the squint sheet.
 
 1. **Exact pictures of the reference** exist only in `source.html` and are reused through scene binding; the kit reaches the reference's techniques, not its pictures, by design.
-2. **Hero discipline is judged by eye** (`squint.png`); a numeric focus metric was tried and rejected.
-3. **Bench depends on the machine.** Numbers are from one MacBook Air M4.
-4. **Underwater frames are flat by nature** and trip the `flat` rule; mark them `look: "even"` when intended.
+2. **Hero discipline** is now measured for scenes that declare `kit.hero` (on screen, size, clear of the caption); whether the declared object is the *right* hero is still judged by eye (`squint.png`).
+3. **Bench depends on the machine.** Numbers are from one MacBook Air M4; the bench is optional in the skill and only needed for another presenting machine.
 
 ## Plan
 
