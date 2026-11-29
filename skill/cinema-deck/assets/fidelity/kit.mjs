@@ -211,6 +211,7 @@ export function cinemaKit(ctx) {
           vec3 col=sunC*beer*phase*(.3+.7*powder)*1.05+amb*(.35+.65*hgt);
           float a=1.-exp(-k*dt*.32); acc+=T*a*col; T*=1.-a; if(T<.03) break; }
         float alpha=1.-T; vec3 c=alpha>0.?acc/alpha:amb;
+        if(!inside&&above>.5){ vec3 hz=mix(amb*1.1,horizonC(d),.45); c=mix(hz,c,alpha); alpha=max(alpha,.62); }   // from above, the gaps show haze over the ground far below
         float f=exp(-pow(t0/cFade,2.)*2.2); c=mix(skyBase(d),c,f*.9+.1);
         alpha=mix(alpha,max(alpha,.97),above*(1.-step(.5,float(inside))))*clamp(f*1.6,0.,1.);   // from above, the gaps far away are haze, not a window to the ground
         if(alpha<.004) discard; o=vec4(c,alpha); }`, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false });
@@ -373,18 +374,24 @@ export function cinemaKit(ctx) {
     pine: () => merge([[new THREE.CylinderGeometry(.05, .07, .3, 6).translate(0, .15, 0), 1],
       ...[[.5, .55, .22], [.4, .45, .45], [.28, .38, .66]].map(([r, h, y], k) => [new THREE.ConeGeometry(r, h, 9, 1).rotateY(k).translate(0, y + h / 2 - .02, 0), 0])]),
     // broadleaf: trunk and a lumpy crown of three blobs
-    tree: () => merge([[new THREE.CylinderGeometry(.05, .08, .45, 6).translate(0, .22, 0), 1],
-      [lumpy(.34, 1).translate(0, .66, 0), 0], [lumpy(.24, 2).translate(.18, .58, .08), 0], [lumpy(.22, 3, .9).translate(-.16, .6, -.1), 0]]),
+    tree: () => merge([[new THREE.CylinderGeometry(.035, .07, .5, 6).translate(0, .25, 0), 1],
+      ...[[0, .74, 0, .2], [.16, .62, .1, .16], [-.15, .64, -.08, .17], [.05, .58, -.17, .14], [-.06, .86, .07, .15], [.13, .8, -.1, .13], [-.17, .78, .1, .12]]
+        .map(([x, y, z, r], k) => [lumpy(r, k + 1, .85).translate(x, y, z), 0])]),
+    // a house: walls, gable roof (aPart 1 = roof colour, set with trunk), lit windows with glow
+    house: () => { const roof = new THREE.CylinderGeometry(.62, .62, 1.06, 3, 1).rotateZ(Math.PI / 2).rotateX(Math.PI / 2).scale(1, .5, 1).translate(0, .78, 0);
+      return merge([[roundedBox(1, .62, .9, .015).translate(0, .31, 0), 0], [roof.rotateY(Math.PI / 2), 1]]); },
     rock: () => lumpy(.5, 4, .6).translate(0, .25, 0),
   };
   // Many objects with one material: one to many, accumulation, shares of a whole, forests.
-  // shape: box | sphere | cylinder | cone | pine | tree | rock. layout: [x,y,z] per item. apply((i) => ({ h, s, y, tint, glow })) every frame.
+  // shape: box | sphere | cylinder | cone | pine | tree | rock | house (trunk = roof colour). layout: [x,y,z] per item. apply((i) => ({ h, s, y, tint, glow })) every frame.
   // ao darkens the base of each object (default .45 for trees and rocks), sway moves the tops in the wind.
-  function field(S, { layout, shape = 'box', size = [.4, 1, .4], tint = '#8a949a', trunk = '#3b2c20', ao, sway = 0, rotate = shape === 'pine' || shape === 'tree' || shape === 'rock' }) {
+  function field(S, { layout, shape = 'box', size = [.4, 1, .4], tint = '#8a949a', trunk: trunkTint = '#3b2c20', ao, sway = 0, rotate = shape === 'pine' || shape === 'tree' || shape === 'rock' }) {
+    let trunk = trunkTint;
     const geo = (SHAPES[shape] || SHAPES.box)();
     const n = layout.length, tints = new Float32Array(n * 3), glows = new Float32Array(n);
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tints, 3)); geo.setAttribute('aGlow', new THREE.InstancedBufferAttribute(glows, 1));
     const organic = shape === 'pine' || shape === 'tree';
+    if (shape === 'house' && trunk === '#3b2c20') trunk = '#5a3f33';
     const m = raw(S, `in vec3 wp, wn; in vec3 tint; in float glowAmt, lh, part; out vec4 o; uniform vec3 trunkC; uniform float ao, leafy;
       void main(){ vec3 n=normalize(wn); vec3 b=mix(tint,trunkC,part); float cl=leafy*(fbm(wp.xz*4.+wp.y*3.)-.5);
         b*=(1.-ao+ao*smoothstep(0.,1.,lh))*(1.+cl*.5); vec3 c=shade(b,n,wp,glowAmt);
@@ -555,7 +562,8 @@ export function cinemaKit(ctx) {
 
   // Caption grammar of the reference: one statement top left in the display face, a source line under it.
   // A beat with `figure` leads with the number itself, very large, then its `unit`, then the caption smaller.
-  function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210 } = {}) {
+  // scrim (0-1, default 1): bright or busy picture under light type is pulled down locally (dark type: lifted), only as far as needed.
+  function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1 } = {}) {
     const rows = beats.map(({ caption, source, figure, unit }) => {
       const items = []; let top = y;
       const put = (text, opts, style) => { if (!text) return null; const t = ctx.text(text, { x, y: top, maxWidth, ...opts }); S.overlay.add(t); items.push([t, style]); top += (t.height ?? 0); return t; };
@@ -567,8 +575,10 @@ export function cinemaKit(ctx) {
       items.box = [x - 24, y - 24, x + Math.max(0, ...items.map(([t]) => t.width ?? maxWidth)) + 24, top + 8];
       return items;
     });
-    return { update(state) { S.captionBox = null; rows.forEach((items, i) => { const t = i === state.beat ? smooth(Math.min(1, (state.p[i] ?? 0) * 2.7)) : 0;
-      if (t > .02 && items.length) S.captionBox = items.box;
+    const inkL = (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(S.pal.ink)); S.captionInk = inkL; S.scrim = scrim;
+    return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const t = i === state.beat ? smooth(Math.min(1, (state.p[i] ?? 0) * 2.7)) : 0;
+      if (t > .02 && items.length) { S.captionBox = items.box; S.captionVis = t; }
+      if (i === state.beat) globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: inkL } : null;
       items.forEach(([text, style], k) => text.show(smooth(Math.min(1, t * 1.4 - k * .12)), { style })); }); } };
   }
 
@@ -621,6 +631,21 @@ export function cinemaKit(ctx) {
     if (S.dof && ap > .001) {
       const D = S.dof.pass.u; D.tA.value = img.texture; D.tD.value = S.frame.depthTexture; D.uNear.value = S.camera.near; D.uFar.value = S.camera.far;
       D.uFocus.value = S.focus ?? 10; D.uAp.value = ap; S.dof.pass.render(S.dof.t); img = S.dof.t;
+    }
+    if (S.captionBox && S.captionVis > 0 && (S.scrim ?? 1) > 0) {
+      if (!S.scrimPass) { S.scrimT = gfx.target({}); S.scrimPass = gfx.pass(`uniform sampler2D tA; uniform vec4 uBox; uniform float uK, uInk;
+        void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); float m=exp(-dot(d,d)/45000.);
+          if(m<.003){ o=vec4(c,1.); return; } float L=0.;
+          vec3 avg=vec3(0.); float L2=0.;
+          for(int i=0;i<25;i++){ vec2 q=vec2(float(i%5)-2.,float(i/5)-2.)*vec2(22./1920.,22./1080.); vec3 t=texture(tA,vUv+q).rgb; float l=dot(t,vec3(.2126,.7152,.0722)); avg+=t; L+=l; L2+=l*l; }
+          avg/=25.; L/=25.; float sd=sqrt(max(L2/25.-L*L,0.));
+          c=mix(c,avg,m*uK*smoothstep(.05,.16,sd)*.7);   // busy detail behind the text is softened, like out-of-focus background
+          if(uInk>.5){ float k=smoothstep(.4,.6,L)*(1.-.46/max(L,.46)); c*=1.-k*m*uK; }
+          else { float k=smoothstep(.7,.2,L)*.55; c=mix(c,vec3(1.),k*m*uK); }
+          o=vec4(c,1.); }`, { tA: null, uBox: new THREE.Vector4(), uK: 1, uInk: 1 }); }
+      gfx.post(img, S.scrimT, { ...S.pal.post, ...post, time: state.t });
+      const P = S.scrimPass.u; P.tA.value = S.scrimT.texture; P.uBox.value.set(...S.captionBox); P.uK.value = S.scrim * S.captionVis; P.uInk.value = S.captionInk > .5 ? 1 : 0;
+      S.scrimPass.render(target); S.overlay.render(target); return;
     }
     gfx.post(img, target, { ...S.pal.post, ...post, time: state.t }); S.overlay.render(target);
   }

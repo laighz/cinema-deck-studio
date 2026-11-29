@@ -33,7 +33,8 @@ export const RULES = [
 
 const PAGE_SCRIPT = async (sources) => {
   const out = [];
-  for (const src of sources) {
+  for (const item of sources) {
+    const src = typeof item === 'string' ? item : item.src, box = typeof item === 'string' ? null : item.box;
     const img = new Image();
     img.src = src;
     await img.decode();
@@ -64,6 +65,11 @@ const PAGE_SCRIPT = async (sources) => {
       mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
       contrast: +(pct(.98) - pct(.02)).toFixed(3), black: +(black / n).toFixed(3), clip: +(clip / n).toFixed(3),
       haze: +(haze / n).toFixed(3), saturation: +(sat / n).toFixed(3), warmth: +(warm / n).toFixed(3),
+      ...(box ? (() => {   // the caption block: luminance quartiles of the picture behind the text (box in 0-1 frame fractions)
+        const ls = [], [bx0, by0, bx1, by1] = box.map((v, k) => Math.round(v * (k % 2 ? h : w)));
+        for (let y = Math.max(0, by0); y < Math.min(h, by1); y++) for (let x = Math.max(0, bx0); x < Math.min(w, bx1); x++) { const i = (y * w + x) * 4; ls.push((.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / 255); }
+        ls.sort((a, b) => a - b); const q = p => ls.length ? ls[Math.floor(p * (ls.length - 1))] : 0;
+        return { capP10: +q(.1).toFixed(3), capP50: +q(.5).toFixed(3), capP90: +q(.9).toFixed(3) }; })() : {}),
     });
   }
   return out;
@@ -72,7 +78,7 @@ const PAGE_SCRIPT = async (sources) => {
 const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
 /** Measure image files with an existing Playwright page, or launch a browser when none is given. */
-export async function measure(files, page) {
+export async function measure(files, page, boxes = []) {
   let browser;
   if (!page) {
     const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -81,15 +87,20 @@ export async function measure(files, page) {
     await page.setContent('<!DOCTYPE html><title>metrics</title>');
   }
   try {
-    const sources = await Promise.all(files.map(async f => 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64')));
+    const sources = await Promise.all(files.map(async (f, i) => { const src = 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64'); return boxes[i] ? { src, box: boxes[i] } : src; }));
     return await page.evaluate(PAGE_SCRIPT, sources);
   } finally { await browser?.close(); }
 }
 
-/** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt. */
+/** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
 export function judge(m) {
-  if (m.clip > 0.7 && m.saturation < 0.03) return [];
-  return RULES.filter(r => r.test(m)).map(r => ({ key: r.key, why: r.why }));
+  const misses = m.clip > 0.7 && m.saturation < 0.03 ? [] : RULES.filter(r => r.test(m)).map(r => ({ key: r.key, why: r.why }));
+  // Caption readability: the text pixels are part of the box, so the background shows in the middle quantiles.
+  if (m.ink !== undefined && m.capP50 !== undefined) {
+    const light = m.ink > .5, bad = light ? m.capP50 > .55 || (m.capP10 > .42) : m.capP50 < .4;
+    if (bad) misses.push({ key: 'caption', why: (light ? 'light caption on a bright background' : 'dark caption on a dark background') + ' (median ' + m.capP50 + ' behind the text): move the hero or the light away from the top left, darken the sky there, or shorten the caption' });
+  }
+  return misses;
 }
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
