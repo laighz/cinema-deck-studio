@@ -1,6 +1,48 @@
 {
   "title": "A Different Angle",
   "locale": "en",
+  "story": {
+    "thesis": "One brightness number can hide a whole spectrum, so measure the parts before you trust the total.",
+    "audience": "Students in a first lab course.",
+    "minutes": 2,
+    "action": "Before trusting a total, split it and measure each part once.",
+    "arc": {
+      "hook": "office.1",
+      "shock": "loop.2",
+      "why": "loop.3",
+      "escalation": [
+        "refraction-lab.1",
+        "refraction-lab.2"
+      ],
+      "turn": "refraction-lab.3",
+      "act": "pile.2"
+    },
+    "callback": {
+      "detail": "the 320 lx reading",
+      "plant": "loop.1",
+      "return": "questions.3",
+      "first": "a total that looks like the whole truth",
+      "last": "the closing question asks which total to split next"
+    }
+  },
+  "facts": [
+    {
+      "id": "lux-reading",
+      "illustration": true,
+      "claim": "Illustrative lux meter readings of one desk lamp (320 lx, repeated)."
+    },
+    {
+      "id": "visible-range",
+      "claim": "The human eye typically detects wavelengths from 380 to 700 nanometres",
+      "value": 700,
+      "unit": "nm (upper end; lower end 380 nm)",
+      "source": "NASA Science, Visible Light",
+      "year": 2023,
+      "url": "https://science.nasa.gov/ems/09_visiblelight/",
+      "checked": "2026-11-29",
+      "quote": "Typically, the human eye can detect wavelengths from 380 to 700 nanometers."
+    }
+  ],
   "sequence": [
     "office",
     "loop",
@@ -21,7 +63,10 @@
     "montageWord": "Observe.",
     "thesis": "One number can hide a whole spectrum.",
     "chartTitle": "A steady reading",
-    "sketchLabel": "Illustrative sketch"
+    "sketchLabel": "Illustrative sketch",
+    "facts": [
+      "lux-reading"
+    ]
   },
   "chart": {
     "title": "A steady reading",
@@ -43,6 +88,9 @@
         "x": 4,
         "y": 4
       }
+    ],
+    "facts": [
+      "lux-reading"
     ]
   },
   "closing": {
@@ -86,6 +134,9 @@
           "caption": "Now split the light by colour.",
           "notes": "Pause for the approach to the screen. We're about to take a different kind of reading."
         }
+      ],
+      "facts": [
+        "lux-reading"
       ]
     },
     "refraction-lab": {
@@ -95,10 +146,10 @@
       "soundBed": "lamp",
       "beats": [
         {
-          "caption": "One white beam: 400 to 700 nm.",
+          "caption": "One white beam: 380 to 700 nm.",
           "notes": "Let the white beam establish the shot. The slight angle of the receiving screen's bottom edge reads as an incidental alignment detail.",
           "seconds": 4.5,
-          "source": "Visible light, approximate range"
+          "fact": "visible-range"
         },
         {
           "caption": "Glass bends violet more than red.",
@@ -126,6 +177,9 @@
           "caption": "Next: measure each colour band.",
           "notes": "Give the audience a moment to think of something they measure routinely."
         }
+      ],
+      "facts": [
+        "lux-reading"
       ]
     },
     "questions": {

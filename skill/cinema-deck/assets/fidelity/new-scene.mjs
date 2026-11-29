@@ -25,8 +25,8 @@ console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this ent
     valley: { share: .6, rise: .2, labels: ['<share label>', '<rise label>'], palette: 'gold' },
   }[template],
   beats: [
-    { figure: '<the number>', unit: '<unit and what it measures>', caption: '<one line of context>', source: '<organisation or author, year>', notes: '<what you say while this beat plays>', seconds: 4.5 },
-    { caption: '<the comparison the picture makes, with a number>', source: '<source>', notes: '<what you point at>', seconds: 4 },
+    { figure: '<the number>', unit: '<unit and what it measures>', caption: '<one line of context>', fact: '<ledger fact id>', notes: '<what you say while this beat plays>', seconds: 4.5 },
+    { caption: '<the comparison the picture makes, with a number>', facts: ['<ledger fact id>'], notes: '<what you point at>', seconds: 4 },
     { caption: '<what follows from it, in one concrete sentence>', notes: '<where you pause>', seconds: 4 },
   ],
-} }, null, 2) + '\nReplace every <placeholder>: the build refuses to finish while one is left. Captions: references/writing.md.');
+} }, null, 2) + '\nReplace every <placeholder>: the build refuses to finish while one is left. Every number needs a fact in the topic\'s "facts" ledger (references/research.md); option values can be "@fact-id". Captions: references/writing.md.');

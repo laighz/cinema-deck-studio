@@ -1,39 +1,53 @@
 ---
 name: cinema-deck
-description: Create or revise presenter-driven WebGL talks as single offline HTML files. Use for cinematic decks, animated visual metaphors, shader-based 3D scenes, and presentations in the style of The Last Boring Slide.
+description: Create or revise presenter-driven cinematic talks as single offline WebGL HTML files, from topic to finished deck - clarifying questions, sourced research, storyline with a callback, bespoke 3D scenes, humanized captions and speaker notes. Use for cinematic decks, animated visual metaphors, shader-based 3D scenes, and presentations in the style of The Last Boring Slide.
 ---
 
 # Cinema Deck
 
-A scene is one visual world. A beat is one presenter advance within that world. Cinematic cuts, camera moves and sound cues can run inside an individual beat. Decks are English unless the user asks for another language.
+A scene is one visual world. A beat is one presenter advance within that world. Cuts, camera moves and sound cues can run inside a beat. The deliverable is one offline HTML file with speaker notes. Decks are in English unless the user asks for another language.
 
-## 1. Find the facts, then the pictures
+All commands below run from this skill's folder (`assets/fidelity/…`) or by absolute path. Keep the deck's own files (topic JSON, `scenes/`, `storyboard.md`, `script.md`, `review/`) together in one task folder.
 
-Use the requested topic, audience, language and duration. Write the talk's point of view in one sentence. Collect the facts that prove it, each with a source the audience could check. Then give every fact a physical picture: what grows, rises, tilts, floods, splits or lights up so that the audience sees the claim before reading it. [Creative direction](references/creative-direction.md) explains this way of thinking.
+## Workflow
 
-Write a storyboard before any code, one row per beat: what is on screen at the end of the beat, the caption, the source line, the speaker notes. Follow [writing captions](references/writing.md): a caption names the fact on screen, usually with a number, and never a mood that would fit any talk.
+Work through these steps in order. Each has a check that must pass before the next.
 
-**Plan a closing visual callback.** Plant one small, topic-specific visual detail in an early beat. Bring the same recognizable detail back in the final beat so it takes on a new meaning tied to the central insight. Record both beats and what the detail means in each.
+1. **Intake.** Ask at most three questions that change the deck (audience and setting, length, thesis or desired action, must-use material), each with a default. If the request answers them or the user wants no questions, list your assumptions and go on. [Intake and research](references/research.md).
+2. **Research.** Search the web, open every source, and write each number into the topic's `facts` ledger with `url`, `checked` date and the `quote` that states it. Never cite a source you did not open. Derived numbers and illustrations get their own entries. Check: the ledger has a fact for the shock, each escalation step and the turn.
+3. **Storyline.** Write the `story` block: thesis, audience, minutes, action, the arc roles hook → shock → why → escalation → turn → act, and the callback (a topic-specific detail planted early that returns in the last beats with a new meaning). [Storyline](references/storyline.md).
+4. **Storyboard.** Write `storyboard.md`, one row per beat: end frame as a picture, the physical change, caption, fact ids, notes, camera, sound. Check: reading only the end-frame column tells the argument.
+5. **Scene design.** Every claim gets its own new world, built with the scene kit in the reference renderer. Pick a [scene recipe](references/recipes.md) for the claim type, then design the world, the hero, the change per beat and the camera path for *this* claim. A recipe is a method, not a template to fill. [Author a new scene](references/custom-scenes.md) has the kit and the rules that make scenes look expensive. Reuse an original reference scene only when its fixed picture says exactly your claim ([scene picker](references/fidelity.md#pick-scenes-by-what-the-picture-says)).
+6. **Captions and notes.** Write them by the rules in [writing captions](references/writing.md): name the fact on screen, one fact per beat, under about 12 words, notes for every beat.
+7. **Build.** `node assets/fidelity/build.mjs topic.json deck.html`. The build stops on placeholders, on numbers that match no ledger fact, on missing story fields, and prints caption warnings. Use `--draft` only while iterating. Resolve every warning or decide consciously why it stays.
+8. **Humanize.** `node assets/fidelity/script.mjs export topic.json script.md`, run the `humanize` skill (`/humanize script.md`) on the file, then `node assets/fidelity/script.mjs import script.md topic.json`. The import refuses changed numbers, sources, figures and fact links and warns about dropped names. Without a humanize skill, apply the "Sound like a person" rules in [writing](references/writing.md#sound-like-a-person) to the script by hand. Rebuild.
+9. **Review.** `node assets/fidelity/review.mjs deck.html review/ --compare 'all=<skill>/references/targets'` and look at `review/contact.png`, every `compare-*.png` and the look warnings. Score every scene with the rubric below; fix the lowest score first, rebuild, review again. Two or three rounds are normal.
+10. **Test.** `node assets/fidelity/test.mjs deck.html`: blank frames, console errors, network requests, navigation. Must be green.
+11. **Bench.** Ask the user to open `deck.html?bench` once on the presenting computer and to send the table; fix any beat marked slow.
 
-## 2. Build new scenes
+Hand over the deck with: the storyboard, the facts ledger as a source list, the review sheet, and any warning you chose to keep with the reason. Publish or upload only when the user asks.
 
-New scenes are the default. Every claim gets its own world, built in the [reference renderer](references/fidelity.md) so it shares the reference's post-processing, typography, cuts and procedural sound.
+## Quality rubric
 
-- Create each scene with `node assets/fidelity/new-scene.mjs <id> <topic-folder> [exhibit|summit|valley]`, then turn the template into the picture from the storyboard with the scene kit. The kit has open-world building blocks (sky, cloud layer, ocean, terrain with fields, forests, light shafts), so a scene can be a sunset sea or a mountain valley instead of objects on a floor. [Author a new scene](references/custom-scenes.md) explains the kit, what makes the reference look expensive and what makes scenes look cheap. The [all-new example](assets/fidelity/example-new.json) shows two template scenes with sourced captions.
-- Reuse an original scene only when its fixed picture says exactly your claim. Its imagery stays, only words and numbers change, so check the [scene picker](references/fidelity.md#pick-scenes-by-what-the-picture-says) and write in the notes why it fits. `office` (the hook), `pile` (the recap) and `questions` (the close) fit the most talks; they are still optional.
-- Build with `node assets/fidelity/build.mjs topic.json deck.html` from the skill directory, or by absolute path. The output is one offline WebGL 2 HTML file. The build replaces every caption, note and label of the reference talk, also in scenes the deck does not use, so nothing of its subject stays in the file. It stops while a `<placeholder>` is left and prints warnings for vague, long or unsourced captions, missing notes and captions that will render too small. Resolve every warning before you review.
-- Page numbers count the beats (`"pages": "count"`). `locale` also translates month names, the live date and the Edit menu.
-- Use the [standalone starter](assets/starter/) and [authoring guide](references/authoring.md) only when the user explicitly wants an engine without the reference renderer. Its visuals are much simpler; say so before choosing it. [Choreography](references/choreography.md) covers its hooks and transitions.
+Score each scene 0–2 per line. A scene passes with 12 of 14 and no 0.
 
-## 3. Review the frames, then the motion
+1. A world fills the frame: no void, no floor of boxes.
+2. One hero object, readable at a glance, framed away from the caption.
+3. Light has a direction; real darks next to controlled highlights (the look warnings `flat`, `veil`, `no-darks` say where not).
+4. A restrained palette; the accent arrives with the claim.
+5. Materials look like something (paper, water, stone, glass, metal), not flat colour.
+6. The camera reveals something per beat, eased, with a composed end frame.
+7. The caption names a sourced fact or a concrete action, humanized, under ~12 words, readable over the image.
 
-1. Run `node assets/fidelity/review.mjs deck.html review/` and look at `review/contact.png` next to [the reference frames](references/frames.jpg). The reference frames are a look target only; never reuse their words, numbers or subjects. For each frame ask: does a world fill the frame, is there one hero object, does the light have a direction, is the caption free and readable, does the picture say the claim without the caption? Fix the weakest frame first and look again. Two rounds are normal.
-2. Run `node assets/fidelity/test.mjs deck.html` for blank frames, console errors and navigation.
-3. Play the deck in Chromium or another WebGL 2 browser with sound. Step forward and backward over every cut, open each new scene directly with `deck.html#scene-id`, and check notes, overview and any presenter interaction the talk needs. Watch the callback from its first appearance to the final beat.
-4. Ask the user to open `deck.html?bench` once on the presenting computer and fix any beat it marks slow.
+Deck level: build clean without `--draft`, no reference-trace warning, `test.mjs` green, callback planted and returned, notes for every beat, bench p95 ≤ 33 ms on the presenting laptop.
 
-Publish or upload only when the user requests it.
+## Rules
+
+- Nothing of the reference talk's text or subject in a deck, and no credit or attribution to it. Treat a "reference text still in the file" warning as a failure.
+- Every real number on screen has a ledger fact and a source line; invented quantities say "illustration".
+- One offline file: no network requests, all assets embedded.
+- Use the [standalone starter](assets/starter/) and [authoring guide](references/authoring.md) only when the user explicitly wants an engine without the reference renderer; say first that its visuals are much simpler.
 
 ## Presenter controls
 
-→, Space or click to advance, ← to go back, N for inline notes, P for a notes window, O for the overview, A for autoplay, M for mute, F for fullscreen, and . for blackout. Drag the divider in the split scene. Clicking or pressing a key starts browser audio. Scene URLs use `#scene`, `#scene-2`, and so on.
+→, Space or click to advance, ← to go back, N for inline notes, P for a notes window, O for the overview, A for autoplay, M for mute, F for fullscreen, and . for blackout. Clicking or pressing a key starts browser audio. Scene URLs use `#scene`, `#scene-2`, and so on. `?prewarm` prepares every scene before the talk.

@@ -82,15 +82,15 @@ For a new deck, keep the topic JSON and scene files together in the task workspa
   "module": "./scenes/land.js",
   "transition": "portal-out",
   "soundBed": "lamp",
-  "options": { "count": 100, "share": 0.8, "rise": 0.17, "labels": ["Livestock: 80 % of farmland", "17 % of calories"] },
+  "options": { "count": 100, "share": "@livestock-land/100", "rise": "@animal-calories/100", "labels": ["Livestock: 80 % of farmland", "17 % of calories"] },
   "beats": [
     { "caption": "100 plots: all the farmland on Earth.", "notes": "Each plot is one percent.", "seconds": 4.5 },
-    { "figure": "80 %", "unit": "of farmland feeds livestock", "source": "Our World in Data, FAO", "notes": "Eighty plots change colour." }
+    { "figure": "80 %", "unit": "of farmland feeds livestock", "fact": "livestock-land", "notes": "Eighty plots change colour." }
   ]
 }
 ```
 
-Each beat accepts `caption`, `figure`, `unit`, `source`, `notes`, `seconds` (default `4`), `delay` (default `0`), `hold` (default `3`) and `page`. `soundBed` accepts any reference scene ID. `assets` maps names to local PNG, JPEG or WebP files; `ctx.cinema.asset(name)` returns the embedded data URL. The [all-new example](../assets/fidelity/example-new.json) runs `summit` and `valley` into the closing questions: the cloud sea of the first scene dissolves into the valley of the second. The [hybrid example](../assets/fidelity/example-hybrid.json) puts a hand-built [prism scene](../assets/fidelity/scenes/refraction-lab.js) between two reference scenes.
+Each beat accepts `caption`, `figure`, `unit`, `source`, `fact` or `facts` (ids from the [facts ledger](research.md#the-facts-ledger); an empty `source` is filled from them), `illustration`, `notes`, `seconds` (default `4`), `delay` (default `0`), `hold` (default `3`) and `page`. `soundBed` accepts any reference scene ID. `assets` maps names to local PNG, JPEG or WebP files; `ctx.cinema.asset(name)` returns the embedded data URL. The [all-new example](../assets/fidelity/example-new.json) runs `summit` and `valley` into the closing questions: the cloud sea of the first scene dissolves into the valley of the second. The [hybrid example](../assets/fidelity/example-hybrid.json) puts a hand-built [prism scene](../assets/fidelity/scenes/refraction-lab.js) between two reference scenes.
 
 ## The factory contract
 

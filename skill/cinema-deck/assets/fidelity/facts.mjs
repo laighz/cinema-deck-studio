@@ -1,0 +1,221 @@
+// Facts ledger: every number on screen comes from a researched, checked source or is marked as an illustration.
+//
+// Topic JSON:
+//   "facts": [
+//     { "id": "beef-ghg", "claim": "Greenhouse gas emissions per 1 kg of beef from a beef herd, global mean, farm to retail",
+//       "value": 99.48, "unit": "kg CO2e per kg", "source": "Poore & Nemecek 2018, Science; Our World in Data", "year": 2018,
+//       "url": "https://ourworldindata.org/...", "checked": "2026-11-29", "quote": "Beef (beef herd): 99.48 kg" },
+//     { "id": "beef-vs-tofu", "claim": "Beef emits this many times as much as tofu per kg", "value": 31, "unit": "times",
+//       "derivedFrom": ["beef-ghg", "tofu-ghg"], "formula": "99.48 / 3.16" }
+//   ]
+// A beat points at its facts with "fact": "id" or "facts": ["id", ...]; a scene can list "facts" for its labels.
+// A beat that shows invented quantities sets "illustration": true and says "illustration" on screen.
+// Option values "@id" are replaced by the fact's value at build time, "@id/100" by the value divided by 100.
+
+const SOURCED = ['id', 'claim', 'value', 'unit', 'source', 'year', 'url', 'checked'];
+const HEDGE = /\b(about|around|roughly|nearly|almost|over|more than|under|less than|up to|some|approximately|circa|ca\.|etwa|rund|fast|knapp|über|mehr als|unter|weniger als|bis zu)\b|[~≈<>≥≤]/i;
+const ILLUSTRATION = /\b(illustration|illustrative|illustrated|example|hypothetical|assumed|modelled|modeled|illustriert|beispiel|annahme|angenommen)\b/i;
+
+/** Numbers as shown on screen, with their shown precision. "30,000" → 30000; "1.3" → 1.3 (1 decimal); German "1,3" → 1.3. */
+export function numbersIn(text, locale = 'en') {
+  if (!text) return [];
+  const comma = /^(de|fr|es|it|nl|pt|pl|cs|da|sv|nb|fi|tr|ru)\b/i.test(locale);
+  const found = [];
+  // ignore chemical subscripts and superscripts (CO₂, m³), they are not ASCII digits anyway
+  const re = /(?<![\w.,])[-−]?\d{1,3}(?:([,.   ])\d{3})+(?:[.,]\d+)?(?![\d])|(?<![\w.,])[-−]?\d+(?:[.,]\d+)?(?![\d])/g;
+  for (const m of String(text).matchAll(re)) {
+    let s = m[0].replace('−', '-');
+    const group = comma ? /[.   ](?=\d{3}(\D|$))/g : /[,   ](?=\d{3}(\D|$))/g;
+    s = s.replace(group, '');
+    if (comma) s = s.replace(',', '.');
+    else if (/^\-?\d+,\d{1,2}$/.test(s)) s = s.replace(',', '.');
+    const value = Number(s);
+    if (!Number.isFinite(value)) continue;
+    const decimals = (s.split('.')[1] || '').length;
+    found.push({ text: m[0], value, decimals, index: m.index });
+  }
+  return found;
+}
+
+const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+
+/** Does the shown number n match fact f? Rounded to the shown precision, as a share in percent, a literal in the claim, or within 5 % when hedged. */
+export function matches(n, fact, context = '') {
+  const v = typeof fact.value === 'number' ? fact.value : Number(fact.value);
+  const candidates = [];
+  if (Number.isFinite(v)) {
+    candidates.push(v);
+    if (/share|fraction|ratio of|proportion|anteil/i.test(fact.unit + ' ' + fact.claim) && Math.abs(v) <= 1) candidates.push(v * 100);
+    if (/percent|%/i.test(fact.unit) ) candidates.push(v / 100);
+  }
+  for (const c of candidates) {
+    if (round(c, n.decimals) === n.value) return true;
+    if (HEDGE.test(context) && c !== 0 && Math.abs(n.value - c) / Math.abs(c) <= 0.05) return true;
+  }
+  if (Number.isFinite(fact.year) && n.value === fact.year) return true;
+  const literal = [fact.claim, fact.unit, ...(fact.display || [])].join(' ');
+  return numbersIn(literal).some(x => x.value === n.value);
+}
+
+/** Validate the ledger itself. */
+export function checkLedger(facts) {
+  const errors = [], warnings = [];
+  if (facts === undefined) return { errors, warnings, byId: new Map() };
+  if (!Array.isArray(facts)) return { errors: ['facts: use an array of fact objects.'], warnings, byId: new Map() };
+  const byId = new Map();
+  facts.forEach((f, i) => {
+    const where = 'facts[' + i + ']' + (f?.id ? ' (' + f.id + ')' : '');
+    if (!f || typeof f !== 'object') { errors.push(where + ': use an object.'); return; }
+    if (typeof f.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(f.id)) { errors.push(where + ': give it a lowercase id like "beef-ghg".'); return; }
+    if (byId.has(f.id)) errors.push(where + ': duplicate id.');
+    byId.set(f.id, f);
+  });
+  for (const [id, f] of byId) {
+    const where = 'facts ' + id;
+    if (f.illustration) {
+      if (!f.claim) errors.push(where + ': describe the illustration in "claim".');
+      continue;
+    }
+    if (f.derivedFrom) {
+      if (!Array.isArray(f.derivedFrom) || !f.derivedFrom.length) errors.push(where + ': list the facts it is computed from in "derivedFrom".');
+      else for (const ref of f.derivedFrom) if (!byId.has(ref)) errors.push(where + ': derivedFrom names unknown fact "' + ref + '".');
+      for (const key of ['claim', 'value', 'unit', 'formula']) if (f[key] === undefined || f[key] === '') errors.push(where + ': a derived fact needs "' + key + '".');
+      continue;
+    }
+    for (const key of SOURCED) if (f[key] === undefined || f[key] === '') errors.push(where + ': missing "' + key + '".');
+    if (f.url !== undefined && !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(String(f.url))) errors.push(where + ': "url" must be the http(s) address you opened.');
+    if (f.year !== undefined && !(Number.isInteger(f.year) && f.year > 1500 && f.year < 2200)) errors.push(where + ': "year" must be the publication year as a number.');
+    if (f.checked !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(f.checked))) errors.push(where + ': "checked" must be the date you opened the source (YYYY-MM-DD).');
+    if (f.value !== undefined && typeof f.value !== 'number' && !Number.isFinite(Number(f.value)) && !f.qualitative) errors.push(where + ': "value" must be a number (or set "qualitative": true for a non-numeric finding).');
+    if (!f.quote) warnings.push(where + ': add "quote", the short passage of the source that states the value, so a reviewer can check it.');
+  }
+  return { errors, warnings, byId };
+}
+
+const refsOf = obj => [].concat(obj?.fact ?? [], obj?.facts ?? []).filter(x => typeof x === 'string');
+
+function strings(value, path, out) {
+  if (typeof value === 'string') out.push([path, value]);
+  else if (Array.isArray(value)) value.forEach((v, i) => strings(v, path + '[' + i + ']', out));
+  else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) strings(v, path + '.' + k, out);
+  return out;
+}
+
+/**
+ * Check every number on screen against the ledger. Returns { errors, warnings }.
+ * customIds: scenes built with the kit. Original scenes are checked the same way.
+ */
+export function checkFacts(content) {
+  const locale = content.locale || 'en';
+  const { errors, warnings, byId } = checkLedger(content.facts);
+  const hasLedger = Array.isArray(content.facts);
+  const used = new Set();
+  const unknown = (ref, where) => { if (!byId.has(ref)) { errors.push(where + ': unknown fact "' + ref + '". Add it to "facts".'); return true; } used.add(ref); return false; };
+  const allFacts = [...byId.values()];
+  const explain = (where, n, text, pool) => where + ': "' + n.text + '" in "' + text.replace(/\n/g, ' ') + '" matches none of ' +
+    (pool.length ? 'its facts (' + pool.map(f => f.id).join(', ') + ')' : 'the ledger') + '. Link the fact, add it to "facts", or mark the beat "illustration": true.';
+
+  for (const id of content.sequence) {
+    const scene = content.scenes[id];
+    if (!scene) continue;
+    const sceneRefs = refsOf(scene);
+    sceneRefs.forEach(r => unknown(r, id + '.facts'));
+    const beatRefs = [];
+    (scene.beats || []).forEach((beat, i) => {
+      const where = id + '.beats[' + i + ']';
+      const refs = refsOf(beat);
+      refs.forEach(r => unknown(r, where));
+      beatRefs.push(...refs);
+      const pool = [...new Set([...refs, ...sceneRefs])].filter(r => byId.has(r)).map(r => byId.get(r));
+      const shown = ['figure', 'unit', 'caption', 'secondary'].map(k => [k, beat[k]]).filter(([, v]) => typeof v === 'string' || typeof v === 'number').map(([k, v]) => [k, String(v)]);
+      const illustration = beat.illustration === true || pool.some(f => f.illustration);
+      const showsNumber = shown.some(([, text]) => numbersIn(text, locale).length);
+      if (illustration && showsNumber && !ILLUSTRATION.test([beat.caption, beat.source, beat.unit].join(' '))) {
+        errors.push(where + ': an illustration must say so on screen. Put "illustration" in the source line.');
+      }
+      for (const [key, text] of shown) {
+        for (const n of numbersIn(text, locale)) {
+          if (illustration) continue;
+          if (!hasLedger) { errors.push(where + '.' + key + ': "' + n.text + '" has no facts ledger behind it. Add "facts" to the topic (references/research.md) or mark the beat "illustration": true.'); continue; }
+          if (!pool.some(f => matches(n, f, text))) errors.push(explain(where + '.' + key, n, text, pool));
+        }
+      }
+      if (refs.length && !(beat.source || '').trim()) {
+        // filled in by applyFacts; nothing to report
+      }
+      if (hasLedger && beat.notes && !illustration) {
+        for (const n of numbersIn(beat.notes, locale)) {
+          if (n.value === 0 || n.value === 1) continue;
+          if (!allFacts.some(f => matches(n, f, beat.notes)) && !ILLUSTRATION.test(beat.notes)) {
+            warnings.push(where + '.notes: "' + n.text + '" is not in the ledger. Say only numbers you can source, or say it is an estimate.');
+            break;
+          }
+        }
+      }
+    });
+    // labels and other text the scene puts on screen
+    const pool = [...new Set([...sceneRefs, ...beatRefs])].filter(r => byId.has(r)).map(r => byId.get(r));
+    for (const [path, text] of strings(scene.options, id + '.options', [])) {
+      if (/^@[a-z0-9-]+(\/100)?$/.test(text)) { unknown(text.slice(1).replace('/100', ''), path); continue; }
+      if (!/label|title|text|caption|word|name|unit|counter|header|secondary/i.test(path)) continue;
+      const illustration = (scene.beats || []).some(b => b.illustration === true);
+      for (const n of numbersIn(text, locale)) {
+        if (illustration) continue;
+        if (!hasLedger) { errors.push(path + ': "' + n.text + '" has no facts ledger behind it.'); continue; }
+        if (!pool.some(f => matches(n, f, text))) errors.push(explain(path, n, text, pool));
+      }
+    }
+  }
+  // deck-level text of the original bookends
+  const deckRefs = [...refsOf(content.opening || {}), ...refsOf(content.closing || {})];
+  deckRefs.forEach(r => unknown(r, 'opening/closing'));
+  const deckIllustration = deckRefs.some(r => byId.get(r)?.illustration);
+  const strip = o => o && Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'fact' && k !== 'facts'));
+  for (const [path, text] of strings({ opening: strip(content.opening), closing: strip(content.closing) }, 'deck', [])) {
+    if (deckIllustration) continue;
+    for (const n of numbersIn(text, locale)) {
+      if (!hasLedger) { errors.push(path + ': "' + n.text + '" has no facts ledger behind it.'); continue; }
+      if (!allFacts.some(f => matches(n, f, text))) errors.push(explain(path, n, text, []));
+    }
+  }
+  if (content.chart?.points?.length && !(refsOf(content.chart).length || content.chart.illustration)) {
+    errors.push('chart: link the chart data to "facts" or set "illustration": true.');
+  }
+  refsOf(content.chart || {}).forEach(r => unknown(r, 'chart'));
+  for (const f of allFacts) for (const ref of f.derivedFrom || []) used.add(ref);
+  for (const f of allFacts) if (!used.has(f.id)) warnings.push('facts ' + f.id + ': not used on screen. Remove it or show it.');
+  return { errors, warnings };
+}
+
+/** Fill source lines from linked facts and replace "@id" option values. Returns a new content object. */
+export function applyFacts(content) {
+  if (!Array.isArray(content.facts)) return content;
+  const byId = new Map(content.facts.filter(f => f?.id).map(f => [f.id, f]));
+  const sourceOf = f => f.illustration ? 'Illustration'
+    : f.derivedFrom ? f.derivedFrom.map(r => byId.get(r)).filter(Boolean).map(sourceOf).join(' · ')
+    : String(f.source) + (f.year && !String(f.source).includes(String(f.year)) ? ', ' + f.year : '');
+  const resolve = value => {
+    if (typeof value === 'string') {
+      const m = value.match(/^@([a-z0-9-]+)(\/100)?$/);
+      if (m && byId.has(m[1])) { const v = Number(byId.get(m[1]).value); return m[2] ? +(v / 100).toPrecision(12) : v; }
+      return value;
+    }
+    if (Array.isArray(value)) return value.map(resolve);
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, resolve(v)]));
+    return value;
+  };
+  const scenes = Object.fromEntries(Object.entries(content.scenes).map(([id, scene]) => [id, {
+    ...scene,
+    options: resolve(scene.options),
+    beats: (scene.beats || []).map(beat => {
+      const shows = ['figure', 'unit', 'caption', 'secondary'].some(k => /\d/.test(String(beat[k] ?? '')));
+      const refs = refsOf(beat).length ? refsOf(beat) : shows ? refsOf(scene) : [];
+      if ((beat.source || '').trim() || !refs.length) {
+        return beat.illustration && !(beat.source || '').trim() ? { ...beat, source: 'Illustration' } : beat;
+      }
+      const lines = [...new Set(refs.map(r => byId.get(r)).filter(Boolean).map(sourceOf))];
+      return { ...beat, source: lines.join(' · ') };
+    }),
+  }]));
+  return { ...content, scenes };
+}

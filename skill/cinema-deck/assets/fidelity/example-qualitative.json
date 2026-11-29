@@ -1,6 +1,42 @@
 {
   "title": "Give the Other Person a Turn",
   "locale": "en",
+  "story": {
+    "thesis": "Waiting three seconds before you answer changes what the other person says.",
+    "audience": "Team leads in a workshop on difficult conversations.",
+    "minutes": 1.5,
+    "action": "In the next difficult conversation, count three seconds before answering.",
+    "arc": {
+      "hook": "office.1",
+      "shock": "loop.1",
+      "why": "loop.2",
+      "escalation": [
+        "loop.3"
+      ],
+      "turn": "loop.4",
+      "act": "questions.3"
+    },
+    "callback": {
+      "detail": "the pause",
+      "plant": "office.3",
+      "return": "questions.2",
+      "first": "an empty moment in a slide montage",
+      "last": "the typed \"Wait.\" before the closing question"
+    }
+  },
+  "facts": [
+    {
+      "id": "wait-time",
+      "claim": "Raising the average wait time after a question and after a response to 3 seconds or more improves student use of language and logic",
+      "value": 3,
+      "unit": "seconds",
+      "source": "Mary Budd Rowe, Wait Time: Slowing Down May Be a Way of Speeding Up, American Educator",
+      "year": 1987,
+      "url": "https://castle.eiu.edu/~scienced/5660/options/Op-4-R-4.html",
+      "checked": "2026-11-29",
+      "quote": "to three seconds or more, there are pronounced changes (usually regarded as improvements) in student use of language and logic"
+    }
+  ],
   "sequence": [
     "office",
     "loop",
@@ -49,8 +85,9 @@
       "beats": [
         {
           "caption": "Wait 3 seconds after they stop.",
-          "notes": "Count three seconds in silence before you answer. In Rowe's classroom studies, longer pauses led to longer and more complete answers.",
-          "source": "Mary Budd Rowe, wait-time studies, 1972 and 1986"
+          "notes": "Count three seconds in silence before you answer. In Rowe's classroom studies, waiting three seconds or more led to longer and better reasoned answers.",
+          "source": "Mary Budd Rowe, American Educator, 1987",
+          "fact": "wait-time"
         },
         {
           "caption": "Repeat their point in one sentence.",

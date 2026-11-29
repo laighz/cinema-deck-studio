@@ -19,7 +19,7 @@ Read `HANDOFF.md` first. It has the goal, the current state, known gaps and the 
 
 - `skill/cinema-deck/SKILL.md`: the skill entry point the agent reads.
 - `skill/cinema-deck/references/`: guides the skill links to (writing, custom scenes, fidelity, creative direction, frames.jpg).
-- `skill/cinema-deck/assets/fidelity/`: the reference renderer. `build.mjs` (topic JSON → deck), `kit.mjs` (scene kit serialized into decks as `ctx.kit`), `scenes/` (templates `exhibit`, `summit`, `valley` and the hand-built `refraction-lab`), `lint.mjs`, `review.mjs`, `test.mjs`, `bench.mjs`, `new-scene.mjs`, examples `example*.json`.
+- `skill/cinema-deck/assets/fidelity/`: the reference renderer. `build.mjs` (topic JSON → deck), `kit.mjs` (scene kit serialized into decks as `ctx.kit`), `scenes/` (templates `exhibit`, `summit`, `valley` and the hand-built `refraction-lab`), `lint.mjs`, `facts.mjs` (ledger checks), `story.mjs` (storyline checks), `script.mjs` (text export/import), `metrics.mjs` (frame look rules), `review.mjs`, `test.mjs`, `bench.mjs`, `new-scene.mjs`, examples `example*.json`.
 - `skill/cinema-deck/assets/starter/`: a simpler standalone engine. Low priority.
 - `reference/`: frames from the screen recording of the reference deck every 4 s (`frames/tNNN.jpg`, t = 4·NNN − 4 seconds), `overview.jpg` (one frame per 10 s), `cuts.txt` (raw scene-change times in seconds; includes montage flashes, cluster before use). Put the recording itself at `reference/recording.mp4` (not in git, see `.gitignore`).
 - `docs/reference-anatomy.md`: notes on how each reference scene is built (shaders, passes, camera, beats, sound).
@@ -34,7 +34,10 @@ npm install                      # playwright (dev)
 npm run build:examples           # builds every skill/cinema-deck/assets/fidelity/example*.json into out/
 npm test                         # test.mjs on every built example (software WebGL)
 npm run review -- out/example-new.html out/review-new   # beat end frames, cut midpoints, contact.png
-node skill/cinema-deck/assets/fidelity/build.mjs topic.json deck.html
+node skill/cinema-deck/assets/fidelity/build.mjs topic.json deck.html [--draft]
+node skill/cinema-deck/assets/fidelity/script.mjs export topic.json script.md   # all text for /humanize; import checks numbers
+node skill/cinema-deck/assets/fidelity/metrics.mjs frame.png                   # value range, haze, look rules
+node scripts/test-tools.mjs                      # unit checks of facts, story, script, metrics
 ```
 
 In containers or as root, Chromium runs without its sandbox automatically. Headless tests use SwiftShader: they catch errors and blank frames, not frame rates. Real performance needs `deck.html?bench` on a real GPU.

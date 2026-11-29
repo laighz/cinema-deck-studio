@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build:examples": "node scripts/build-examples.mjs",
-    "test": "node scripts/test-examples.mjs",
+    "test": "node scripts/test-tools.mjs && node scripts/test-examples.mjs",
     "check": "npm run build:examples && npm test",
     "review": "node skill/cinema-deck/assets/fidelity/review.mjs",
     "postinstall": "playwright install chromium"

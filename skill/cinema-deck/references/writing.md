@@ -6,7 +6,7 @@ A caption names what the audience sees and the fact it proves. The picture carri
 
 1. **Point at the screen.** Which object, number or person is visible at the end of this beat? The caption names it.
 2. **One fact per beat.** A number with a unit, a comparison, a date, a named actor or a concrete action. Not a mood.
-3. **Source on screen.** Every real number gets a `source` line in the same scene: author or organisation, year, and what was measured. Mark invented quantities as illustrations.
+3. **Source on screen.** Every real number links a fact from the [facts ledger](research.md) (`"fact": "id"`) and gets a `source` line: author or organisation, year, and what was measured. The build fills an empty source line from the ledger and stops on numbers that match no fact. Mark invented quantities as illustrations.
 4. **Short.** Under about twelve words. The rest goes into `notes`, which the presenter says aloud.
 5. **Notes for every beat.** What the presenter says and does while the beat plays: where to pause, what to point at, what to answer if asked.
 
@@ -43,4 +43,16 @@ When one number is the point, put it in `figure` and its unit in `unit`. The kit
 - Use the same term for the same thing in every beat. If the bars are "kilograms of CO₂e" in beat 1, they stay that in beat 3.
 - Labels in the 3D world repeat a number or a name, never a sentence.
 
-The build runs a caption lint and prints a warning for vague phrases, long captions, numbers without a source line and beats without notes. Resolve each warning or decide consciously that the beat needs no fact (an opening line, a pause, a callback).
+The build runs a caption lint and prints a warning for vague phrases, long captions and beats without notes; numbers without a ledger fact stop the build. Resolve each warning or decide consciously that the beat needs no fact (an opening line, a pause, a callback).
+
+## Sound like a person
+
+Captions and notes go through the `humanize` skill before the final build (`script.mjs export`, `/humanize script.md`, `script.mjs import`). If no humanize skill is available, edit `script.md` by hand with these rules. Numbers, units, names, figures and source lines stay exactly as they are; the import refuses the file otherwise.
+
+- Write notes as the presenter would say them aloud: short sentences, "we" and "you", contractions where natural, stage directions in parentheses ("(Wait for the column to stop.)").
+- Cut announcement phrases: "It's important to note", "Let's dive in", "In this section", "Here's the thing", "In conclusion".
+- No triplets for rhythm ("fast, cheap and scalable") unless there really are three items.
+- No closing moral after the fact ("…and that changes everything"). The fact is the end of the sentence.
+- No em dash chains; one dash per caption at most, usually none.
+- Vary sentence length in the notes; never three sentences of the same shape in a row.
+- Prefer the concrete verb over the abstract noun: "farms use" over "the utilization of farmland".

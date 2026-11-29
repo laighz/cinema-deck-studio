@@ -1,0 +1,55 @@
+# Intake and research
+
+## Intake: at most three questions
+
+Ask the user before research only when the answer changes the deck. Ask at most three questions, in one message, each with a sensible default the user can accept with one word. Pick from:
+
+1. **Audience and setting.** Who listens, where (lecture hall, meeting, conference stage), and what they already believe about the topic. Changes tone, which facts are news and how much to explain.
+2. **Length.** Minutes on stage. Sets the number of scenes and beats (see [storyline](storyline.md#length)).
+3. **Thesis or desired action.** What should the audience think or do afterwards? For a persuasive talk this is the single most important answer; for an explainer it is the one idea they should be able to repeat.
+4. **Must-use material.** Data, sources, a brand, a story or an image the deck has to include, or a source the user does not want.
+
+If the request already answers a question, do not ask it. If the user wants no questions, or the answers are obvious, write the assumptions in one short list, say that you proceed with them, and proceed. Never ask about visual style, transitions or scene choice: those are yours.
+
+## Research: every number from a source you opened
+
+1. **Search** for the strongest facts that prove the thesis: one scale shock, the facts for each escalation step, the fact behind the turn. Prefer primary sources (papers, statistical offices, international agencies, the organisation's own report) and well-maintained secondary sources that cite them (Our World in Data, IPCC, national statistics).
+2. **Open every source** and find the exact passage. Never cite from a search snippet, from memory or from another deck. If a page cannot be opened, find another source or drop the number.
+3. **Write the ledger entry right away**, with the passage as `quote`. If the source says 380–700 nm and you wanted 400–700, the caption changes, not the quote.
+4. **Note the scope** in `claim`: global or national, which year, per what unit, average or median. A caption must not claim more than the source.
+5. **Derived numbers** (ratios, differences, "31 times as much") get their own entry with `derivedFrom` and `formula`.
+6. **Invented quantities** (an example household, a modelled curve, a geometry demo) get an entry with `"illustration": true`. Every beat that shows them says "illustration" on screen; the build fills the source line with "Illustration" when you leave it empty.
+7. **When two good sources disagree**, use the more conservative number, say so in the notes, and record both in the ledger.
+
+## The facts ledger
+
+```json
+"facts": [
+  { "id": "beef-ghg", "claim": "Greenhouse gas emissions for 1 kg of beef (beef herd), global average, farm to retail",
+    "value": 99.48, "unit": "kg CO2e per kg", "source": "Poore & Nemecek 2018, processed by Our World in Data", "year": 2018,
+    "url": "https://ourworldindata.org/grapher/ghg-per-kg-poore", "checked": "2026-11-29", "quote": "Beef (beef herd),2010,99.48" },
+  { "id": "beef-vs-tofu", "claim": "Beef emits this many times as much as tofu per kg", "value": 31, "unit": "times",
+    "derivedFrom": ["beef-ghg", "tofu-ghg"], "formula": "99.48 / 3.16 = 31.5, shown as 31" },
+  { "id": "household", "illustration": true, "claim": "An example household of four used in scene 3" }
+]
+```
+
+| Field | Rule |
+|---|---|
+| `id` | Lowercase with hyphens. Beats point at it with `"fact": "id"` or `"facts": ["a", "b"]`; a scene can list `"facts"` for its labels. |
+| `claim` | What exactly was measured, with scope. Numbers in the claim also count as shown values (e.g. the "1" in "1 kg"). |
+| `value`, `unit` | The number as the source states it. Captions may round it (99.48 → 99.5) or hedge it ("about 100"). Shares in 0–1 also match percent captions. |
+| `source`, `year` | Author or organisation and publication year. Fills an empty `source` line on screen. |
+| `url`, `checked` | The address you opened and the date (YYYY-MM-DD). Required. |
+| `quote` | The passage that states the value, under 25 words. Strongly recommended; the build warns without it. |
+| `display` | Optional extra strings that may appear on screen for this fact (e.g. `["1 in 4"]`). |
+
+What the build enforces (`facts.mjs`, errors stop the build unless you pass `--draft`):
+
+- every number in a caption, `figure`, `unit`, `secondary`, scene label option or bookend text matches a linked fact (or any ledger fact for deck-level text), or the beat is an illustration;
+- every sourced fact has `claim`, `value`, `unit`, `source`, `year`, `url` and `checked`; derived facts have `derivedFrom` and `formula`;
+- illustrations say "illustration" on screen.
+
+It warns about numbers in the notes that are not in the ledger and facts that never appear on screen. Option values written as `"@fact-id"` (or `"@fact-id/100"` for a share) are replaced by the ledger value at build time, so the geometry and the caption cannot drift apart.
+
+Build with `--draft` only while you work. The final build runs without it.

@@ -1,6 +1,39 @@
 {
   "title": "The Feedback Garden",
   "locale": "en",
+  "story": {
+    "thesis": "Written soil readings, shared by every gardener, cut our watering in half.",
+    "audience": "Members of a community garden at their spring meeting.",
+    "minutes": 5,
+    "action": "Each gardener writes one soil reading per bed every Saturday.",
+    "arc": {
+      "hook": "office.1",
+      "shock": "boat.2",
+      "why": "boat.3",
+      "escalation": [
+        "loop.1",
+        "swarm.2",
+        "dominoes.3",
+        "calendar.2"
+      ],
+      "turn": "futures.2",
+      "act": "pile.2"
+    },
+    "callback": {
+      "detail": "bed 4",
+      "plant": "loop.1",
+      "return": "questions.3",
+      "first": "the bed that dried out first",
+      "last": "the bed each listener checks first"
+    }
+  },
+  "facts": [
+    {
+      "id": "garden-log",
+      "illustration": true,
+      "claim": "Fictional community garden log: every number in this example deck is invented to show the reference scenes."
+    }
+  ],
   "sequence": [
     "office",
     "tower",
@@ -30,7 +63,10 @@
     "montageWord": "Measure.",
     "thesis": "Written readings cut our watering in half.",
     "chartTitle": "Beds ready to plant, weeks 1 to 4",
-    "sketchLabel": "Illustrative sketch"
+    "sketchLabel": "Illustrative sketch",
+    "facts": [
+      "garden-log"
+    ]
   },
   "chart": {
     "title": "Beds ready to plant, weeks 1 to 4",
@@ -53,13 +89,19 @@
         "y": 7,
         "label": "7 of 20 beds"
       }
+    ],
+    "facts": [
+      "garden-log"
     ]
   },
   "loop": {},
   "closing": {
     "title": "Any questions?",
     "fake": "One more.",
-    "ask": "Which bed will you check first?"
+    "ask": "Which bed will you check first?",
+    "facts": [
+      "garden-log"
+    ]
   },
   "scenes": {
     "office": {
@@ -74,6 +116,9 @@
         {
           "notes": "Let the animation finish. The chart is a fictional illustration."
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "tower": {
@@ -97,7 +142,10 @@
           "notes": "Pause at the top. The next scene answers the question."
         }
       ],
-      "ascentLabel": "Illustrative ascent"
+      "ascentLabel": "Illustrative ascent",
+      "facts": [
+        "garden-log"
+      ]
     },
     "boat": {
       "title": "The old watering rota",
@@ -115,6 +163,9 @@
           "caption": "New rule: water when the soil reads dry.",
           "notes": "Let the anchor go. The goal stays, the schedule follows the readings."
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "loop": {
@@ -137,6 +188,9 @@
           "caption": "Two weeks later: half the watering.",
           "notes": "Let the nested panels accelerate. Each cycle starts from the last result."
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "swarm": {
@@ -160,6 +214,9 @@
           "caption": "Every bed has a reading now.",
           "notes": "Name the one rule that made it work: one line per bed per visit."
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "dominoes": {
@@ -177,8 +234,11 @@
         {
           "caption": "Domino 30: 128,000 times the first.",
           "notes": "The garden's weekly gains were smaller. The dominoes show what any steady factor does over 30 steps.",
-          "source": "Geometry: 1.5^29 ≈ 128,000"
+          "source": "Geometry illustration: 1.5^29 ≈ 128,000"
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "calendar": {
@@ -206,7 +266,10 @@
           "source": "Illustration"
         }
       ],
-      "header": "2026"
+      "header": "2026",
+      "facts": [
+        "garden-log"
+      ]
     },
     "lamp": {
       "title": "Two readings, one garden",
@@ -228,6 +291,9 @@
           "caption": "14 notebooks map the whole garden.",
           "notes": "Let the sunrise reveal the terrain."
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "selectall": {
@@ -249,6 +315,9 @@
           "notes": "Mulch and readings stretch the same tank further.",
           "secondary": "Tank, mulch, readings."
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "aim": {
@@ -276,6 +345,9 @@
         "Week 1",
         "Week 4",
         "Week 12"
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "futures": {
@@ -300,6 +372,9 @@
           "notes": "Name the result in litres if the audience asks: about 1,500 saved per dry week.",
           "source": "Fictional garden log, illustration"
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "pile": {
@@ -314,6 +389,9 @@
           "caption": "Next reading: Saturday, 10 a.m.",
           "notes": "Name the next concrete step."
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     },
     "questions": {
@@ -330,6 +408,9 @@
           "caption": "Which bed will you check first?",
           "notes": "Leave the question on screen for discussion."
         }
+      ],
+      "facts": [
+        "garden-log"
       ]
     }
   },

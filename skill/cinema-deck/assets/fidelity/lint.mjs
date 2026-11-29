@@ -35,7 +35,7 @@ export function lintCaptions(content, customIds = new Set()) {
       if (CONTRAST.test(text)) warnings.push(where + ': "not X, but Y" framing. State the fact directly.');
       if (/(\.\.\.|…)\s*$/.test(caption)) warnings.push(where + ': trailing ellipsis. End the sentence; let the next beat carry the suspense.');
       if (caption && words(caption) > (beat.figure ? 12 : 14)) warnings.push(where + ': ' + words(caption) + ' words. Keep captions under ~12 words; move the rest to notes.');
-      if (hasNumber(text) && !anySource && !/illustrat|example|beispiel|annahme|assum/i.test(text + notes)) warnings.push(where + ': a number without a source line in this scene. Add "source", or mark it as an illustration.');
+      if (!Array.isArray(content.facts) && hasNumber(text) && !anySource && !/illustrat|example|beispiel|annahme|assum/i.test(text + notes)) warnings.push(where + ': a number without a source line in this scene. Add "source", or mark it as an illustration.');
       if (!notes && caption) warnings.push(where + ': no speaker notes. Write what the presenter says while the beat plays.');
     });
     if (!fixed && beats.length > 1 && !anyFact) warnings.push(id + ': no beat has a number or a source line. Which concrete fact does this scene show? Put it in a caption or "figure".');

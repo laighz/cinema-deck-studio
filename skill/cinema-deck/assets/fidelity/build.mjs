@@ -12,6 +12,8 @@ import { patchTower } from './tower.mjs';
 import { loadCustomFiles } from './custom.mjs';
 import { patchBench } from './bench.mjs';
 import { lintCaptions, placeholders } from './lint.mjs';
+import { applyFacts, checkFacts } from './facts.mjs';
+import { checkStory } from './story.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
 const fingerprint = 'c0219937cce2590e6fbbb54894c54e8bcb89b4a9c564c3b61b9ae1328d53fb96';
@@ -105,14 +107,27 @@ function normalized(value) {
   return { ...value, sequence, scenes };
 }
 
-export function makeReferenceDeck(source, input, customFiles = new Map()) {
+/** Facts ledger and storyline checks. Errors stop the build unless draft is set (then they print as warnings). */
+export function checkContent(content, { draft = false } = {}) {
+  const facts = checkFacts(applyFacts(content)), story = checkStory(content);
+  const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors];
+  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings];
+  if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
+  return { errors, warnings };
+}
+
+export function makeReferenceDeck(source, input, customFiles = new Map(), { draft = false } = {}) {
   const actual = createHash('sha256').update(source).digest('hex');
   if (actual !== fingerprint) throw new Error('The bundled reference HTML did not match the source these scene bindings support.');
   const base = normalized(input);
   pageMode(base);
-  const content = countPages(base, input);
-  const left = placeholders(content);
+  const counted = countPages(base, input);
+  const left = placeholders(counted);
   if (left.length) throw new Error('Replace the placeholders before building:\n  ' + left.join('\n  '));
+  const checked = checkContent(counted, { draft });
+  for (const warning of checked.warnings) console.warn('Cinema Deck: ' + warning);
+  if (checked.errors.length) throw new Error('Fix the facts and storyline first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
+  const content = applyFacts(counted);
   const custom = new Set(content.sequence.filter(id => !Object.hasOwn(beatCounts, id)));
   for (const warning of lintCaptions(content, custom)) console.warn('Cinema Deck: caption ' + warning);
   // Every reference scene is rebound, also the ones the deck does not use: their code stays in the
@@ -142,16 +157,18 @@ export function makeReferenceDeck(source, input, customFiles = new Map()) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const input = resolve(process.argv[2] || example);
-  const output = resolve(process.argv[3] || 'cinema-deck.html');
+  const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
+  const draft = process.argv.includes('--draft');
+  const input = resolve(args[0] || example);
+  const output = resolve(args[1] || 'cinema-deck.html');
   try {
     const conf = JSON.parse(await readFile(input, 'utf8'));
     const content = normalized(conf);
     const customFiles = await loadCustomFiles(content, dirname(input));
-    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles);
+    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result);
-    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Buffer.byteLength(result) + ' bytes)');
+    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts and storyline not enforced' : '') + ')');
   } catch (error) {
     console.error('Cinema Deck: ' + error.message);
     process.exitCode = 1;
