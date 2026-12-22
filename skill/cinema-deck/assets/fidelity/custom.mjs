@@ -1,5 +1,6 @@
 import { readFile, realpath } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 
 const imageTypes = Object.freeze({
@@ -22,6 +23,21 @@ async function localFile(directory, name, extensions) {
   return file;
 }
 
+// The kit's landscapes and rooms use scanned grounds and real plants from assets/library. A scene that calls them gets the files
+// it needs embedded without listing them; a scene asset with the same name replaces the built-in one.
+const KIT_NEEDS = [
+  [/\bterrain\s*\(/, { meadow: 'meadow.jpg', soil: 'soil.jpg', crop: 'crop.jpg', rock: 'rock.jpg', snow: 'snow.jpg', pasture: 'pasture.jpg' }],
+  [/\bgrass\s*\(/, { grass: 'grass.glb' }],
+  [/\broom\s*\(/, { floor: 'floor.jpg', wall: 'wall.jpg' }],
+];
+const SHAPES = { pine: 'pine.glb', tree: 'tree.glb', oak: 'oak.glb', rock: 'boulder.glb', house: "house.glb" };
+export function builtIns(expression, wanted = new Map()) {
+  const out = new Map();
+  for (const [re, files] of KIT_NEEDS) if (re.test(expression)) for (const [key, file] of Object.entries(files)) if (!wanted.has(key)) out.set(key, file);
+  if (/\bscatter\s*\(|\bfield\s*\(/.test(expression)) for (const [shape, file] of Object.entries(SHAPES)) if (!wanted.has(shape) && (new RegExp('[\'"`]' + shape + '[\'"`]').test(expression) || (shape === 'pine' && /\bscatter\s*\((?![^;]*(shape|model)\s*:)/.test(expression)))) out.set(shape, file);
+  return out;
+}
+
 export async function loadCustomFiles(input, directory) {
   const entries = (input?.sequence || []).filter(id => input.scenes?.[id]?.module);
   if (!entries.length) return new Map();
@@ -37,12 +53,18 @@ export async function loadCustomFiles(input, directory) {
     } catch (error) {
       throw new Error('Custom scene ' + id + ' needs one JavaScript factory expression. ' + error.message);
     }
-    const assets = Object.fromEntries(await Promise.all(Object.entries(scene.assets || {}).map(async ([key, name]) => {
-      const image = await localFile(root, name, Object.keys(imageTypes));
+    const wanted = new Map(Object.entries(scene.assets || {}).map(([key, name]) => [key, name]));
+    for (const [key, name] of builtIns(expression, wanted)) wanted.set(key, 'library/' + name);
+    const load = async (key, name) => {
+      const image = String(name).startsWith('library/') ? fileURLToPath(new URL('../' + name, import.meta.url)) : await localFile(root, name, Object.keys(imageTypes));
       const bytes = await readFile(image);
       return [key, 'data:' + imageTypes[extname(name).toLowerCase()] + ';base64,' + bytes.toString('base64')];
-    })));
-    return [id, { expression, assets }];
+    };
+    const files = await Promise.all([...wanted].map(([key, name]) => load(key, name)));
+    // A scanned surface is two pictures: name.jpg brings its slope picture name-n.jpg along
+    for (const [key, name] of wanted) if (/\.jpg$/i.test(name)) try { files.push(await load(key + '-n', name.replace(/\.jpg$/i, '-n.jpg'))); } catch {}
+    const assets = Object.fromEntries(files);
+    return [id, { expression, assets, files: [...wanted] }];
   }));
   return new Map(files);
 }
@@ -94,8 +116,12 @@ export function customScene(spec, factory, previousInOrder) {
           if (!Object.hasOwn(spec.assets, name)) {
             throw new Error('Unknown embedded asset in ' + spec.id + ': ' + name);
           }
-          return spec.assets[name];
+          const key = spec.assets[name];
+          return typeof __cinemaAssets === 'object' ? __cinemaAssets[key] ?? key : key;
         },
+        assetKey(name) { return Object.hasOwn(spec.assets, name) ? spec.assets[name] : name; },
+        after: [],   // work for the GPU once the pictures are there (views of distant trees)
+        pending: [],   // pictures that are still decoding; the deck waits for them before it shows the scene
       };
       const scoped = { ...ctx, cinema };
       // The scene kit (kit.mjs) is serialized next to this function: palettes, worlds, materials, camera, captions.
@@ -104,6 +130,8 @@ export function customScene(spec, factory, previousInOrder) {
       if (!instance || typeof instance.update !== 'function' || typeof instance.render !== 'function') {
         throw new TypeError('Custom scene ' + spec.id + ' must return update(state) and render(target, state).');
       }
+      const init = instance.init;
+      instance.init = async () => { await Promise.all(cinema.pending); cinema.after.splice(0).forEach(task => task()); if (init) await init.call(instance); };
       return instance;
     },
   };

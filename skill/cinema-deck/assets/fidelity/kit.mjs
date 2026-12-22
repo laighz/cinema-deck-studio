@@ -32,17 +32,43 @@ export function cinemaKit(ctx) {
 
   const VERT = `precision highp float; in vec3 position, normal; in vec2 uv;
     uniform mat4 modelMatrix, viewMatrix, projectionMatrix; out vec3 wp, wn; out vec2 suv;
-    void main(){ vec4 w=modelMatrix*vec4(position,1.); wp=w.xyz; wn=normalize(mat3(modelMatrix)*normal); suv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`;
+    out vec3 kP, kN; flat out vec3 kX, kY, kZ;   // object-space position (in world units), normal and axes: surface detail sticks to the object
+    void main(){ vec4 w=modelMatrix*vec4(position,1.); wp=w.xyz; wn=normalize(mat3(modelMatrix)*normal); suv=uv; gl_Position=projectionMatrix*viewMatrix*w;
+      vec3 sc=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz)); kP=position*sc; kN=normal; kX=modelMatrix[0].xyz/sc.x; kY=modelMatrix[1].xyz/sc.y; kZ=modelMatrix[2].xyz/sc.z; }`;
   const VERT_INST = `precision highp float; in vec3 position, normal; in mat4 instanceMatrix; in vec3 aTint; in float aGlow, aPart;
     uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway; out vec3 wp, wn; out vec3 tint; out float glowAmt, lh, part;
-    void main(){ mat4 m=modelMatrix*instanceMatrix; vec4 w=m*vec4(position,1.); float ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.21;
+    out vec3 kP, kN; flat out vec3 kX, kY, kZ;
+    void main(){ mat4 m=modelMatrix*instanceMatrix; vec3 sc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-5);
+      kP=position*sc+vec3(float(gl_InstanceID%97)*.37,0.,float(gl_InstanceID%89)*.53); kN=normal; kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; vec4 w=m*vec4(position,1.); float ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.21;
       w.xz+=vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))*sway*position.y*position.y; wp=w.xyz; wn=normalize(mat3(m)*normal);
       tint=aTint; glowAmt=aGlow; lh=position.y; part=aPart; gl_Position=projectionMatrix*viewMatrix*w; }`;
   const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC;
     uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod, waterOn, waterLvl, waterClear, waterSplit; uniform vec3 waterC;
     uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
     uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
-    float occl=1., gloss=0.;   // set before shade(): extra occlusion of the key (terrain or cloud shadow), specular strength
+    float occl=1., gloss=0., rimK=1., micro=.5;   // set before shade(): extra occlusion of the key (terrain or cloud shadow), specular strength, fine grain on the surface (0 = none)
+    in vec3 kP, kN; flat in vec3 kX, kY, kZ;
+    uniform sampler2D dMineral, dFibre, dMetal, dWood, dTurf, dWeave;
+    // Surface detail that never runs out. Each map is baked once (1024 px, tileable, mipmaps, anisotropic) and holds height, slope and
+    // blotches. It is laid on the surface at fixed sizes, five times finer each step; the size of a pixel on the surface picks the
+    // steps, so there is structure two to six pixels wide in a close-up and in a wide shot, and nothing swims when the camera moves.
+    // r: the finest tile and the natural tile of the material in world units (its grain is about 1/50 of a tile). Seen from so far
+    // away that the natural grain is gone, coarser steps take over at falling strength: a hint of structure instead of a smooth blob.
+    vec4 kLevels(sampler2D t, vec2 p, vec2 dx, vec2 dy, vec2 r){ float a=length(dx), b=length(dy), fp=max(min(a,b),max(a,b)*.125);
+      float T=max(fp*900.,r.x), k=min(1.,pow(r.y/T,.6)), lv=log2(min(T,900.))/2.3219281, i=floor(lv), f=lv-i, s=exp2(-2.3219281*i);
+      vec4 v=(textureGrad(t,p*s+i*.37,dx*s,dy*s)-.5)*(1.-f); s*=.2; v+=textureGrad(t,p*s+(i+1.)*.37,dx*s,dy*s)-.5;
+      if(lod>.9){ s*=.2; v+=(textureGrad(t,p*s+(i+2.)*.37,dx*s,dy*s)-.5)*f; } return v*k; }
+    struct Grain { float h, b; vec3 g; };   // height and blotches around 0, slope in object space
+    Grain grainAt(sampler2D t, vec3 p, vec3 n, vec2 r){ vec3 px=dFdx(p), py=dFdy(p), w=pow(abs(n),vec3(6.)); w/=w.x+w.y+w.z; Grain s=Grain(0.,0.,vec3(0.)); vec4 a;
+      if(w.x>.04){ a=kLevels(t,p.zy,px.zy,py.zy,r)*w.x; s.h+=a.x; s.b+=a.w; s.g+=vec3(0.,a.z,a.y); }
+      if(w.y>.04){ a=kLevels(t,p.xz,px.xz,py.xz,r)*w.y; s.h+=a.x; s.b+=a.w; s.g+=vec3(a.y,0.,a.z); }
+      if(w.z>.04){ a=kLevels(t,p.xy,px.xy,py.xy,r)*w.z; s.h+=a.x; s.b+=a.w; s.g+=vec3(a.y,a.z,0.); }
+      return s; }
+    Grain grain(sampler2D t, vec2 r){ return grainAt(t,kP,kN,r); }
+    // Tilt a world-space normal by a slope measured in object space.
+    vec3 bump(vec3 n, vec3 g, float k){ vec3 G=kX*g.x+kY*g.y+kZ*g.z; return normalize(n-(G-n*dot(n,G))*k); }
+    // A line of half width w at distance d, as sharp as the pixels allow and never thinner than they can show. fw: fwidth of the coordinate.
+    float seam(float d, float w, float fw){ float e=max(fw,1e-5)*.75; return (1.-smoothstep(max(w,e)-e,max(w,e)+e,abs(d)))*min(1.,w/e); }
     float hash(vec2 p){ return fract(sin(dot(p,vec2(91.13,67.73)))*43758.5453); }
     float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
     float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p*=2.03; a*=.5; } return s; }
@@ -78,14 +104,17 @@ export function cinemaKit(ctx) {
     float shadowAt(vec3 p, vec3 n){ if(shadowOn<.5) return 1.; vec4 q=shadowMat*vec4(p+n*.04,1.); vec3 s=q.xyz/q.w*.5+.5;
       if(s.x<0.||s.y<0.||s.x>1.||s.y>1.||s.z>1.) return 1.; vec2 px=shadowSoft/vec2(textureSize(shadowMap,0)); float sum=0., r0=hash(gl_FragCoord.xy)*6.283;
       for(int i=0;i<12;i++){ float a=float(i)*2.39996+r0, r=sqrt((float(i)+.5)/12.); sum+=step(s.z-.0012,texture(shadowMap,s.xy+vec2(cos(a),sin(a))*r*px).r); } return sum/12.; }
-    vec3 shade(vec3 base, vec3 n, vec3 p, float glow){ vec3 v=normalize(camPos-p); float d=max(dot(n,keyDir),0.)*occl*shadowAt(p,n)*cloudShadow(p);
+    float kSh=1.;   // share of the key light that reached the last lit() point
+    vec3 lit(vec3 base, vec3 n, vec3 p, float glow){ vec3 v=normalize(camPos-p);
+      if(micro>0.){ Grain s=grain(dMineral,vec2(.03,.7)); base*=1.+micro*(.3*s.h+.24*s.b); n=bump(n,s.g,micro*.14); } kSh=occl*shadowAt(p,n)*cloudShadow(p); float d=max(dot(n,keyDir),0.)*kSh;
       vec3 L=keyC*d*1.05+fillC*(.5+.5*n.y)*.3+keyC*.08*(.5+.5*n.y)+.018; float l=dot(L,vec3(.3,.59,.11));
       if(waterOn>.5&&p.y<waterLvl){ float dep=waterLvl-p.y; L+=keyC*caustic(p.xz)*max(n.y,0.)*exp(-dep*.12)*.9*occl; }
       vec3 c=base*mix(vec3(l),L,.5)*1.12;   // light keeps most of the object's own hue, so tints stay readable at dusk
-      float rim=pow(1.-max(dot(n,v),0.),3.); c+=keyC*rim*(.06+.3*max(dot(-v,keyDir),0.))*(.4+.6*d);
+      float rim=pow(1.-max(dot(n,v),0.),3.); c+=keyC*rim*rimK*(.06+.3*max(dot(-v,keyDir),0.))*(.4+.6*d);
       c+=keyC*gloss*pow(max(dot(reflect(-keyDir,n),v),0.),40.)*d;
       c*=1.-.32*exp(-max(p.y,0.)*2.6); c+=mix(accent,base*1.5,.6)*glow*(.45+.55*light)*(.92+.08*sin(seconds*2.));   // glow in the object's own colour, warmed by the accent
-      return fogged(c,p); }`;
+      return c; }
+    vec3 shade(vec3 base, vec3 n, vec3 p, float glow){ return fogged(lit(base,n,p,glow),p); }`;
 
   // fogFall: how fast the haze thins with height (0 = even fog, use .01-.05 outdoors); haze: 'sky' takes the sky colour, 'flat' the palette fog.
   function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4 } = {}) {
@@ -100,27 +129,90 @@ export function cinemaKit(ctx) {
       groundC: { value: color(pal.ground) }, farC: { value: color(pal.far || pal.fog) }, fogFall: { value: fogFall },
       fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
       snowAll: { value: 0 }, lod: { value: 1 }, waterOn: { value: 0 }, waterLvl: { value: -1e5 }, waterC: { value: new THREE.Color('#1f5964') }, waterClear: { value: 14 }, waterSplit: { value: -2 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
-      shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 } };
+      ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 } };
     return S;
   }
+  // The baked detail maps: strokes drawn on a canvas (fibres, brushed lines, wood grain, blades) or noise (stone, weave), then
+  // one pass turns them into height, slope x, slope y and soft blotches. Made once per deck and shared by all scenes.
+  function detailMaps() {
+    if (gfx.cinemaDetail) return gfx.cinemaDetail;
+    const N = 1024, maps = {};
+    const draw = (seed, count, stroke) => {
+      const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, N, N); g.lineCap = 'round';
+      let r = seed; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296);
+      for (let i = 0; i < count; i++) { const s = stroke(rnd, i / count); g.strokeStyle = 'rgba(' + s.v + ',' + s.v + ',' + s.v + ',' + s.a.toFixed(3) + ')'; g.lineWidth = s.w;
+        const x1 = s.x + s.dx, y1 = s.y + s.dy, m = s.w + 2 + Math.abs(s.cx || 0) + Math.abs(s.cy || 0);
+        for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {   // wrapped copies keep the tile seamless
+          const X = ox * N, Y = oy * N; if (Math.max(s.x, x1) + X < -m || Math.min(s.x, x1) + X > N + m || Math.max(s.y, y1) + Y < -m || Math.min(s.y, y1) + Y > N + m) continue;
+          g.beginPath(); g.moveTo(s.x + X, s.y + Y); g.quadraticCurveTo((s.x + x1) / 2 + (s.cx || 0) + X, (s.y + y1) / 2 + (s.cy || 0) + Y, x1 + X, y1 + Y); g.stroke(); } }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t;
+    };
+    const bw = (r, k = .5) => r() < k ? 0 : 255;
+    const sources = {
+      dFibre: () => draw(27, 7000, r => { const a = r() * 6.283, l = 6 + r() * r() * 70; return { x: r() * N, y: r() * N, dx: Math.cos(a) * l, dy: Math.sin(a) * l, cx: (r() - .5) * l * .7, cy: (r() - .5) * l * .7, w: .7 + r() * 1.7, v: bw(r), a: .08 + r() * .2 }; }),
+      dMetal: () => draw(41, 5200, (r, k) => k < .97 ? { x: r() * N, y: r() * N, dx: 120 + r() * 700, dy: (r() - .5) * 2, w: .6 + r() * 1.4, v: bw(r), a: .05 + r() * .16 }
+        : { x: r() * N, y: r() * N, dx: (r() - .5) * 300, dy: (r() - .5) * 120, cx: r() * 20, w: .7 + r() * .6, v: bw(r, .3), a: .2 + r() * .25 }),
+      dWood: () => draw(63, 6400, (r, k) => k < .5 ? { x: r() * N, y: r() * N, dx: 200 + r() * 700, dy: (r() - .5) * 10, cy: (r() - .5) * 14, w: 1 + r() * 5, v: bw(r, .55), a: .03 + r() * .1 }
+        : k < .86 ? { x: r() * N, y: r() * N, dx: 10 + r() * 60, dy: (r() - .5) * 1.5, w: .7 + r() * 1.3, v: 0, a: .16 + r() * .32 } : { x: r() * N, y: r() * N, dx: 60 + r() * 300, dy: (r() - .5) * 4, w: .6 + r(), v: 255, a: .1 + r() * .16 }),
+      dTurf: () => draw(85, 15000, (r, k) => { const l = 7 + r() * 26; return { x: r() * N, y: r() * N, dx: (r() - .5) * l * 1.3, dy: (r() - .5) * l * 1.3, cx: (r() - .5) * 6, w: .9 + r() * 2.2, v: Math.round(255 * Math.min(1, Math.max(0, .15 + .85 * k * r() + .3 * (r() - .5)))), a: .3 + r() * .5 }; }),
+      dMineral: null, dWeave: null,
+    };
+    const pass = gfx.pass(`uniform sampler2D tA; uniform float uKind, uK;
+      float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+      vec2 h2(vec2 p){ return vec2(h1(p+.7),h1(p.yx+19.3)); }
+      float vn(vec2 p,float n){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(mod(i,n)),h1(mod(i+vec2(1,0),n)),f.x),mix(h1(mod(i+vec2(0,1),n)),h1(mod(i+vec2(1,1),n)),f.x),f.y); }
+      float cell(vec2 p,float n){ vec2 i=floor(p),f=fract(p); float d=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y), o=h2(mod(i+g,n)); d=min(d,length(g+o-f)); } return d; }
+      float H(vec2 u){
+        if(uKind>1.5){ vec2 q=u*64., i=floor(q), f=fract(q)-.5; float over=mod(i.x+i.y,2.); vec2 a=over>.5?f:f.yx; float th=sqrt(max(0.,1.-pow(abs(a.y)*2.05,2.)))*(.55+.45*cos(a.x*3.1416)); return .12+.62*th+.2*(vn(u*vec2(over>.5?128.:512.,over>.5?512.:128.),512.)-.5)+.12*(vn(u*32.,32.)-.5); }
+        if(uKind>.5) return .5+.62*(vn(u*48.,48.)-.5)*.6+.5*(vn(u*112.+3.,112.)-.5)*.7+.5*(vn(u*256.+7.,256.)-.5)*.7+.36*(vn(u*512.+11.,512.)-.5)-.3*(1.-smoothstep(.08,.34,cell(u*40.,40.)))+.2*(smoothstep(.1,.5,cell(u*130.+5.,130.))-.6);
+        return .5+(texture(tA,u).r-.5)*1.05+.1*(vn(u*256.,256.)-.5)+.1*(vn(u*512.+7.,512.)-.5); }
+      void main(){ vec2 e=vec2(1./1024.,0.); float h=H(vUv); float dx=H(vUv+e)-H(vUv-e), dy=H(vUv+e.yx)-H(vUv-e.yx);
+        float bl=.45*vn(vUv*6.,6.)+.3*vn(vUv*13.+3.,13.)+.25*vn(vUv*29.+9.,29.); o=vec4(clamp(h,0.,1.),clamp(.5+vec2(dx,dy)*uK,0.,1.),bl); }`, { tA: null, uKind: 0, uK: 1 });
+    for (const [name, make] of Object.entries(sources)) {
+      const src = make ? make() : null, t = gfx.target({ w: N, h: N, mips: true, wrap: THREE.RepeatWrapping, type: THREE.UnsignedByteType }); t.texture.anisotropy = ctx.headless ? 4 : 8;
+      pass.u.tA.value = src; pass.u.uKind.value = { dMineral: 1, dWeave: 2 }[name] || 0; pass.u.uK.value = name === 'dWeave' ? .9 : 1.3; pass.render(t); if (src) src.dispose(); maps[name] = { value: t.texture };
+    }
+    gfx.r.setRenderTarget(null); return gfx.cinemaDetail = maps;
+  }
+  // Cloud noise in three dimensions (96 cubed, tileable, baked slice by slice): r billows, g wisps. Real volume, so clouds have
+  // no direction in which they smear.
+  function cloudNoise() {
+    if (gfx.cinemaCloud) return gfx.cinemaCloud;
+    const N = 96, t = new THREE.WebGL3DRenderTarget(N, N, N, { depthBuffer: false, type: THREE.UnsignedByteType, format: THREE.RGBAFormat }); t.texture.wrapS = t.texture.wrapT = t.texture.wrapR = THREE.RepeatWrapping; t.texture.minFilter = t.texture.magFilter = THREE.LinearFilter; t.texture.generateMipmaps = false;
+    const pass = gfx.pass(`uniform float uZ; vec3 h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+      float vn(vec3 p,float n){ vec3 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); float s=0.; for(int k=0;k<8;k++){ vec3 o=vec3(k&1,(k>>1)&1,(k>>2)&1); vec3 w=mix(1.-f,f,o); s+=w.x*w.y*w.z*h3(mod(i+o,n)).x; } return s; }
+      float wo(vec3 p,float n){ vec3 i=floor(p),f=fract(p); float d=9.; for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec3 g=vec3(x,y,z),r=g+h3(mod(i+g,n)+7.)-f; d=min(d,dot(r,r)); } return 1.-min(sqrt(d),1.); }
+      void main(){ vec3 p=vec3(vUv,uZ); float w=wo(p*4.,4.)*.55+wo(p*9.,9.)*.28+wo(p*19.,19.)*.17; float v=vn(p*5.,5.)*.5+vn(p*11.,11.)*.3+vn(p*23.,23.)*.2; o=vec4(clamp((w-.28)*1.75,0.,1.),v,wo(p*29.,29.),1.); }`, { uZ: 0 });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const tri = new THREE.Mesh(geo, pass.material), scene = new THREE.Scene(), cam = new THREE.Camera(); tri.frustumCulled = false; scene.add(tri);
+    for (let z = 0; z < N; z++) { pass.u.uZ.value = (z + .5) / N; gfx.r.setRenderTarget(t, z); gfx.r.render(scene, cam); } gfx.r.setRenderTarget(null); pass.dispose(); geo.dispose();
+    return gfx.cinemaCloud = { value: t.texture };
+  }
   const blankDepth = new THREE.DataTexture(new Float32Array([1, 1, 1, 1]), 1, 1, THREE.RGBAFormat, THREE.FloatType); blankDepth.needsUpdate = true;
-  const raw = (S, fragment, uniforms = {}, extra = {}, vertex = VERT) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex,
+  const raw = (S, fragment, uniforms = {}, extra = {}, vertex = VERT) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3,
+    vertexShader: /\bkP\b/.test(vertex) ? vertex : vertex.replace(/void\s+main\s*\(\s*\)\s*\{/, 'out vec3 kP, kN; flat out vec3 kX, kY, kZ; void main(){ kP=vec3(0.); kN=vec3(0.,1.,0.); kX=vec3(1.,0.,0.); kY=vec3(0.,1.,0.); kZ=vec3(0.,0.,1.);'),   // own vertex shaders carry no surface coordinates
     fragmentShader: 'precision highp float;\n' + LIGHT + '\n' + fragment, uniforms: { ...S.shared, ...uniforms }, ...extra });
   const add = (S, geometry, material, at) => { const m = new THREE.Mesh(geometry, material); if (at) m.position.set(...at); S.world.add(m); return m; };
 
-  // A lit solid. kind: matte | paper (fibres, light through it) | plaster | stone | metal (reflects the sky) | glass (transparent,
-  // fresnel) | wet (dark, glossy). glow lights it in its own colour as `light` rises.
+  // A lit solid. kind: matte (painted, soft grain) | paper (fibres, light through it) | plaster | stone | concrete | metal (brushed,
+  // reflects the sky or room) | glass (transparent, fresnel) | wet (dark, glossy) | wood (grain along x) | fabric (woven) |
+  // ceramic (glazed). glow lights it in its own colour as `light` rises. Every kind carries baked detail at all distances.
   const KINDS = {
-    matte: `float g=.94+.06*noise(wp.xz*9.+wp.y*7.); vec3 c=shade(base*g,n,wp,glow);`,
-    paper: `float fib=fbm(wp.xy*vec2(26.,3.5)+wp.z*7.)*.55+fbm(wp.zy*vec2(24.,4.))*.45; gloss=.06; vec3 c=shade(base*(.95+.07*fib),n,wp,glow);
-      float back=max(dot(-n,keyDir),0.)*shadowAt(wp,-n)*cloudShadow(wp); c+=keyC*base*back*.32;`,
-    plaster: `float mot=fbm(wp.xy*.7+wp.z*.5)*.6+fbm(wp.zy*.9)*.4; vec3 c=shade(base*(.86+.2*mot)*(.97+.03*hash(floor(wp.xy*90.))),n,wp,glow);`,
-    stone: `float f1=fbm(wp.xz*2.1+wp.y*1.7), f2=fbm(wp.xy*7.+wp.z*5.); gloss=.05; vec3 c=shade(base*(.62+.55*f1)*(.85+.3*f2),n,wp,glow)*(.8+.2*smoothstep(.3,.6,f2));`,
-    wet: `gloss=.9; vec3 v=normalize(camPos-wp); float fr=.03+.97*pow(1.-max(dot(n,v),0.),5.); vec3 c=mix(shade(base*.55,n,wp,glow),envC(reflect(-v,n)),fr*.6);`,
-    metal: `vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.55+.45*pow(1.-max(dot(n,v),0.),5.); float sh=shadowAt(wp,n)*cloudShadow(wp)*occl;
-      float br=.9+.1*noise(vec2(dot(wp,vec3(1.,0.,.3))*60.,wp.y*2.)); vec3 c=base*(envC(r)*fr*1.25*br+fillC*.08)+keyC*pow(max(dot(r,keyDir),0.),90.)*2.5*sh; c=fogged(c,wp);`,
-    glass: `vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.04+.96*pow(1.-abs(dot(n,v)),5.); float sh=shadowAt(wp,n);
-      vec3 c=mix(base*(.08+.1*max(dot(n,keyDir),0.))+fillC*.03,envC(r),fr)+keyC*pow(max(dot(r,keyDir),0.),200.)*4.*sh; c=fogged(c,wp); alpha=mix(.22,1.,fr);`,
+    matte: `micro=0.; Grain s=grain(dMineral,vec2(.03,.7)); gloss=max(gloss,.05); vec3 c=shade(base*(1.+.15*s.h+.12*s.b),bump(n,s.g,.08),wp,glow);`,
+    paper: `micro=0.; Grain s=grain(dFibre,vec2(.05,1.2)); gloss=.05; vec3 c=shade(base*(1.+.17*s.h+.07*s.b),bump(n,s.g,.26),wp,glow);
+      float back=max(dot(-n,keyDir),0.)*shadowAt(wp,-n)*cloudShadow(wp); c+=keyC*base*back*.32*(1.+.6*s.h);`,
+    plaster: `micro=0.; Grain s=grain(dMineral,vec2(.05,1.2)), f=grain(dFibre,vec2(.8,3.)); vec3 c=shade(base*(1.+.18*s.h+.26*s.b+.1*f.h),bump(n,s.g+f.g*.7,.16),wp,glow);`,
+    stone: `micro=0.; Grain s=grain(dMineral,vec2(.04,8.)); float vein=smoothstep(.42,.5,fbm(kP.xy*1.7+kP.z*1.3)+s.h*.12)*smoothstep(.58,.5,fbm(kP.xy*1.7+kP.z*1.3)-s.h*.12);
+      gloss=.1; vec3 c=shade(base*(.94+.75*s.h+.42*s.b)*(1.-.22*vein),bump(n,s.g,.6),wp,glow);`,
+    concrete: `micro=0.; Grain s=grain(dMineral,vec2(.06,2.5)); float form=fbm(vec2(kP.x*.6+kP.z*.6,kP.y*3.)); gloss=.06; vec3 c=shade(base*(.86+.4*s.h+.3*s.b+.22*form),bump(n,s.g,.3),wp,glow);`,
+    wood: `micro=0.; Grain s=grain(dWood,vec2(.35,2.)); float ring=fbm(vec2(kP.x*.35,(kP.y+kP.z)*5.)); gloss=.22; vec3 wd=base*mix(vec3(.72,.64,.56),vec3(1.16,1.12,1.06),ring); vec3 c=shade(wd*(1.+.62*s.h+.18*s.b),bump(n,s.g,.4),wp,glow);`,
+    fabric: `micro=0.; Grain s=grain(dWeave,vec2(.12,.6)); vec3 c=shade(base*(1.+.55*s.h+.12*s.b),bump(n,s.g,.7),wp,glow); c+=base*fillC*.35*pow(1.-max(dot(n,normalize(camPos-wp)),0.),3.);`,
+    ceramic: `micro=0.; Grain s=grain(dMineral,vec2(.05,.5)); vec3 v=normalize(camPos-wp); vec3 ng=bump(n,s.g,.015), r=reflect(-v,ng); float fr=.05+.95*pow(1.-max(dot(n,v),0.),5.); gloss=.3;
+      vec3 c=shade(base*(1.-.5*smoothstep(.2,.34,-s.h)+.05*s.b),n,wp,glow); c=mix(c,envC(r),fr*.7)+keyC*pow(max(dot(r,keyDir),0.),260.)*3.*shadowAt(wp,n)*occl;`,
+    wet: `micro=0.; Grain s=grain(dMineral,vec2(.05,2.)); n=bump(n,s.g,.1); gloss=.9; vec3 v=normalize(camPos-wp); float fr=.03+.97*pow(1.-max(dot(n,v),0.),5.); vec3 c=mix(shade(base*(.55+.2*s.h),n,wp,glow),envC(reflect(-v,n)),fr*.6);`,
+    metal: `micro=0.; Grain s=grain(dMetal,vec2(.1,1.)); vec3 v=normalize(camPos-wp), nb=bump(n,s.g,.2), r=reflect(-v,nb); float fr=.55+.45*pow(1.-max(dot(n,v),0.),5.); float sh=shadowAt(wp,n)*cloudShadow(wp)*occl;
+      float br=1.+.42*s.h+.12*s.b; vec3 c=base*(envC(r)*fr*1.25*br+fillC*.08)+keyC*(pow(max(dot(r,keyDir),0.),50.)*1.1+pow(max(dot(reflect(-v,n),keyDir),0.),12.)*.12*br)*sh; c=fogged(c,wp);`,
+    glass: `micro=0.; Grain s=grain(dFibre,vec2(.4,20.)); vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.04+.96*pow(1.-abs(dot(n,v)),5.); float sh=shadowAt(wp,n);
+      vec3 c=mix(base*(.08+.1*max(dot(n,keyDir),0.))+fillC*.03,envC(r),fr)+keyC*pow(max(dot(r,keyDir),0.),200.)*4.*sh+keyC*.018*max(s.h,0.); c=fogged(c,wp); alpha=mix(.22,1.,fr);`,
   };
   function material(S, { tint = '#8a949a', glow = 0, kind = 'matte' } = {}) {
     const body = KINDS[kind] || KINDS.matte;
@@ -140,13 +232,18 @@ export function cinemaKit(ctx) {
         vec2 q=vec2(dot(p-c,r),dot(p-c,u))/win.z+vec2(win.x,win.y)*.5; vec2 f=fract(q); float bars=smoothstep(.0,.05,f.x)*smoothstep(1.,.95,f.x)*smoothstep(.0,.06,f.y)*smoothstep(1.,.94,f.y);
         float inside=step(0.,q.x)*step(q.x,win.x)*step(0.,q.y)*step(q.y,win.y); return bars*inside; }
       void main(){ vec3 n=normalize(wn); float isWall=step(.5,abs(n.z)); vec3 base;
-        if(isWall>.5){ float mot=fbm(wp.xy*.6)*.6+fbm(wp.xy*2.3)*.4; base=wallC*(.82+.26*mot)*(.97+.03*hash(floor(wp.xy*80.))); }
-        else if(fk<.5){ float plank=floor(wp.x/.32); float off=hash(vec2(plank,3.))*4.; float joint=floor((wp.z+off)/2.4);
-          float grain=fbm(vec2(wp.x*2.+plank*7.,wp.z*.35)*vec2(6.,1.))*.5+.5*noise(vec2(wp.x*40.,wp.z*3.));
-          base=floorC*(.7+.45*hash(vec2(plank,joint)))*(.85+.25*grain); float seam=1.-smoothstep(.0,.012,min(fract(wp.x/.32),1.-fract(wp.x/.32))*.32);
-          seam=max(seam,1.-smoothstep(0.,.01,abs(fract((wp.z+off)/2.4)-.5)*2.4-1.19)); base*=1.-.55*seam; gloss=.35; }
-        else { float f1=fbm(wp.xz*.8), f2=noise(wp.xz*12.); vec2 t=abs(fract(wp.xz*.5)-.5); float seam=smoothstep(.485,.5,max(t.x,t.y))*step(1.5,fk)*0.+smoothstep(.485,.5,max(t.x,t.y))*step(fk,1.5);
-          base=floorC*(.78+.3*f1)*(.92+.12*f2)*(1.-.4*seam); gloss=.2; }
+        micro=0.; vec3 tx=vec3(1.,0.,0.), tz=vec3(0.,0.,1.);
+        if(isWall>.5){ Grain s=grain(dMineral,vec2(.05,1.2)), f=grain(dFibre,vec2(1.,3.)); float mot=fbm(wp.xy*.6)*.6+fbm(wp.xy*2.3)*.4;
+          base=wallC*(.84+.22*mot)*(1.+.16*s.h+.1*f.h+.1*s.b); n=bump(n,s.g+f.g*.8,.13);
+          float skirt=step(wp.y,.16), top=seam(wp.y-.16,.006,fwidth(wp.y)); base=mix(base,wallC*.9,skirt*.6)*(1.-.5*top); }
+        else if(fk<.5){ float plank=floor(wp.x/.32); float off=hash(vec2(plank,3.))*4.; float along=(wp.z+off)/2.4, joint=floor(along);
+          vec2 q=vec2(wp.z,wp.x), dx=dFdx(q), dy=dFdy(q); vec2 shift=vec2(hash(vec2(plank,joint))*9.,hash(vec2(joint,plank+5.))*5.); vec4 g=kLevels(dWood,q+shift,dx,dy,vec2(.6,2.5));
+          float ring=fbm(vec2((wp.x+plank*3.7)*9.,(wp.z+joint*5.1)*.42)); base=floorC*(.72+.42*hash(vec2(plank,joint)))*mix(vec3(.74,.68,.62),vec3(1.14,1.1,1.04),ring)*(1.+.62*g.x+.16*g.w);
+          float ex=(fract(wp.x/.32)-.5)*.32, ez=(fract(along)-.5)*2.4; ex=ex-sign(ex)*.16; ez=ez-sign(ez)*1.2;
+          float j=max(seam(ex,.004,fwidth(wp.x)),seam(ez,.004,fwidth(wp.z))); base*=1.-.8*j;
+          float bev=exp(-abs(ex)*90.)*sign(ex)*.22; n=normalize(n+tx*bev-(tx*g.z+tz*g.y)*.45); gloss=.32*(1.-.5*g.x)*(1.-j); }
+        else { Grain s=grain(dMineral,vec2(.06,3.)); float f1=fbm(wp.xz*.8); base=floorC*(.8+.3*f1)*(1.+.36*s.h+.2*s.b); n=bump(n,s.g,.26); gloss=.2;
+          if(fk<1.5){ vec2 t=fract(wp.xz*.5)-.5; t=(t-sign(t)*.5)*2.; vec2 fw=fwidth(wp.xz); float j=max(seam(t.x,.008,fw.x),seam(t.y,.008,fw.y)); vec2 id=floor(wp.xz*.5); base*=(.88+.24*hash(id))*(1.-.7*j); n=normalize(n+(tx*sign(t.x)*exp(-abs(t.x)*60.)+tz*sign(t.y)*exp(-abs(t.y)*60.))*.12); } }
         occl=.08+.92*gobo(wp);
         vec3 c=shade(base,n,wp,0.);
         vec3 k=wp-vec3(pool.x,0.,pool.y); c+=base*(keyC*.16*exp(-dot(k.xz,k.xz)*.03)+fillC*.06);   // bounce from the sunlit patch and the room
@@ -188,7 +285,7 @@ export function cinemaKit(ctx) {
     const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float cirrus;
       void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyBase(d); float s=max(dot(d,sunDir),0.);
         c+=sunC*(smoothstep(.99955,.9999,s)*10.+pow(s,900.)*2.5);
-        if(d.y>0.){ vec2 q=d.xz/(d.y+.12); float w=fbm(vec2(q.x*1.1,q.y*4.2)+seconds*.004+3.); float k=smoothstep(.56,.86,w)*cirrus*smoothstep(0.,.2,d.y);
+        if(d.y>0.){ vec2 q=d.xz/(d.y+.12); float w=fbm(vec2(q.x*1.1,q.y*4.2)+seconds*.004+3.); vec2 cq=vec2(q.x*.55+q.y*.12,q.y*2.1)+w*.35; float fl=.5*textureLod(dMetal,cq*.21,0.).g+.3*textureLod(dMetal,vec2(q.y*.5+w*.2,q.x*.35)*.8,1.).r+.2*textureLod(dMetal,cq*.9,1.).r; float k=smoothstep(.5,.86,w*.72+fl*.36)*cirrus*smoothstep(0.,.2,d.y);
           c=mix(c,mix(sky1*.9,sunC*1.2,.35+.65*pow(s,3.)),k*.55); }
         if(waterOn>.5&&(camPos.y<waterLvl||(waterSplit>-1.5&&d.y<0.))) c=waterC*1.5*(.3+.7*smoothstep(-.6,.6,d.y))*(.6+.4*keyC.r);   // from under water the world fades into the water colour
         c+=(hash(gl_FragCoord.xy+fract(seconds))-.5)*.004; o=vec4(c,1.); }`,
@@ -200,34 +297,37 @@ export function cinemaKit(ctx) {
 
   // A cloud layer: a slab of raymarched cloud between height ± thickness/2, lit by the sun with self-shadow, silver edges and
   // forward scattering. From below it is a ceiling, from above a sea of clouds, from inside fog; objects pierce it.
-  // Terrain, water and kit materials receive its shadows (cloudShadow). steps: quality (8-16).
-  function clouds(S, { height = 40, coverage = .5, scale = .012, thickness = 8, wind = [1, .35], fade = .55, steps = 12 } = {}) {
+  // Terrain, water and kit materials receive its shadows (cloudShadow). steps: quality (24-64).
+  function clouds(S, { height = 40, coverage = .5, scale = .012, thickness = 8, wind = [1, .35], fade = .55, steps = 44 } = {}) {
     const sh = S.shared; sh.cloudOn.value = 1; sh.cH.value = height; sh.cCover.value = coverage; sh.cScale.value = scale; sh.cWind.value.set(...wind);
-    const u = { cThick: { value: thickness }, cFade: { value: S.camera.far * fade }, top: { value: 0 } };
+    const u = { cThick: { value: thickness }, cFade: { value: S.camera.far * fade }, top: { value: 0 }, cN: cloudNoise() };
     const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float cThick, cFade, top;
-      float dens(vec3 p, float cov){ float lo=cH-cThick*.5; float h=clamp((p.y-lo)/cThick,0.,1.);
-        float shape=smoothstep(0.,.22,h)*smoothstep(1.,.35+.5*(1.-cov),h);   // flat bases, rounded tops where the cover is dense
-        float det=noise(p.xz*cScale*6.+p.y*.07+cWind*seconds*.01)*.6+noise(p.xz*cScale*15.-p.y*.11)*.4;
-        return clamp(cov*shape*1.7-(1.-cov)*.25-det*.55+.12,0.,1.); }
+      uniform highp sampler3D cN;   // baked volume noise: r billows, g wisps, b fine billows
+      float dens(vec3 p, float cov, float t){ float lo=cH-cThick*.5, h=clamp((p.y-lo)/cThick,0.,1.);
+        float shape=smoothstep(0.,.14,h)*smoothstep(1.,.25+.5*cov,h);   // flat bases, rounded tops where the cover is dense
+        vec3 q=p/(cThick*4.2)+vec3(cWind.x,0.,cWind.y)*seconds*.0014; vec4 n=textureLod(cN,q,0.); float d=cov*shape*1.45-(1.-n.r*.74-n.g*.26)*1.02; if(d<=0.) return 0.;
+        if(lod>.6&&t<cThick*60.){ vec4 m=textureLod(cN,q*4.3+n.gbr*.12,0.); d-=(1.-min(d*1.6,1.))*mix(m.g,1.-m.r,.65)*.3*(1.-smoothstep(cThick*25.,cThick*60.,t)); }   // cauliflower edges, only where a pixel can show them
+        return clamp(d*2.7,0.,1.); }
       void main(){ vec3 v=wp-camPos; float tHit=length(v); vec3 d=v/tHit; float lo=cH-cThick*.5, hi=cH+cThick*.5;
         bool inside=camPos.y>lo&&camPos.y<hi; float above=step(cH,camPos.y);
         if(!inside&&((top>.5)!=(camPos.y>hi))) discard;
         float ta=(lo-camPos.y)/d.y, tb=(hi-camPos.y)/d.y; float t0=inside?0.:min(ta,tb), t1=inside?tHit:max(ta,tb);
-        t1=min(t1,t0+cThick*6.); float ns=max(4.,floor(${steps}.*lod)); float dt=(t1-t0)/ns; float T=1.; vec3 acc=vec3(0.);
+        t1=min(t1,t0+cThick*7.); float ns=max(8.,floor(${steps}.*lod)), dt=clamp((t1-t0)/ns,cThick*.035/lod,cThick*.4), tp=t0; float T=1.; vec3 acc=vec3(0.);
         float s=max(dot(d,sunDir),0.); float phase=.6+1.1*pow(s,10.)+.3*pow(s,2.);
         vec3 amb=mix(mix(sky1,farC,.5)*.42,sky0*.35+fillC*.22,.4);
-        float jit=.5+.35*(hash(gl_FragCoord.xy)-.5);
-        for(int i=0;i<${steps};i++){ if(float(i)>=ns) break; vec3 p=camPos+d*(t0+dt*(float(i)+jit)); float cov=cloudDensity(p.xz); if(cov<.02) continue;
-          float k=dens(p,cov); if(k<.01) continue;
-          float ls=dens(p+sunDir*cThick*.18,cov)+dens(p+sunDir*cThick*.45,cloudDensity(p.xz+sunDir.xz*cThick*.45));   // light march toward the sun
-          float beer=exp(-ls*3.4), powder=1.-exp(-k*4.);
+        tp+=dt*hash(gl_FragCoord.xy);
+        for(int i=0;i<${steps};i++){ if(float(i)>=ns||tp>t1) break; vec3 p=camPos+d*tp; tp+=dt; float cov=cloudDensity(p.xz); if(cov<.02){ tp+=dt*1.5; continue; }   // long strides through clear air
+         
+          float k=dens(p,cov,tp); if(k<.01) continue;
+          float ls=dens(p+sunDir*cThick*.12,cov,tp)*.7+dens(p+sunDir*cThick*.42,cloudDensity(p.xz+sunDir.xz*cThick*.42),tp*2.);   // light march toward the sun
+          float beer=mix(exp(-ls*2.6),.18,.12), powder=1.-exp(-k*4.);
           float hgt=clamp((p.y-lo)/cThick,0.,1.);
           vec3 col=sunC*beer*phase*(.3+.7*powder)*1.05+amb*(.35+.65*hgt);
-          float a=1.-exp(-k*dt*.32); acc+=T*a*col; T*=1.-a; if(T<.03) break; }
+          float a=1.-exp(-k*dt*4.4/cThick); acc+=T*a*col; T*=1.-a; if(T<.03) break; }
         float alpha=1.-T; vec3 c=alpha>0.?acc/alpha:amb;
-        if(!inside&&above>.5){ vec3 hz=mix(amb*1.1,horizonC(d),.45); c=mix(hz,c,alpha); alpha=max(alpha,.62); }   // from above, the gaps show haze over the ground far below
+        if(!inside&&above>.5){ vec3 hz=mix(amb*1.1,horizonC(d),.45); c=mix(hz,c,alpha); alpha=max(alpha,mix(.12,.62,smoothstep(.1,.6,t0/cFade))); }   // from above, the gaps show haze over the ground far below
         float f=exp(-pow(t0/cFade,2.)*2.2); c=mix(skyBase(d),c,f*.9+.1);
-        alpha=mix(alpha,max(alpha,.97),above*(1.-step(.5,float(inside))))*clamp(f*1.6,0.,1.);   // from above, the gaps far away are haze, not a window to the ground
+        alpha=mix(alpha,max(alpha,.97),above*(1.-step(.5,float(inside)))*smoothstep(.25,.8,t0/cFade))*clamp(f*1.6,0.,1.);   // from above, the gaps far away are haze, not a window to the ground
         if(alpha<.004) discard; o=vec4(c,alpha); }`, u, { side: THREE.DoubleSide, transparent: true, depthWrite: false });
     const size = S.camera.far * 2.2, mk = (y, isTop) => { const mm = m.clone(); mm.uniforms = { ...m.uniforms, top: { value: isTop ? 1 : 0 } };
       const mesh = add(S, new THREE.PlaneGeometry(size, size, 1, 1), mm, [0, y, 0]); mesh.rotation.x = -Math.PI / 2; mesh.frustumCulled = false; mesh.renderOrder = 5;
@@ -283,7 +383,7 @@ export function cinemaKit(ctx) {
   // Land: a valley floor of fields ringed by hills and mountains. heightAt(x, z) places things on it.
   // Fields can change colour (share, shareMix) and light up (rise, riseMix): field ranks are random, so share is a fraction of all fields.
   // farms: false for open meadow without farmland; snow: 0-1 covers the land (1 = winter); snowline: 0-1 of the height where peaks turn white.
-  function terrain(S, { size = 1400, segments = 300, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, farms = true, snow = 0, snowline = .6, erosion = true,
+  function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, farms = true, snow = 0, snowline = .6, erosion = true,
     grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint } = {}) {
     const hs = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = xf * xf * (3 - 2 * xf), b = yf * yf * (3 - 2 * yf);
@@ -311,64 +411,80 @@ export function cinemaKit(ctx) {
     for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
     geo.computeVertexNormals();
     // Height map for soft terrain self-shadows: mountains cast shadows into the valley and onto each other.
-    const N = 256, hm = new Float32Array(N * N * 4); let hMax = 0;
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = heightAt((i / (N - 1) - .5) * size, (j / (N - 1) - .5) * size); hm[(j * N + i) * 4] = h; hMax = Math.max(hMax, h); }
+    // It is read straight from the mesh, so shadows are as fine as the land that casts them.
+    const N = segments + 1, hm = new Float32Array(N * N * 4); let hMax = 0;
+    for (let i = 0; i < N * N; i++) { const h = pos.getY(i); hm[i * 4] = h; hMax = Math.max(hMax, h); }
     const hmap = new THREE.DataTexture(hm, N, N, THREE.RGBAFormat, THREE.FloatType); hmap.magFilter = hmap.minFilter = THREE.LinearFilter; hmap.needsUpdate = true;
     const u = { grassC: { value: color(grass) }, rockC: { value: color(rock) }, fieldA: { value: color(fieldA) }, fieldB: { value: color(fieldB) },
       shareC: { value: color(shareTint || '#c46a2c') }, riseC: { value: color(riseTint || S.pal.accent) }, fieldSize: { value: fieldSize },
       share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley },
-      hmap: { value: hmap }, tSize: { value: size }, tMax: { value: hMax }, farms: { value: farms ? 1 : 0 }, snowCover: { value: snow }, snowLine: { value: snowline } };
-    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
-      uniform float fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
+      hmap: { value: hmap }, tSeg: { value: segments }, tSize: { value: size }, tMax: { value: hMax }, farms: { value: farms ? 1 : 0 }, snowCover: { value: snow }, snowLine: { value: snowline } };
+    // Scanned grounds from the library: 0 meadow, 1 soil, 2 straw, 3 rock face, 4 snow. The palette tints them, the photo gives the rest.
+    const T = LIB.stack(['meadow', 'soil', 'crop', 'rock', 'snow', 'pasture']); ctx.cinema.pending.push(T.ready); Object.assign(u, LIB.scanUniforms(T));
+    const m = raw(S, LIB.SCAN.replace('LAYERS', '6') + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
+      uniform float tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
       float terrainShadow(vec3 p){ float t=1.5, sh=1., n=28.*lod, g=lod<.99?1.55:1.24; for(int i=0;i<28;i++){ if(float(i)>=n) break; vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
-          if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,uv).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=g; }
+          if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,(uv*(tSeg)+.5)/(tSeg+1.)).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=g; }
         return sh; }
-      void main(){ vec3 n=normalize(wn); float slope=1.-n.y; float dist=length(camPos-wp);
-        occl=terrainShadow(wp);
-        // meadow: three scales of variation, lush in hollows, dry on ridges
-        float g1=fbm(wp.xz*.012), g2=fbm(wp.xz*.07+3.), g3=noise(wp.xz*.9)*(1.-smoothstep(60.,240.,dist));
-        vec3 meadow=mix(grassC*vec3(.82,.92,.78),grassC*vec3(1.22,1.12,.82),smoothstep(.35,.7,g1))*(.82+.3*g2+.12*g3);
-        // rock: strata and cracks, warm grey, darker in cavities
-        float strata=.5+.5*sin(wp.y*.55+fbm(wp.xz*.05)*6.); float cav=fbm(wp.xz*.35+wp.y*.2);
-        vec3 stone=rockC*(.78+.32*strata)*(.7+.5*cav);
-        float rocky=smoothstep(.2,.42,slope+(g2-.5)*.3);
+      // ridges across a field at distance w, spacing d: height and slope, gone before they get finer than two pixels
+      vec2 ridge(float w, float d, float fw){ float a=w/d*6.2832, k=1.-smoothstep(.2,.5,fw/d); return vec2(.5+.5*sin(a),cos(a))*k; }
+      void main(){ vec3 n0=normalize(wn), n=n0; float slope=1.-n.y, dist=length(camPos-wp); occl=terrainShadow(wp); micro=0.;
+        vec2 G=wp.xz, dx=dFdx(G), dy=dFdy(G), sx=dFdx(wp.zy), sy=dFdy(wp.zy), fx=dFdx(wp.xy), fy=dFdy(wp.xy); float px=max(length(dx),length(dy));
+        // meadow: lush in hollows, dry on ridges, photographed turf in between
+        float g1=fbm(G*.012), g2=fbm(G*.07+3.); Scan md=scan2(0,2.6,5,16.,G,dx,dy); vec3 turf=pow(md.c,vec3(1.25));
+        vec3 meadow=mix(grassC*vec3(.82,.92,.78),grassC*vec3(1.22,1.12,.82),smoothstep(.35,.7,g1+md.h*.4))*(.78+.4*g2)*turf; vec2 slopeG=md.g*1.1;
+        // rock: an aerial photo of real rock faces, projected from the side the face looks to, with a finer copy for close shots
+        vec3 stone=rockC, rn=vec3(0.); float rh=0.;
+        if(slope>.07||wp.y>tMax*.22){ vec3 w=pow(abs(n),vec3(5.)); w/=w.x+w.y+w.z; vec3 rc=vec3(0.); Scan r;
+          if(w.y>.08){ r=scan(3,G,dx,dy,46.); rc+=r.c*w.y; rn+=vec3(r.g.x,0.,r.g.y)*w.y; rh+=r.h*w.y; }
+          if(w.x>.08){ r=scan(3,wp.zy,sx,sy,46.); rc+=r.c*w.x; rn+=vec3(0.,r.g.y,r.g.x)*w.x; rh+=r.h*w.x; }
+          if(w.z>.08){ r=scan(3,wp.xy,fx,fy,46.); rc+=r.c*w.z; rn+=vec3(r.g.x,r.g.y,0.)*w.z; rh+=r.h*w.z; }
+          stone=mix(rockC,sMean[3]*1.5,.45)*rc*(.86+.2*sin(wp.y*.55+fbm(G*.05)*6.)); }
+        float rocky=smoothstep(.2,.34,slope+(g2-.5)*.26+rh*.22-md.h*.08);
         vec3 base=mix(meadow,stone,rocky);
-        // forest floor and scree below the snow line
-        base=mix(base,vec3(.93,.94,.97),smoothstep(snowLine,snowLine+.18,wp.y/${(height * 1.15).toFixed(1)}+(fbm(wp.xz*.05)-.5)*.3)*(1.-smoothstep(.55,.8,slope)));
+        vec3 white=vec3(.93,.94,.97); if(wp.y>snowLine*HEIGHT*.7){ Scan sw=scan(4,G,dx,dy,6.); white*=mix(vec3(1.),sw.c,.8); slopeG=mix(slopeG,sw.g,.6); } base=mix(base,white,smoothstep(snowLine,snowLine+.14,wp.y/HEIGHT+(fbm(G*.05)-.5)*.3+rh*.3)*(1.-smoothstep(.46,.6,slope+rh*.4)));
         // farmland: follows the valley floor, with a ragged edge where meadow and hedges take over
-        float rim=length(wp.xz*vec2(1.,1.25))/valleyR+(fbm(wp.xz*.02+9.)-.5)*.45;
-        float flatK=farms*smoothstep(.12,.04,slope)*(1.-smoothstep(.62,.8,rim));
-        vec2 P=mat2(.94,-.34,.34,.94)*wp.xz/(fieldSize*2.6); P+=(vec2(fbm(wp.xz*.012),fbm(wp.xz*.012+5.))-.5)*.7;
+        float rim=length(G*vec2(1.,1.25))/valleyR+(fbm(G*.02+9.)-.5)*.45;
+        float flatK=farms*smoothstep(.12,.04,slope)*(1.-smoothstep(.62,.8,rim)), U=fieldSize*2.6;
+        vec2 P=mat2(.94,-.34,.34,.94)*G/U; P+=(vec2(fbm(G*.012),fbm(G*.012+5.))-.5)*.7;
         vec2 pc=floor(P), pf=fract(P); float r1=hash(pc), ns=1.+floor(hash(pc+1.3)*3.), along=step(.5,r1);
         float cs=mix(pf.x,pf.y,along), ot=mix(pf.y,pf.x,along), st=floor(cs*ns), fc=fract(cs*ns);
         vec2 cell=pc*4.+vec2(st,along); float id=hash(cell), rank=hash(cell+3.17);
         flatK*=step(.06,hash(cell+11.))*(1.-step(.75,rim+hash(cell+2.)*.12));   // a few plots left as meadow, the edge plot by plot
-        vec3 crop=id<.34?fieldA:id<.58?fieldB:id<.8?mix(fieldA,grassC,.5)*1.15:vec3(.36,.25,.16);
-        float rows=.5+.5*sin(ot*fieldSize*18.); crop*=(.84+.3*hash(cell+7.))*(1.-.16*rows*(1.-smoothstep(40.,160.,dist)))*(.82+.36*fbm(wp.xz*.35+id*9.));
-        crop=mix(crop,mix(fieldA,fieldB,.45)*.95,smoothstep(300.,900.,dist));
-        float e=min(min(fc,1.-fc)/ns,min(ot,1.-ot)); float edge=smoothstep(0.,.035,e);
-        float hedge=(1.-smoothstep(.0,.02,e))*step(.55,hash(pc+4.2));   // some field edges are hedgerows
+        float rf=fwidth(P.x)+fwidth(P.y), across=cs*U, fw=rf*U*.7; vec3 crop=vec3(0.); vec2 cg=vec2(0.); vec3 rowDir=normalize(mix(vec3(.94,0.,-.34),vec3(.34,0.,.94),along)); float rowS=0.;
+        if(flatK>.001){ Scan so=scan(1,G,dx,dy,2.2); vec3 soil=mix(vec3(.36,.25,.16),sMean[1]*2.,.5)*pow(so.c,vec3(1.15)); vec2 a=ridge(across,.8,fw), b=ridge(across+.3*noise(G*.2),3.2,fw), c=ridge(across,9.6,fw);
+          if(id<.34){ float plant=smoothstep(.42,.62,a.x+md.h*.7+(1.-smoothstep(.2,.5,fw/.8))*0.); float grown=mix(.72,plant,1.-smoothstep(.2,.5,fw/.8)); crop=mix(soil*.8,fieldA*turf*(.75+.5*a.x),grown); rowS=a.y*.5; cg=md.g; }   // row crop: plants on soil
+          else if(id<.58){ Scan cr=scan(2,G,dx,dy,1.8); float tram=(1.-smoothstep(.1,.16,abs(fract(across/7.)-.5)*7.*.5))*(1.-smoothstep(.3,1.2,fw)); crop=mix(fieldB*pow(cr.c,vec3(1.3))*(.86+.24*b.x),soil*.7,tram*.7); rowS=b.y*.18; cg=cr.g*1.4; }   // ripe grain with wheel tracks
+          else if(id<.8){ crop=mix(fieldA,grassC,.5)*1.15*turf*(.86+.26*smoothstep(.4,.6,c.x)); rowS=c.y*.06; cg=md.g; }   // mown grass in stripes
+          else { crop=soil*(.72+.5*a.x); rowS=a.y*.9; cg=so.g*1.3; } }   // ploughed soil
+        crop*=(.84+.3*hash(cell+7.))*(.84+.32*fbm(G*.35+id*9.));
+        crop=mix(crop,mix(fieldA,fieldB,.45)*.95,smoothstep(400.,1100.,dist));
+        float e=min(min(fc,1.-fc)/ns,min(ot,1.-ot))+md.h*.008, ew=max(rf*.8,.002), edge=smoothstep(.014-ew,.014+ew,e);
+        float hedge=(1.-smoothstep(.016-ew,.016+ew,e))*step(.55,hash(pc+4.2));   // some field edges are hedgerows
         float inShare=step(rank,share), inRise=step(rank,rise);
-        crop=mix(crop,shareC*(.78+.34*hash(cell+5.)),inShare*shareMix);
-        vec3 farm=mix(mix(grassC*.5,grassC*.22,hedge),crop,edge);
-        base=mix(base,farm,flatK);
+        crop=mix(crop,shareC*(.78+.34*hash(cell+5.))*(.4+.6*turf),inShare*shareMix);
+        vec3 farm=mix(mix(grassC*.62+vec3(.05,.035,.015),grassC*.2,hedge)*turf,crop,edge);
+        base=mix(base,farm,flatK); slopeG=mix(slopeG,cg,flatK*edge);
         // wet shore around the water
         base=mix(base,base*.45+vec3(.05,.06,.05),smoothstep(1.6,.6,wp.y)*(1.-flatK*.5));
         // snow cover: drifts settle on flat ground first, steep rock stays dark; a blue cast in shadow
-        float sn=snowCover*smoothstep(.62,.3,slope+(fbm(wp.xz*.11)-.5)*.35); base=mix(base,vec3(.9,.92,.96)*(.84+.12*fbm(wp.xz*.03)+.06*noise(wp.xz*2.)),clamp(sn*1.15,0.,1.)); gloss=max(gloss,sn*.25);
-        vec3 c=shade(base,n,wp,0.)+riseC*inRise*riseMix*flatK*edge*(1.1+.25*sin(seconds*2.+id*6.));
-        o=vec4(c,1.); }`, u);
+        float sn=snowCover*smoothstep(.62,.3,slope+(fbm(G*.11)-.5)*.35); if(snowCover>0.){ Scan sw=scan(4,G,dx,dy,4.); sn=clamp(sn*1.15,0.,1.)*smoothstep(-.42,-.1,rh+.35*(1.-smoothstep(.1,.5,slope))); base=mix(base,vec3(.9,.92,.96)*(.84+.12*fbm(G*.03))*sw.c,sn); slopeG=mix(slopeG,sw.g*.7,sn); gloss=max(gloss,sn*.25); }
+        n=normalize(n+vec3(slopeG.x,0.,slopeG.y)*(1.-rocky)*.8+rn*rocky*1.2*(1.-.7*sn)-rowDir*rowS*flatK*edge*(1.-sn)*.5);
+        vec3 c=shade(mix(base,riseC*(.35+.65*dot(crop,vec3(1.4))),.6*inRise*riseMix*flatK*edge),n,wp,0.)+riseC*inRise*riseMix*flatK*edge*(.1+.05*sin(seconds*2.+id*6.)+1.1*pow(dot(crop,vec3(.6)),1.2));
+        o=vec4(c,1.); }`.replace(/HEIGHT/g, (height * 1.15).toFixed(1)), u);
     S.shared.snowAll.value = snow;
     const mesh = add(S, geo, m); mesh.userData.noCast = true;
     return { mesh, uniforms: u, heightAt, set(k, v) { u[k].value = v; } };
   }
 
   // Scatter instanced objects (trees, rocks, people) over a terrain: where(x, z, h) decides, return false to skip.
-  function scatter(S, land, { count = 600, area = [-300, 300, -300, 300], shape = 'pine', size = [3.2, 7, 3.2], tint = '#2d3b22', where = () => true, seed = 3, sway = .04 } = {}) {
+  function scatter(S, land, { count = 600, area = [-300, 300, -300, 300], shape = 'pine', size = [3.2, 7, 3.2], tint = '#2d3b22', where = () => true, seed = 3, sway = .04, model: name, variants } = {}) {
     const pts = []; let k = 0;
     while (pts.length < count && k < count * 30) { k++; const a = Math.sin(k * 12.9898 + seed) * 43758.5453, b = Math.sin(k * 78.233 + seed * 2.1) * 12345.6789;
       const x = lerp(area[0], area[1], a - Math.floor(a)), z = lerp(area[2], area[3], b - Math.floor(b)), h = land.heightAt(x, z);
       if (where(x, z, h)) pts.push([x, h - .2, z]); }
+    const from = name || (LIB.has?.(shape) ? shape : null);   // plants and rocks come from the library; `model` names another one
+    if (from) { const f = models(S, from, pts, { height: size[1], vary: 0, sway, variants: variants ?? (from === 'tree' || from === 'grass' || from === 'shrub'), ...(PLANTS[from] || {}) }), rnd = i => { const v = Math.sin(i * 7.31) * .5 + .5; return .7 + .55 * v; }; f.apply(i => ({ s: rnd(i) })); return f; }
     const f = field(S, { layout: pts, shape, size, tint, sway });
     const c0 = color(tint), hsl = {}; c0.getHSL(hsl);
     const tints = Array.from({ length: 6 }, (_, k) => '#' + new THREE.Color().setHSL(hsl.h + (k - 2.5) * .012, hsl.s * (.85 + k * .05), hsl.l * (.8 + k * .08)).getHexString());
@@ -379,6 +495,12 @@ export function cinemaKit(ctx) {
   // Grass: tens of thousands of curved blades around `center` (denser near it), bending in the wind, lit through when backlit.
   // land: a terrain (or null for flat ground at y = 0). Use it in the foreground of low shots; far away terrain colour is enough.
   function grass(S, land, { center = [0, 0], radius = 40, count = 60000, height = .6, width = .05, tint = '#6d8a3a', dry = '#b9a860', wind = .35, seed = 5, where = () => true } = {}) {
+    if (LIB.has?.('grass')) {   // scanned tufts from the library; count stays in blades (a tuft carries about forty)
+      let r = seed * 9973 + 1; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296), pts = [], N = Math.round(count / 14);
+      for (let k = 0; k < N * 3 && pts.length < N; k++) { const a = rnd() * Math.PI * 2, d = radius * Math.pow(rnd(), .8), x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d, y = land ? land.heightAt(x, z) : 0; if (where(x, z, y)) pts.push([x, y - .03 * height, z, rnd() * 6.283, .6 + .9 * rnd()]); }
+      const g = models(S, 'grass', pts, { height: height * 1.5, vary: 0, sway: wind * .5, variants: true, tint, mix: .55, lift: 1.25 }); g.mesh.traverse(o => { o.userData.noCast = true; });
+      return { mesh: g.mesh, count: pts.length, set wind(v) { g.set({ sway: v * .5 }); } };
+    }
     const seg = 4, P = [], N = [];
     for (let i = 0; i <= seg; i++) { const y = i / seg, w = (1 - y) * .5; P.push(-w, y, 0, w, y, 0); }
     const idx = []; for (let i = 0; i < seg; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -392,8 +514,8 @@ export function cinemaKit(ctx) {
     }
     base.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4)); base.setAttribute('aSc', new THREE.InstancedBufferAttribute(sc, 4)); base.instanceCount = n;
     const vertex = `precision highp float; in vec3 position; in vec4 aOff, aSc; uniform mat4 viewMatrix, projectionMatrix; uniform float seconds, gWind;
-      out vec3 wp, wn; out vec2 suv;
-      void main(){ float h=position.y; float c=cos(aOff.w), s=sin(aOff.w); vec3 p=vec3(position.x*aSc.y,h*aSc.x,0.);
+      out vec3 wp, wn; out vec2 suv; out vec3 kP, kN; flat out vec3 kX, kY, kZ;
+      void main(){ kP=vec3(0.); kN=vec3(0.,1.,0.); kX=vec3(1.,0.,0.); kY=vec3(0.,1.,0.); kZ=vec3(0.,0.,1.); float h=position.y; float c=cos(aOff.w), s=sin(aOff.w); vec3 p=vec3(position.x*aSc.y,h*aSc.x,0.);
         float gust=gWind*(.55+.45*sin(seconds*1.4+aOff.x*.23+aOff.z*.19))+.25*(aSc.z-.5);
         vec3 q=vec3(c*p.x,p.y,s*p.x); q.x+=gust*h*h*aSc.x*.8; q.y-=abs(gust)*h*h*aSc.x*.25;
         wp=aOff.xyz+q; wn=normalize(vec3(-s,.35,c)); suv=vec2(aSc.w,h); gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`;
@@ -430,35 +552,10 @@ export function cinemaKit(ctx) {
     const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: curve });
     g.translate(0, 0, -depth / 2); g.computeVertexNormals(); return g;
   }
-  // A downloaded 3D model (models.mjs get) as a hero: only its shape is used, the kit gives it light, shadows and a material
-  // kind. The GLB is embedded through the scene's "assets"; uncompressed meshes only. Returns the mesh, scaled to `height`,
-  // standing on `at`, centred.  kit.model(S, 'boat', { height: 4, at: [0, 0, 0], kind: 'paper', tint: '#efe8da', rotY: .6 })
-  function parseGLB(buf) {
-    const dv = new DataView(buf), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
-    const binOff = 20 + jl + 8, P = [], N = [], I = [];
-    const read = (ai, comps) => { const a = J.accessors[ai], bv = J.bufferViews[a.bufferView], stride = bv.byteStride || 0, off = binOff + (bv.byteOffset || 0) + (a.byteOffset || 0);
-      const out = new Float32Array(a.count * comps), size = { 5126: 4, 5125: 4, 5123: 2, 5121: 1, 5122: 2, 5120: 1 }[a.componentType], step = stride || size * comps;
-      const get = { 5126: o => dv.getFloat32(o, true), 5125: o => dv.getUint32(o, true), 5123: o => dv.getUint16(o, true), 5121: o => dv.getUint8(o), 5122: o => dv.getInt16(o, true) / (a.normalized ? 32767 : 1), 5120: o => dv.getInt8(o) / (a.normalized ? 127 : 1) }[a.componentType];
-      for (let i = 0; i < a.count; i++) for (let c = 0; c < comps; c++) out[i * comps + c] = get(off + i * step + c * size); return out; };
-    const visit = (ni, parent) => { const n = J.nodes[ni], m = new THREE.Matrix4();
-      if (n.matrix) m.fromArray(n.matrix); else m.compose(V(...(n.translation || [0, 0, 0])), new THREE.Quaternion(...(n.rotation || [0, 0, 0, 1])), V(...(n.scale || [1, 1, 1])));
-      m.premultiply(parent);
-      if (n.mesh !== undefined) for (const pr of J.meshes[n.mesh].primitives) { if ((pr.mode ?? 4) !== 4 || pr.attributes.POSITION === undefined) continue;
-        const base = P.length / 3, pos = read(pr.attributes.POSITION, 3), nor = pr.attributes.NORMAL !== undefined ? read(pr.attributes.NORMAL, 3) : null, nm = new THREE.Matrix3().getNormalMatrix(m), v = V();
-        for (let i = 0; i < pos.length; i += 3) { v.set(pos[i], pos[i + 1], pos[i + 2]).applyMatrix4(m); P.push(v.x, v.y, v.z); if (nor) { v.set(nor[i], nor[i + 1], nor[i + 2]).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); } else N.push(0, 0, 0); }
-        if (pr.indices !== undefined) for (const k of read(pr.indices, 1)) I.push(base + k); else for (let k = 0; k < pos.length / 3; k++) I.push(base + k); }
-      for (const c of n.children || []) visit(c, m); };
-    for (const r of J.scenes[J.scene || 0].nodes) visit(r, new THREE.Matrix4());
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I);
-    if (N.every(x => x === 0)) g.computeVertexNormals();
-    g.computeBoundingBox(); const b = g.boundingBox, c = V(); b.getCenter(c); g.translate(-c.x, -b.min.y, -c.z); g.computeBoundingBox(); return g;
-  }
-  function model(S, name, { height = 1, at = [0, 0, 0], rotY = 0, kind = 'matte', tint = '#c9c3b8', glow = 0 } = {}) {
-    const url = ctx.cinema.asset(name), bin = atob(url.slice(url.indexOf(',') + 1)), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const g = parseGLB(bytes.buffer), h = g.boundingBox.max.y - g.boundingBox.min.y || 1, mesh = new THREE.Mesh(g, material(S, { tint, kind, glow }));
-    mesh.scale.setScalar(height / h); mesh.position.set(...at); mesh.rotation.y = rotY; S.world.add(mesh); return mesh;
-  }
+  // The 3D library: real objects and scanned surfaces (library.mjs). kit.model, kit.models, kit.surface.
+  const LIB = typeof __cinemaLibrary === 'function' ? __cinemaLibrary(ctx, { THREE, gfx, raw, V, color, clamp }) : {};
+  const { model, models, surface } = LIB;
+  const PLANTS = { tree: { lift: .6, sat: 1.3 }, pine: { lift: .9 }, oak: { lift: 1.2 } };   // the built-in plants, matched to each other
   // Geometry helpers: merge simple geometries (non-indexed), lumpy crowns for trees. aPart marks the trunk (1).
   function merge(list) {
     const parts = list.map(([g, part]) => { const n = g.index ? g.toNonIndexed() : g; return [n, part]; });
@@ -510,7 +607,9 @@ export function cinemaKit(ctx) {
   // Many objects with one material: one to many, accumulation, shares of a whole, forests.
   // shape: box | sphere | cylinder | cone | pine | tree | oak (hero tree for close shots) | rock | house (trunk = roof colour). layout: [x,y,z] per item. apply((i) => ({ h, s, y, tint, glow })) every frame.
   // ao darkens the base of each object (default .45 for trees and rocks), sway moves the tops in the wind.
-  function field(S, { layout, shape = 'box', size = [.4, 1, .4], tint = '#8a949a', trunk: trunkTint = '#3b2c20', ao, sway = 0, rotate = shape === 'pine' || shape === 'tree' || shape === 'oak' || shape === 'rock' }) {
+  function field(S, { layout, shape = 'box', size = [.4, 1, .4], tint = '#8a949a', trunk: trunkTint = '#3b2c20', ao, sway = 0, rotate = shape === 'pine' || shape === 'tree' || shape === 'oak' || shape === 'rock', kind }) {
+    if (LIB.has?.(shape)) { const m = models(S, shape, layout, { height: size[1], vary: rotate ? .1 : 0, sway, variants: shape === 'tree', ...(PLANTS[shape] || {}) });   // trees, rocks and houses are library objects
+      return { mesh: m.mesh, count: m.count, apply: fn => m.apply(i => { const r = fn ? fn(i) || {} : {}, s = r.s ?? 1; return { ...r, s, h: (r.h ?? 1) / Math.max(s, 1e-4) }; }) }; }
     let trunk = trunkTint;
     const geo = (SHAPES[shape] || SHAPES.box)();
     const n = layout.length, tints = new Float32Array(n * 3), glows = new Float32Array(n);
@@ -523,7 +622,8 @@ export function cinemaKit(ctx) {
           float lf=noise(wp.xy*7.+wp.z*3.)*.5+noise(wp.zy*9.-wp.x*2.)*.3+noise(wp.xz*15.)*.2; float edge=1.-abs(dot(n,normalize(camPos-wp)));
           if(lf<.18+edge*.42*(1.-smoothstep(40.,90.,dist))) discard; n=normalize(n+(vec3(noise(wp.yz*11.),noise(wp.xz*11.),noise(wp.xy*11.))-.5)*1.4); }
         vec3 b=mix(tint,trunkC,part); float cl=leafy*(fbm(wp.xz*4.+wp.y*3.)-.5);
-        b*=(1.-ao+ao*smoothstep(0.,1.,lh))*(1.+cl*.5); b=mix(b,vec3(.88,.9,.95),snowAll*smoothstep(.45,.95,n.y+cl*.8)*.6); vec3 c=shade(b,n,wp,glowAmt);
+        b*=(1.-ao+ao*smoothstep(0.,1.,lh))*(1.+cl*.5); b=mix(b,vec3(.88,.9,.95),snowAll*smoothstep(.45,.95,n.y+cl*.8)*.6);
+        float alpha=1.; vec3 base=b; float glow=glowAmt; ${KINDS[kind] ? KINDS[kind] : `if(leafy>.5){ micro=0.; Grain s=grain(dTurf,vec2(.3,60.)); base*=1.+(part<.5?.95:.5)*s.h; n=bump(n,s.g,part<.5?.9:.5); } vec3 c=shade(base,n,wp,glow);`}
         c+=leafy*(1.-part)*tint*keyC*pow(max(dot(normalize(wp-camPos),keyDir),0.),4.)*.45*lh;   // sun through the leaves when backlit
         o=vec4(c,1.); }`, { trunkC: { value: color(trunk) }, ao: { value: ao ?? (organic || shape === 'rock' ? .45 : 0) }, leafy: { value: organic ? 1 : 0 }, sway: { value: sway } }, {}, VERT_INST);
     const mesh = new THREE.InstancedMesh(geo, m, n); mesh.frustumCulled = false; S.world.add(mesh);
@@ -669,22 +769,25 @@ export function cinemaKit(ctx) {
   function shadows(S, { center = [0, 0, 0], radius = 20, size = 2048, soft = 1.6 } = {}) {
     const t = gfx.target({ w: size, h: size, depthTexture: true });
     const cam = new THREE.OrthographicCamera(-radius, radius, radius, -radius, .1, radius * 10);
-    const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fragmentShader: 'void main(){}',
+    const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }',   // Chrome skips a draw whose shader writes no colour
+     
       vertexShader: 'void main(){ vec3 transformed=position;\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' });
-    S.shadow = { t, cam, mat, center: V(...center), radius };
+    const cuts = new Map(), cut = c => { let m = cuts.get(c.map); if (!m) cuts.set(c.map, m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: c.map }, cut: { value: c.cut } }, fragmentShader: 'uniform sampler2D map; uniform float cut; varying vec2 vU; void main(){ if(texture2D(map,vU).a<cut*.8) discard; gl_FragColor=vec4(1.); }',
+      vertexShader: 'varying vec2 vU; void main(){ vU=uv; vec3 transformed=position;\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' })); return m; };
+    S.shadow = { t, cam, mat, cut, center: V(...center), radius };
     S.shared.shadowMap.value = t.depthTexture; S.shared.shadowOn.value = 1; S.shared.shadowSoft.value = soft;
     return S.shadow;
   }
 
   // Depth of field on the HDR frame before post: focus follows the camera key (focus, aperture), bokeh on highlights.
   function dof(S, { aperture = 1, maxBlur = 14 } = {}) {
-    const pass = gfx.pass(`uniform sampler2D tA, tD; uniform float uNear, uFar, uFocus, uAp, uMax;
+    const pass = gfx.pass(`uniform sampler2D tA, tD; uniform float uNear, uFar, uAp, uMax; uniform vec2 uFocus;   // nearest and farthest distance that stay sharp
       float lin(float z){ return uNear*uFar/(uFar-z*(uFar-uNear)); }
-      float coc(vec2 uv){ float d=lin(texture(tD,uv).r); return clamp(abs(d-uFocus)/max(d,1e-3)*uAp,0.,1.)*uMax; }
+      float coc(vec2 uv){ float d=lin(texture(tD,uv).r); return clamp(max(max(uFocus.x-d,d-uFocus.y),0.)/max(d,1e-3)*uAp,0.,1.)*uMax*uRes.y/1080.; }
       void main(){ float c0=coc(vUv); vec3 acc=texture(tA,vUv).rgb; float ws=1.;
         if(c0>.4){ for(int i=0;i<32;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/32.)*c0; vec2 uv=vUv+vec2(cos(a),sin(a))*r/uRes;
           float cs=coc(uv); float w=smoothstep(r-1.5,r,max(cs,c0*.6)); vec3 s=texture(tA,uv).rgb; w*=1.+.6*smoothstep(1.,3.,dot(s,vec3(.3,.59,.11))); acc+=s*w; ws+=w; } }
-        o=vec4(acc/ws,1.); }`, { tA: null, tD: null, uNear: .1, uFar: 100, uFocus: 10, uAp: 0, uMax: maxBlur });
+        o=vec4(acc/ws,1.); }`, { tA: null, tD: null, uNear: .1, uFar: 100, uFocus: new THREE.Vector2(9, 11), uAp: 0, uMax: maxBlur });
     S.dof = { pass, t: gfx.target({}), aperture };
     return S.dof;
   }
@@ -737,15 +840,16 @@ export function cinemaKit(ctx) {
   // During a cut both scenes render; each then runs cheaper (half the cloud and shadow steps, shadow map and depth of
   // field kept from the last frame), so the transition holds 60 fps on a laptop GPU.
   function tick(S, state, light = 0) {
-    S.cut = (state.enter ?? 1) < .999 || (state.exit ?? 0) > .001; S.shared.lod.value = S.cut ? .5 : 1;
+    S.cut = (state.enter ?? 1) < .999 || (state.exit ?? 0) > .001; S.shared.lod.value = S.cut ? .5 : (gfx.q ?? 1) < .95 ? .75 : 1;   // a slow frame first costs cloud and shadow steps, then a little resolution
     S.shared.seconds.value = state.t; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); if (S.dust) S.dust.px.value = S.frame.height;
-    const c = S.camera.position;
+    const c = S.camera.position; (S.lods || []).forEach(f => f(c));
     (S.follow || []).forEach(({ mesh, y, snap }) => { const q = snap || 1; mesh.position.x = Math.round(c.x / q) * q; mesh.position.z = Math.round(c.z / q) * q; if (y) mesh.position.y = c.y; });
   }
   function shadowPass(S) {
     const L = S.shadow; L.cam.position.copy(S.shared.keyDir.value).multiplyScalar(L.radius * 4).add(L.center); L.cam.lookAt(L.center); L.cam.updateMatrixWorld();
     const hidden = []; S.world.traverse(o => { if (o.userData.noCast && o.visible) { o.visible = false; hidden.push(o); } });
-    S.world.overrideMaterial = L.mat; gfx.draw(S.world, L.cam, L.t, { color: 0 }); S.world.overrideMaterial = null; hidden.forEach(o => { o.visible = true; });
+    const worn = []; S.world.traverse(o => { if (!o.isMesh || !o.visible) return; const c = o.material.userData?.cutout; worn.push([o, o.material]); o.material = c ? L.cut(c) : L.mat; });
+    gfx.draw(S.world, L.cam, L.t, { color: 0 }); worn.forEach(([o, m]) => { o.material = m; }); hidden.forEach(o => { o.visible = true; });
     S.shared.shadowMat.value.multiplyMatrices(L.cam.projectionMatrix, L.cam.matrixWorldInverse);
   }
   // Planar reflection for kit.ocean({ reflect: true }): a mirrored camera with an oblique near plane at the water surface.
@@ -781,9 +885,9 @@ export function cinemaKit(ctx) {
   // The hero: the one object the frame is about. Name it, and the camera focuses on it (unless a key sets focus) and the
   // review checks every beat's end frame: is it on screen, big enough, clear of the caption? target: a mesh or group,
   // or a function returning a THREE.Box3 (e.g. for one instance of a field), evaluated every frame.
-  const HB = { box: new THREE.Box3(), c: V(), p: V() };
+  const HB = { box: new THREE.Box3(), c: V(), p: V(), v: V() };
   function hero(S, target) { S.hero = target; return target; }
-  function heroFrame(S) {
+  function heroFrame(S) { S.focusRange = null;
     const out = { t: performance.now(), flat: !!S.flat, underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < S.shared.waterLvl.value || S.shared.waterSplit.value > -1.5) };
     if (!S.hero) { globalThis.__cinemaHero = { ...out, none: true }; return; }
     if (S.flat) { const r = typeof S.hero === 'function' ? S.hero() : S.hero; if (!r || r.w === undefined) { globalThis.__cinemaHero = { ...out, none: true }; return; }
@@ -792,10 +896,12 @@ export function cinemaKit(ctx) {
     const b = typeof S.hero === 'function' ? S.hero() : HB.box.setFromObject(S.hero);
     if (!b || b.isEmpty()) { globalThis.__cinemaHero = { ...out, none: true }; return; }
     b.getCenter(HB.c); if (S.dof && !S.focusSet) S.focus = HB.c.distanceTo(S.camera.position);
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, front = 0;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, front = 0, d0 = 1e9, d1 = 0;
     for (let k = 0; k < 8; k++) { HB.p.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z);
-      const inFront = HB.p.clone().applyMatrix4(S.camera.matrixWorldInverse).z < 0; if (!inFront) continue; front++;
+      const vz = -HB.v.copy(HB.p).applyMatrix4(S.camera.matrixWorldInverse).z; if (vz <= 0) continue; front++; d0 = Math.min(d0, vz); d1 = Math.max(d1, vz);
       HB.p.project(S.camera); const [sx, sy] = view.fromClip(HB.p.x, HB.p.y); x0 = Math.min(x0, sx); y0 = Math.min(y0, sy); x1 = Math.max(x1, sx); y1 = Math.max(y1, sy); }
+    // Focus covers the hero's depth (up to a deep scene: at most 2.2 times its near distance), unless a key sets another focus.
+    S.focusRange = front && !S.focusSet ? [d0 * .98, Math.min(d1 * 1.02, d0 * 2.2)] : null;
     const cx0 = Math.max(0, x0), cy0 = Math.max(0, y0), cx1 = Math.min(1920, x1), cy1 = Math.min(1080, y1);
     const area = front && cx1 > cx0 && cy1 > cy0 ? (cx1 - cx0) * (cy1 - cy0) / (1920 * 1080) : 0;
     globalThis.__cinemaHero = { ...out, box: [x0, y0, x1, y1], area: +area.toFixed(4), onscreen: area > 0 };
@@ -818,21 +924,23 @@ export function cinemaKit(ctx) {
     const ap = (S.aperture ?? 0) * (S.dof?.aperture ?? 0);
     if (S.dof && ap > .001 && !S.cut) {
       const D = S.dof.pass.u; D.tA.value = img.texture; D.tD.value = S.frame.depthTexture; D.uNear.value = S.camera.near; D.uFar.value = S.camera.far;
-      D.uFocus.value = S.focus ?? 10; D.uAp.value = ap; S.dof.pass.render(S.dof.t); img = S.dof.t;
+      const f = S.focus ?? 10, r = S.focusRange; D.uFocus.value.set(Math.min(f * .96, r ? r[0] : f), Math.max(f * 1.04, r ? r[1] : f)); D.uAp.value = ap; S.dof.pass.render(S.dof.t); img = S.dof.t;
     }
     if (S.captionBox && S.captionVis > 0 && (S.scrim ?? 1) > 0 && !S.flat) {   // posters keep a calm caption area by design
-      if (!S.scrimPass) { S.scrimT = gfx.target({}); S.scrimPass = gfx.pass(`uniform sampler2D tA; uniform vec4 uBox; uniform float uK, uInk;
-        void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); float m=exp(-dot(d,d)/45000.);
-          if(m<.003){ o=vec4(c,1.); return; } float L=0.;
-          vec3 avg=vec3(0.); float L2=0.;
-          for(int i=0;i<25;i++){ vec2 q=vec2(float(i%5)-2.,float(i/5)-2.)*vec2(22./1920.,22./1080.); vec3 t=texture(tA,vUv+q).rgb; float l=dot(t,vec3(.2126,.7152,.0722)); avg+=t; L+=l; L2+=l*l; }
-          avg/=25.; L/=25.; float sd=sqrt(max(L2/25.-L*L,0.));
-          c=mix(c,avg,m*uK*smoothstep(.05,.16,sd)*.7);   // busy detail behind the text is softened, like out-of-focus background
-          if(uInk>.5){ float k=smoothstep(.4,.6,L)*(1.-.46/max(L,.46)); c*=1.-k*m*uK; }
-          else { float k=smoothstep(.7,.2,L)*.55; c=mix(c,vec3(1.),k*m*uK); }
-          o=vec4(c,1.); }`, { tA: null, uBox: new THREE.Vector4(), uK: 1, uInk: 1 }); }
+      if (!S.scrimPass) { S.scrimT = gfx.target({}); S.scrimLow = gfx.target({ scale: .25, mips: true });
+        S.scrimPre = gfx.pass(`uniform sampler2D tA; void main(){ vec3 c=texture(tA,vUv).rgb; float l=dot(c,vec3(.2126,.7152,.0722)); o=vec4(l,l*l,0.,1.); }`, { tA: null });
+        S.scrimPass = gfx.pass(`uniform sampler2D tA, tL; uniform vec4 uBox; uniform float uK, uInk;
+        void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); d*=vec2(.8,1.25); float m=exp(-pow(dot(d,d)/200000.,.8));   // wide and soft like a graduated filter: no visible block
+          if(m<.003){ o=vec4(c,1.); return; }
+          // brightness and spread of the neighbourhood from the blurred copy: they only steer how much to dim, the picture itself stays sharp
+          vec2 e=vec2(60./1920.,60./1080.); vec2 L=vec2(0.); float W=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x==0?2.:1.)*(y==0?2.:1.); L+=w*textureLod(tL,vUv+vec2(x,y)*e,4.).rg; W+=w; } L/=W;
+          float sd=sqrt(max(L.y-L.x*L.x,0.));
+          if(uInk>.5){ float hi=L.x+sd*.9; float k=smoothstep(.3,.6,hi)*(1.-.46/max(hi,.46)); k=max(k,smoothstep(.05,.17,sd)*.28); c*=1.-k*m*uK; }
+          else { float lo=L.x-sd*.9; float k=smoothstep(.72,.3,lo)*.62; c=mix(c,vec3(1.),k*m*uK); }
+          o=vec4(c,1.); }`, { tA: null, tL: null, uBox: new THREE.Vector4(), uK: 1, uInk: 1 }); }
       gfx.post(img, S.scrimT, { ...S.pal.post, ...post, time: state.t });
-      const P = S.scrimPass.u; P.tA.value = S.scrimT.texture; P.uBox.value.set(...S.captionBox); P.uK.value = S.scrim * S.captionVis; P.uInk.value = S.captionInk > .5 ? 1 : 0;
+      S.scrimPre.u.tA.value = S.scrimT.texture; S.scrimPre.render(S.scrimLow);
+      const P = S.scrimPass.u; P.tA.value = S.scrimT.texture; P.tL.value = S.scrimLow.texture; P.uBox.value.set(...S.captionBox); P.uK.value = S.scrim * S.captionVis; P.uInk.value = S.captionInk > .5 ? 1 : 0;
       S.scrimPass.render(target); S.overlay.render(target); return;
     }
     gfx.post(img, target, { ...S.pal.post, ...post, time: state.t }); S.overlay.render(target);
@@ -976,5 +1084,5 @@ export function cinemaKit(ctx) {
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, hero, flat, POSTER, model, captions, label, cues, tick, finish, merge, lumpy };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, hero, flat, POSTER, model, models, surface, captions, label, cues, tick, finish, merge, lumpy };
 }

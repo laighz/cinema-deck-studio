@@ -1,0 +1,214 @@
+// The browser side of the 3D library (models.mjs, glb.mjs): reads the embedded GLB files and scanned surfaces and shows them in the
+// kit's light. Serialized into the deck next to the kit with toString(), so no imports and no closures over module scope.
+export function cinemaLibrary(ctx, K) {
+  const { THREE, gfx, raw, V, color, clamp } = K, assets = ctx.cinema, store = gfx.cinemaModels || (gfx.cinemaModels = new Map());
+  const once = (key, make) => { if (!store.has(key)) store.set(key, make()); return store.get(key); };
+  const bytesOf = url => { const bin = atob(url.slice(url.indexOf(',') + 1)), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; };
+  const ANISO = ctx.headless ? 4 : 8;
+  // Pictures decode in the background; the deck waits for them before the scene is shown (assets.pending).
+  const picture = (key, bytes, mime, srgb) => once(key + (srgb ? ':c' : ':d'), () => {
+    const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = ANISO; t.generateMipmaps = true;
+    t.cinemaReady = createImageBitmap(new Blob([bytes], { type: mime }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(img => { t.image = img; t.needsUpdate = true; }); return t; });
+  const solid = (r, g, b, a = 255, srgb = false) => once('solid' + [r, g, b, a, srgb], () => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, a]), 1, 1); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; });
+
+  // GLB -> { nodes: [{ name, matrix, parts: [{ geometry, material index }] }], materials }. Cached per file for the whole deck.
+  function read(name) {
+    const url = assets.asset(name), key = assets.assetKey ? assets.assetKey(name) : url;
+    return once('glb:' + key, () => {
+      const file = bytesOf(url), dv = new DataView(file.buffer), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(file.subarray(20, 20 + jl))), bin = 20 + jl + 8;
+      const TYPES = { 5126: [4, 'getFloat32', 1], 5125: [4, 'getUint32', 4294967295], 5123: [2, 'getUint16', 65535], 5121: [1, 'getUint8', 255], 5122: [2, 'getInt16', 32767], 5120: [1, 'getInt8', 127] };
+      const acc = ai => { const a = J.accessors[ai], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], [bytes, get, full] = TYPES[a.componentType], out = new Float32Array(a.count * n); if (a.bufferView === undefined) return { v: out, n };
+        const bv = J.bufferViews[a.bufferView], step = bv.byteStride || bytes * n, off = bin + (bv.byteOffset || 0) + (a.byteOffset || 0), k = a.normalized ? 1 / full : 1;
+        for (let i = 0; i < a.count; i++) for (let c = 0; c < n; c++) out[i * n + c] = dv[get](off + i * step + c * bytes, true) * k; return { v: out, n }; };
+      const image = (ti, srgb) => { if (ti === undefined) return null; const t = J.textures[ti], si = t.extensions?.EXT_texture_webp?.source ?? t.source, im = J.images[si], bv = J.bufferViews[im.bufferView], o = bin + (bv.byteOffset || 0);
+        return picture(key.slice(-64) + key.length + ':' + si, file.subarray(o, o + bv.byteLength), im.mimeType, srgb); };
+      const materials = (J.materials || [{}]).map(m => { const p = m.pbrMetallicRoughness || {}, em = m.emissiveFactor || [0, 0, 0];
+        return { name: m.name || '', base: image(p.baseColorTexture?.index, true), col: p.baseColorFactor || [1, 1, 1, 1], arm: image(p.metallicRoughnessTexture?.index, false), rough: p.roughnessFactor ?? 1, metal: p.metallicFactor ?? 1,
+          occ: m.occlusionTexture && m.occlusionTexture.index === p.metallicRoughnessTexture?.index ? 1 : 0, nor: image(m.normalTexture?.index, false), nk: m.normalTexture?.scale ?? 1, emi: image(m.emissiveTexture?.index, true), glow: em,
+          cut: m.alphaMode === 'MASK' ? m.alphaCutoff ?? .5 : 0, glass: m.alphaMode === 'BLEND', shift: p.baseColorTexture?.extensions?.KHR_texture_transform }; });
+      const nodes = []; const visit = (ni, parent) => { const n = J.nodes[ni], m = new THREE.Matrix4(); if (n.matrix) m.fromArray(n.matrix); else m.compose(V(...(n.translation || [0, 0, 0])), new THREE.Quaternion(...(n.rotation || [0, 0, 0, 1])), V(...(n.scale || [1, 1, 1]))); m.premultiply(parent);
+        if (n.mesh !== undefined) nodes.push({ name: n.name || J.meshes[n.mesh].name || 'part' + nodes.length, matrix: m, parts: J.meshes[n.mesh].primitives.filter(p => (p.mode ?? 4) === 4).map(p => { const at = p.attributes, pos = acc(at.POSITION).v, cnt = pos.length / 3, c = at.COLOR_0 !== undefined ? acc(at.COLOR_0) : null, mat = materials[p.material ?? 0], uv = at.TEXCOORD_0 !== undefined ? acc(at.TEXCOORD_0).v : new Float32Array(cnt * 2);
+          if (mat?.shift) { const { offset = [0, 0], scale = [1, 1], rotation = 0 } = mat.shift, co = Math.cos(rotation), si = Math.sin(rotation); for (let i = 0; i < uv.length; i += 2) { const x = uv[i] * scale[0], y = uv[i + 1] * scale[1]; uv[i] = co * x + si * y + offset[0]; uv[i + 1] = -si * x + co * y + offset[1]; } }
+          const rgb = new Float32Array(cnt * 3).fill(1); if (c) for (let i = 0; i < cnt; i++) for (let k = 0; k < 3; k++) rgb[i * 3 + k] = c.v[i * c.n + k];
+          return { mat: p.material ?? 0, pos, nor: at.NORMAL !== undefined ? acc(at.NORMAL).v : null, uv, rgb, idx: p.indices !== undefined ? acc(p.indices).v : null, vertexColour: !!c }; }) });
+        for (const c of n.children || []) visit(c, m); };
+      for (const r of J.scenes[J.scene || 0].nodes) visit(r, new THREE.Matrix4());
+      return { nodes, materials, names: nodes.map(n => n.name) };
+    });
+  }
+
+  // Geometry of the chosen parts, one per material, standing on y = 0, centred, scaled so that its height is 1 (`by: 'size'`: longest side 1).
+  function build(name, { part, turn = [0, 0, 0], by = 'height', together = true } = {}) {
+    const R = read(name), re = part && new RegExp(part, 'i');
+    return once('geo:' + [name, assets.assetKey ? assets.assetKey(name) : '', part, turn, by, together], () => {
+      const spin = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...turn)), groups = new Map(), box = new THREE.Box3(), v = V();
+      const use = R.nodes.filter(n => !re || re.test(n.name)); if (!use.length) throw new Error('Model ' + name + ' has no part "' + part + '". Parts: ' + R.names.join(', '));
+      for (const n of use) for (const p of n.parts) { const m = new THREE.Matrix4().multiplyMatrices(spin, n.matrix), nm = new THREE.Matrix3().getNormalMatrix(m), id = together ? String(p.mat) : n.name + '|' + p.mat; let g = groups.get(id); if (!g) groups.set(id, g = { mat: p.mat, node: n.name, P: [], N: [], U: [], C: [], I: [], lacks: false }); const at = g.P.length / 3, flip = m.determinant() < 0;
+        for (let i = 0; i < p.pos.length; i += 3) { v.set(p.pos[i], p.pos[i + 1], p.pos[i + 2]).applyMatrix4(m); g.P.push(v.x, v.y, v.z); box.expandByPoint(v); if (p.nor) { v.set(p.nor[i], p.nor[i + 1], p.nor[i + 2]).applyMatrix3(nm).normalize(); g.N.push(v.x, v.y, v.z); } else { g.N.push(0, 0, 0); g.lacks = true; } }
+        for (const x of p.uv) g.U.push(x); for (const x of p.rgb) g.C.push(x); const cnt = p.pos.length / 3, L = p.idx ? p.idx.length : cnt;
+        for (let i = 0; i < L; i += 3) { const a = p.idx ? p.idx[i] : i, b = p.idx ? p.idx[i + 1] : i + 1, c = p.idx ? p.idx[i + 2] : i + 2; g.I.push(at + a, at + (flip ? c : b), at + (flip ? b : c)); } }
+      const s = V(); box.getSize(s); const k = 1 / ((by === 'size' ? Math.max(s.x, s.y, s.z) : s.y) || 1), cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2, out = [];
+      for (const g of groups.values()) { for (let i = 0; i < g.P.length; i += 3) { g.P[i] = (g.P[i] - cx) * k; g.P[i + 1] = (g.P[i + 1] - box.min.y) * k; g.P[i + 2] = (g.P[i + 2] - cz) * k; }
+        const geo = new THREE.BufferGeometry(); for (const [a, d, n] of [['position', g.P, 3], ['normal', g.N, 3], ['uv', g.U, 2], ['aColor', g.C, 3]]) geo.setAttribute(a, new THREE.Float32BufferAttribute(d, n)); geo.setIndex(g.I); if (g.lacks) geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
+        out.push({ geo, mat: g.mat, node: g.node }); }
+      return { parts: out, size: s.multiplyScalar(k) };
+    });
+  }
+
+  const VERT = `precision highp float; in vec3 position, normal; in vec2 uv; in vec3 aColor;
+    #ifdef MANY
+      in mat4 instanceMatrix; in vec3 aTint; in float aGlow;
+    #endif
+    uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway; out vec3 wp, wn, vc, tint, puff; out vec2 suv; out float glowAmt, up, vary; out vec3 kP, kN; flat out vec3 kX, kY, kZ;
+    void main(){ mat4 m=modelMatrix; tint=vec3(-1.); glowAmt=0.; vary=1.; up=clamp(position.y,0.,1.);
+    #ifdef MANY
+      m=modelMatrix*instanceMatrix; tint=aTint; glowAmt=aGlow; vary=.8+.4*fract(sin(dot(m[3].xz,vec2(12.9898,78.233)))*43758.5453);
+    #endif
+      vec3 sc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-5); kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; kP=position*sc; kN=normal; vec4 w=m*vec4(position,1.);
+      float ph=m[3].x*.37+m[3].z*.21, h=max(position.y,0.); w.xz+=(vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))+.35*vec2(sin(seconds*3.1+ph*3.+position.x*4.),cos(seconds*2.7+ph*2.+position.z*4.)))*sway*h*h*sc.y;
+      wp=w.xyz; wn=normalize(mat3(m)*(normal/(sc*sc))); puff=normalize(mat3(m)*(position-vec3(0.,.45,0.))+vec3(0.,sc.y*.12,0.)); suv=uv; vc=aColor; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const FRAG = `in vec3 wp, wn, vc, tint, puff; in vec2 suv; in float glowAmt, up, vary; out vec4 o; uniform sampler2D mBase, mNor, mArm, mEmi; uniform vec4 mCol; uniform vec3 mEmiC, mTint; uniform float mCut, mRough, mMetal, mNk, mOcc, mMix, mSat, mLift, mGlow, mTex, mShow;
+    void main(){ if(mShow<.999&&hash(gl_FragCoord.xy+3.)>mShow) discard;
+    #ifdef CARD
+      vec4 t=texture(mBase,suv); vec2 px=suv*vec2(textureSize(mBase,0)); float lv=.5*log2(max(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))),1e-8)); float a=(t.a*(1.+max(0.,lv)*.12)-.42)/max(fwidth(t.a),.08)+.5; if(a<.1) discard; a=min(a,1.);
+      vec4 q=texture(mNor,suv); vec3 qn=q.xyz/max(q.a,.02)*2.-1., v=normalize(camPos-wp), n=normalize(kX*qn.x+kY*qn.y+kZ*qn.z); float leaf=1., rough=.95, metal=0., ao=1.; vec3 base=t.rgb/max(t.a,.02);
+    #else
+      vec4 t=texture(mBase,suv)*mCol; vec2 px=suv*vec2(textureSize(mBase,0)); float lv=.5*log2(max(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))),1e-8)); float a=1.;
+      if(mCut>0.){ a=(t.a*(1.+max(0.,lv)*.3)-mCut)/max(fwidth(t.a),1e-3)+.5; if(a<.1) discard; a=min(a,1.); }
+      vec3 n=normalize(wn), v=normalize(camPos-wp); if(!gl_FrontFacing) n=-n; float leaf=step(1e-4,mCut);
+      vec3 q0=dFdx(wp), q1=dFdy(wp); vec2 u0=dFdx(suv), u1=dFdy(suv); vec3 T=cross(q1,n)*u0.x+cross(n,q0)*u1.x, B=cross(q1,n)*u0.y+cross(n,q0)*u1.y; float len=max(dot(T,T),dot(B,B));
+      if(mNk>0.&&len>0.){ vec3 nm=texture(mNor,suv).xyz*2.-1.; nm.xy*=mNk; n=normalize(mat3(T/sqrt(len),-B/sqrt(len),n)*vec3(nm.xy,max(nm.z,.15))); }
+      n=normalize(mix(n,puff,leaf*.55)); vec3 arm=texture(mArm,suv).rgb; float rough=clamp(mRough*arm.g,.04,1.), metal=mMetal*arm.b; float ao=mix(1.,arm.r,mOcc);
+      vec3 base=t.rgb*vc;
+    #endif
+      base*=mix(1.,vary*(.5+.5*smoothstep(0.,.7,up)),leaf); rimK=1.-.9*leaf;   // foliage: darker inside and below, every plant a little different
+      float l=dot(base,vec3(.2126,.7152,.0722)); base=mix(vec3(l),base,mSat); vec3 tn=tint.x<0.?mTint:tint; base=mix(base,tn*(l/.22),tint.x<0.?mMix:max(mMix,.55))*mLift; base=mix(base,vec3(.86,.89,.95),snowAll*smoothstep(.35,.9,n.y)*.8);
+      micro=mTex>.5?clamp(-lv*.3,0.,.5):.5; occl=mix(1.,ao,.6); gloss=0.; float glow=max(glowAmt,mGlow); vec3 dif=base*(1.-metal)*mix(.75,1.,ao);
+      vec3 c=lit(dif,n,wp,glow); if(leaf>.5) c+=base*keyC*(.22*max(dot(-n,keyDir),0.)+.35*pow(max(dot(-v,keyDir),0.),4.))*kSh*up;   // light through the leaves
+      float nv=max(dot(n,v),0.), nl=max(dot(n,keyDir),0.); vec3 F0=mix(vec3(.04),base,metal), F=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.), hv=normalize(v+keyDir), r=reflect(-v,n);
+      vec3 calm=mix(groundC*.35+fillC*.08,sky1*.45+fillC*.25,.5+.5*n.y), env=mix(envC(r),calm,smoothstep(.08,.7,rough)); float al=max(rough*rough,.012), nh=max(dot(n,hv),0.), d=nh*nh*(al*al-1.)+1.; float D=min(al*al/(3.1416*d*d),60.);
+      c+=(env*F*ao*(1.-leaf*.93)+keyC*F*D*nl*kSh*.6*(1.-leaf*.8)); c+=texture(mEmi,suv).rgb*mEmiC*(1.+2.*light); o=vec4(fogged(c,wp),a); }`;
+  // One material per material of the file. kind or a full tint can replace the look; by default the object keeps its own textures.
+  function dress(S, M, { tint, mix, sat = 1, lift = 1, glow = 0, sway = 0, rough, metal } = {}, many = false) {
+    const white = solid(255, 255, 255, 255, true), u = { mBase: { value: M.base || white }, mCol: { value: new THREE.Vector4(...M.col) }, mArm: { value: M.arm || solid(255, 255, 255) }, mNor: { value: M.nor || solid(128, 128, 255) }, mEmi: { value: M.emi || white }, mEmiC: { value: V(...M.glow) },
+      mTint: { value: color(tint || '#ffffff') }, mCut: { value: M.cut }, mRough: { value: rough ?? M.rough }, mMetal: { value: metal ?? M.metal }, mNk: { value: M.nor ? M.nk : 0 }, mOcc: { value: M.occ }, mMix: { value: mix ?? (tint ? 1 : 0) }, mSat: { value: sat }, mLift: { value: lift }, mGlow: { value: glow }, mTex: { value: M.base ? 1 : 0 }, mShow: { value: 1 }, sway: { value: sway } };
+    const mat = raw(S, FRAG, u, { side: THREE.DoubleSide, ...(many ? { defines: { MANY: 1 } } : {}), ...(M.cut ? { alphaToCoverage: true } : {}), ...(M.glass ? { transparent: true, depthWrite: false } : {}) }, VERT);
+    if (M.glass) mat.fragmentShader = mat.fragmentShader.replace('o=vec4(fogged(c,wp),a);', 'o=vec4(fogged(c,wp),clamp(t.a+F.x*1.5,0.,1.));');
+    for (const t of [M.base, M.arm, M.nor, M.emi]) if (t) assets.pending.push(t.cinemaReady);
+    if (M.cut && M.base) mat.userData.cutout = { map: M.base, cut: M.cut };   // leaves cast the shadow of leaves
+    return mat;
+  }
+
+  // One object from the library. kit.model(S, 'tractor', { height: 2.4, at: [0, 0, 0], rotY: .6 }). size: longest side instead of
+  // height. turn: [x, y, z] turns the file first (objects that lie down). part: only the nodes whose name matches. split: true
+  // keeps every node as its own object, `m.part('door')` returns it (positions as in the file). tint recolours it, mix (0-1) how far.
+  function model(S, name, opts = {}) {
+    const { height, size, at = [0, 0, 0], rotY = 0, part, turn, split = false } = opts, R = read(name), B = build(name, { part, turn, by: size ? 'size' : 'height', together: !split });
+    const g = new THREE.Group(), mats = []; for (const p of B.parts) { const M = R.materials[p.mat] || R.materials[0], mat = dress(S, M, opts); mats.push(mat); const mesh = new THREE.Mesh(p.geo, mat); mesh.name = p.node; mesh.userData.library = name; if (M.glass) mesh.userData.noCast = true; g.add(mesh); }
+    g.scale.setScalar(size || height || 1); g.position.set(...at); g.rotation.y = rotY; S.world.add(g);
+    g.part = re => { const found = g.children.filter(c => new RegExp(re, 'i').test(c.name)); if (!found.length) throw new Error('No part "' + re + '" in ' + name + ': ' + [...new Set(g.children.map(c => c.name))].join(', ')); if (found.length === 1) return found[0]; const h = new THREE.Group(); g.add(h); found.forEach(f => h.add(f)); return h; };
+    g.set = o => { for (const m of mats) { const u = m.uniforms; if (o.show !== undefined) u.mShow.value = clamp(o.show); if (o.glow !== undefined) u.mGlow.value = o.glow; if (o.mix !== undefined) u.mMix.value = o.mix; if (o.tint) u.mTint.value.copy(color(o.tint)); if (o.lift !== undefined) u.mLift.value = o.lift; if (o.sat !== undefined) u.mSat.value = o.sat; } };
+    g.box = B.size.clone().multiplyScalar(size || height || 1); g.names = R.names; return g;
+  }
+
+  // Names that differ only in their material suffix belong to one version ('tree4_bark_0', 'tree4_leaves_0' -> 'tree4').
+  const splitNames = names => { const stem = n => n.replace(/[_ .-]*(bark|leaves|leaf|trunk|branch(es)?|stem|needles?|crown|foliage)?[_ .-]*(LOD)?\d*$/i, ''); return [...new Set(names.map(stem))].map(s => '^' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); };
+  const rawHeight = (name, k) => { const re = new RegExp(k, 'i'), box = new THREE.Box3(), v = V(); for (const n of read(name).nodes) if (re.test(n.name)) for (const p of n.parts) for (let i = 0; i < p.pos.length; i += 3) box.expandByPoint(v.set(p.pos[i], p.pos[i + 1], p.pos[i + 2]).applyMatrix4(n.matrix)); return Math.max(1e-6, box.max.y - box.min.y); };
+  const has = name => (assets.assetKey ? assets.assetKey(name) !== name : false);
+
+  // Many of the same object, drawn in one go. places: [[x, y, z, rotY?, scale?], ...]. apply(i => ({ s, h, y, at, rotY, lean, tint, glow }))
+  // changes single ones (s: scale, h: extra height, 0 hides). far: distance from which copies are drawn as pictures (default for more
+  // than 120 copies: 7 heights; 0 = never). vary: random spread of size and turn so no two look copied.
+  function models(S, name, places, opts = {}) {
+    const { height, size, part, turn, vary = .15, variants } = opts;
+    if (variants) {   // a file with several versions side by side (three grasses, two trees): every place gets one of them
+      const kinds = Array.isArray(variants) ? variants : splitNames(read(name).names), tall = kinds.map(k => rawHeight(name, k)), top = Math.max(...tall), sets = kinds.map(() => []); places.forEach((p, i) => sets[(i * 7 + (i >> 3)) % kinds.length].push(i));
+      const all = kinds.map((k, j) => models(S, name, sets[j].map(i => places[i]), { ...opts, part: k, variants: null, height: (height || 1) * tall[j] / top, size: undefined })), g = new THREE.Group(); all.forEach(a => g.add(a.mesh)); S.world.add(g);
+      return { mesh: g, count: places.length, box: all[tall.indexOf(top)].box, apply: fn => all.forEach((a, j) => a.apply(fn && (n => fn(sets[j][n])))), set: o => all.forEach(a => a.set(o)) };
+    }
+    const R = read(name), B = build(name, { part, turn, by: size ? 'size' : 'height' }), n = places.length, unit = size || height || 1;
+    const tints = new Float32Array(n * 3).fill(-1), glows = new Float32Array(n), aT = new THREE.InstancedBufferAttribute(tints, 3), aG = new THREE.InstancedBufferAttribute(glows, 1), g = new THREE.Group(), meshes = []; let shared = null;
+    for (const p of B.parts) { const M = R.materials[p.mat] || R.materials[0], geo = new THREE.BufferGeometry(); for (const k in p.geo.attributes) geo.setAttribute(k, p.geo.attributes[k]); geo.setIndex(p.geo.index); geo.setAttribute('aTint', aT); geo.setAttribute('aGlow', aG);
+      const mesh = new THREE.InstancedMesh(geo, dress(S, M, { ...opts, mix: opts.mix ?? (opts.tint ? 1 : 0) }, true), n); mesh.frustumCulled = false; mesh.userData.library = name; if (M.glass) mesh.userData.noCast = true; if (shared) mesh.instanceMatrix = shared; else shared = mesh.instanceMatrix; g.add(mesh); meshes.push(mesh); }
+    S.world.add(g); const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), L = new THREE.Quaternion(), P = V(), Sc = V(), Y = V(0, 1, 0), X = V(1, 0, 0), cols = new Map(), rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+    const far = opts.far === undefined ? (n > 120 && !size ? unit * 7 : 0) : opts.far, D = far ? distance(S, name, part, meshes, [shared, aT, aG], n, far, opts) : null; if (D) g.add(D.cards);
+    const apply = fn => { for (let i = 0; i < n; i++) { const r = fn ? fn(i) || {} : {}, p = r.at || places[i], s = (r.s ?? 1) * (places[i][4] ?? 1) * unit * (1 + (rnd(i) - .5) * 2 * vary);
+        Q.setFromAxisAngle(Y, r.rotY ?? places[i][3] ?? (vary > 0 ? rnd(i + .5) * 6.283 : 0)); if (r.lean) Q.multiply(L.setFromAxisAngle(X, r.lean)); P.set(p[0], p[1] + (r.y ?? 0), p[2]); Sc.set(s, Math.max(1e-5, s * (r.h ?? 1)), s); if (s < 1e-5) Sc.setScalar(1e-5); M4.compose(P, Q, Sc); meshes[0].setMatrixAt(i, M4);
+        if (r.tint) { let c = cols.get(r.tint); if (!c) cols.set(r.tint, c = color(r.tint)); tints[i * 3] = c.r; tints[i * 3 + 1] = c.g; tints[i * 3 + 2] = c.b; } else tints[i * 3] = -1; glows[i] = r.glow ?? 0; }
+      shared.needsUpdate = true; aT.needsUpdate = true; aG.needsUpdate = true; if (D) D.changed(); };
+    apply(); return { mesh: g, apply, count: n, box: B.size.clone().multiplyScalar(unit), set: o => [...meshes, ...(D ? [D.cards] : [])].forEach(m => { const u = m.material.uniforms; if (o.mix !== undefined) u.mMix.value = o.mix; if (o.show !== undefined) u.mShow.value = o.show; if (o.sway !== undefined) u.sway.value = o.sway; }) };
+  }
+
+  // Far away, a plant is a picture of itself: the model is photographed once from 12 sides and 3 heights (colour and normals), and
+  // every distant copy shows the picture that fits the view. A forest of ten thousand trees costs two triangles each.
+  const CARD_VERT = `precision highp float; in vec3 position; in vec2 uv; in mat4 instanceMatrix; in vec3 aTint; in float aGlow; uniform mat4 viewMatrix, projectionMatrix; uniform vec3 camPos; uniform float seconds, cR;
+    out vec3 wp, wn, vc, tint, puff; out vec2 suv; out float glowAmt, up, vary; out vec3 kP, kN; flat out vec3 kX, kY, kZ;
+    void main(){ mat4 m=instanceMatrix; vec3 sc=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)); kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; vec3 mid=(m*vec4(0.,.5,0.,1.)).xyz, d=normalize(camPos-mid), o=vec3(dot(d,kX),dot(d,kY),dot(d,kZ));
+      float az=mod(floor(atan(o.x,o.z)/6.28318*12.+.5),12.), el=asin(clamp(o.y,-1.,1.))*57.3, row=el<21.?0.:el<52.?1.:2., a=az/12.*6.28318, e=(row<.5?8.:row<1.5?34.:70.)/57.3;
+      vec3 r=vec3(cos(a),0.,-sin(a)), f=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e)), u=cross(f,r); vec3 p=(r*position.x+u*position.y)*cR; p.y*=sc.y/sc.x; wp=mid+(kX*p.x+kY*p.y+kZ*p.z)*sc.x;
+      up=clamp(.5+p.y,0.,1.); wn=d; puff=d; vc=vec3(1.); tint=aTint; glowAmt=aGlow; vary=.8+.4*fract(sin(dot(m[3].xz,vec2(12.9898,78.233)))*43758.5453); kP=wp; kN=vec3(0.,1.,0.); suv=(vec2(az,row)+uv)/vec2(12.,3.); gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`;
+  function photograph(name, part) {
+    const R = read(name), B = build(name, { part }), T = 192, s = B.size, r = Math.hypot(Math.max(s.x, s.z) / 2, s.y / 2) * 1.02, key = 'card:' + [assets.assetKey ? assets.assetKey(name) : name, part];
+    return once(key, () => { const mk = () => { const t = gfx.target({ w: T * 12, h: T * 3, depth: true, mips: true, type: THREE.UnsignedByteType }); t.texture.anisotropy = 2; return t; }, col = mk(), nor = mk(), shoot = () => {
+        const cam = new THREE.OrthographicCamera(-r, r, r, -r, .01, r * 4 + 2), scene = new THREE.Scene(), one = (M, normals) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { t: { value: M.base || solid(255, 255, 255, 255, true) }, c: { value: new THREE.Vector4(...M.col) }, cut: { value: M.cut }, w: { value: normals ? 1 : 0 } },
+          vertexShader: 'precision highp float; in vec3 position,normal,aColor; in vec2 uv; uniform mat4 modelMatrix,viewMatrix,projectionMatrix; out vec3 n,k,q; out vec2 u; void main(){ n=normal; k=aColor; u=uv; q=normalize(position-vec3(0.,.45,0.)+vec3(0.,.12,0.)); gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }',
+          fragmentShader: 'precision highp float; in vec3 n,k,q; in vec2 u; out vec4 o; uniform sampler2D t; uniform vec4 c; uniform float cut,w; void main(){ vec4 a=texture(t,u)*c; if(cut>0.&&a.a<cut) discard; vec3 m=normalize(n); if(!gl_FrontFacing) m=-m; m=normalize(mix(m,q,cut>0.?.6:0.)); o=w>.5?vec4(m*.5+.5,1.):vec4(a.rgb*k,1.); }' });
+        const list = B.parts.map(p => { const M = R.materials[p.mat] || R.materials[0], mesh = new THREE.Mesh(p.geo, one(M, false)); mesh.userData.pair = [mesh.material, one(M, true)]; scene.add(mesh); return mesh; });
+        [col, nor].forEach((t, pass) => { list.forEach(m => { m.material = m.userData.pair[pass]; }); t.viewport.set(0, 0, T * 12, T * 3); t.scissorTest = false; gfx.r.setRenderTarget(t); gfx.r.setClearColor(0, 0); gfx.r.clear(); t.scissorTest = true;
+          for (let row = 0; row < 3; row++) for (let a = 0; a < 12; a++) { const az = a / 12 * Math.PI * 2, e = [8, 34, 70][row] / 57.3; cam.position.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).multiplyScalar(r * 2 + 1).add(V(0, .5, 0)); cam.lookAt(0, .5, 0); cam.updateMatrixWorld();
+            t.viewport.set(a * T, row * T, T, T); t.scissor.set(a * T, row * T, T, T); gfx.r.setRenderTarget(t); gfx.r.render(scene, cam); }
+          t.viewport.set(0, 0, T * 12, T * 3); t.scissorTest = false; });
+        gfx.r.setRenderTarget(null); list.forEach(m => m.userData.pair.forEach(x => x.dispose())); };
+      return { col, nor, r, shoot, done: false }; });
+  }
+  // Shows copies nearer than `far` as models and the others as pictures. Runs once per frame from kit.tick.
+  function distance(S, name, part, meshes, attrs, n, far, opts) {
+    const P = photograph(name, part), quad = new THREE.PlaneGeometry(2, 2), iM = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), iT = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), iG = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); quad.setAttribute('aTint', iT); quad.setAttribute('aGlow', iG);
+    const M = dress(S, { base: null, col: [1, 1, 1, 1], arm: null, rough: 1, metal: 0, occ: 0, nor: null, nk: 0, emi: null, glow: [0, 0, 0], cut: .4, glass: false }, opts, true); M.defines = { MANY: 1, CARD: 1 }; M.vertexShader = CARD_VERT; M.uniforms.mBase.value = P.col.texture; M.uniforms.mNor.value = P.nor.texture; M.uniforms.cR = { value: P.r }; M.userData.cutout = null; M.side = THREE.DoubleSide;
+    const cards = new THREE.InstancedMesh(quad, M, n); cards.instanceMatrix = iM; cards.frustumCulled = false; cards.userData.noCast = true; cards.userData.library = name;
+    if (!P.queued) { P.queued = true; assets.after.push(P.shoot); }
+    const all = attrs.map(a => a.array.slice()), at = V(), was = V(1e9, 0, 0); let stale = true;
+    const sort = () => { let a = 0, b = 0; const [m, t, g] = all, f2 = far * far; for (let i = 0; i < n; i++) { const o = i * 16, dx = m[o + 12] - at.x, dy = m[o + 13] - at.y, dz = m[o + 14] - at.z, near = dx * dx + dy * dy + dz * dz < f2, k = near ? a++ : b++, to = near ? attrs : [iM, iT, iG];
+        for (let j = 0; j < 16; j++) to[0].array[k * 16 + j] = m[o + j]; for (let j = 0; j < 3; j++) to[1].array[k * 3 + j] = t[i * 3 + j]; to[2].array[k] = g[i]; }
+      meshes.forEach(q => { q.count = a; q.visible = a > 0; }); cards.count = b; cards.visible = b > 0; for (const [l, c] of [[attrs, a], [[iM, iT, iG], b]]) l.forEach(x => { x.clearUpdateRanges(); x.addUpdateRange(0, c * x.itemSize); x.needsUpdate = true; }); };
+    (S.lods || (S.lods = [])).push(cam => { at.copy(cam); if (!stale && at.distanceToSquared(was) < (far * .02) ** 2) return; was.copy(at); stale = false; sort(); });
+    return { cards, changed() { attrs.forEach((x, i) => { all[i].set(x.array); }); stale = true; }, before() { attrs.forEach((x, i) => { x.array.set(all[i]); }); } };
+  }
+
+  // Scanned surfaces (get-surface): colour and slope/height pictures. stack() packs several into one texture array for the terrain.
+  const pixels = async (url, N) => { const b = bytesOf(url), img = await createImageBitmap(new Blob([b], { type: url.slice(5, url.indexOf(';')) }), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(N, N), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, N, N); return g.getImageData(0, 0, N, N).data; };
+  function stack(names, N = 1024) {
+    return once('stack:' + names.map(n => n && (assets.assetKey ? assets.assetKey(n) : n)).join(), () => {
+      const make = srgb => { const t = new THREE.DataArrayTexture(new Uint8Array(N * N * 4 * names.length).fill(128), N, N, names.length); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = ANISO; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+      const col = make(true), nor = make(false), mean = names.map(() => V(.2, .2, .2));
+      const ready = Promise.all(names.map(async (n, i) => { const [a, b] = await Promise.all([pixels(assets.asset(n), N), pixels(assets.asset(n + '-n'), N)]); col.image.data.set(a, i * N * N * 4); nor.image.data.set(b, i * N * N * 4);
+        const m = V(), lin = x => Math.pow(x / 255, 2.2); let k = 0; for (let p = 0; p < a.length; p += 4 * 97) { m.x += lin(a[p]); m.y += lin(a[p + 1]); m.z += lin(a[p + 2]); k++; } mean[i].copy(m.multiplyScalar(1 / k)); })).then(() => { col.needsUpdate = true; nor.needsUpdate = true; });
+      return { col, nor, mean, ready };
+    });
+  }
+  // GLSL for a scanned surface: scan(layer, position in metres, its derivatives, metres per tile) gives colour relative to its mean, slope and height.
+  // Two tiles with shifting offsets hide the repeat; from far away larger steps take over at falling strength (see kLevels).
+  const SCAN = `uniform highp sampler2DArray sCol, sNor; uniform vec3 sMean[LAYERS];
+    struct Scan { vec3 c; vec2 g; float h; };
+    void scanStep(int L, vec2 p, vec2 dx, vec2 dy, float w, inout Scan s){ float k=noise(p*.31+float(L)*7.)*6., i=floor(k), f=k-i; vec2 oa=sin(vec2(3.,7.)*i+1.3), ob=sin(vec2(3.,7.)*(i+1.)+1.3);
+      vec4 a=textureGrad(sNor,vec3(p+oa,L),dx,dy), b=textureGrad(sNor,vec3(p+ob,L),dx,dy); f=smoothstep(.2,.8,f+(b.b-a.b)*.35); vec4 n=mix(a,b,f); vec3 c=mix(textureGrad(sCol,vec3(p+oa,L),dx,dy).rgb,textureGrad(sCol,vec3(p+ob,L),dx,dy).rgb,f);
+      s.c+=(c/sMean[L]-1.)*w; s.g+=vec2(n.x*2.-1.,1.-n.y*2.)*w;   // pictures run downwards
+      s.h+=(n.z-.5)*w; }
+    // F: the layer that takes over from far away (an aerial photo, sizeF metres wide); the same as L if there is none
+    Scan scan2(int L, float size, int F, float sizeF, vec2 p, vec2 dx, vec2 dy){ float x=length(dx), y=length(dy), fp=max(min(x,y),max(x,y)*.125), T=max(fp*520.,size)/size, lv=log2(T)/1.8, i=floor(lv), f=smoothstep(0.,1.,lv-i), k=pow(1./T,.2);
+      Scan s=Scan(vec3(1.),vec2(0.),0.); for(int j=0;j<2;j++){ float w=k*(j==0?1.-f:f); if(w<.02) continue; float st=i+float(j); bool far=st>.5&&F!=L; float z=far?exp2(-1.8*(st-1.))/sizeF:exp2(-1.8*st)/size; scanStep(far?F:L,p*z+st*.37,dx*z,dy*z,far?min(w*1.5,1.):w,s); }
+      s.c=max(s.c,0.); return s; }
+    Scan scan(int L, vec2 p, vec2 dx, vec2 dy, float size){ return scan2(L,size,L,size,p,dx,dy); }
+`;
+  const scanUniforms = K2 => ({ sCol: { value: K2.col }, sNor: { value: K2.nor }, sMean: { value: K2.mean } });
+  // A material from one scanned surface for floors, walls, tables and paths. size: metres (world units) per tile.
+  function surface(S, name, { size = 2, tint, mix = 0, lift = 1, rough = .8, relief = 1, turn = 0 } = {}) {
+    const T = stack([name]); assets.pending.push(T.ready); const co = Math.cos(turn), si = Math.sin(turn);
+    return raw(S, SCAN.replace('LAYERS', '1') + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 tintC; uniform float sSize, tintK, liftK, roughK, reliefK; uniform vec4 spin;
+      void main(){ vec3 n=normalize(wn), w=pow(abs(kN),vec3(6.)); if(!gl_FrontFacing) n=-n; bool X=w.x>w.y&&w.x>w.z, Y=w.y>=w.x&&w.y>w.z; vec2 p=X?kP.zy:Y?kP.xz:kP.xy; p=mat2(spin.x,spin.y,spin.z,spin.w)*p; Scan s=scan(0,p,dFdx(p),dFdy(p),sSize); vec2 g=s.g*mat2(spin.x,spin.y,spin.z,spin.w);
+        vec3 G=X?vec3(0.,g.y,g.x):Y?vec3(g.x,0.,g.y):vec3(g.x,g.y,0.); micro=0.; n=normalize(n+(kX*G.x+kY*G.y+kZ*G.z)*reliefK*vec3(1.,1.,1.)); vec3 b=mix(sMean[0],tintC,tintK)*s.c*liftK; occl=1.-.25*clamp(-s.h*2.,0.,1.);
+        vec3 v=normalize(camPos-wp), c=lit(b,n,wp,0.); float fr=.04+(1.-roughK)*.9*pow(1.-max(dot(n,v),0.),5.); c+=mix(envC(reflect(-v,n)),sky1*.4+fillC*.2,smoothstep(.1,.8,roughK))*fr*(1.-roughK*.6); o=vec4(fogged(c,wp),1.); }`,
+      { ...scanUniforms(T), sSize: { value: size }, tintC: { value: color(tint || '#888888') }, tintK: { value: tint ? mix || 1 : 0 }, liftK: { value: lift }, roughK: { value: rough }, reliefK: { value: relief }, spin: { value: new THREE.Vector4(co, si, -si, co) } });
+  }
+  return { model, models, surface, stack, has, SCAN, scanUniforms, readModel: read };
+}

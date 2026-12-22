@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import { cinemaKit } from './kit.mjs';
+import { cinemaLibrary } from './library.mjs';
 import { customScene } from './custom.mjs';
 
 const refs = Object.freeze({
@@ -102,7 +104,8 @@ const previewHelper = `function cinemaPreview(deck, scene) {
 function customBindings(content, files) {
   const declarations = [];
   const variables = new Map(Object.entries(refs));
-  const sound = [];
+  const sound = [], shared = {};   // every embedded file once, also when several scenes use it
+  const embed = assets => Object.fromEntries(Object.entries(assets).map(([name, url]) => { const key = createHash('sha256').update(url).digest('hex').slice(0, 20); shared[key] = url; return [name, key]; }));
   content.sequence.forEach((id, index) => {
     if (variables.has(id)) return;
     const scene = content.scenes[id];
@@ -111,7 +114,7 @@ function customBindings(content, files) {
     const variable = '__cinemaCustomScene' + index;
     const spec = {
       ...scene, id, locale: content.locale || 'en', transition: scene.transition ?? 'fade',
-      options: scene.options || {}, assets: file.assets || {},
+      options: scene.options || {}, assets: embed(file.assets || {}),
     };
     declarations.push('const ' + variable + '=__cinemaCreateCustom(JSON.parse(' + script(JSON.stringify(spec)) + '),(' +
       file.expression + '\n),' + script(content.sequence[index - 1] ?? null) + ');');
@@ -120,7 +123,7 @@ function customBindings(content, files) {
     sound.push([id, scene.soundBed ?? '__cinema_generic_scene__']);
   });
   const custom = declarations.length
-    ? 'const __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
+    ? 'const __cinemaAssets=' + script(shared) + ';\nconst __cinemaLibrary=' + cinemaLibrary.toString() + ';\nconst __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
       declarations.join('\n') + '\n'
     : '';
   const transitionOverrides = content.sequence.filter(id => Object.hasOwn(refs, id) && content.scenes[id].transition)

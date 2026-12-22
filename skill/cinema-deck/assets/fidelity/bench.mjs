@@ -14,7 +14,7 @@ const BENCH = String.raw`
   let rec = null, last = performance.now();
   const loop = t => { if (rec) rec.push(t - last); last = t; requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
-  const scale = () => d.gfx.r.getContext().drawingBufferWidth / Math.max(1, canvas.clientWidth * Math.min(devicePixelRatio || 1, 2));
+  const scale = () => d.gfx.q || 1;   // the renderer's own resolution step (the canvas always keeps its full size)
   const stats = (label, frames, res) => {
     const f = frames.slice(2).sort((a, b) => a - b), q = p => f.length ? f[Math.min(f.length - 1, Math.floor(p * f.length))] : 0;
     return { label, frames: f.length, median: +q(.5).toFixed(1), p95: +q(.95).toFixed(1), worst: +q(1).toFixed(1), resolution: +res.toFixed(2) };
