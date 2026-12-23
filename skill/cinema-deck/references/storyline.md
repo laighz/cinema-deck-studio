@@ -1,6 +1,6 @@
 # Build the storyline
 
-A cinematic deck is an argument, not a sequence of pretty worlds. Write the argument first, in the topic JSON's `story` block and a storyboard table, before any scene code. The build checks the block (`story.mjs`): it fails without a thesis, audience, length, action or callback, and warns when the arc runs out of order, the callback is planted too late or the beats do not fit the talk length.
+A cinematic deck is an argument, not a sequence of pretty worlds. Write the argument first, in the topic JSON's `story` block, before any picture and any scene code. The build checks the block (`story.mjs`): it fails without a thesis, audience, length, action or callback, and warns when the arc runs out of order, the callback is planted too late or the beats do not fit the talk length.
 
 ## The arc
 
@@ -36,7 +36,7 @@ Rules that make the arc work:
   "audience": "Adults at a public evening lecture, no background in agriculture.",
   "minutes": 6,
   "action": "Swap one kilo of beef for a kilo of beans, tofu or peas this week.",
-  "arc": { "hook": "plate.1", "shock": "kilo.2", "why": "kilo.3", "escalation": ["land.1", "land.2", "water.1"], "turn": "land.3", "act": "close.3" },
+  "arc": { "hook": "plate.1", "shock": "receipt.2", "why": "receipt.3", "escalation": ["land.1", "land.2", "water.1"], "turn": "land.3", "act": "close.3" },
   "callback": { "detail": "one white plate", "plant": "plate.1", "return": "close.3",
                 "first": "an ordinary dinner", "last": "the one decision each listener makes tonight" }
 }
@@ -44,20 +44,10 @@ Rules that make the arc work:
 
 Beat addresses are `scene-id.n`, counted from 1, as in the deck's `#scene-id-n` links.
 
-## Storyboard table
+## From the storyline to the pictures
 
-Write this table in the task workspace (`storyboard.md`) before building scenes. One row per beat. The "end frame" column is what a viewer sees when the beat stops: write it as a picture, not as an idea. The "change" column is the physical change during the beat.
+The story says what is claimed and in which order. The [storyboard](storyboard.md) comes next: it finds one picture per claim, the change in every beat, what each cut carries, how each scene is rendered, and the peak. `build.mjs topic.json deck.html --draft --board` writes both as `storyboard.md`, one row per beat. Read it against three questions before you write scene code:
 
-| Beat | Role | End frame (picture) | Change (what moves) | Caption | Fact ids | Notes (what the presenter says) | Camera | Sound |
-|---|---|---|---|---|---|---|---|---|
-| plate.1 | hook | One white plate on a dark table, low raking light | A steak slides onto the plate | One kilo on one plate. | – | Ask who ate meat today. | Slow push-in, low angle | Cutlery clink |
-| kilo.2 | shock | A beef column through the clouds, the others tiny below | Column rises, camera rides up | 99.5 kg CO₂e | beef-ghg | Let it climb before you say the number. | Ride up the column, hold above the clouds | Wind rises |
-| … | | | | | | | | |
-
-Check the table against three questions before you design scenes:
-
-1. Read only the "end frame" column: does the sequence of pictures alone tell the argument?
+1. Read only the end frames: does the sequence of pictures alone tell the argument?
 2. Read only the captions: is every one a fact, a comparison or an action, under 12 words?
 3. Is there a beat that a viewer would forget a minute later? Merge it or cut it.
-
-Then design one world per scene (see [scene recipes](recipes.md)) and build.

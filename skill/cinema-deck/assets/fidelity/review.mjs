@@ -69,7 +69,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto(pathToFileURL(resolve(deck)).href + '?headless');
-  await page.waitForFunction(() => window.ready === true, null, { timeout: 90000, polling: 100 });
+  await page.waitForFunction(() => window.ready === true, null, { timeout: 300000, polling: 100 });
   const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.length })));
   const active = scenes.filter(s => !only.length || only.includes(s.id));
   for (const scene of active) {

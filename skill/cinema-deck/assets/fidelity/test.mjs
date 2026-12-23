@@ -15,11 +15,12 @@ const viewport = process.env.REFERENCE_WIDTH
   : { width: 640, height: 360 };
 const args = process.env.CINEMA_TEST_WEBGL === 'software'
   ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [];
+const PATIENCE = 1000 * (+process.env.CINEMA_TEST_PATIENCE || 300);   // seconds a page may take to start. Software rendering of traced worlds on a busy machine is slow, and this is no speed test
 let browser;
 
 async function visit(path, suffix, task) {
   const context = await browser.newContext({ offline: true, viewport });
-  const page = await context.newPage();
+  const page = await context.newPage(); page.setDefaultTimeout(PATIENCE);
   const errors = new Set();
   const requests = new Set();
   page.on('console', message => { if (message.type() === 'error') errors.add(message.text()); });
@@ -28,7 +29,7 @@ async function visit(path, suffix, task) {
   try {
     await page.goto(pathToFileURL(path).href + suffix);
     try {
-      await page.waitForFunction(() => window.ready === true, null, { timeout: 60000, polling: 75 });
+      await page.waitForFunction(() => window.ready === true, null, { timeout: PATIENCE, polling: 75 });
     } catch (error) {
       throw new Error(error.message + '\n' + [...errors].join('\n'));
     }
@@ -126,7 +127,7 @@ try {
       await page.keyboard.press('Escape');
       if (beat > 0) {
         await page.keyboard.press('ArrowLeft');
-        await page.waitForFunction(() => window.__deck.info().beat === 0);
+        await page.waitForFunction(() => window.__deck.info().beat === 0, null, { timeout: PATIENCE });
       }
       await page.keyboard.press('m');
       assert.equal(await page.evaluate(() => window.__deck.muted), true);
