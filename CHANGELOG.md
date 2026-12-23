@@ -162,5 +162,5 @@ A third session without context, on the skill as repaired after the first two, m
 - `headline-cross` and `headline-busy`: the review looks at every line of the headline, also the source line, and names the shape that runs into it. A figure with a word in it ("2 weeks") is reported before it breaks into two lines.
 - A model that a scene uses but does not list stops the build. Before, the review died in the browser.
 - `sources.mjs` lists calculated facts as calculated; "12h 30 mins" states 12.5 hours and 750 minutes. `hero.many` tells the board that a hero is small on purpose.
-- Small type on bright pictures is darker.
+- **No more milky veil behind dark type.** The shade behind the headline mixed up to 62 % white into the top left of bright pictures; three critics had blamed the light of the scenes for it. Now the picture is lifted along a curve that keeps its colour, and only until the type can be read. Small type on bright pictures is darker.
 - Guides: leave the sheet, free paper for the headline, people in a crowd, one that is different among hundreds, the running thing whole and in a colour the light does not have, repair scene by scene and run the full review once.

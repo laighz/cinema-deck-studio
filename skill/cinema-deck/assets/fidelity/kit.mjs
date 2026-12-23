@@ -1061,7 +1061,8 @@ ${LX.BODY}`;
           vec2 e=vec2(190./1920.,150./1080.); vec2 L=vec2(0.); float W=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x==0?2.:1.)*(y==0?2.:1.); L+=w*textureLod(tL,vUv+vec2(x,y)*e,6.).rg; W+=w; } L/=W;
           float sd=sqrt(max(L.y-L.x*L.x,0.));
           if(uInk>.5){ float hi=L.x+sd*.9; float k=smoothstep(.3,.6,hi)*(1.-.46/max(hi,.46)); k=max(k,smoothstep(.05,.17,sd)*.28); float by=1.-k*m*uK, l=clamp(L.x,.08,.92); c=mix(c*by,pow(c,vec3(1.+log(by)/log(l))),.65); }   // deeper, not greyer
-          else { float lo=L.x-sd*.9; float k=smoothstep(.72,.3,lo)*.62; c=mix(c,vec3(1.),k*m*uK); }
+          else { // dark type: the picture is lifted along a curve that keeps its colour, and only until the type stands at about 4.5 : 1. Mixing in white, as before, laid a milky veil over a third of the frame
+            float lo=clamp(L.x-sd*.7,.06,.94), g=lo<.56?max(log(.56)/log(lo),.42):1.; vec3 up=pow(max(c,vec3(0.)),vec3(mix(1.,g,m*uK))); float lu=dot(up,vec3(.2126,.7152,.0722)); c=mix(vec3(lu),up,1.+.25*(1.-g)*m*uK); }
           o=vec4(c,1.); }`, { tA: null, tL: null, uBox: new THREE.Vector4(), uK: 1, uInk: 1 }); }
       gfx.post(img, S.scrimT, grade);
       S.scrimPre.u.tA.value = S.scrimT.texture; S.scrimPre.render(S.scrimLow);
