@@ -2,9 +2,9 @@
 // part 'land': 80 plots feed animals, 17 of 100 bread rolls come back. part 'forest': 75 plots are no longer needed.
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, forest = spec.options.part === 'forest';
-  const S = kit.stage({ fov: 32, near: 1, far: 1200, fog: forest ? .0011 : .0009, sun: forest ? [-48, 30] : [-62, 24], palette: forest
-    ? { base: 'hall', key: '#ffe9c4', keyI: 2.7, fill: '#b4cbd6', sky: ['#567a80', '#93b3ac', '#e6e2c4'], ground: '#56604a', fog: '#8fa59a', post: { exposure: 1.08, vignette: .24, saturation: 1.08 } }
-    : { base: 'hall', key: '#ffd9a0', keyI: 2.9, fill: '#a9c0cc', sky: ['#4e6f69', '#86a596', '#e8d6ae'], ground: '#5b5540', fog: '#7c9486', post: { exposure: 1.05, vignette: .28, saturation: 1.06 } } });
+  const S = kit.stage({ fov: 32, near: 1, far: 1200, fog: forest ? .0004 : .0003, sun: forest ? [-48, 30] : [-62, 24], palette: forest
+    ? { base: 'hall', key: '#ffe9c4', keyI: 2.8, fill: '#b4cbd6', fillI: .9, bounce: 1, sky: ['#567a80', '#93b3ac', '#e6e2c4'], ground: '#56604a', fog: '#8fa59a', post: { exposure: .98, vignette: .24, saturation: 1.04 } }
+    : { base: 'hall', key: '#ffe6c2', keyI: 3.1, fill: '#a9c0cc', fillI: .9, bounce: 1, sky: ['#4e6f69', '#86a596', '#e8d6ae'], ground: '#5b5540', fog: '#7c9486', post: { exposure: 1.05, vignette: .28, saturation: 1.06 } } });
   const CW = 14.4, CD = 9.6, X0 = -72, Z0 = -48, FLOOR = -2.75, rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
   const cells = Array.from({ length: 100 }, (_, i) => ({ i, c: i % 10, r: Math.floor(i / 10), x: X0 + (i % 10 + .5) * CW, z: Z0 + (Math.floor(i / 10) + .5) * CD }));
   const crops = cells.filter(c => c.c < 2), feed = cells.filter(c => c.c > 1), kept = feed.filter(c => c.c === 2 && c.r % 2 === 0), freed = feed.filter(c => !kept.includes(c));
@@ -58,7 +58,7 @@
     // the trail the hen has laid crosses the pasture; along it fences fall, cows leave, trees come up
     const near = (x, z) => Math.abs(z - trailZ(x)), wood = [], round = (x, z) => Math.hypot(Math.max(Math.abs(x) - 60, 0), Math.max(Math.abs(z) - 36, 0)) < 11.4; for (let k = 0; wood.length < 780 && k < 12000; k++) { const x = X0 + 2 * CW + 1 + rnd(k * 2 + 1) * (8 * CW - 2), z = Z0 + 1 + rnd(k * 2 + 2) * (10 * CD - 2), c = Math.floor((x - X0) / CW), r = Math.floor((z - Z0) / CD); if (c === 2 && r % 2 === 0) continue; if (near(x, z) < 2.6 || !round(x, z)) continue; if (wood.some(w => Math.hypot(w[0] - x, w[2] - z) < 2.1)) continue; wood.push([x, 0, z, rnd(k) * 6, .65 + rnd(k + 9) * .7]); }
     const sort = (a, b) => near(a[0], a[2]) - near(b[0], b[2]), oaks = wood.filter((_, i) => i % 9 === 0).sort(sort), pines = wood.filter((_, i) => i % 3 === 1).sort(sort), trees = wood.filter((_, i) => i % 9 !== 0 && i % 3 !== 1).sort(sort);
-    const grown = [[kit.models(S, 'oak', oaks, { height: 7.5, vary: 0, sway: .01, tint: '#41592a', mix: .4, far: 24 }), oaks], [kit.models(S, 'pine', pines, { height: 9.5, vary: 0, sway: .008, tint: '#2c4a2b', mix: .62, lift: .8, far: 90 }), pines], [kit.models(S, 'tree', trees, { height: 8, vary: 0, variants: true, sway: .012, tint: '#47652b', mix: .5, lift: .62, far: 90 }), trees]];
+    const grown = [[kit.models(S, 'oak', oaks, { height: 7.5, vary: 0, sway: .01, tint: '#41592a', mix: .4, far: 45 }), oaks], [kit.models(S, 'pine', pines, { height: 9.5, vary: 0, sway: .008, tint: '#2c4a2b', mix: .62, lift: .8, far: 90 }), pines], [kit.models(S, 'tree', trees, { height: 8, vary: 0, variants: true, sway: .012, tint: '#47652b', mix: .5, lift: .62, far: 90 }), trees]];
     const hen = kit.model(S, 'hen', { height: 3.4, at: [0, 0, 0], life: { face: 'x', hinge: .36, legs: .32 } });
     kit.hero(S, () => new THREE.Box3(new THREE.Vector3(-40, 0, -30), new THREE.Vector3(62, 10, 39)));
     rig = kit.shots(S, [{ pos: [-56, 13, 8], look: [6, 10, -3], fov: 34, aperture: .3 }, { pos: [-46, 40, 82], look: [2, 13, -2], fov: 35, ease: 'glide', aperture: .3 }, { pos: [-24, 96, 196], look: [-14, 8, -10], fov: 32, ease: 'glide', aperture: .15 }]);

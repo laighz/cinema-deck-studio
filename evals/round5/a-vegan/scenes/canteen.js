@@ -3,9 +3,9 @@
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, part = spec.options.part, V3 = THREE.Vector3;
   const morning = part === 'lunch', TOP = 9;
-  const S = kit.stage({ fov: 34, near: .2, far: 260, fog: .0035, window: false, probe: { box: [[-34, 0, -66], [52, 31, 60]] }, sun: morning ? [-72, 27] : [-58, 27], palette: morning
-    ? { base: 'hall', key: '#ffe7c2', keyI: 2.7, fill: '#c3d2e4', sky: ['#6d7782', '#b4bec6', '#f3e6cf'], ground: '#6f6152', fog: '#9a9c9c', post: { exposure: 1.15, vignette: .24, saturation: 1.06 } }
-    : { base: 'hall', key: '#ffe3bd', keyI: 2.5, fill: '#b9c8dc', sky: ['#59626e', '#9aa5ad', '#e2d3b8'], ground: '#6a5d50', fog: '#777b80', post: { exposure: 1.12, vignette: .24, saturation: 1.04 } } });
+  const S = kit.stage({ fov: 34, near: .2, far: 260, fog: .0007, window: false, probe: { box: [[-34, 0, -66], [52, 31, 60]] }, sun: morning ? [-72, 27] : [-58, 27], palette: morning
+    ? { base: 'hall', key: '#ffe9c8', keyI: 2.8, fill: '#c3d2e4', fillI: .85, bounce: 1, sky: ['#6d7782', '#b4bec6', '#f3e6cf'], ground: '#6f6152', fog: '#9a9c9c', post: { exposure: 1.15, vignette: .24, saturation: 1.06 } }
+    : { base: 'hall', key: '#ffe4c0', keyI: 2.7, fill: '#b9c8dc', fillI: .8, bounce: 1, sky: ['#59626e', '#9aa5ad', '#e2d3b8'], ground: '#6a5d50', fog: '#777b80', post: { exposure: 1.12, vignette: .24, saturation: 1.04 } } });
   const plane = (w, h, mat, at, rx = 0, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...at); m.rotation.set(rx, ry, 0); m.userData.noCast = true; S.world.add(m); return m; };
   // room: terrazzo floor, tiled wall, ceiling, and a window wall on the left whose openings let the low sun in
   plane(200, 200, kit.surface(S, 'terrazzo', { size: 20, tint: '#b9b2a6', mix: .55, rough: .3, mirror: true }), [0, 0, 0], -Math.PI / 2);
@@ -23,7 +23,7 @@
   kit.model(S, 'counter', { height: TOP, at: [0, 0, -2], tint: '#9a8a76', mix: .25, sat: .8, detail: 'wood', coat: .35 });
   const tray = kit.model(S, 'tray', { size: 4.8, at: [-3.4, TOP, -1.1], tint: '#c8ccce', mix: 1, rough: .55 }), inside = TOP + .074, tx = -3.4, tz = -1.1;
   const till = kit.model(S, 'register', { height: 5.2, at: [4.4, TOP, -2.6], rotY: -.12, split: true }), drawer = till.part('drawer'), d0 = drawer.position.clone();
-  kit.shadows(S, { center: [0, 6, -4], radius: 38, size: 4096, soft: 2.2 }); kit.ao(S, { radius: 1.6 }); kit.beams(S, { density: .0012 }); kit.dof(S, { aperture: 1 });
+  kit.shadows(S, { center: [0, 6, -4], radius: 38, size: 4096, soft: 2.2 }); kit.ao(S, { radius: 1.6 }); kit.beams(S, { density: .0007 }); kit.dof(S, { aperture: 1 });
   const captions = kit.captions(S, spec.beats), cues = kit.cues();
 
   // the blank slide: a flat sheet of light that lies exactly on the tray's bottom until the lamps come on
