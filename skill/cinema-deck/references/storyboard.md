@@ -1,0 +1,108 @@
+# Storyboard: a picture that only works for this slide
+
+This is the step that decides whether a deck feels made for its topic. A good renderer cannot rescue a generic idea. Do it on paper, before any scene code, and put the result in the topic JSON as the `board` block. `board.mjs` checks it during the build.
+
+## The one test
+
+Take the picture of a slide and swap the topic. A globe with glowing lines works for shipping, for epidemics and for a phone company, so it says nothing. A till receipt that runs out of the shop and down the street because it prints kilograms instead of euros works for one talk only. **If the picture survives the swap, throw it away.**
+
+## 1. Write the chain of questions first
+
+A talk is a row of questions the audience has *because of the slide before*. Write one line per slide:
+
+> I show … → now they ask …
+
+The next slide answers exactly that question and causes the next one. Then join the claims with one word each. Allowed: **but**, **so**, **therefore**, **because**. If only "and then" or "next" fits, the two slides are a list: merge them, cut one, or find the real reason.
+
+The doubt or insight that changes the meaning of the facts comes late, around two thirds in, and is a *but* that applies to everything before it.
+
+## 2. Let the claim choose the object
+
+Do not ask "what does this topic look like?". Ask "**which real thing already behaves like this claim?**" Look for the verb in the claim and find something that does that verb physically:
+
+| The claim says | Look for something that | Examples to think with, not to copy |
+|---|---|---|
+| it is far more than you think | outgrows the thing it is normally printed on or kept in | a receipt, a measuring tape, a thermometer, a shelf, a parking space |
+| your intuition is stuck | is tied down and cannot follow | a leash, a parked car in rising water, a clock that stopped |
+| it feeds itself | contains the next one, or drives it | a drawing of itself, nested dolls, a wheel that winds its own spring |
+| many small ones add up | is the same thing again and again until it is a landscape | one lit window, one cup, one shoe |
+| small steps end in a jump | hands on a push | falling pieces, a snowball, a rumour passed down a row |
+| a share of the whole | can be cut, folded, poured or counted | a loaf, a row of seats, a field seen from the air, a deck of cards |
+| two things trade off | is connected, so one goes up when the other goes down | a see-saw, two water tanks, a blanket that is too short |
+| a slight error matters later | starts almost parallel | two rails, a crooked shelf, a ship's course |
+| it depends on you | waits for a hand | a switch, a pen above a form, an empty chair |
+
+Rules for the object:
+
+- **It obeys the numbers.** Build the value into the thing: 17 of 100 plots, a gear that turns exactly twice, a receipt whose length is the value at one centimetre per gram. Someone could count or measure it with the caption covered.
+- **It is from the listener's life or from the topic's own places**, not from the world of presentations. Bars, columns, pie charts, arrows, floating cubes, plinths with icons and glowing networks are from the world of presentations.
+- **It does something.** An object that only stands there and is looked at from three sides is an illustration.
+- **It is not the first idea.** Write three objects per slide and take the one that needs the fewest words of explanation. The first one is usually everybody's.
+
+One chart per deck is fine when the chart itself is the event: when it breaks, burns, tips over or turns out to be the wrong size. If a slide truly needs a chart to be read (exact values, several series), and a `dataviz` skill is available, run its checks on the chart (form, direct labels, colours that work for colour-blind viewers). It is a proofreader here and never decides the picture.
+
+## 3. One change of state per beat
+
+Every click changes the *state of the world*, not only the camera: something opens, drains, is cut off, wakes up, is handed over. Write the change as a sentence with a subject and a verb: "the chain goes taut and pulls the bow under". If the sentence starts with "the camera", there is no change yet. The camera then follows the change.
+
+Put the largest reveal inside a beat that runs by itself for 8 to 14 seconds, with no click. Let the picture finish before the caption names it.
+
+## 4. Carry something across every cut
+
+No scene starts from nothing. Choose what is handed over: an object, a shape, a line of light, a surface, a sound. The last frame of a slide contains the thing, the first frame of the next one uses it for something new. Then choose the transition that this object needs (`fold` for paper, `wash` for water, `portal-in` for a screen, window or plate that becomes the frame, `line` for a horizon, `tear` for a split). A transition picked for its looks is a screen saver.
+
+Besides the carried objects, the deck has **one running thing** that appears in at least three scenes, grows with the argument and means something else at the end. It can be a tool, a tray, a stamp, a hand, a sound. It carries the callback.
+
+## 5. Neighbours never look alike
+
+Vary four things between neighbouring slides: **medium** (rendered world, flat print, paper on a table, night with lights, a plain page), **light**, **scale** (hand, room, street, country, sky) and **mood**. Two scenes in a row with the same sky are one scene. After two heavy or dark scenes give the audience light or a joke.
+
+## 6. Spend surprise in two or three places
+
+A deck needs at least two moments nobody expects: the page that talks back, a thing at an absurd size, a familiar object returning in the wrong place, a rule the audience believes in that is broken on screen. Mark them in `board.<scene>.surprise`. If all of them are visual effects, look again: the strong ones change what something *means*.
+
+## 7. Take the models from the library
+
+Objects come from the 3D library, never from boxes and lathe shapes. Search before you commit to an object, because a great model of the second-best object beats a poor one of the best:
+
+```bash
+node assets/fidelity/models.mjs search "till receipt printer" --sheet sheet.png   # look at the sheet
+node assets/fidelity/models.mjs get <id> <task folder> printer --faces 30000
+```
+
+The kit makes only what is not an object: terrain, water, sky, clouds, floors and walls, sheets of paper, lines, light and type. Write the model name in `board.<scene>.hero.model`; for something the kit makes, write `"made": "paper"` (or `terrain`, `water`, `sky`, `light`, `type`, `print`).
+
+## The board block
+
+One entry per scene, in deck order:
+
+```json
+"board": {
+  "receipt": {
+    "claim": "The price on the menu leaves out most of what lunch costs.",
+    "asks": "If it is so much, why did nobody tell me?",
+    "hero": { "what": "a till receipt that prints kilograms", "made": "paper",
+              "why": "a receipt is where a cost is supposed to be written down, and it runs off the counter because the real cost does" },
+    "world": "a canteen till before opening, steel counter, strip light, rain on the window",
+    "medium": "rendered room", "light": "cold strip light", "scale": "hand",
+    "link": { "word": "but", "carries": "the tray", "line": "The tray looks harmless, but someone kept the receipt." },
+    "beats": [
+      { "frame": "A white receipt the length of a finger hangs from the printer next to the tray", "change": "the printer prints one short line" },
+      { "frame": "The receipt hangs over the counter edge and coils on the tiles in loose heaps", "change": "the paper keeps coming and falls to the floor", "fact": "beef-protein" }
+    ],
+    "onlyHere": "The receipt is 113 times as long as the one beside it, because that is the ratio.", "fact": "beef-vs-peas",
+    "surprise": "The printer does not stop when the presenter thinks it will."
+  }
+}
+```
+
+`link.carries` must be visible in both scenes; the checker looks for it in the frames of the previous scene and of this one. `link.word` is one of *but, so, therefore, because*. The first scene has no link.
+
+The build prints what the checker finds:
+
+- **Errors:** a scene without an entry, a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, `onlyHere` without a ledger fact in a deck with facts.
+- **Warnings:** words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes.
+
+## Before you build
+
+Read the frames aloud in order, without captions, to someone or to yourself. They should be able to retell the argument. Then cover the frames and read only the `link.line` sentences: they should read as one paragraph. If either fails, the fix is here and not in the scene code.
