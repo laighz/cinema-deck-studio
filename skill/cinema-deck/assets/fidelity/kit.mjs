@@ -524,7 +524,7 @@ ${LX.BODY}`;
   // hills on the horizon. A thing on an endless flat plane under an empty sky looks like a paper model. 1 unit = 1 m.
   // room: radius of the level place. hills: their height. trees: how many, kind: 'tree' | 'pine' | 'shrub', tall: metres. grass: radius of the tufts around the place
   // (0: none). open: the direction [x, z] that stays free of trees, for a view into the distance.
-  function outside(S, { room = 18, hills = 62, trees = 900, kind = 'tree', tall = 9, grass: turf = 8, blade = .11, seed = 2, open = null, sky: heaven = {}, ...land0 } = {}) {
+  function outside(S, { room = 18, hills = 62, trees = 900, kind = 'tree', tall = { shrub: 1.7, wheat: .9, pine: 12 }[kind] || 9, grass: turf = 8, blade = .11, seed = 2, open = null, sky: heaven = {}, ...land0 } = {}) {
     if (heaven && !S.skyU?.real) sky(S, { real: true, cirrus: .4, ...heaven });
     const land = terrain(S, { farms: false, valley: 150, height: hills, seed, pad: [0, 0, room], snowline: 9, bare: .25, grass: '#4d5636', rock: '#565a44', ...land0 }), at = [], wild = k => { const v = Math.sin(k + seed * 7.13) * 43758.5453; return v - Math.floor(v); }, od = open && Math.hypot(...open);
     const clump = (x, z) => Math.sin(x * .061 + Math.sin(z * .033 + seed) * 2) * Math.sin(z * .053 + Math.cos(x * .027) * 2);

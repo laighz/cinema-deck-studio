@@ -6,7 +6,8 @@
     "place",
     "fall",
     "crowd",
-    "valley"
+    "valley",
+    "winter"
   ],
   "scenes": {
     "still": {
@@ -110,6 +111,40 @@
         }
       ],
       "transition": "daybreak"
+    },
+    "winter": {
+      "title": "The same place in winter",
+      "module": "./scenes/place.js",
+      "options": {
+        "snow": 1,
+        "kind": "pine",
+        "hours": 0.7
+      },
+      "sound": {
+        "scheme": "gather",
+        "place": "field"
+      },
+      "transition": "fade",
+      "beats": [
+        {
+          "caption": "Snow makes the ground bright.",
+          "notes": "Gallery of templates. The same scene with two options in the topic file: snow and pine.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "The wood stays dark.",
+          "notes": "The camera steps back. The house stands out because the wood behind it is in shade.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "The sun goes early.",
+          "notes": "Only the light goes on.",
+          "seconds": 7,
+          "hold": 4
+        }
+      ]
     },
     "fall": {
       "title": "It does not stop",

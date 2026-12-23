@@ -3,16 +3,16 @@
 // Beat 3: the camera stands, the day goes on: the sun sinks, the shadow runs out over the lawn. Time has passed and nobody had to say it.
 // Use it for "out there", "every day", "for years", "nobody comes". Make it yours: what stands there (a bench, a bicycle, a goal, a school
 // bus), which trees, which season (snow: 1), and what the day does to it. The light always changes something the caption speaks about.
-// options: hours (0..1, how far the day goes in beat 3) · kind ('tree' | 'pine' | 'shrub') · snow (0..1)
+// options: hours (0..1, how far the day goes in beat 3) · kind ('tree' | 'pine' | 'shrub': what grows in the land around; the wood behind the house is pine or tree) · snow (0..1)
 (ctx, spec) => {
-  const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, o = spec.options || {}, day = clamp(o.hours ?? 1);
-  const S = kit.stage({ fov: 36, near: .1, far: 2600, fog: .0005, fogFall: .012, haze: 'sky', sun: [-48, 34], palette: { base: 'gold', key: '#ffe6c4', keyI: 4.2, fill: '#8fb0dc', fillI: .75, bounce: .8, fog: '#c4d0dc', post: { exposure: 1.3, contrast: 1.22, vignette: .22, saturation: 1.08 } } });
+  const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, o = spec.options || {}, day = clamp(o.hours ?? 1), wood = o.kind === 'pine' ? 'pine' : 'tree';
+  const S = kit.stage({ fov: 36, near: .1, far: 2600, fog: .0005, fogFall: .012, haze: 'sky', sun: [-48, 34], palette: { base: 'gold', key: '#ffe6c4', keyI: 4.2, fill: '#8fb0dc', fillI: .75, bounce: .8, fog: '#c4d0dc', post: { exposure: o.snow ? .88 : 1.3, contrast: 1.22, vignette: .22, saturation: 1.08 } } });
   const yard = kit.outside(S, { kind: o.kind || 'tree', snow: o.snow || 0, grass: o.snow ? 0 : 8, room: 52, seed: 5 });
 
-  // The hero is white, so it stands before shade: a dark wood close behind it. In front of the lens a branch out of focus: the eye looks in from somewhere.
+  // The hero is white, so it stands before shade: a dark wood close behind it. In front of the lens a tree out of focus: the eye looks in from somewhere (not in snow: white on white is a smudge).
   const wild = k => { const v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); }, rows = Array.from({ length: 34 }, (_, i) => { const a = -.95 + 1.9 * (i % 17) / 16, d = i < 17 ? 21 : 30; return [Math.sin(a) * d * 1.5 + 4 * (wild(i) - .5), 0, -Math.cos(a) * d + 5 * (wild(i + 50) - .5), wild(i + 9) * 6.28, .95 + .5 * wild(i + 70)]; });
-  kit.models(S, o.kind || 'tree', rows, { height: 11, vary: 0, variants: true, lift: .62, sway: .02 });
-  kit.models(S, o.kind || 'tree', [[-6.3, -2.2, 33.5, .6, 1], [19.8, -2.6, 31, 2.2, 1]], { height: 9, vary: 0, variants: true, lift: .55, sway: .03 });
+  kit.models(S, wood, rows, { height: 11, vary: 0, variants: true, lift: .62, sway: .02 });
+  if (!o.snow) kit.models(S, wood, [[-6.3, -2.2, 33.5, .6, 1], [19.8, -2.6, 31, 2.2, 1]], { height: 9, vary: 0, variants: true, lift: .55, sway: .03 });
 
   const one = kit.model(S, 'house', { height: 7, at: [0, 0, 0], rotY: -.5 }), body = new THREE.Box3().setFromObject(one);
   kit.shadows(S, { center: [0, 0, 0], radius: 26, size: 4096, sun: .025 }); kit.dof(S, { aperture: 1 }); kit.rays(S, { strength: .12 }); kit.hero(S, body);

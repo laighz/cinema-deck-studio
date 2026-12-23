@@ -15,7 +15,7 @@ import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sourc
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
-import { unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
+import { builtIns, unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
 import { leafTone } from '../skill/cinema-deck/assets/fidelity/glb.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
@@ -366,6 +366,11 @@ test('review: a hero darker than its surroundings, words that touch, words cut b
 test('a hero as bright as its surroundings is reported for the deck', () => {
   const deck = (p50, flat) => row(['a', 'b', 'c', 'd'].flatMap(scene => [0, 1].map(() => ({ scene, mean: .5, hero: { flat, area: .2 }, heroLight: { p50, p90: .8, around: .5 } })))).some(w => /lost heroes/.test(w));
   assert.ok(deck(.53)); assert.ok(deck(.46)); assert.ok(!deck(.75)); assert.ok(!deck(.2)); assert.ok(!deck(.53, true));
+});
+test('a model named in the options of a scene is embedded, text in the options is not', async () => {
+  const place = await readFile(new URL('../skill/cinema-deck/assets/fidelity/scenes/place.js', import.meta.url), 'utf8');
+  for (const kind of ['tree', 'pine', 'shrub']) assert.ok(builtIns(place, new Map(), { kind, snow: 1 }).has(kind), kind);
+  assert.ok(builtIns(place).has('tree')); assert.ok(!builtIns(place).has('pine')); assert.ok(!builtIns(place, new Map(), { title: 'constructor', note: 'a pine' }).has('pine'));
 });
 test('leaves get the brightness of leaves, plants photographed on black get their outline', () => {
   const px = (r, g, b, a = 255) => Uint8Array.from({ length: 4 * 7 * 40 }, (_, i) => [r, g, b, a][i % 4]);

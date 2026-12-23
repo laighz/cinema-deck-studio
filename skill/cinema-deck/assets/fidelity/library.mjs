@@ -178,6 +178,12 @@ export function cinemaLibrary(ctx, K) {
   // Names that differ only in their material suffix belong to one version ('tree4_bark_0', 'tree4_leaves_0' -> 'tree4').
   const splitNames = names => { const stem = n => n.replace(/[_ .-]*(bark|leaves|leaf|trunk|branch(es)?|stem|needles?|crown|foliage)?[_ .-]*(LOD)?\d*$/i, ''); return [...new Set(names.map(stem))].map(s => '^' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); };
   const rawHeight = (name, k) => { const re = new RegExp(k, 'i'), box = new THREE.Box3(), v = V(); for (const n of read(name).nodes) if (re.test(n.name)) for (const p of n.parts) for (let i = 0; i < p.pos.length; i += 3) box.expandByPoint(v.set(p.pos[i], p.pos[i + 1], p.pos[i + 2]).applyMatrix4(n.matrix)); return Math.max(1e-6, box.max.y - box.min.y); };
+  // The versions in a file. A part without leaves that stands inside a part with leaves is its trunk and no version of its own: a file that calls
+  // them 'Leavs' and 'Trank' used to plant bare poles between the crowns.
+  const versions = name => once('versions:' + (assets.assetKey ? assets.assetKey(name) : name), () => { const R = read(name), v = V(), c = V();
+    const kinds = splitNames(R.names).map(k => { const re = new RegExp(k, 'i'), box = new THREE.Box3(); let leaf = false; for (const n of R.nodes) if (re.test(n.name)) for (const p of n.parts) { leaf = leaf || isLeaf(R.materials[p.mat] || R.materials[0]); for (let i = 0; i < p.pos.length; i += 3) box.expandByPoint(v.set(p.pos[i], p.pos[i + 1], p.pos[i + 2]).applyMatrix4(n.matrix)); } return { k, box, leaf }; });
+    const green = kinds.filter(q => q.leaf), rest = kinds.filter(q => { if (q.leaf) return false; q.box.getCenter(c); const home = green.find(g => c.x > g.box.min.x && c.x < g.box.max.x && c.z > g.box.min.z && c.z < g.box.max.z); if (home) home.k += '|' + q.k; return !home; });
+    return [...green, ...rest].map(q => q.k); });
   const has = name => (assets.assetKey ? assets.assetKey(name) !== name : false);
 
   // Many of the same object, drawn in one go. places: [[x, y, z, rotY?, scale?], ...]. apply(i => ({ s, h, y, at, rotY, lean, quat, tint, glow }))
@@ -186,7 +192,7 @@ export function cinemaLibrary(ctx, K) {
   function models(S, name, places, opts = {}) {
     const { height, size, part, turn, vary = .15, variants } = opts;
     if (variants) {   // a file with several versions side by side (three grasses, two trees): every place gets one of them
-      const kinds = Array.isArray(variants) ? variants : splitNames(read(name).names), tall = kinds.map(k => rawHeight(name, k)), top = Math.max(...tall), sets = kinds.map(() => []); places.forEach((p, i) => sets[(i * 7 + (i >> 3)) % kinds.length].push(i));
+      const kinds = Array.isArray(variants) ? variants : versions(name), tall = kinds.map(k => rawHeight(name, k)), top = Math.max(...tall), sets = kinds.map(() => []); places.forEach((p, i) => sets[(i * 7 + (i >> 3)) % kinds.length].push(i));
       const all = kinds.map((k, j) => models(S, name, sets[j].map(i => places[i]), { ...opts, part: k, variants: null, height: (height || 1) * tall[j] / top, size: undefined })), g = new THREE.Group(); all.forEach(a => g.add(a.mesh)); S.world.add(g);
       return { mesh: g, count: places.length, box: all[tall.indexOf(top)].box, apply: fn => all.forEach((a, j) => a.apply(fn && (n => fn(sets[j][n])))), set: o => all.forEach(a => a.set(o)) };
     }

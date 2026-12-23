@@ -33,9 +33,11 @@ const KIT_NEEDS = [
 ];
 const SHAPES = { pine: 'pine.glb', tree: 'tree.glb', oak: 'oak.glb', rock: 'boulder.glb', house: "house.glb" };
 const STOCK = new Map(readdirSync(new URL('../library/', import.meta.url)).filter(f => /\.(glb|jpg)$/.test(f) && !/-n\.jpg$/.test(f)).map(f => [f.replace(/\.\w+$/, ''), f]));
-export function builtIns(expression, wanted = new Map()) {
+export function builtIns(expression, wanted = new Map(), options = {}) {
   const out = new Map(), named = [...expression.matchAll(/\b(?:surface|ground|models?|tumble)\s*\(\s*\w+\s*,\s*\[?\s*['"`]([\w-]+)['"`]/g)].map(m => m[1]);   // kit.surface(S, 'floor'), kit.models(S, 'wheat', …)
   for (const m of expression.matchAll(/\blayers\s*\(\s*\w+\s*,\s*\[([^\]]*)\]/g)) named.push(...[...m[1].matchAll(/['"`]([\w-]+)['"`]/g)].map(q => q[1]));
+  // a name that comes from the topic file: options: { kind: 'pine' } for kit.models(S, o.kind || 'tree', …)
+  if (/\b(?:models?|tumble|outside)\s*\(/.test(expression)) named.push(...Object.values(options || {}).flat().filter(v => typeof v === 'string' && /\.glb$/.test(STOCK.get(v) || '')));
   for (const name of named) if (STOCK.has(name) && !wanted.has(name)) out.set(name, STOCK.get(name));
   for (const [re, files] of KIT_NEEDS) if (re.test(expression)) for (const [key, file] of Object.entries(files)) if (!wanted.has(key)) out.set(key, file);
   if (/\boutside\s*\(/.test(expression)) { const kind = expression.match(/\boutside\s*\([\s\S]{0,400}?\bkind\s*:\s*['"`]([\w-]+)['"`]/)?.[1] || 'tree'; if (STOCK.has(kind) && !wanted.has(kind)) out.set(kind, STOCK.get(kind)); }
@@ -66,7 +68,7 @@ export async function loadCustomFiles(input, directory) {
       throw new Error('Custom scene ' + id + ' needs one JavaScript factory expression. ' + error.message);
     }
     const wanted = new Map(Object.entries(scene.assets || {}).map(([key, name]) => [key, name]));
-    for (const [key, name] of builtIns(expression, wanted)) wanted.set(key, 'library/' + name);
+    for (const [key, name] of builtIns(expression, wanted, scene.options)) wanted.set(key, 'library/' + name);
     const load = async (key, name) => {
       const image = String(name).startsWith('library/') ? fileURLToPath(new URL('../' + name, import.meta.url)) : await localFile(root, name, Object.keys(imageTypes));
       const bytes = await readFile(image);
