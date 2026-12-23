@@ -80,13 +80,14 @@ export function customScene(spec, factory, previousInOrder) {
   }
   const full = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
   const clamp = value => Math.min(1, Math.max(0, value));
+  const page = { ink: '#ffffff' };   // colour of the page number: white over pictures, the ink of the sheet on flat print
   return {
     id: spec.id,
     title: spec.title,
     enterWith: spec.transition,
     beats: spec.beats,
     notes: spec.beats.map(beat => beat.notes),
-    ...(spec.hud ? { hud: spec.hud } : {}),
+    hud: spec.hud || { color: () => page.ink },
     create(ctx) {
       const world = new ctx.THREE.Vector3();
       const screen = new ctx.THREE.Vector3();
@@ -127,7 +128,7 @@ export function customScene(spec, factory, previousInOrder) {
         after: [],   // work for the GPU once the pictures are there (views of distant trees)
         pending: [],   // pictures that are still decoding; the deck waits for them before it shows the scene
       };
-      const scoped = { ...ctx, cinema };
+      const scoped = { ...ctx, cinema, page };
       // The scene kit (kit.mjs) is serialized next to this function: palettes, worlds, materials, camera, captions.
       scoped.kit = typeof __cinemaKit === 'function' ? __cinemaKit(scoped) : null;
       const instance = factory(scoped, spec);

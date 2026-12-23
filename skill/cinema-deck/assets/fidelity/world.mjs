@@ -69,20 +69,22 @@ export function cinemaWorld(ctx) {
     const W = {
       u: U, lens: { focus: 5, aperture: 0, max: .02 },
       sun(az, el) { az *= Math.PI / 180; el *= Math.PI / 180; U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); return W; },   // azimuth 0 = straight ahead (-z)
-      // one camera key per beat: { pos, look, fov }. log: distances shrink and grow by a factor, for rides through scales
-      shots(state, keys, { sway = .02, log = false } = {}) {
+      // one camera key per beat: { pos, look, fov, from, to }; the move into key i fills the share from..to (0..1) of beat i. log: distances shrink
+      // and grow by a factor, for rides through scales. With one key more than there are beats the first key is the entry shot. Same idea as kit.shots,
+      // but ease, start, hold and via belong to kit.shots only.
+      shots(state, keys, { sway = .02, log = false } = {}) { const more = keys.length - state.p.length === 1 ? 1 : 0;
         pos.set(...keys[0].pos); look.set(...keys[0].look); let fov = keys[0].fov ?? 45;
-        for (let i = 1; i < keys.length; i++) { const k = keys[i], raw = clamp(((state.p[i] ?? 0) - (k.from ?? 0)) / ((k.to ?? 1) - (k.from ?? 0))), e = ease(raw); if (!raw) continue; a.set(...k.look); b.set(...k.pos);
+        for (let i = 1; i < keys.length; i++) { const k = keys[i], raw = clamp(((state.p[i - more] ?? 0) - (k.from ?? 0)) / ((k.to ?? 1) - (k.from ?? 0))), e = ease(raw); if (!raw) continue; a.set(...k.look); b.set(...k.pos);
           if (log) { const d0 = pos.distanceTo(look), d1 = b.distanceTo(a), d = d0 * Math.pow(d1 / d0, e), n0 = pos.clone().sub(look).normalize(), n1 = b.clone().sub(a).normalize(); const w = d1 === d0 ? e : (d - d0) / (d1 - d0); look.lerp(a, w); pos.copy(n0.lerp(n1, e).normalize().multiplyScalar(d).add(look)); }
           else { pos.lerp(b, e); look.lerp(a, e); } fov += ((k.fov ?? 45) - fov) * e; }
         const d = pos.distanceTo(look) * sway, t = state.t, m = ctx.mouse || {}; pos.x += d * (.5 * Math.sin(t * .19) + (m.x || 0)); pos.y += d * (.3 * Math.sin(t * .23 + 1) + (m.y || 0) * .4);
         return W.camera(pos, look, fov); },
-      camera(p, l, fov, roll = 0) { const f = Math.tan(fov * Math.PI / 360), asp = gfx.W / gfx.H, z = cam.uZ.value.copy(l).sub(p).normalize(); cam.uRo.value.copy(p); cam.uX.value.set(-z.z, 0, z.x).normalize(); if (roll) cam.uX.value.applyAxisAngle(z, roll);
+      camera(p, l, fov = 45, roll = 0) { if (Array.isArray(p)) p = V(...p); if (Array.isArray(l)) l = V(...l); const f = Math.tan(fov * Math.PI / 360), asp = gfx.W / gfx.H, z = cam.uZ.value.copy(l).sub(p).normalize(); cam.uRo.value.copy(p); cam.uX.value.set(-z.z, 0, z.x).normalize(); if (roll) cam.uX.value.applyAxisAngle(z, roll);
         cam.uY.value.crossVectors(cam.uX.value, z).normalize().multiplyScalar(f); cam.uX.value.multiplyScalar(f * asp);
         const c = S.camera; c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(l); if (roll) c.rotateZ(-roll); c.fov = fov; c.aspect = asp; c.near = .01; c.far = 1e5; c.updateProjectionMatrix(); c.updateMatrixWorld(); return W; },   // so kit.label finds its place
       project(p) { const v = V(...(p.toArray ? p.toArray() : p)).sub(cam.uRo.value), z = v.dot(cam.uZ.value); if (z <= 0) return null; return [v.dot(cam.uX.value) / cam.uX.value.lengthSq() / z, v.dot(cam.uY.value) / cam.uY.value.lengthSq() / z, z]; },   // clip x, clip y, depth
       reset() { fresh = true; },
-      render(target, state, { shafts = 0, post = {} } = {}) {
+      render(target, state, { shafts = 0, post = {} } = {}) { S.watch?.();
         U.uT.value = state.t; U.uP.value.set(state.p[0] ?? 0, state.p[1] ?? 0, state.p[2] ?? 0, state.p[3] ?? 0); S.shared.seconds.value = state.t;
         const jump = Math.abs(state.t - last) > .13 || state.t < last || fresh; last = state.t; if (jump) fresh = true; for (let i = 0; i < (jump ? warm : 1); i++) step();
         let h = hist[cur]; if (lens && W.lens.aperture > 0) { const u = lens.u; u.tA.value = h.texture; u.uFocus.value = W.lens.focus; u.uAp.value = W.lens.aperture; u.uMax.value = W.lens.max; lens.render(soft); h = soft; }

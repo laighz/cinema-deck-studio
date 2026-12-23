@@ -782,7 +782,8 @@ ${LX.BODY}`;
   //   log: true            distance to the look point changes on a log scale (rides from 1 m to 1 km stay readable)
   //   hold: 0..1           share of the beat that holds the composed end frame (default .15); start: share to wait first
   //   roll: degrees, focus: distance in world units (default: distance to look), aperture: depth-of-field strength (kit.dof)
-  // The first key is the entry shot. pose(state) adds a short entry dolly, slow breathing, mouse parallax and aspect correction.
+  // One key per beat: beat 1 stands on the first key, beat i moves from key i-1 to key i. With one key more than there are beats the first
+  // key is the entry shot and beat 1 already moves. pose(state) adds a short entry dolly, slow breathing, mouse parallax and aspect correction.
   const EASE = {
     inOut: t => smooth(t), linear: t => clamp(t), out: t => 1 - Math.pow(1 - clamp(t), 3), in: t => Math.pow(clamp(t), 3),
     glide: t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); },
@@ -805,9 +806,9 @@ ${LX.BODY}`;
       keys: K,
       /** Segment index and eased progress for a state: beat i moves from key i-1 to key i. */
       at(state) {
-        let i = 0; for (let j = 1; j < K.length; j++) if ((state.p?.[j] ?? 0) > 0) i = j;
+        const more = K.length - (state.p?.length ?? K.length) === 1 ? 1 : 0; let i = 0; for (let j = 1; j < K.length; j++) if ((state.p?.[j - more] ?? 0) > 0) i = j;
         if (!i) return { i, t: 1 };
-        const k = K[i], raw = state.p[i] ?? 0; return { i, t: k.ease(clamp((raw - k.start) / Math.max(1e-3, 1 - k.hold - k.start))) };
+        const k = K[i], raw = state.p[i - more] ?? 0; return { i, t: k.ease(clamp((raw - k.start) / Math.max(1e-3, 1 - k.hold - k.start))) };
       },
       pose(state) {
         const { i, t } = rig.at(state), k = K[i], prev = K[Math.max(0, i - 1)];
@@ -871,36 +872,38 @@ ${LX.BODY}`;
   // Caption grammar of the reference: one statement top left in the display face, a source line under it.
   // A beat with `figure` leads with the number itself, very large, then its `unit`, then the caption smaller.
   // scrim (0-1, default 1): bright or busy picture under light type is pulled down locally (dark type: lifted), only as far as needed.
-  function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1 } = {}) {
-    // Per beat: ink ('dark', 'light' or a colour) for type on a bright or dark picture, say (0-1) starts the caption later in the beat.
+  function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1, style = 'rise', delay = 0 } = {}) {
+    // style: how the headline comes: 'rise' (up out of the line), 'blur' (letter by letter into focus: quiet scenes, night, water), 'track'
+    // (closes up), 'fade'. delay: seconds before it starts, so the picture speaks first. Per beat: `entry` and `wait` overrule both,
+    // ink ('dark', 'light' or a colour) for type on a bright or dark picture, say (0-1) starts the caption at that share of the beat.
     const INK = { dark: ['#15181d', '#4a525c'], light: ['#fbf7ef', '#e6dfd3'] };
-    const rows = beats.map(({ caption, source, figure, unit, ink: inkOf }) => {
+    const rows = beats.map(({ caption, source, figure, unit, ink: inkOf, entry = style }) => {
       const items = []; let top = y; const [ink, muted] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted];
-      const put = (text, opts, style) => { if (!text) return null; const t = ctx.text(text, { x, y: top, maxWidth, ...opts }); S.overlay.add(t); items.push([t, style]); top += (t.height ?? 0); return t; };
-      if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, 'rise'); top += 4;
-        put(unit, { font: 'display', color: ink, size: Math.round(size * .62), leading: 1.1 }, 'rise'); top += 18;
+      const put = (text, opts, style) => { if (!text) return null; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, maxWidth, ...opts }); S.overlay.add(t); items.push([t, style]); top += (t.height ?? 0); return t; };
+      if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, entry); top += 4;
+        put(unit, { font: 'display', color: ink, size: Math.round(size * .62), leading: 1.1 }, entry); top += 18;
         put(caption, { font: 'textMed', color: muted, size: Math.round(size * .5), leading: 1.2, maxWidth: Math.min(maxWidth, 1000) }, 'fade'); }
-      else put(caption, { font: 'display', color: ink, size, leading: 1.12 }, 'rise');
+      else put(caption, { font: 'display', color: ink, size, leading: 1.12 }, entry);
       top += 22; put(source, { font: 'text', color: muted, size: 28, x: x + 4, maxWidth: 1000 }, 'fade');
       items.box = [x - 24, y - 24, x + Math.max(0, ...items.map(([t]) => t.width ?? maxWidth)) + 24, top + 8];
       items.ink = (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(ink)); return items;
     });
     S.captionInk = rows[0]?.ink ?? 1; S.scrim = scrim;
-    return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const say = clamp(beats[i].say ?? 0, 0, .9), t = i === state.beat ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37, 1 - say))) : 0;
+    return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const dur = beats[i].seconds ?? 4, say = clamp((beats[i].say ?? 0) + (beats[i].wait ?? delay) / dur, 0, .9), soft = (beats[i].entry || style) === 'blur' ? 1.35 : 1, t = i === state.beat ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37 * soft, 1 - say))) : 0;
       if (t > .02 && items.length) { S.captionBox = items.box; S.captionVis = t; S.captionInk = items.ink; }
       if (i === state.beat) globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: items.ink } : null;
       items.forEach(([text, style], k) => text.show(smooth(Math.min(1, t * 1.4 - k * .12)), { style })); }); } };
   }
 
   // A label pinned to a point in 3D. It slides below the visible caption block instead of running into it.
-  function label(S, text, { size = 28, tint, font = 'textMed' } = {}) {
+  function label(S, text, { size = 34, tint, font = 'textMed' } = {}) {
     if (typeof text !== 'string' || !text.trim()) return { place() {} };
     const t = ctx.text(text, { font, size, color: tint || S.pal.muted, align: 'center', valign: 'middle' }); S.overlay.add(t); const p = V();
     const c = color(tint || S.pal.muted), ink = .2126 * c.r + .7152 * c.g + .0722 * c.b;   // linear light, for the contrast check of the review
     return { text: t, place(at, show) {
       p.set(...at).project(S.camera); let [x, y] = view.fromClip(p.x, p.y); const b = S.captionBox, w = (t.width ?? 200) / 2, h = (t.height ?? size) / 2;
       if (b && x + w > b[0] && x - w < b[2] && y + h > b[1] && y - h < b[3]) y = b[3] + h + 14;
-      t.x = x; t.y = y; t.show(p.z < 1 ? show : 0, { style: 'fade' }); (globalThis.__cinemaLabels ||= {})[text] = p.z < 1 && show > .6 ? { box: [x - w, y - h, x + w, y + h], ink } : null; } };
+      t.x = x; t.y = y; t.show(p.z < 1 ? show : 0, { style: 'fade' }); (globalThis.__cinemaLabels ||= {})[text] = p.z < 1 && show > .6 ? { box: [x - w, y - h, x + w, y + h], ink, size } : null; } };
   }
 
   // Sound cues that only fire while the deck plays forward (not when seeking or stepping back).
@@ -961,7 +964,7 @@ ${LX.BODY}`;
   // review checks every beat's end frame: is it on screen, big enough, clear of the caption? target: a mesh or group,
   // or a function returning a THREE.Box3 (e.g. for one instance of a field), evaluated every frame.
   const HB = { box: new THREE.Box3(), c: V(), p: V(), v: V() };
-  function hero(S, target) { S.hero = target; return target; }
+  function hero(S, target) { S.hero = target; S.watch = () => heroFrame(S); return target; }   // watch: kit.world calls it, all other scenes pass through finish()
   function heroFrame(S) { S.focusRange = null;
     const out = { t: performance.now(), flat: !!S.flat, underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < S.shared.waterLvl.value || S.shared.waterSplit.value > -1.5) };
     if (!S.hero) { globalThis.__cinemaHero = { ...out, none: true }; return; }
@@ -1030,6 +1033,9 @@ ${LX.BODY}`;
   const WX = __cinemaWorld(ctx);   // world.mjs: scenes computed per pixel
   const FX = __cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS });   // flat.mjs: printed sheets, one inside the next
   const TX = __cinemaType(ctx, { THREE, clamp, smooth, color });   // type.mjs: words as the picture
-  const MX = __cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V });   // marks.mjs: flat layers that move with a 3D world
-  return { world: WX.world, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  const MX = __cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw });   // marks.mjs: flat layers that move with a 3D world
+  // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
+  // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
+  const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
+  return { drawing, world: WX.world, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }
