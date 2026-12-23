@@ -80,3 +80,13 @@
 - Eleven worlds in `scenes/worlds`, one technique each with a motif of its own: iceberg, coins, scales, snowball, stamps, lanterns, planet, valleys, word, recap, page.
 - `references/worlds.md`: which claim leads to which world, how to change the motif, how each picture is made, traps.
 - `new-scene.mjs` copies every world; the board knows `render.world` and warns when a world repeats or traced scenes take over the deck.
+
+## Worlds repaired and guarded
+- `copied.mjs`: every scene is compared with the templates, without numbers, colours and labels. The build warns when only values were changed; `render.unchanged` with a reason silences it.
+- The board warns from the fourth traced world on.
+- Scenes of the reference talk no longer reach a finished deck: the build stops when `sequence` names one. `rendererDemo: true` is for the two decks that test the renderer. The worked example closes with the `page` world; the tables about the original scenes moved to `docs/original-scenes.md`.
+- Worlds: `recap` flies above the pictures, so none passes behind the caption. `snowball` places cone, fence and hut from the `radius` option. `stamps` has figures on a level face, a shadow behind the first caption and one material on the sides. `word` has white plaster and deeper ice. `traced` keeps the sun clear of the last caption.
+- Bench: names the graphics card, always draws 1920 × 1080 pixels, shows fps and the resolution step, copies its table. `build.mjs … --bench` writes a file that starts by itself.
+- Removed: the templates `summit`, `exhibit` and `refraction-lab` (bars and hand-built objects) and the examples `example-new.json` and `example-hybrid.json`. Added the gallery `example-templates.json`.
+- Guides: `shaders.md` (new, formulas with opened sources), `recipes.md` sorted by way of rendering, `choreography.md` about cuts, `storyline.md` points to the storyboard.
+- Fixes: `snowball` fired a sound that does not exist, which broke every deck with that world, and the test that should have caught it checked nothing. The model search survives `| head`. The closing question no longer asks for a number.
