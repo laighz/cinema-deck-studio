@@ -3,6 +3,7 @@
   "locale": "en",
   "sequence": [
     "still",
+    "place",
     "fall",
     "crowd",
     "valley"
@@ -40,6 +41,35 @@
           "notes": "The reveal.",
           "seconds": 8,
           "hold": 3
+        }
+      ]
+    },
+    "place": {
+      "title": "The same place",
+      "module": "./scenes/place.js",
+      "sound": {
+        "scheme": "gather",
+        "place": "field"
+      },
+      "transition": "fade",
+      "beats": [
+        {
+          "caption": "It has stood here all along.",
+          "notes": "Gallery of templates. One thing, near, with its place behind it.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "Nobody comes by.",
+          "notes": "The camera steps back and the place gets room.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "And the day is over.",
+          "notes": "The camera stands. Only the light goes on.",
+          "seconds": 7,
+          "hold": 4
         }
       ]
     },

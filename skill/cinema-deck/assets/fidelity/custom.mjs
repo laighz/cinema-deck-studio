@@ -27,8 +27,8 @@ async function localFile(directory, name, extensions) {
 // The kit's landscapes and rooms use scanned grounds and real plants from assets/library. A scene that calls them gets the files
 // it needs embedded without listing them; a scene asset with the same name replaces the built-in one.
 const KIT_NEEDS = [
-  [/\bterrain\s*\(/, { meadow: 'meadow.jpg', soil: 'soil.jpg', crop: 'crop.jpg', rock: 'rock.jpg', snow: 'snow.jpg', pasture: 'pasture.jpg' }],
-  [/\bgrass\s*\(/, { grass: 'grass.glb' }],
+  [/\b(?:terrain|outside)\s*\(/, { meadow: 'meadow.jpg', soil: 'soil.jpg', crop: 'crop.jpg', rock: 'rock.jpg', snow: 'snow.jpg', pasture: 'pasture.jpg' }],
+  [/\b(?:grass|outside)\s*\(/, { grass: 'grass.glb' }],
   [/\broom\s*\(/, { floor: 'floor.jpg', wall: 'wall.jpg' }],
 ];
 const SHAPES = { pine: 'pine.glb', tree: 'tree.glb', oak: 'oak.glb', rock: 'boulder.glb', house: "house.glb" };
@@ -38,6 +38,7 @@ export function builtIns(expression, wanted = new Map()) {
   for (const m of expression.matchAll(/\blayers\s*\(\s*\w+\s*,\s*\[([^\]]*)\]/g)) named.push(...[...m[1].matchAll(/['"`]([\w-]+)['"`]/g)].map(q => q[1]));
   for (const name of named) if (STOCK.has(name) && !wanted.has(name)) out.set(name, STOCK.get(name));
   for (const [re, files] of KIT_NEEDS) if (re.test(expression)) for (const [key, file] of Object.entries(files)) if (!wanted.has(key)) out.set(key, file);
+  if (/\boutside\s*\(/.test(expression)) { const kind = expression.match(/\boutside\s*\([\s\S]{0,400}?\bkind\s*:\s*['"`]([\w-]+)['"`]/)?.[1] || 'tree'; if (STOCK.has(kind) && !wanted.has(kind)) out.set(kind, STOCK.get(kind)); }
   if (/\bscatter\s*\(|\bfield\s*\(/.test(expression)) for (const [shape, file] of Object.entries(SHAPES)) if (!wanted.has(shape) && (new RegExp('\\bshape\\s*:[^,}]*[\'"`]' + shape + '[\'"`]').test(expression) || (shape === 'pine' && /\bscatter\s*\((?![^;]*(shape|model)\s*:)/.test(expression)))) out.set(shape, file);
   return out;
 }

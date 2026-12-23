@@ -408,8 +408,8 @@ ${LX.BODY}`;
 
   // Land: a valley floor of fields ringed by hills and mountains. heightAt(x, z) places things on it.
   // Fields can change colour (share, shareMix) and light up (rise, riseMix): field ranks are random, so share is a fraction of all fields.
-  // farms: false for open meadow without farmland; snow: 0-1 covers the land (1 = winter); snowline: 0-1 of the height where peaks turn white.
-  function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, farms = true, snow = 0, snowline = .6, erosion = true,
+  // pad: [x, z, radius] a level place at height 0, for things that stand next to each other. farms: false for open meadow without farmland; snow: 0-1 covers the land (1 = winter); snowline: 0-1 of the height where peaks turn white.
+  function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, pad = null, farms = true, snow = 0, snowline = .6, erosion = true,
     grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint } = {}) {
     const hs = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = xf * xf * (3 - 2 * xf), b = yf * yf * (3 - 2 * yf);
@@ -431,6 +431,7 @@ ${LX.BODY}`;
       const ridge = rd(x * .0035, z * .0035), peaks = erosion ? ridge * (.45 + 1.1 * eroded(x * .006 + 3, z * .006 + 1)) : ridge;   // ridged peaks, eroded flanks
       let h = 1.6 + 1.4 * fb(x * .012, z * .012, 3) + m * (height * .25 * fb(x * .004, z * .004, 3) + height * peaks * m);
       if (lake) { const d = Math.hypot(x - lake[0], z - lake[1]) / (lake[2] * (.75 + .5 * fb(x * .03 + 7, z * .03, 3))); h -= 4.5 * Math.exp(-d * d * 1.6); }
+      if (pad) h *= smooth((Math.hypot(x - pad[0], z - pad[1]) - pad[2]) / (pad[2] * .9 + 12));
       return h;
     };
     const geo = new THREE.PlaneGeometry(size, size, segments, segments).rotateX(-Math.PI / 2), pos = geo.attributes.position;
@@ -443,12 +444,12 @@ ${LX.BODY}`;
     const hmap = new THREE.DataTexture(hm, N, N, THREE.RGBAFormat, THREE.FloatType); hmap.magFilter = hmap.minFilter = THREE.LinearFilter; hmap.needsUpdate = true;
     const u = { grassC: { value: color(grass) }, rockC: { value: color(rock) }, fieldA: { value: color(fieldA) }, fieldB: { value: color(fieldB) },
       shareC: { value: color(shareTint || '#c46a2c') }, riseC: { value: color(riseTint || S.pal.accent) }, fieldSize: { value: fieldSize },
-      share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley },
+      share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley }, shoreK: { value: pad ? 0 : 1 },
       hmap: { value: hmap }, tSeg: { value: segments }, tSize: { value: size }, tMax: { value: hMax }, farms: { value: farms ? 1 : 0 }, snowCover: { value: snow }, snowLine: { value: snowline } };
     // Scanned grounds from the library: 0 meadow, 1 soil, 2 straw, 3 rock face, 4 snow. The palette tints them, the photo gives the rest.
     const T = LIB.stack(['meadow', 'soil', 'crop', 'rock', 'snow', 'pasture']); ctx.cinema.pending.push(T.ready); Object.assign(u, LIB.scanUniforms(T));
     const m = raw(S, LIB.SCAN.replace('LAYERS', '6') + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
-      uniform float tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
+      uniform float shoreK, tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
       float terrainShadow(vec3 p){ float t=1.5, sh=1., n=28.*lod, g=lod<.99?1.55:1.24; for(int i=0;i<28;i++){ if(float(i)>=n) break; vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
           if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,(uv*(tSeg)+.5)/(tSeg+1.)).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=g; }
         return sh; }
@@ -457,7 +458,8 @@ ${LX.BODY}`;
       void main(){ vec3 n0=normalize(wn), n=n0; float slope=1.-n.y, dist=length(camPos-wp); occl=terrainShadow(wp); micro=0.;
         vec2 G=wp.xz, dx=dFdx(G), dy=dFdy(G), sx=dFdx(wp.zy), sy=dFdy(wp.zy), fx=dFdx(wp.xy), fy=dFdy(wp.xy); float px=max(length(dx),length(dy));
         // meadow: lush in hollows, dry on ridges, photographed turf in between
-        float g1=fbm(G*.012), g2=fbm(G*.07+3.); Scan md=scan2(0,2.6,5,16.,G,dx,dy); vec3 turf=pow(md.c,vec3(1.25));
+        float g1=fbm(G*.012), g2=fbm(G*.07+3.); Scan md=scan2(0,2.6,5,16.,G,dx,dy); float ml=min(dot(md.c,vec3(.2126,.7152,.0722)),1.7); vec3 turf=pow(min(md.c,vec3(ml*1.12)),vec3(1.25));   // the photo has gravel in it: against its yellow mean that turned into pale blue patches
+       
         vec3 meadow=mix(grassC*vec3(.82,.92,.78),grassC*vec3(1.22,1.12,.82),smoothstep(.35,.7,g1+md.h*.4))*(.78+.4*g2)*turf; vec2 slopeG=md.g*1.1;
         // rock: an aerial photo of real rock faces, projected from the side the face looks to, with a finer copy for close shots
         vec3 stone=rockC, rn=vec3(0.); float rh=0.;
@@ -492,7 +494,7 @@ ${LX.BODY}`;
         vec3 farm=mix(mix(grassC*.62+vec3(.05,.035,.015),grassC*.2,hedge)*turf,crop,edge);
         base=mix(base,farm,flatK); slopeG=mix(slopeG,cg,flatK*edge);
         // wet shore around the water
-        base=mix(base,base*.45+vec3(.05,.06,.05),smoothstep(1.6,.6,wp.y)*(1.-flatK*.5));
+        base=mix(base,base*.45+vec3(.05,.06,.05),shoreK*smoothstep(1.6,.6,wp.y)*(1.-flatK*.5));
         // snow cover: drifts settle on flat ground first, steep rock stays dark; a blue cast in shadow
         float sn=snowCover*smoothstep(.62,.3,slope+(fbm(G*.11)-.5)*.35); if(snowCover>0.){ Scan sw=scan(4,G,dx,dy,4.); sn=clamp(sn*1.15,0.,1.)*smoothstep(-.42,-.1,rh+.35*(1.-smoothstep(.1,.5,slope))); base=mix(base,vec3(.9,.92,.96)*(.84+.12*fbm(G*.03))*sw.c,sn); slopeG=mix(slopeG,sw.g*.7,sn); gloss=max(gloss,sn*.25); }
         n=normalize(n+vec3(slopeG.x,0.,slopeG.y)*(1.-rocky)*.8+rn*rocky*1.2*(1.-.7*sn)-rowDir*rowS*flatK*edge*(1.-sn)*.5);
@@ -518,12 +520,27 @@ ${LX.BODY}`;
     return f;
   }
 
+  // A place outdoors with a front, a middle and a back, in one call: a level lawn at y = 0 with grass at the feet, trees in loose groups behind it and
+  // hills on the horizon. A thing on an endless flat plane under an empty sky looks like a paper model. 1 unit = 1 m.
+  // room: radius of the level place. hills: their height. trees: how many, kind: 'tree' | 'pine' | 'shrub', tall: metres. grass: radius of the tufts around the place
+  // (0: none). open: the direction [x, z] that stays free of trees, for a view into the distance.
+  function outside(S, { room = 18, hills = 62, trees = 900, kind = 'tree', tall = 9, grass: turf = 8, blade = .11, seed = 2, open = null, sky: heaven = {}, ...land0 } = {}) {
+    if (heaven && !S.skyU?.real) sky(S, { real: true, cirrus: .4, ...heaven });
+    const land = terrain(S, { farms: false, valley: 150, height: hills, seed, pad: [0, 0, room], ...land0 }), at = [], wild = k => { const v = Math.sin(k + seed * 7.13) * 43758.5453; return v - Math.floor(v); }, od = open && Math.hypot(...open);
+    const clump = (x, z) => Math.sin(x * .061 + Math.sin(z * .033 + seed) * 2) * Math.sin(z * .053 + Math.cos(x * .027) * 2);
+    for (let k = 1; at.length < trees && k < trees * 30; k++) { const a = wild(k * 1.37) * Math.PI * 2, d = room * 1.35 + 300 * wild(k * 2.71) ** 1.5, x = Math.cos(a) * d, z = Math.sin(a) * d, n = d < room * 2 ? .3 : -.05; if (clump(x, z) < n) continue;
+      if (open && (x * open[0] + z * open[1]) / (d * od) > .93) continue; const y = land.heightAt(x, z); if (y > hills * .8) continue; at.push([x, y - .15, z, wild(k * 3.1) * 6.283, .7 + .55 * wild(k * 5.3)]); }
+    const wood = at.length ? models(S, kind, at, { height: tall, vary: 0, variants: true, sway: .02 }) : null;
+    const lawn = turf ? grass(S, land, { center: [0, 0], radius: turf, count: 14 * 3600, height: blade, seed, wind: .3, near: .75, tint: '#6f8f38' }) : null;
+    return { land, heightAt: land.heightAt, trees: wood, places: at, grass: lawn };
+  }
+
   // Grass: tens of thousands of curved blades around `center` (denser near it), bending in the wind, lit through when backlit.
   // land: a terrain (or null for flat ground at y = 0). Use it in the foreground of low shots; far away terrain colour is enough.
-  function grass(S, land, { center = [0, 0], radius = 40, count = 60000, height = .6, width = .05, tint = '#6d8a3a', dry = '#b9a860', wind = .35, seed = 5, where = () => true } = {}) {
+  function grass(S, land, { center = [0, 0], radius = 40, count = 60000, height = .6, width = .05, tint = '#6d8a3a', dry = '#b9a860', wind = .35, seed = 5, near = .8, where = () => true } = {}) {
     if (LIB.has?.('grass')) {   // scanned tufts from the library; count stays in blades (a tuft carries about forty)
       let r = seed * 9973 + 1; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296), pts = [], N = Math.round(count / 14);
-      for (let k = 0; k < N * 3 && pts.length < N; k++) { const a = rnd() * Math.PI * 2, d = radius * Math.pow(rnd(), .8), x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d, y = land ? land.heightAt(x, z) : 0; if (where(x, z, y)) pts.push([x, y - .03 * height, z, rnd() * 6.283, .6 + .9 * rnd()]); }
+      for (let k = 0; k < N * 3 && pts.length < N; k++) { const a = rnd() * Math.PI * 2, d = radius * Math.pow(rnd(), near), x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d, y = land ? land.heightAt(x, z) : 0; if (where(x, z, y)) pts.push([x, y - .03 * height, z, rnd() * 6.283, .6 + .9 * rnd()]); }
       const g = models(S, 'grass', pts, { height: height * 1.5, vary: 0, sway: wind * .5, variants: true, tint, mix: .55, lift: 1.25 }); g.mesh.traverse(o => { o.userData.noCast = true; });
       return { mesh: g.mesh, count: pts.length, set wind(v) { g.set({ sway: v * .5 }); } };
     }
@@ -1004,7 +1021,7 @@ ${LX.BODY}`;
   // review checks every beat's end frame: is it on screen, big enough, clear of the caption? target: a mesh or group,
   // or a function returning a THREE.Box3 (e.g. for one instance of a field), evaluated every frame.
   const HB = { box: new THREE.Box3(), c: V(), p: V(), v: V() };
-  function hero(S, target) { S.hero = target; S.watch = () => heroFrame(S); return target; }   // watch: kit.world calls it, all other scenes pass through finish()
+  function hero(S, target) { S.hero = target?.isBox3 ? () => target : target; S.watch = () => heroFrame(S); return target; }   // watch: kit.world calls it, all other scenes pass through finish()
   function heroFrame(S) { S.focusRange = null;
     const out = { t: performance.now(), flat: !!S.flat, underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < S.shared.waterLvl.value || S.shared.waterSplit.value > -1.5) };
     if (!S.hero) { globalThis.__cinemaHero = { ...out, none: true }; return; }
@@ -1094,5 +1111,5 @@ ${LX.BODY}`;
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, ...BX, model, models, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, ...BX, model, models, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }

@@ -25,7 +25,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 ## 2. `landscape`: a share of land, sea or sky
 
 - **For:** area, distance, height, what a change does to a place.
-- **Start from:** `valley`, or `kit.terrain` / `kit.ocean` with a scanned ground.
+- **Start from:** `place` for one thing in its surroundings (`kit.outside`), `valley` for shares of land, or `kit.terrain` / `kit.ocean` with a scanned ground.
 - **Change per beat:** plots change what grows on them, water rises, a forest comes up in stages, snow covers a path.
 - **Effort goes into:** low sun, long shadows, mist between the ridges (`beams` with `low`), grass in the foreground, animals or a house that give the scale.
 - **Camera:** from the height of a person to the height of a bird in one move (`log: true`), so that the plots can be counted at the end.

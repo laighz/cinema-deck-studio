@@ -44,11 +44,12 @@ Look at a frame after every step. One step per look, because a wrong light hides
 
 Build a topic file that contains only this scene (`dev.json` with one id in `sequence`) with `--draft`. It builds in seconds and `review.mjs deck.html review/ scene-id` renders only its frames.
 
-`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|fall|crowd|traced|<world>|valley|mechanism|poster|breakout|montage|sheet]` copies a working scene to start from:
+`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|place|fall|crowd|traced|<world>|valley|mechanism|poster|breakout|montage|sheet]` copies a working scene to start from:
 
 | Template | What it shows |
 |---|---|
 | [`still`](../assets/fidelity/scenes/still.js) (default) | A real object on a surface beside a window: library model, window pattern, soft shadows, dust, reflections, one action per beat. The shortest complete example of this guide. |
+| [`place`](../assets/fidelity/scenes/place.js) | A house on a meadow in front of a wood, near, from afar, and the same place in the evening: the sun sinks and its shadow runs over the lawn. For everything that stands outdoors and for time that passes. |
 | [`fall`](../assets/fidelity/scenes/fall.js) | A hundred and ninety stones come down a slope onto a house at dusk. Real rigid bodies (`kit.tumble`), a scanned slope, wide air. For anything that comes down and does not stop. |
 | [`crowd`](../assets/fidelity/scenes/crowd.js) | One tree in a clearing, then five thousand to the horizon, then a share of them turns. For numbers of the same thing and for shares. |
 | [`traced`](../assets/fidelity/scenes/traced.js) | A world computed per pixel for the peak scene, see [traced worlds](traced-worlds.md). |
@@ -139,7 +140,7 @@ Formulas and sources: [shaders.md](shaders.md).
 | `print(S, { size, px, at, rotY, tilt, bend }, (g, w, h, font) => { … })` | A printed sheet: ticket, page, map, receipt, label. You draw with Canvas 2D; `font(name, px)` returns the deck's fonts (`display`, `displayBold`, `text`, `textMed`, `mono`, `monoMed`, `anton`, `serif`). `redraw()` paints again. |
 | `prints(S, places, { size, kinds, sway, bend, gust, thin, late }, draw, back)` | Up to a hundred thousand sheets in one go: tickets, ballots, photos, letters. They sway, let light through, throw their real shadow. A place is `[x, y, z, rotY, kind]`: the fifth number picks one of the `kinds` you draw, it is not a scale. `turn(k)` turns them over one after the other, `apply(i => ({ s, at, rotY, lean, glow, kind }))` changes single ones. |
 | `tape(S, path, { width, length, side, px }, draw)` | A printed strip along a path: receipt, measuring tape, film. `set(length, cut)` runs it out or tears a piece off, `at(length)` is a point on it. |
-| `shader(S, fragment, uniforms)` | Your own surface. The fragment uses `wp`, `wn`, `suv` and writes `o` (all declared for you; your own uniforms you declare yourself) and calls `surf(base, rough, metal, n, wp, glow)` for the full light model, then `fogged(colour, wp)`. Set `coat`, `soft`, `thin`, `occl` before it. `noise`, `fbm`, `shadowAt`, `skyBase` are there. |
+| `shader(S, fragment, uniforms)` | Your own surface. The fragment uses `wp`, `wn`, `suv` and writes `o` (all declared for you; your own uniforms you declare yourself) and calls `surf(base, rough, metal, n, wp, glow)` for the full light model, then `fogged(colour, wp)`. `base` is a linear `vec3` colour (`.8` is white paper, `.18` a middle grey), `rough` and `metal` 0–1, `n` the normal, `wp` the place, `glow` 0–1. Set `coat`, `soft`, `thin`, `occl` before it. `noise`, `fbm`, `shadowAt`, `skyBase` are there. |
 
 Numbers on real things beat labels in the air: a price on a till roll, a mark on a wall, a digit on a scale.
 
@@ -154,12 +155,13 @@ Numbers on real things beat labels in the air: a price on a till roll, a mark on
 | `clouds(S, { height, coverage, thickness })` | A layer of cloud with its own shadow, from below, above and inside. |
 | `ocean(S, { level, amp, wind, reflect, clear, shore: { land, at: [x, z], r } })` | Open water, half-under-water shots (`split(y)`), floods. `shore` reads the depth over the bed of a `kit.terrain`, so a lake turns light where it is shallow. Water shows what is above it: give it a sky with a bright horizon and dark cloud (`kit.sky`), or lamps, otherwise it is a grey sheet. |
 | `waves({ size, slope, dir, spread })` | The skin of water for your own shader or world: `ripple(p, dx, dy, v)` is its slope, filtered for the size of the pixel ([worlds](worlds.md#water)). |
-| `terrain(S, { valley, height, farms, snow, lake, … })`, `heightAt(x, z)` | A valley with eroded mountains and scanned grounds. |
+| `outside(S, { room, hills, trees, kind, tall, grass, blade, open, sky })` | A place outdoors in one call: a level lawn at y = 0 with grass at the feet (`room`: its radius in metres), trees in loose groups behind it, hills on the horizon, the sky. Use it whenever a thing or a person stands outside. `open: [x, z]` keeps one direction free of trees, `kind: 'pine'` makes it a forest, `grass: 0` and `farms`, `snow` or any other option of `terrain` go through. Returns `heightAt`, `trees`, `places`. |
+| `terrain(S, { valley, height, farms, snow, lake, pad, … })`, `heightAt(x, z)` | A valley with eroded mountains and scanned grounds. `pad: [x, z, radius]` is a level place in it at height 0. |
 | `grass(S, land, { center, radius, count })`, `scatter(…)` | Blades for low shots; trees, rocks and houses on a terrain. |
 | `flakes(S, { count, area, fall, size })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. |
 | `rays(S)`, `line(S, points)`, `screen(S)`, `card(S)` | Sun rays through gaps; a line that draws itself; a wall screen or a card that shows the previous slide for portal cuts. |
 
-Use `far: 2600` for skies, seas and valleys. A landscape needs a hero in it: one tree in a clearing, one lit house, one animal.
+Use `far: 2600` for skies, seas and valleys. A landscape needs a hero in it: one tree in a clearing, one lit house, one animal. A plane with `sky` over it is not a landscape: the ground ends in a white line and the thing on it looks like a paper model. In three of four test decks such a scene was among the weakest; the build now warns about it.
 
 ## Things that fall
 
@@ -250,6 +252,8 @@ A scene with a stage that computes its picture itself ends with `S.present(img, 
 
 ## Traps
 
+- **Dark objects outdoors:** the sun stands behind them. Turn `sun` until the side the camera sees is lit, or go round to the lit side. `review.mjs` reports `hero-dark`.
+- **Only a part of the picture should get dark:** do not lower `exposure`, it takes everything. Take the light away where it belongs: `window`, `pool`, a lamp's `gain`, or `wall.uniforms.liftK.value` of one `kit.surface`.
 - **Milky interior:** `fog` too high for the size of the room. Divide it by ten before touching anything else.
 - **Light looks dead:** the sun is in front (azimuth near 0). Turn it to the side or behind.
 - **Nothing casts a shadow or everything does:** the hero is outside `shadows({ center, radius })`, or a backdrop or window wall casts (`noCast`).
