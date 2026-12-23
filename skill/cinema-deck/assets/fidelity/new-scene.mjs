@@ -5,6 +5,7 @@
 import { copyFile, mkdir, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PLACES, SCHEMES } from './soundbook.mjs';
 
 const [id, folder = '.', template = 'exhibit'] = process.argv.slice(2);
 const templates = ['exhibit', 'summit', 'valley', 'poster'];
@@ -18,7 +19,7 @@ try { await access(target); console.error('Cinema Deck: ' + target + ' exists al
 await mkdir(join(resolve(folder), 'scenes'), { recursive: true });
 await copyFile(fileURLToPath(new URL('./scenes/' + template + '.js', import.meta.url)), target);
 console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this entry to "scenes":\n' + JSON.stringify({ [id]: {
-  title: '<scene title>', module: './scenes/' + id + '.js', transition: template === 'exhibit' ? 'portal-in' : 'fade', soundBed: 'lamp',
+  title: '<scene title>', module: './scenes/' + id + '.js', transition: template === 'exhibit' ? 'portal-in' : 'fade', sound: { scheme: '<what the claim does: ' + Object.keys(SCHEMES).join(', ') + '>', place: '<where we are: ' + Object.keys(PLACES).join(', ') + '>' },
   options: {
     exhibit: { object: 'bars', values: [3, 5, 8], labels: ['<name A>', '<name B>', '<name C>'], valueLabels: ['3', '5', '8'], highlight: 2, palette: 'night' },
     summit: { values: [100, 24, 10, 3], labels: ['<name A>', '<name B>', '<name C>', '<name D>'], valueLabels: ['100', '24', '10', '3'], cloud: 45, palette: 'sunset' },

@@ -75,8 +75,7 @@ Every custom scene receives `ctx.kit`. Compare your frames with the look targets
 | `dof(S, { aperture, maxBlur })` | Depth of field with bokeh on highlights; strength per shot via the keys' `aperture`. |
 | `captions(S, spec.beats, { scrim })` | Reference caption grammar. Beats with `figure` and `unit` lead with a very large number. Labels avoid the visible caption block. Behind the text the picture is locally softened and darkened (lifted for dark type) only as far as needed (`scrim` 0–1, default 1). |
 | `label(S, text, { size, tint, font })` | A label pinned to a 3D point; `place(at, show)`. |
-| sounds | Names for `cues()`, `ctx.sfx(name, { gain, pitch, pan })`: `bell`, `boom`, `click`, `creak`, `delete`, `domino`, `paper`, `pop`, `rise`, `riser`, `select`, `shimmer`, `snap`, `sub`, `thud`, `tick`, `type`, `wave`, `whoosh`. Beds: `soundBed` takes a reference scene id. |
-| `cues()` | Sound cues that fire once while playing forward: `update(state, [[condition, 'thud', { gain }], …])`. |
+| `cues()` | Sound effects that fire once while playing forward: `update(state, [[condition, 'plate', { gain, pitch, pan }], …])`. 85 names, listed in the [sound guide](sound.md#effects). Schemes, songs and places are set in the topic JSON, not in the scene. |
 | `tick(S, state, light)` and `finish(S, target, state, post)` | Per-frame uniforms, then draw, post-processing with the palette's values, and overlay. |
 
 `kit.THREE`, `kit.smooth`, `kit.clamp`, `kit.lerp`, `kit.EASE` and `kit.PALETTES` are there too. For a surface of your own, `kit.shader(S, fragment, uniforms)` returns a GLSL 3 material whose fragment receives `wp`, `wn` and `suv`, writes `o`, and can call `shade(base, normal, wp, glow)` (with shadows, cloud shadows and the key light), `fogged(colour, wp)`, `skyBase(dir)`, `envC(dir)` (what a shiny surface reflects), `shadowAt(wp, n)`, `cloudShadow(wp)`, `noise` and `fbm`. Set the globals `gloss` (specular, 0–1) and `occl` (extra key occlusion) before calling `shade`:
@@ -114,7 +113,7 @@ For a new deck, keep the topic JSON and scene files together in the task workspa
   "title": "Land for livestock",
   "module": "./scenes/land.js",
   "transition": "portal-out",
-  "soundBed": "lamp",
+  "sound": { "scheme": "climb", "place": "field" },
   "options": { "count": 100, "share": "@livestock-land/100", "rise": "@animal-calories/100", "labels": ["Livestock: 80 % of farmland", "17 % of calories"] },
   "beats": [
     { "caption": "100 plots: all the farmland on Earth.", "notes": "Each plot is one percent.", "seconds": 4.5 },
@@ -123,7 +122,7 @@ For a new deck, keep the topic JSON and scene files together in the task workspa
 }
 ```
 
-Each beat accepts `look` (`dark`, `bright` or `even`: a deliberate exposure the review should not flag), `caption`, `figure`, `unit`, `source`, `fact` or `facts` (ids from the [facts ledger](research.md#the-facts-ledger); an empty `source` is filled from them), `illustration`, `notes`, `seconds` (default `4`), `delay` (default `0`), `hold` (default `3`) and `page`. `soundBed` accepts any reference scene ID. `assets` maps names to local PNG, JPEG or WebP files; `ctx.cinema.asset(name)` returns the embedded data URL. The [all-new example](../assets/fidelity/example-new.json) runs `summit` and `valley` into the closing questions: the cloud sea of the first scene dissolves into the valley of the second. The [hybrid example](../assets/fidelity/example-hybrid.json) puts a hand-built [prism scene](../assets/fidelity/scenes/refraction-lab.js) between two reference scenes.
+Each beat accepts `look` (`dark`, `bright` or `even`: a deliberate exposure the review should not flag), `caption`, `figure`, `unit`, `source`, `fact` or `facts` (ids from the [facts ledger](research.md#the-facts-ledger); an empty `source` is filled from them), `illustration`, `notes`, `seconds` (default `4`), `delay` (default `0`), `hold` (default `3`), `page`, `music` and `room`. `sound` names what the scene sounds like: a scheme or a song, and a place ([sound guide](sound.md)). The older field `soundBed` (a reference scene ID) still works. `assets` maps names to local PNG, JPEG or WebP files; `ctx.cinema.asset(name)` returns the embedded data URL. The [all-new example](../assets/fidelity/example-new.json) runs `summit` and `valley` into the closing questions: the cloud sea of the first scene dissolves into the valley of the second. The [hybrid example](../assets/fidelity/example-hybrid.json) puts a hand-built [prism scene](../assets/fidelity/scenes/refraction-lab.js) between two reference scenes.
 
 ## The factory contract
 

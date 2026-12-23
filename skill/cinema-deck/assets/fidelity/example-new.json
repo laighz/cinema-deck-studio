@@ -147,7 +147,7 @@
       "title": "Emissions per kilo",
       "module": "./scenes/summit.js",
       "transition": "fade",
-      "soundBed": "lamp",
+      "sound": { "scheme": "climb", "place": "shore" },
       "options": {
         "values": [
           "@beef-ghg",
@@ -215,7 +215,7 @@
       "title": "Land for livestock",
       "module": "./scenes/valley.js",
       "transition": "fade",
-      "soundBed": "lamp",
+      "sound": { "song": "drift", "place": "field" },
       "options": {
         "share": "@livestock-land/100",
         "rise": "@animal-calories/100",

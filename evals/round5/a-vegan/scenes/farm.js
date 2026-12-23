@@ -53,7 +53,7 @@
       rolls.apply(i => { const late = i >= 83, d = late ? .27 + (i - 83) * .008 : .02 + i * .0024, t = (p2 - d) / .07; if (t <= 0 || (i === 83 + prey[1] && taken)) return { s: 0 }; return { y: t < 1 ? 90 * (1 - t * t) : 0 }; });
       const come = smooth((p2 - .3) / .2); hen.visible = p2 > .3; { const back = .525 * HEN + (1 - come) * 110; hen.position.set(px - fx * back, FLOOR, pz - fz * back); } hen.pose({ bow, stride: come < 1 ? .1 * Math.sin(come * 12) : 0 });
       loot.visible = taken; loot.position.copy(hen.mouth()); loot.position.y -= 2.4; loot.rotation.set(.3, YAW, 0);
-      cues.update(s, [[p1 > .02, 'rise', { gain: .3 }], ...Array.from({ length: 16 }, (_, i) => [p1 > .26 + i * .032, 'thud', { gain: .16 + (i % 3) * .05, pitch: 1.2 + (i % 5) * .12 }]), ...Array.from({ length: 10 }, (_, i) => [p2 > .08 + i * .022, 'thud', { gain: .2, pitch: 1.9 + (i % 4) * .1 }]), [p2 > .34, 'boom', { gain: .5 }], [p2 > .42, 'boom', { gain: .6 }], [p2 > .65, 'snap', { gain: .7 }]]); };
+      cues.update(s, [[p1 > .02, 'swell', { gain: .35 }], ...Array.from({ length: 16 }, (_, i) => [p1 > .26 + i * .032, 'thud', { gain: .16 + (i % 3) * .05, pitch: 1.2 + (i % 5) * .12 }]), ...Array.from({ length: 10 }, (_, i) => [p2 > .08 + i * .022, 'thud', { gain: .2, pitch: 1.9 + (i % 4) * .1 }]), [p1 > .84, 'moo', { gain: .6, pan: .4 }], [p2 > .34, 'boom', { gain: .5 }], [p2 > .42, 'boom', { gain: .6 }], [p2 > .56, 'cluck', { gain: .55 }], [p2 > .65, 'tap', { gain: 1, pitch: .8 }]]); };
   } else {
     // the trail the hen has laid crosses the pasture; along it fences fall, cows leave, trees come up
     const near = (x, z) => Math.abs(z - trailZ(x)), wood = [], round = (x, z) => Math.hypot(Math.max(Math.abs(x) - 60, 0), Math.max(Math.abs(z) - 36, 0)) < 11.4; for (let k = 0; wood.length < 780 && k < 12000; k++) { const x = X0 + 2 * CW + 1 + rnd(k * 2 + 1) * (8 * CW - 2), z = Z0 + 1 + rnd(k * 2 + 2) * (10 * CD - 2), c = Math.floor((x - X0) / CW), r = Math.floor((z - Z0) / CD); if (c === 2 && r % 2 === 0) continue; if (near(x, z) < 2.6 || !round(x, z)) continue; if (wood.some(w => Math.hypot(w[0] - x, w[2] - z) < 2.1)) continue; wood.push([x, 0, z, rnd(k) * 6, .65 + rnd(k + 9) * .7]); }
@@ -68,7 +68,7 @@
         fence.apply(i => { const t = smooth((p1 - .02 - near(posts[i][0], posts[i][2]) / 44 * .3) / .1); return t >= 1 ? { s: 0 } : { lean: t * 1.5, h: 1 }; });
         cows.apply(i => { const c = feed[i], t = clamp((p1 - .02 - rnd(i) * .22) / .2); return t >= 1 ? { s: 0 } : { s: 1 - smooth((t - .6) / .4), at: stand(c) }; });
         for (const [f, at] of grown) f.apply(i => { const t = clamp((p1 - .2 - near(at[i][0], at[i][2]) / 44 * .5 - rnd(i) * .06) / .2), e = t <= 0 ? 0 : 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2); return { s: e }; }); }
-      cues.update(s, [[p1 > .05, 'snap', { gain: .4 }], [p1 > .12, 'snap', { gain: .35, pitch: 1.2 }], [p1 > .2, 'rise', { gain: .5 }], [(s.p[2] ?? 0) > .1, 'riser', { gain: .5 }]]); };
+      cues.update(s, [[p1 > .05, 'snap', { gain: .4 }], [p1 > .12, 'snap', { gain: .35, pitch: 1.2 }], [p1 > .2, 'swell', { gain: .5 }], ...[.28, .4, .52, .64].map((at, i) => [p1 > at, 'rustle', { gain: .7, pan: i % 2 ? .5 : -.5 }]), [p1 > .86, 'chirp', { gain: .6, pan: .5 }], [(s.p[2] ?? 0) > .1, 'gust', { gain: .5 }]]); };
   }
   return { update(state) { rig.pose(state); update(state); captions.update(state); kit.tick(S, state, 1); }, resize() {}, render(target, state) { kit.finish(S, target, state); } };
 }

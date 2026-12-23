@@ -8,6 +8,9 @@ import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity
 import { judge } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
+import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
+import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
+import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
 
 const dir = 'skill/cinema-deck/assets/fidelity/';
 let passed = 0;
@@ -108,6 +111,40 @@ test('research file: table import and verbatim quotes', () => {
 test('metrics rules', () => {
   assert.deepEqual(judge({ mean: .45, p5: .15, p95: .85, contrast: .78, haze: .2, clip: .01, saturation: .3 }), []);
   assert.deepEqual(judge({ mean: .6, p5: .5, p95: .7, contrast: .3, haze: .8, clip: 0, saturation: .1 }).map(m => m.key), ['flat', 'veil', 'no-darks']);
+});
+
+const soundDocs = await readFile('skill/cinema-deck/references/sound.md', 'utf8'), levels = JSON.parse(await readFile(dir + 'sound.levels.json', 'utf8')), soundSchema = JSON.parse(await readFile(dir + 'sound.schema.json', 'utf8'));
+test('sound book: every part is described, balanced, documented and in the schema', () => {
+  const c = catalogue({ title: 'T' }), own = Object.keys(c.FX).filter(n => !n.startsWith('_')), book = Object.entries(BOOK.EFFECTS).filter(([g]) => g !== 'from the reference').flatMap(([, l]) => l);
+  assert.deepEqual([...book].sort(), own.sort());
+  for (const [kind, made] of [['PLACES', c.PLACES], ['SONGS', c.SONGS], ['SCHEMES', c.SCHEMES]]) { assert.deepEqual(Object.keys(BOOK[kind]).sort(), Object.keys(made).sort()); for (const n of Object.keys(made)) assert.ok(soundDocs.includes('`' + n + '`'), 'sound.md does not mention ' + n); }
+  assert.deepEqual(Object.keys(BOOK.MOODS), c.MOODS);
+  assert.deepEqual(soundSchema, JSON.parse(JSON.stringify(schema())), 'run sounds.mjs --schema');
+  for (const bed of Object.keys(BEDS)) assert.ok(levels.reference[bed]?.lufs < -15, bed);
+  for (const [n, k] of Object.entries(levels.trims)) assert.ok(k >= .35 && k <= 2.2 && (BOOK.SONGS[n] || BOOK.SCHEMES[n]), n);
+});
+
+test('sound: the theme belongs to the title', () => {
+  const tune = t => catalogue({ title: t }).theme.join(' ');
+  assert.equal(tune('Eat Vegan'), tune('Eat Vegan')); assert.notEqual(tune('Eat Vegan'), tune('Night Trains'));
+  for (const t of ['A', 'Night Trains', 'Zukunft', '…']) { const n = catalogue({ title: t }).theme; assert.equal(n.length, 16); assert.ok(n.filter(Boolean).length >= 5); assert.ok(n.every(Number.isFinite)); }
+});
+
+test('sound: cues, unknown names, homemade sound', () => {
+  assert.deepEqual(cuesIn("ctx.sfx('cluck'); cues.update(s, [[p > 0, 'plate', { gain: 1 }], ...ten.map((_, i) => [p > i, 'tap', { pan: 'x' === y ? 1 : 0 }]), [q, 'page']]); const list = ['bar', 'chart'];"), ['cluck', 'plate', 'tap', 'page']);
+  const c = { title: 'T', sequence: ['a', 'b'], scenes: { a: { module: 'a.js', sound: { scheme: 'climb', place: 'field' }, beats: [{ music: 'hint' }, { room: .2 }] }, b: { module: 'b.js', sound: { song: 'stroll' }, beats: [{}] } } }, code = x => new Map([['a', { expression: x }]]);
+  assert.deepEqual(checkSound(c, code("ctx.sfx('plate')")), { errors: [], warnings: [] });
+  assert.match(checkSound(c, code("ctx.sfx('plat')")).errors.join(), /Did you mean "plate"/);
+  assert.match(checkSound(c, code('new AudioContext()')).errors.join(), /makes its own sound/);
+  c.scenes.b.sound.scheme = 'dawn'; assert.match(checkSound(c).errors.join(), /not both/); delete c.scenes.b.sound.scheme;
+  c.scenes.b.sound.song = 'strol'; assert.match(checkSound(c).errors.join(), /Did you mean "stroll"/); c.scenes.b.sound.song = 'stroll';
+  const conf = soundConf(c, code("ctx.sfx('plate')")); assert.ok(conf.use.includes('plate') && conf.use.includes('chirp') && conf.use.includes('bass')); assert.deepEqual(conf.scenes.a.rooms, [1, .2]);
+  assert.equal(soundConf({ title: 'T', sequence: ['office'], scenes: { office: { beats: [{}] } } }), null);
+});
+
+test('sound: loudness is measured like a meter does', () => {
+  const n = 48000 * 8, tone = Float32Array.from({ length: n }, (_, i) => .1 * Math.sin(2 * Math.PI * 997 * i / 48000)), m = measure(tone, tone);
+  assert.ok(Math.abs(m.lufs + 20) < .3, 'a 997 Hz sine at 0.1 on both channels is -20 LUFS, got ' + m.lufs); assert.equal(m.width, 0); assert.equal(m.bad, 0);
 });
 
 for (const f of ['example.json', 'example-new.json', 'example-hybrid.json', 'example-qualitative.json']) {

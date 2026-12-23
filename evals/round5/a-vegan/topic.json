@@ -1,0 +1,624 @@
+{
+  "title": "Tomorrow's Lunch",
+  "locale": "en",
+  "sequence": [
+    "tray",
+    "receipt",
+    "land",
+    "orders",
+    "snow",
+    "forest",
+    "lunch"
+  ],
+  "scenes": {
+    "tray": {
+      "title": "The blank slide",
+      "module": "./scenes/canteen.js",
+      "transition": "fade",
+      "sound": {
+        "scheme": "figure",
+        "place": "canteen"
+      },
+      "options": {
+        "part": "tray"
+      },
+      "assets": {
+        "tray": "models/tray.glb",
+        "register": "models/register.glb",
+        "counter": "models/counter.glb",
+        "table": "models/table.glb",
+        "chair": "models/chair.glb",
+        "lamp": "models/lamp.glb",
+        "terrazzo": "models/terrazzo.jpg",
+        "tiles": "models/tiles.jpg",
+        "burger": "models/burger.glb",
+        "apple": "models/apple.glb"
+      },
+      "beats": [
+        {
+          "caption": "Tomorrow, 12:30.",
+          "room": 0.12,
+          "ink": "dark",
+          "look": "bright",
+          "seconds": 4,
+          "delay": 0.8,
+          "hold": 3,
+          "notes": "Good morning. I have one slide for you, and I did not get very far with it.\n(Leave it up. Let them look at the empty slide.)"
+        },
+        {
+          "caption": "This slide is\nyour lunch tray.",
+          "say": 0.5,
+          "seconds": 8,
+          "hold": 3,
+          "notes": "(Press next and say nothing until the lights are on.)\nThat was not a slide. That is the tray you will carry tomorrow at half past twelve."
+        },
+        {
+          "caption": "Nobody plans\nwhat lands on it.",
+          "say": 0.45,
+          "seconds": 5,
+          "hold": 4,
+          "notes": "A burger, an apple. You take it, you pay, you sit down. I want to talk about the moment before you pay."
+        }
+      ]
+    },
+    "receipt": {
+      "title": "The other receipt",
+      "module": "./scenes/canteen.js",
+      "transition": "slam",
+      "sound": {
+        "scheme": "climb",
+        "place": "canteen",
+        "placeLevel": 0.8
+      },
+      "options": {
+        "part": "receipt",
+        "peas": "@peas-protein",
+        "beef": "@beef-protein"
+      },
+      "assets": {
+        "tray": "models/tray.glb",
+        "register": "models/register.glb",
+        "counter": "models/counter.glb",
+        "table": "models/table.glb",
+        "chair": "models/chair.glb",
+        "lamp": "models/lamp.glb",
+        "terrazzo": "models/terrazzo.jpg",
+        "tiles": "models/tiles.jpg",
+        "burger": "models/burger.glb",
+        "peas": "models/peas.glb",
+        "hen": "models/hen.glb"
+      },
+      "beats": [
+        {
+          "figure": "0.4 kg",
+          "unit": "of CO₂e for 100 g of pea protein",
+          "fact": "peas-protein",
+          "say": 0.3,
+          "seconds": 6,
+          "delay": 0.6,
+          "hold": 4,
+          "notes": "Imagine the till printed what your lunch does to the climate. This is for peas, enough for a hundred grams of protein. Five centimetres of paper."
+        },
+        {
+          "figure": "113 ×",
+          "unit": "as much, if the protein comes from beef",
+          "say": 0.62,
+          "fact": "beef-vs-peas",
+          "seconds": 14,
+          "hold": 4,
+          "notes": "(Press next and wait. The printer needs its time.)\nSame amount of protein, now from beef. Every mark is one kilogram. It stops at 49.9. The paper is a hundred and thirteen times as long as the one for the peas."
+        },
+        {
+          "caption": "Buying local\ncuts off this much.",
+          "source": "Transport: 0.5 % of beef’s emissions · Our World in Data",
+          "fact": "beef-transport",
+          "say": 0.55,
+          "seconds": 8,
+          "hold": 5,
+          "notes": "Whenever I show this, somebody says: then I buy beef from the farm next door. That saves the transport. Transport is half a percent.\n(The hen takes it.)\nThe rest of the receipt stays."
+        }
+      ]
+    },
+    "land": {
+      "title": "What the tray needs",
+      "module": "./scenes/farm.js",
+      "transition": "wash",
+      "sound": {
+        "song": "stroll",
+        "place": "field"
+      },
+      "options": {
+        "part": "land"
+      },
+      "assets": {
+        "tray": "models/tray.glb",
+        "cow": "models/cow.glb",
+        "fence": "models/fence.glb",
+        "hen": "models/hen.glb",
+        "roll": "models/roll.glb"
+      },
+      "beats": [
+        {
+          "caption": "All the farmland\non Earth, on one tray.",
+          "seconds": 6,
+          "delay": 0.6,
+          "hold": 3,
+          "notes": "Because the big part of that receipt is the land and the animals on it. So let us put all the farmland on Earth on your tray. A hundred plots."
+        },
+        {
+          "figure": "80 %",
+          "unit": "of it feeds animals",
+          "fact": "livestock-land",
+          "say": 0.45,
+          "seconds": 10,
+          "hold": 4,
+          "notes": "(Press next, let the cows land.)\nEighty of the hundred plots are for livestock: pasture, and fields that grow their feed. The two strips on the left are for the rest of us."
+        },
+        {
+          "figure": "17 %",
+          "unit": "of our calories come back",
+          "fact": "animal-calories",
+          "say": 0.55,
+          "seconds": 13,
+          "hold": 5,
+          "notes": "A hundred bread rolls for all the calories the world eats. Eighty-three come from plants. Seventeen come from the eighty plots with the cows.\n(The hen helps herself.)\nSixteen."
+        }
+      ]
+    },
+    "orders": {
+      "title": "Ten slips",
+      "module": "./scenes/orders.js",
+      "transition": "slam",
+      "sound": {
+        "scheme": "dread",
+        "place": "kitchen",
+        "tools": [
+          "tap"
+        ]
+      },
+      "options": {
+        "animals": "@animals-2023",
+        "share": "@chicken-share"
+      },
+      "assets": {
+        "hen": "models/hen.glb",
+        "peg": "models/peg.glb",
+        "pendant": "models/pendant.glb",
+        "tiles": "models/tiles.jpg"
+      },
+      "beats": [
+        {
+          "figure": "10",
+          "unit": "animals a year for each of us",
+          "source": "World average, 2023 · UN FAO and UN Population Prospects",
+          "fact": "animals-per-person",
+          "say": 0.3,
+          "seconds": 9,
+          "delay": 0.5,
+          "hold": 4,
+          "notes": "But the animal you order most often is not a cow. Take all the land animals slaughtered in a year and share them out between all of us. That makes ten each. Ten orders."
+        },
+        {
+          "figure": "85 billion",
+          "unit": "for all of us together",
+          "source": "Land animals slaughtered in 2023 · UN FAO; one slip in the hall = one million",
+          "fact": "animals-2023",
+          "say": 0.4,
+          "seconds": 11,
+          "hold": 4,
+          "notes": "(Press next and let the lights go on.)\nThese are the orders of everybody. If I hung up one slip for every animal, this would not be a hall. Behind the first ten, one slip stands for a million."
+        },
+        {
+          "caption": "Nine of your ten are her.",
+          "source": "Chickens: 91 % of the animals slaughtered in 2023 · UN FAO",
+          "fact": "chicken-share",
+          "say": 0.62,
+          "seconds": 11,
+          "hold": 5,
+          "notes": "(Wait until she stands still.)\nNine of your ten slips say chicken. You have met.\n(Pause.)"
+        }
+      ]
+    },
+    "snow": {
+      "title": "The trail",
+      "module": "./scenes/snow.js",
+      "transition": "fade",
+      "sound": {
+        "song": "nocturne",
+        "place": "snow"
+      },
+      "assets": {
+        "hen": "models/hen.glb"
+      },
+      "beats": [
+        {
+          "caption": "Habit is a trail:\nsame place, same time.",
+          "source": "Verplanken & Roy 2016, Journal of Environmental Psychology",
+          "fact": "habit-cues",
+          "seconds": 6,
+          "delay": 0.6,
+          "hold": 4,
+          "notes": "But nobody in this room sat down and decided on ten animals. You walk to the same place at the same time and take what you took yesterday. That is a trail in the snow. It does not ask you anything."
+        },
+        {
+          "figure": "3 months",
+          "unit": "the window after a move",
+          "fact": "habit-window",
+          "say": 0.5,
+          "seconds": 11,
+          "hold": 4,
+          "notes": "Then you moved here. New room, new timetable, new canteen.\n(Let it snow.)\nIn a field experiment with eight hundred people, a push towards greener habits worked better on those who had moved within the last three months."
+        },
+        {
+          "caption": "The first tracks\nmake the next trail.",
+          "say": 0.4,
+          "seconds": 10,
+          "hold": 5,
+          "notes": "Your old trail is gone. Whatever you do in the first weeks, you will do in the third semester without thinking about it."
+        }
+      ]
+    },
+    "forest": {
+      "title": "What could grow",
+      "module": "./scenes/farm.js",
+      "transition": "daybreak",
+      "sound": {
+        "scheme": "dawn",
+        "place": "forest"
+      },
+      "options": {
+        "part": "forest"
+      },
+      "assets": {
+        "tray": "models/tray.glb",
+        "cow": "models/cow.glb",
+        "fence": "models/fence.glb",
+        "hen": "models/hen.glb"
+      },
+      "beats": [
+        {
+          "caption": "Now picture everyone\non the new trail.",
+          "seconds": 8,
+          "delay": 0.5,
+          "hold": 3,
+          "notes": "One trail is one lunch. Now a thought experiment, and it comes from a model: the whole world eats plants."
+        },
+        {
+          "figure": "75 %",
+          "unit": "less farmland needed",
+          "source": "Model of a plant-based world diet · Ritchie, Our World in Data; trees: illustration",
+          "fact": "plant-land-cut",
+          "say": 0.5,
+          "seconds": 13,
+          "hold": 4,
+          "notes": "Seventy-five of the hundred plots are free. What grows there is my picture. That nobody has to farm them is the result of the model."
+        },
+        {
+          "caption": "North America and Brazil,\nput together.",
+          "fact": "land-compare",
+          "say": 0.4,
+          "seconds": 9,
+          "hold": 5,
+          "notes": "That is an area as large as North America and Brazil together. And it still fits on your tray."
+        }
+      ]
+    },
+    "lunch": {
+      "title": "Day one",
+      "module": "./scenes/canteen.js",
+      "transition": "daybreak",
+      "sound": {
+        "song": "stroll",
+        "place": "canteen"
+      },
+      "options": {
+        "part": "lunch"
+      },
+      "assets": {
+        "tray": "models/tray.glb",
+        "register": "models/register.glb",
+        "counter": "models/counter.glb",
+        "table": "models/table.glb",
+        "chair": "models/chair.glb",
+        "lamp": "models/lamp.glb",
+        "terrazzo": "models/terrazzo.jpg",
+        "tiles": "models/tiles.jpg",
+        "falafel": "models/falafel.glb",
+        "apple": "models/apple.glb",
+        "peas": "models/peas.glb",
+        "hen": "models/hen.glb"
+      },
+      "beats": [
+        {
+          "caption": "Tomorrow, 12:30.\nSame tray.",
+          "music": "build",
+          "say": 0.5,
+          "seconds": 7,
+          "delay": 0.5,
+          "hold": 4,
+          "notes": "So here is the tray again, tomorrow at half past twelve. Falafel, peas, the apple stays."
+        },
+        {
+          "figure": "30 days",
+          "unit": "of vegan lunches, starting tomorrow",
+          "source": "In a UK study, vegans’ food caused 25 % of the emissions of heavy meat-eaters’ · Scarborough et al. 2023",
+          "facts": [
+            "trial-days",
+            "vegan-ghg",
+            "vegan-sample"
+          ],
+          "music": "full",
+          "say": 0.4,
+          "seconds": 6,
+          "hold": 5,
+          "notes": "My proposal: thirty days, starting tomorrow. That is long enough to lay a trail, and you are inside the three months. In a British study with fifty-five thousand people, the food of vegans caused a quarter of the emissions of people who eat a lot of meat."
+        },
+        {
+          "caption": "What goes on it?",
+          "music": "hush",
+          "room": 0.12,
+          "ink": "dark",
+          "look": "bright",
+          "say": 0.72,
+          "seconds": 11,
+          "hold": 6,
+          "notes": "(Press next and say nothing.)\nThe slide is empty again.\n(Let her walk.)\nYou fill it tomorrow. Thank you."
+        }
+      ]
+    }
+  },
+  "facts": [
+    {
+      "id": "peas-protein",
+      "claim": "Greenhouse gas emissions per 100 g of protein from peas, global mean",
+      "value": 0.4410441,
+      "unit": "kg CO2e per 100 g protein",
+      "source": "Poore & Nemecek 2018, via Our World in Data",
+      "year": 2018,
+      "url": "https://ourworldindata.org/grapher/ghg-per-protein-poore",
+      "checked": "2026-11-29",
+      "quote": "Peas,2010,0.4410441"
+    },
+    {
+      "id": "beef-protein",
+      "claim": "Greenhouse gas emissions per 100 g of protein from beef (beef herd), global mean of farms, farm to retail",
+      "value": 49.889668,
+      "unit": "kg CO2e per 100 g protein",
+      "source": "Poore & Nemecek 2018, via Our World in Data",
+      "year": 2018,
+      "url": "https://ourworldindata.org/grapher/ghg-per-protein-poore",
+      "checked": "2026-11-29",
+      "quote": "Beef (beef herd),2010,49.889668"
+    },
+    {
+      "id": "beef-vs-peas",
+      "claim": "Beef protein emits this many times as much as pea protein, per 100 g of protein",
+      "value": 113,
+      "unit": "times",
+      "derivedFrom": [
+        "beef-protein",
+        "peas-protein"
+      ],
+      "formula": "49.889668 / 0.4410441 = 113.1, shown as 113"
+    },
+    {
+      "id": "beef-transport",
+      "claim": "Share of the greenhouse gas emissions of beef from beef herds that comes from transport",
+      "value": 0.5,
+      "unit": "% of emissions",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2020,
+      "url": "https://ourworldindata.org/food-choice-vs-eating-local",
+      "checked": "2026-11-29",
+      "quote": "Transport typically accounts for less than 1% of beef's GHG emissions ... In beef from beef herds, it's 0.5%."
+    },
+    {
+      "id": "livestock-land",
+      "claim": "Share of global agricultural land used for livestock: pasture plus cropland for animal feed",
+      "value": 80,
+      "unit": "%",
+      "source": "Ritchie & Roser, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2019,
+      "url": "https://ourworldindata.org/global-land-for-agriculture",
+      "checked": "2026-11-29",
+      "quote": "livestock accounts for 80% of agricultural land use."
+    },
+    {
+      "id": "animal-calories",
+      "claim": "Share of the world's calories supplied by meat, dairy and farmed fish",
+      "value": 17,
+      "unit": "%",
+      "source": "Ritchie & Roser, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2019,
+      "url": "https://ourworldindata.org/global-land-for-agriculture",
+      "checked": "2026-11-29",
+      "quote": "Meat, dairy, and farmed fish provide just 17% of the world's calories and 38% of its protein."
+    },
+    {
+      "id": "animal-protein",
+      "claim": "Share of the world's protein supplied by meat, dairy and farmed fish",
+      "value": 38,
+      "unit": "%",
+      "source": "Ritchie & Roser, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2019,
+      "url": "https://ourworldindata.org/global-land-for-agriculture",
+      "checked": "2026-11-29",
+      "quote": "Meat, dairy, and farmed fish provide just 17% of the world's calories and 38% of its protein."
+    },
+    {
+      "id": "animals-2023",
+      "claim": "Land animals slaughtered for meat worldwide in 2023: sum of the seven species in the FAO series (cattle, goats, chickens, turkeys, pigs, sheep, ducks)",
+      "value": 84737199720,
+      "unit": "animals",
+      "display": [
+        "85 billion"
+      ],
+      "source": "UN FAO (2025), via Our World in Data",
+      "year": 2025,
+      "url": "https://ourworldindata.org/grapher/animals-slaughtered-for-meat",
+      "checked": "2026-11-29",
+      "quote": "World,OWID_WRL,2023,298177696,565352512,76951160000,521829000,1513463168,713905344,4173312000"
+    },
+    {
+      "id": "population-2023",
+      "claim": "World population in 2023",
+      "value": 8091734933,
+      "unit": "people",
+      "display": [
+        "8 billion"
+      ],
+      "source": "UN World Population Prospects, via Our World in Data",
+      "year": 2024,
+      "url": "https://ourworldindata.org/grapher/population",
+      "checked": "2026-11-29",
+      "quote": "World,OWID_WRL,2023,8091734933"
+    },
+    {
+      "id": "animals-per-person",
+      "claim": "Land animals slaughtered for meat per person on Earth in 2023",
+      "value": 10.5,
+      "unit": "animals per person per year",
+      "derivedFrom": [
+        "animals-2023",
+        "population-2023"
+      ],
+      "formula": "84,737,199,720 / 8,091,734,933 = 10.47, shown as about 10"
+    },
+    {
+      "id": "chickens-2023",
+      "claim": "Chickens slaughtered for meat worldwide in 2023",
+      "value": 76951160000,
+      "unit": "animals",
+      "display": [
+        "77 billion"
+      ],
+      "source": "UN FAO (2025), via Our World in Data",
+      "year": 2025,
+      "url": "https://ourworldindata.org/grapher/animals-slaughtered-for-meat",
+      "checked": "2026-11-29",
+      "quote": "World,OWID_WRL,2023,...,76951160000 (Chicken column)"
+    },
+    {
+      "id": "chicken-share",
+      "claim": "Share of the land animals slaughtered for meat in 2023 that were chickens",
+      "value": 0.91,
+      "unit": "share",
+      "derivedFrom": [
+        "chickens-2023",
+        "animals-2023"
+      ],
+      "formula": "76,951,160,000 / 84,737,199,720 = 0.908, said as nine in ten"
+    },
+    {
+      "id": "habit-cues",
+      "claim": "Habitual behaviours are done frequently, usually at the same location and time, and are less guided by conscious intent",
+      "value": "same location and time",
+      "qualitative": true,
+      "unit": "finding",
+      "source": "Verplanken & Roy 2016, Journal of Environmental Psychology",
+      "year": 2016,
+      "url": "https://pure.ulster.ac.uk/ws/files/112035328/1_s2.0_S0272494415300487_main.pdf",
+      "checked": "2026-11-29",
+      "quote": "These behaviours are conducted frequently, usually at the same location and time, and are less guided by conscious intent"
+    },
+    {
+      "id": "habit-window",
+      "claim": "Window after relocation in which a sustainable-behaviour intervention worked better (field experiment)",
+      "value": 3,
+      "unit": "months",
+      "source": "Verplanken & Roy 2016, Journal of Environmental Psychology",
+      "year": 2016,
+      "url": "https://pure.ulster.ac.uk/ws/files/112035328/1_s2.0_S0272494415300487_main.pdf",
+      "checked": "2026-11-29",
+      "quote": "The results suggested that the duration of the 'window of opportunity' was three months after relocation."
+    },
+    {
+      "id": "habit-sample",
+      "claim": "Participants in the habit discontinuity field experiment, half recently relocated",
+      "value": 800,
+      "unit": "participants",
+      "source": "Verplanken & Roy 2016, Journal of Environmental Psychology",
+      "year": 2016,
+      "url": "https://pure.ulster.ac.uk/ws/files/112035328/1_s2.0_S0272494415300487_main.pdf",
+      "checked": "2026-11-29",
+      "quote": "A field experiment was conducted among 800 participants"
+    },
+    {
+      "id": "land-now",
+      "claim": "Global agricultural land use today, in the plant-based diet model",
+      "value": 4.1,
+      "unit": "billion hectares",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2021,
+      "url": "https://ourworldindata.org/land-use-diets",
+      "checked": "2026-11-29",
+      "quote": "our total agricultural land use would shrink from 4.1 billion hectares to 1 billion hectares."
+    },
+    {
+      "id": "land-plant",
+      "claim": "Global agricultural land use if the world adopted a plant-based diet (model)",
+      "value": 1,
+      "unit": "billion hectares",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2021,
+      "url": "https://ourworldindata.org/land-use-diets",
+      "checked": "2026-11-29",
+      "quote": "our total agricultural land use would shrink from 4.1 billion hectares to 1 billion hectares."
+    },
+    {
+      "id": "plant-land-cut",
+      "claim": "Reduction of global agricultural land use if the world adopted a plant-based diet (model)",
+      "value": 75,
+      "unit": "%",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2021,
+      "url": "https://ourworldindata.org/land-use-diets",
+      "checked": "2026-11-29",
+      "quote": "A reduction of 75%."
+    },
+    {
+      "id": "land-compare",
+      "claim": "Size comparison for the land freed by a plant-based world diet",
+      "value": "North America and Brazil combined",
+      "qualitative": true,
+      "unit": "area",
+      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
+      "year": 2021,
+      "url": "https://ourworldindata.org/land-use-diets",
+      "checked": "2026-11-29",
+      "quote": "That's equal to an area the size of North America and Brazil combined."
+    },
+    {
+      "id": "vegan-ghg",
+      "claim": "Dietary greenhouse gas emissions of vegans as a share of high meat-eaters (100 g or more meat a day), UK sample",
+      "value": 25.1,
+      "unit": "%",
+      "source": "Scarborough et al. 2023, Nature Food",
+      "year": 2023,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s43016-023-00795-w&resultType=core&format=json",
+      "checked": "2026-11-29",
+      "quote": "Dietary impacts of vegans were 25.1% (95% uncertainty interval, 15.1-37.0%) of high meat-eaters (≥100 g total meat consumed per day) for greenhouse gas emissions"
+    },
+    {
+      "id": "vegan-sample",
+      "claim": "People in the UK diet study (vegans, vegetarians, fish-eaters, meat-eaters)",
+      "value": 55504,
+      "unit": "people",
+      "source": "Scarborough et al. 2023, Nature Food",
+      "year": 2023,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s43016-023-00795-w&resultType=core&format=json",
+      "checked": "2026-11-29",
+      "quote": "Here we link dietary data from a sample of 55,504 vegans, vegetarians, fish-eaters and meat-eaters"
+    },
+    {
+      "id": "trial-days",
+      "claim": "The proposed trial: 30 days of vegan eating, well inside the 3-month habit window (about 90 days)",
+      "value": 30,
+      "unit": "days",
+      "derivedFrom": [
+        "habit-window"
+      ],
+      "formula": "the talk's proposed trial length; 30 days < 3 months"
+    }
+  ]
+}

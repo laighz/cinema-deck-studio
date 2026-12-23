@@ -8,7 +8,9 @@
     "check": "npm run build:examples && npm test",
     "review": "node skill/cinema-deck/assets/fidelity/review.mjs",
     "postinstall": "playwright install chromium",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "sounds": "node skill/cinema-deck/assets/fidelity/sounds.mjs",
+    "check:sounds": "node skill/cinema-deck/assets/fidelity/sounds.mjs --check"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

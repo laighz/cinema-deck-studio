@@ -143,7 +143,7 @@
       "title": "Refraction lab",
       "module": "./scenes/refraction-lab.js",
       "transition": "portal-in",
-      "soundBed": "lamp",
+      "sound": { "scheme": "reveal", "place": "lab" },
       "beats": [
         {
           "caption": "One white beam: 380 to 700 nm.",

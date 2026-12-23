@@ -38,7 +38,7 @@
       const lit = i => smooth((p1 - .16 - i * .028) / .05); lights.apply(i => ({ glow: 3.2 * lit(i) })); front.apply(() => ({ glow: 3.4 }));
       S.shared.fogDensity.value = lerp(.06, .0055, smooth((p1 - .1) / .55));
       const walk = clamp(p2 / .5), step = Math.sin(walk * 15 * Math.PI); hen.visible = p2 > 0; hen.position.set(lerp(.6, 2.3, walk), Math.abs(step) * .06, lerp(-34, 1.4, walk)); hen.rotation.y = -Math.PI / 2 - .55 * smooth((walk - .86) / .14) + (walk < 1 ? step * .05 : 0); hen.pose({ stride: walk < 1 ? step * .16 : 0, bow: walk < 1 ? Math.max(0, Math.cos(walk * 30 * Math.PI)) * .1 : 0 });
-      cues.update(s, [...ten.map((_, i) => [p0 > .1 + i * .075, 'snap', { gain: .28, pitch: .95 + i * .03 }]), ...Array.from({ length: 9 }, (_, i) => [p1 > .17 + i * .04, 'click', { gain: .5 - i * .04, pitch: .7 }]), [p1 > .2, 'riser', { gain: .5 }], ...ten.map((_, i) => [p2 > .53 + i * .024, 'paper', { gain: .3, pitch: 1 + i * .04 }]), [p2 > .7, 'whoosh', { gain: .5, pitch: .8 }], [p2 > .93, 'thud', { gain: .5 }]]);
+      cues.update(s, [...ten.map((_, i) => [p0 > .1 + i * .075, 'tap', { gain: .9, pitch: .95 + i * .03, pan: (i - 4.5) * .12 }]), ...Array.from({ length: 9 }, (_, i) => [p1 > .17 + i * .04, 'switch', { gain: 1.1 - i * .07, pitch: .8 }]), [p1 > .2, 'swell', { gain: .5 }], ...ten.map((_, i) => [p2 > .53 + i * .024, 'page', { gain: .5, pitch: 1 + i * .04 }]), [p2 > .7, 'whoosh', { gain: .5, pitch: .8 }], [p2 > .93, 'cluck', { gain: .45, pitch: .92 }]]);
       captions.update(s); kit.tick(S, s, 1);
     }, resize() {}, render(target, state) { kit.finish(S, target, state); },
   };

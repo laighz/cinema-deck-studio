@@ -17,6 +17,7 @@ import { lintCaptions, placeholders } from './lint.mjs';
 import { applyFacts, checkFacts } from './facts.mjs';
 import { checkStory, deckSeconds } from './story.mjs';
 import { checkBoard, handMade, boardText } from './board.mjs';
+import { checkSound, patchSound, soundConf } from './sounddeck.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
 const fingerprint = 'c0219937cce2590e6fbbb54894c54e8bcb89b4a9c564c3b61b9ae1328d53fb96';
@@ -113,9 +114,9 @@ function normalized(value) {
 /** Facts ledger, storyline and storyboard checks. Errors stop the build unless draft is set (then they print as warnings). */
 export function checkContent(content, { draft = false, research = null, customFiles = null } = {}) {
   const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
-  const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models });
-  const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors];
-  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => handMade(id, c.expression))];
+  const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
+  const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
+  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => handMade(id, c.expression))];
   if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
   return { errors, warnings };
 }
@@ -150,6 +151,7 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   html = patchLocale(html, content);
   html = patchCaptionShadow(html, content);
   html = patchRuntime(html, content, customFiles);
+  html = patchSound(html, soundConf(content, customFiles));
   html = patchSharp(html);
   html = scrubReference(html);
   html = patchBench(html);

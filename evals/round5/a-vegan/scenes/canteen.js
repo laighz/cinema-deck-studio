@@ -45,7 +45,7 @@
       const on = p1 <= 0 ? 0 : k < .5 ? .75 : k < 1 ? .1 : k < 1.6 ? .6 : k < 2 ? .25 : smooth(.6 + (k - 2) * .3); blank.uniforms.show.value = plain = 1 - on; slide.visible = on < .999; globes.apply(() => ({ glow: 2.2 * on }));
       const drop = (m, a, h) => { const t = clamp((p2 - a) / .16), y = (1 - t * t) * h, b = p2 > a + .16 ? Math.exp(-(p2 - a - .16) * 26) * Math.abs(Math.sin((p2 - a - .16) * 34)) * .35 : 0; m.visible = p2 > a; m.position.y = inside + y + b; };
       drop(burger, .06, 8); drop(apple, .3, 8); const jolt = p2 > .22 ? Math.exp(-(p2 - .22) * 30) * Math.sin((p2 - .22) * 90) : 0; tray.rotation.z = jolt * .02;
-      cues.update(s, [[p1 > 0, 'click', { gain: .7 }], [p1 > .1, 'click', { gain: .5, pitch: 1.2 }], [p1 > .16, 'rise', { gain: .35 }], [p2 > .22, 'thud', { gain: .8 }], [p2 > .46, 'thud', { gain: .4, pitch: 1.5 }]]); };
+      cues.update(s, [[p1 > 0, 'switch', { gain: 1.2 }], [p1 > .1, 'switch', { gain: .8, pitch: 1.2, pan: .4 }], [p1 > .16, 'swell', { gain: .3 }], [p2 > .22, 'plate', { gain: 1 }], [p2 > .235, 'tray', { gain: .5 }], [p2 > .46, 'thud', { gain: .5, pitch: 1.5 }]]); };
   }
 
   if (part === 'receipt') {
@@ -76,7 +76,7 @@
       hen.visible = p2 > 0; hen.position.set(lerp(end.x + 12, hx, walk), Math.abs(step) * .07 * (walk < 1 ? 1 : 0), end.z - .1); hen.rotation.y = Math.PI + step * .05; hen.pose({ stride: walk < 1 ? step * .16 : 0, bow: bow * 1.42 + (walk < 1 ? Math.max(0, Math.cos(walk * 18 * Math.PI)) * .12 : 0) });
       const w = bow * 1.42, beak = hen.mouth(); bite.mesh.visible = gone; bite.mesh.position.set(beak.x - .1, Math.max(.07, beak.y - .1), beak.z + .06 + .1 * (1 - bow)); bite.mesh.rotation.set(-Math.PI / 2 * bow, 0, .25 * (1 - bow));
       globes.apply(() => ({ glow: 2.2 }));
-      cues.update(s, [[p0 > .1, 'bell', { gain: .5, pitch: 1.6 }], [p0 > .3, 'paper', { gain: .5 }], [p1 > .03, 'paper', { gain: .5 }], ...Array.from({ length: 22 }, (_, i) => [p1 > .06 + i * .034, 'tick', { gain: .22 + i * .008, pitch: 1 + i * .015 }]), [p1 > .3, 'paper', { gain: .7, pitch: .8 }], [p1 > .5, 'paper', { gain: .7, pitch: .9 }], ...Array.from({ length: 8 }, (_, i) => [p2 > .03 + i * .045, 'tick', { gain: .3, pitch: .7 }]), [p2 > .5, 'snap', { gain: .6 }]]); };
+      cues.update(s, [[p0 > .1, 'register', { gain: .8 }], [p0 > .3, 'print', { gain: .7 }], ...Array.from({ length: 11 }, (_, i) => [p1 > .05 + i * .07, 'print', { gain: .5 + i * .02, pitch: 1 + i * .012 }]), [p1 > .3, 'paper', { gain: .7, pitch: .8 }], [p1 > .5, 'paper', { gain: .7, pitch: .9 }], ...Array.from({ length: 8 }, (_, i) => [p2 > .03 + i * .045, 'tap', { gain: .5, pitch: .8 + (i % 2) * .1 }]), [p2 > .3, 'cluck', { gain: .55 }], [p2 > .5, 'rip', { gain: .7 }]]); };
   }
 
   if (part === 'lunch') {
@@ -94,7 +94,7 @@
       const alone = p2 > .57; if (alone !== empty) { empty = alone; if (alone) { away = S.world.children.filter(o => o.visible && o !== hen && o !== slide); away.forEach(o => { o.visible = false; }); } else { away.forEach(o => { o.visible = true; }); away = []; } }   // behind the page there is no canteen any more
       if (p2 > .57) { S.camera.position.set(tx + .1 + Math.sin(s.t * .21) * .02, y0 + 1.5, tz + 3.2); S.camera.up.set(0, 1, 0); S.camera.lookAt(tx, y0 + .32, tz); S.camera.updateMatrixWorld(); S.aperture = 0; hen.scale.setScalar(.66); hen.position.set(tx + 2.35 + dir[0] * go, y0, tz + .75 + dir[1] * go); hen.rotation.set(0, Math.atan2(-dir[1], dir[0]) + st * .05, 0); }
       else { hen.scale.setScalar(4.2); hen.position.set(9.4 - 2 * smooth((p1 - .3) / .5), 0, 5); hen.rotation.set(0, Math.PI, 0); }
-      cues.update(s, [[p0 > .26, 'thud', { gain: .7 }], [p0 > .46, 'thud', { gain: .4, pitch: 1.5 }], [p1 > .2, 'bell', { gain: .5, pitch: 1.6 }], [p2 > .46, 'click', { gain: .8 }], ...Array.from({ length: 10 }, (_, i) => [p2 > .64 + i * .033, 'tick', { gain: .25, pitch: .7 }])]); };
+      cues.update(s, [[p0 > .26, 'plate', { gain: .9 }], [p0 > .46, 'thud', { gain: .5, pitch: 1.5 }], [p1 > .2, 'register', { gain: .7 }], [p2 > .46, 'switch', { gain: 1.1 }], ...Array.from({ length: 10 }, (_, i) => [p2 > .64 + i * .033, 'snowstep', { gain: .3, pitch: 1.3 + (i % 2) * .1, pan: .6 - i * .12 }]), [p2 > .985, 'cluck', { gain: .5, pan: -.8 }]]); };
   }
   return { update(state) { rig.pose(state); scene.update(state); captions.update(state); kit.tick(S, state, 1); }, resize() {}, render(target, state) { kit.finish(S, target, state, plain > .5 ? { vignette: 0, bloom: 0, halation: 0 } : {}); } };
 }

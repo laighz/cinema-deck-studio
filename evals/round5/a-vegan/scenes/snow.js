@@ -39,7 +39,7 @@
       const k = smooth((p1 - .12) / .74); fresh.visible = k > 0; fresh.position.y = lerp(-.62, DEPTH, k); fall.set(p1 <= 0 ? .12 : lerp(.12, 1, smooth(p1 / .16)) * (1 - .93 * smooth(p2 / .35))); S.shared.fogDensity.value = lerp(.0032, .009, smooth(p1 / .3) * (1 - smooth(p2 / .4)));
       const w = lerp(-.02, .47, 1 - (1 - clamp((p2 - .04) / .86)) ** 1.6), [x, z] = newAt(Math.max(0, w)), [x2, z2] = newAt(Math.max(0, w) + .004), st = Math.sin(w * 128), going = p2 < .9; u.uWalk.value = p2 > 0 ? w - .004 : -1;
       hen.visible = p2 > 0; hen.position.set(x, base(x, z) + DEPTH + Math.abs(st) * .05 * going - .04, z); hen.rotation.y = -Math.atan2(z2 - z, x2 - x) + (going ? st * .05 : 0); hen.pose({ stride: going ? st * .15 : 0, bow: going ? Math.max(0, st) * .1 : 0 });
-      cues.update(s, [[p1 > .05, 'wave', { gain: .35 }], [p1 > .5, 'wave', { gain: .3, pitch: .8 }], ...Array.from({ length: 14 }, (_, i) => [p2 > .06 + i * .06, 'snap', { gain: .14, pitch: .6 + (i % 2) * .08 }])]);
+      cues.update(s, [[p1 > .05, 'gust', { gain: .7 }], [p1 > .5, 'gust', { gain: .55, pitch: .85 }], ...Array.from({ length: 14 }, (_, i) => [p2 > .06 + i * .06, 'snowstep', { gain: .8, pitch: 1 + (i % 2) * .08 }])]);
       captions.update(s); kit.tick(S, s, 1);
     }, resize() {}, render(target, state) { kit.finish(S, target, state); },
   };
