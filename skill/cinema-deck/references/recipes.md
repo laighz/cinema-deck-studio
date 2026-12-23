@@ -109,6 +109,7 @@ const cold = kit.line(S, [[1.5, .1, 0], [-.4, -.1, .2], [-2, .1, 0]], { tint: '#
 - **Change per beat:** a small light shows a little → the sun or a clearing mist shows that far more was there all along → the camera goes to the one place where the claim can be measured.
 - **Camera:** starts at arm's length, ends at a horizon or at a grain. One continuous move, no cut.
 - **Build the number in:** a height, a layer thickness, a count of rings. In the example the column is 21 m high and stands for 4.54 billion years.
+- **Other traced techniques** (water, cloud, room light, growth, crowds of lights, planet, two futures, solid type): [worlds](worlds.md).
 - **Method:** [traced worlds](traced-worlds.md). **Worked example:** [example-traced.json](../assets/fidelity/example-traced.json). **Look target:** `lamp-3`, `lamp-4`.
 
 ## Picking a world when none of these fits

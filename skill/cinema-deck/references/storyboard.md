@@ -67,7 +67,7 @@ Do this when the chain of questions and the objects stand, and before any code. 
 
 | What the claim does | `render.how` | Why this one |
 |---|---|---|
-| it is older, deeper, larger or longer than a life; it grew, eroded, froze or flows | `traced` | shape, layers and mist are computed per pixel, so the camera can go from a hand to a horizon without a seam |
+| it is older, deeper, larger or longer than a life; it grew, eroded, froze or flows; it crosses a border (water, cloud, scale, future) in one move | `traced` | shape, light and air are computed per pixel, so the camera can go from a hand to a horizon without a seam |
 | it happens to a thing the audience knows | `scanned` | only a scanned model has the dents and wear people recognise |
 | it is a share of land, sea or sky | `landscape` | plots, forests and water can be counted from the air |
 | something falls, hangs, pours, tears or breaks | `simulated` | the motion is the argument, so it must be physics and not keyframes |
@@ -84,7 +84,7 @@ Three questions find the peak:
 2. At which scale does it become visible? Go there: into the grain, or so far out that the start is a dot.
 3. What is hidden at the start and has been there all along? Light it last. Night to sunrise, fog to clear air and near to far are the same move: the world does not change, the audience sees more of it.
 
-If the peak is `traced`, read [traced worlds](traced-worlds.md) and start from `new-scene.mjs <id> <folder> traced`. [example-traced.json](../assets/fidelity/example-traced.json) shows the whole way from claim to shot: Earth's age, a column of rock, and a layer too thin to see.
+If a scene is `traced`, look first at [worlds](worlds.md#which-world-for-which-claim): twelve finished techniques sorted by what the claim says, from an iceberg to a planet. Take the technique, change the motif to your topic, and write the world's name into `render.world`. For rock, layers and mist read [traced worlds](traced-worlds.md) and start from `new-scene.mjs <id> <folder> traced`. [example-traced.json](../assets/fidelity/example-traced.json) shows the whole way from claim to shot: Earth's age, a column of rock, and a layer too thin to see.
 
 ## 8. Take the models from the library
 

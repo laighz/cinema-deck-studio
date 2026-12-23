@@ -47,7 +47,7 @@
     update(state) { const k = Math.max(0, Math.min(1, (state.p[1] ?? 0) * 1.6)), drop = Math.min(1, k * 2.2), swing = Math.max(0, (k - .42) / .58);
       const t = swing <= 0 ? 0 : 1 - Math.exp(-swing * 4.5) * Math.cos(swing * 9); U.uDrop.value = 1 - Math.pow(1 - drop, 2) * (1 - drop); U.uTilt.value = -.20 * (1 - t) + side * max * t;
       const tl = U.uTilt.value, at = q => [q * 1.18 * Math.cos(tl), 2.36 - q * 1.18 * Math.sin(tl), 0], h = at(side || 1);
-      W.shots(state, [{ pos: [-2.1, 1.35, 5.3], look: [-.05, 1.22, 0], fov: 42 }, { pos: [-.6, 1.5, 5.2], look: [.05, 1.12, 0], fov: 42 }, { pos: [h[0] - 1.3, h[1] - .72, 2.35], look: [h[0] - .28, h[1] - .92, 0], fov: 40 }]); caps.update(state);
+      W.shots(state, [{ pos: [-2.1, 1.35, 5.3], look: [-.75, 1.50, 0], fov: 42 }, { pos: [-.6, 1.5, 5.2], look: [-.70, 1.42, 0], fov: 42 }, { pos: [h[0] - 1.3, h[1] - .72, 2.35], look: [h[0] - .62, h[1] - .74, 0], fov: 40 }]); caps.update(state);
       const e = kit.ease(state.p[2] ?? 0); W.lens.focus = 5.3 + (2.6 - 5.3) * e; W.lens.aperture = .035 + .035 * e;
       labels.forEach((l, i) => { const a = at(i ? 1 : -1); l.place([a[0], a[1] - 1.52, .3], i ? kit.smooth(k) : 1); });
       cue.update(state, [[k > .38, 'thud', { gain: .7 }], [k > .5, 'creak', { gain: .3 }]]); if (state.dt > 0) ctx.audio.param('room', .2); },

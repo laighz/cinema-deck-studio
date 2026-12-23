@@ -30,7 +30,7 @@
   W.sun(o.sun?.[0] ?? 38, o.sun?.[1] ?? 15);
   const cue = kit.cues(), marks = (o.marks || []).map(m => ({ ...m, l: kit.label(S, m.text, { size: 30, tint: '#fff4df' }) }));
   return { enter() { cue.reset(); }, resize() { W.reset(); },
-    update(state) { W.shots(state, [{ pos: [-4.6, 1.5, 9.4], look: [.6, 5.0, 0], fov: 52 }, { pos: [-7, 33, 13], look: [1.6, 41, 0], fov: 54 }, { pos: [21, top + 7, 15], look: [-2.5, top - 9, -3.2], fov: 48 }], { sway: .012 }); caps.update(state);
+    update(state) { W.shots(state, [{ pos: [-4.6, 1.5, 9.4], look: [-2.3, 5.0, -.9], fov: 52 }, { pos: [-7, 33, 13], look: [-2.0, 41, -1.6], fov: 54 }, { pos: [21, top + 7, 15], look: [-6.4, top - 7.5, 1.6], fov: 48 }], { sway: .012 }); caps.update(state);
       marks.forEach(m => { const y = m.at * top; m.l.place([Math.sin(y * .075 + .6) * 1.1 + 2.2, y, 0], kit.smooth(clampBeat(state, m.beat ?? 2))); });
       cue.update(state, [[(state.p[1] ?? 0) > .1, 'whoosh', { gain: .5 }], [(state.p[2] ?? 0) > .8, 'tick', { gain: .5 }]]); if (state.dt > 0) ctx.audio.param('wind', .15 + .5 * (state.p[1] ?? 0)); },
     render(target, state) { const e = kit.ease(state.p[2] ?? 0); W.render(target, state, { shafts: .12 * (1 - e), post: { exposure: .80 - .16 * e, contrast: 1.14 + .10 * e, saturation: 1.14 } }); } };

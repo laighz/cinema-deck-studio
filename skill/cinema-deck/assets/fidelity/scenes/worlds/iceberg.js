@@ -55,7 +55,7 @@
   W.sun(o.sun?.[0] ?? -44, o.sun?.[1] ?? 9);
   const cue = kit.cues();
   return { enter() { cue.reset(); }, resize() { W.reset(); },
-    update(state) { W.shots(state, [{ pos: [-5, 2.6, 30], look: [-3.4, 2.7, 0], fov: 42 }, { pos: [-7, .06, 25], look: [-2.2, -.3, 0], fov: 60 }, { pos: [-15, -13, 41], look: [-2, -14.5, 0], fov: 64 }], { sway: .0025 });   // hardly any sway: at the waterline a hand's breadth decides what is above
+    update(state) { W.shots(state, [{ pos: [-5, 2.6, 30], look: [-6.6, 3.6, 0], fov: 42 }, { pos: [-7, .06, 25], look: [-5.6, .5, 0], fov: 60 }, { pos: [-15, -13, 41], look: [-10.5, -12, 0], fov: 64 }], { sway: .0025 });   // hardly any sway: at the waterline a hand's breadth decides what is above
       caps.update(state);
       cue.update(state, [[(state.p[1] ?? 0) > .6, 'splash', { gain: .5 }], [(state.p[2] ?? 0) > .3, 'sub', { gain: .6 }]]); if (state.dt > 0) { const u = state.p[2] ?? 0; ctx.audio.param('wind', .35 * (1 - u)); ctx.audio.param('hum', .1 + .4 * u); } },
     render(target, state) { const u = kit.ease(state.p[2] ?? 0); W.render(target, state, { shafts: .14 * (1 - kit.ease((state.p[1] ?? 0) * 1.3) * .75) * (1 - u), post: { exposure: .95 + .35 * u, contrast: 1.12, saturation: 1.1, vignette: .3 } }); } };

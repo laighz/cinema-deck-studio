@@ -2,7 +2,8 @@
 // Copies a kit template (still: a real object on a table beside a window, the default; exhibit: bars or a sphere in a dark room;
 // summit: columns from a sunset sea through the clouds;
 // valley: fields in a mountain valley at golden hour; poster: flat print graphics, zooming from sheet to sheet;
-// traced: a world computed per pixel, for the peak scene of a deck, see references/traced-worlds.md)
+// traced: a world computed per pixel, for the peak scene of a deck, see references/traced-worlds.md;
+// or one of the worlds, sorted by claim in references/worlds.md: iceberg, coins, scales, snowball, stamps, lanterns, planet, valleys, word, recap, page)
 // to <topic-folder>/scenes/<scene-id>.js and prints the entry for the topic JSON.
 import { copyFile, mkdir, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
@@ -10,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { PLACES, SCHEMES } from './soundbook.mjs';
 
 const [id, folder = '.', template = 'still'] = process.argv.slice(2);
-const templates = ['still', 'traced', 'valley', 'summit', 'poster', 'exhibit'];
+const worlds = ['iceberg', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page'];   // references/worlds.md
+const templates = ['still', 'traced', 'valley', 'summit', 'poster', 'exhibit', ...worlds];
 if (!templates.includes(template)) { console.error('Templates: ' + templates.join(', ') + '.'); process.exit(1); }
 if (!id || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /-\d+$/.test(id)) {
   console.error('Use a lowercase scene ID like signal-room (no number after the last hyphen).');
@@ -19,7 +21,7 @@ if (!id || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /-\d+$/.test(id)) {
 const target = join(resolve(folder), 'scenes', id + '.js');
 try { await access(target); console.error('Cinema Deck: ' + target + ' exists already.'); process.exit(1); } catch {}
 await mkdir(join(resolve(folder), 'scenes'), { recursive: true });
-await copyFile(fileURLToPath(new URL('./scenes/' + template + '.js', import.meta.url)), target);
+await copyFile(fileURLToPath(new URL('./scenes/' + (worlds.includes(template) ? 'worlds/' : '') + template + '.js', import.meta.url)), target);
 console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this entry to "scenes":\n' + JSON.stringify({ [id]: {
   title: '<scene title>', module: './scenes/' + id + '.js', transition: template === 'exhibit' ? 'portal-in' : 'fade', sound: { scheme: '<what the claim does: ' + Object.keys(SCHEMES).join(', ') + '>', place: '<where we are: ' + Object.keys(PLACES).join(', ') + '>' },
   options: {
@@ -29,10 +31,21 @@ console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this ent
     valley: { share: .6, rise: .2, labels: ['<share label>', '<rise label>'], palette: 'gold' },
     poster: { share: .26, blades: 26, ratio: 2, labels: ['<label sheet 1>', '<label sheet 2>', '<label sheet 3>', '<label sheet 4>'], palette: 'bauhaus' },
     traced: { sun: [7, 10.5], mist: 1, quality: .5 },
+    iceberg: { boat: true },
+    coins: { metal: 'gold', marks: [{ at: .8, text: '<what this height stands for>' }] },
+    scales: { values: ['@<fact id left>', '@<fact id right>'], labels: ['<left>', '<right>'] },
+    snowball: { radius: [.04, 1, 9] },
+    stamps: { cells: [{ label: '<part A>', value: 3 }, { label: '<part B>', value: 9 }], cols: 2, highlight: [1], name: '<small print>' },
+    lanterns: { count: 400, share: .3, other: 'out' },
+    planet: { turn: 100 },
+    valleys: { labels: ['<this world>', '<the other world>'], share: .72 },
+    word: { text: '<WORD>', materials: ['plaster', 'metal', 'ice'] },
+    recap: { labels: [] },
+    page: { text: '<the question the room takes home>' },
   }[template],
   beats: [
     { caption: '<what stands here, in one concrete sentence>', notes: '<what you say while this beat plays>', seconds: 5, hold: 4 },
     { figure: '<the number>', unit: '<unit and what it measures>', fact: '<ledger fact id>', say: .4, notes: '<what you point at>', seconds: 6, hold: 4 },
     { caption: '<what follows from it, in one concrete sentence>', say: .4, notes: '<where you pause>', seconds: 8, hold: 5 },
   ],
-} }, null, 2) + '\nReplace every <placeholder>: the build refuses to finish while one is left. Every number needs a fact in the topic\'s "facts" ledger (references/research.md); option values can be "@fact-id". Captions: references/writing.md.');
+} }, null, 2) + '\nReplace every <placeholder>: the build refuses to finish while one is left. Every number needs a fact in the topic\'s "facts" ledger (references/research.md); option values can be "@fact-id". Captions: references/writing.md.' + (worlds.includes(template) ? '\nThis world is a technique with a motif of its own. Keep the technique, change the motif to your topic, unless its thing is your claim (references/worlds.md). Options: first comment of the file.' : ''));

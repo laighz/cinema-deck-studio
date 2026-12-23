@@ -4,6 +4,8 @@
 const LINKS = ['but', 'so', 'therefore', 'because'];
 const MADE = ['paper', 'terrain', 'water', 'sky', 'light', 'type', 'print', 'line', 'crowd', 'rock', 'ice', 'cloud', 'world'];
 // How a scene is rendered. The choice follows from the claim (references/storyboard.md, step 7).
+// techniques in scenes/worlds (references/worlds.md)
+const WORLDS = ['traced', 'iceberg', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page'];
 const HOW = ['traced', 'scanned', 'landscape', 'simulated', 'crowd', 'paper', 'print', 'type'];
 const STOP = new Set(('a an the of on in at to and or with from by for into onto over under out up down off it its is are was be that this these those one two three four same other next then as he she they their his her which who what ' +
   'than no not has have all only still more most very between through against along around behind beside near left right small large big long short new old first last where while when until each every').split(' '));
@@ -39,7 +41,8 @@ export function checkBoard(content, { models = null } = {}) {
     const r = b.render || {};
     if (!HOW.includes(r.how)) say.push(at + '.render.how: one of ' + HOW.join(', ') + '. Choose it from what the claim does, not from habit.');
     if (bag(r.why).size < 4) say.push(at + '.render.why: say what this way of rendering shows that the others cannot.');
-    if (r.how === 'traced' && text(hero.model)) warnings.push(at + '.render: a traced world is for things that grew, eroded or flow. "' + hero.model + '" is a thing: render it as "scanned", or make the world the hero.');
+    if (r.world !== undefined && !WORLDS.includes(r.world)) say.push(at + '.render.world: one of ' + WORLDS.join(', ') + ', or leave it out for a world of your own (references/worlds.md).');
+    if (r.how === 'traced' && !r.world && text(hero.model)) warnings.push(at + '.render: a traced world is for things that grew, eroded or flow. "' + hero.model + '" is a thing: render it as "scanned", or make the world the hero.');
     if (b.peak) { if (bag(b.unfilmable).size < 5) say.push(at + '.unfilmable: a peak scene shows a shot no camera could take. Describe it in one sentence.');
       if (bag(r.effect).size < 4) say.push(at + '.render.effect: name the one expensive effect written only for this scene.'); }
     // beats
@@ -73,6 +76,9 @@ export function checkBoard(content, { models = null } = {}) {
   const told = seq.map(id => board[id]).filter(Boolean);
   const own = seq.filter(custom), peaks = own.filter(id => board[id]?.peak);
   if (own.length > 3 && !peaks.length) errors.push('board: no peak. One scene per deck gets the shot nobody could film ("peak": true, "unfilmable", "render.effect"). It belongs to the shock or the turn.');
+  const used = own.map(id => board[id]?.render?.world).filter(Boolean), twice = used.find((w, i) => used.indexOf(w) !== i);
+  if (twice) warnings.push('board: the world "' + twice + '" stands in two scenes. Give one of them another technique.');
+  if (own.length > 3 && own.filter(id => board[id]?.render?.how === 'traced').length > own.length / 2) warnings.push('board: more than half of the scenes are traced worlds. Put scanned objects, paper, print or type between them, or they cancel each other out.');
   if (peaks.length > 2) warnings.push('board: ' + peaks.length + ' peaks. If every scene is the peak, none is. Keep one or two.');
   if (own.length > 3 && new Set(own.map(id => board[id]?.render?.how)).size < 3) warnings.push('board: fewer than three ways of rendering in ' + own.length + ' scenes. The deck will look like one long scene.');
   if (seq.length > 4 && told.filter(b => text(b.surprise)).length < 2) warnings.push('board: fewer than two surprises. Where does the audience see something it did not expect?');

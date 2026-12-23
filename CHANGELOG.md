@@ -74,3 +74,9 @@
 - The storyboard now decides how every scene is rendered (`render.how`, `render.why`) from what its claim does, and which scene is the peak (`peak`, `unfilmable`, `render.effect`). `board.mjs` stops a deck of four or more own scenes without a peak and warns when fewer than three ways of rendering are used.
 - `references/traced-worlds.md`: how a rock world with volumetric mist is computed per pixel. Template `traced`, recipe "Deeper than a life", example `example-traced.json` (Earth's age as a column of rock, sourced numbers).
 - `docs/rendering-analysis.md`: how the reference lights and renders each scene. Its section 1 describes the kit before the physically based light module.
+
+## Worlds
+- `kit.world` (`world.mjs`): engine for scenes computed per pixel. Camera, noise, marching helpers, accumulation, depth of field, light shafts, grade.
+- Eleven worlds in `scenes/worlds`, one technique each with a motif of its own: iceberg, coins, scales, snowball, stamps, lanterns, planet, valleys, word, recap, page.
+- `references/worlds.md`: which claim leads to which world, how to change the motif, how each picture is made, traps.
+- `new-scene.mjs` copies every world; the board knows `render.world` and warns when a world repeats or traced scenes take over the deck.

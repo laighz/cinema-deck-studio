@@ -41,7 +41,7 @@
       return vec4(c,min(t,60.)); }` } });
   W.sun(o.sun?.[0] ?? 0, o.sun?.[1] ?? 0);
   const cue = kit.cues(), V = (...a) => new THREE.Vector3(...a), n = (x, y, z, r) => V(x, y, z).normalize().multiplyScalar(r);
-  const keys = [{ p: n(.40, .90, -.30, 1.13), l: V(-.02, .935, -.33), f: 52 }, { p: n(.16, .955, .395, 1.095), l: V(-.02, .955, -.62), f: 52 }, { p: n(.66, .22, .72, 3.7), l: V(.60, .16, -.54), f: 46 }];
+  const keys = [{ p: n(.40, .90, -.30, 1.13), l: V(-.02, .935, -.33), f: 52 }, { p: n(.16, .955, .395, 1.095), l: V(-.02, .955, -.62), f: 52 }, { p: n(.66, .22, .72, 4.5), l: V(.36, .42, -.39), f: 46 }];
   return { enter() { cue.reset(); }, resize() { W.reset(); },
     update(state) { let p = keys[0].p.clone(), l = keys[0].l.clone(), f = keys[0].f;
       for (const i of [1, 2]) { const e = kit.ease(state.p[i] ?? 0); if (!e) continue; const r = Math.exp(Math.log(p.length() - 1) * (1 - e) + Math.log(keys[i].p.length() - 1) * e) + 1; p.normalize().lerp(keys[i].p.clone().normalize(), e).normalize().multiplyScalar(r); l.lerp(keys[i].l, e); f += (keys[i].f - f) * e; }   // the way leads around the globe, never through it

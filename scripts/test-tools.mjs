@@ -1,6 +1,6 @@
 // Unit checks for the authoring tools: facts ledger, storyline, script export/import, frame metrics rules.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { numbersIn, matches, checkFacts, applyFacts } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
@@ -148,6 +148,19 @@ test('sound: cues, unknown names, homemade sound', () => {
 test('sound: loudness is measured like a meter does', () => {
   const n = 48000 * 8, tone = Float32Array.from({ length: n }, (_, i) => .1 * Math.sin(2 * Math.PI * 997 * i / 48000)), m = measure(tone, tone);
   assert.ok(Math.abs(m.lufs + 20) < .3, 'a 997 Hz sine at 0.1 on both channels is -20 LUFS, got ' + m.lufs); assert.equal(m.width, 0); assert.equal(m.bad, 0);
+});
+
+const worldNames = (await readdir(dir + 'scenes/worlds')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
+const worldCode = new Map(); for (const w of worldNames) worldCode.set(w, await readFile(dir + 'scenes/worlds/' + w + '.js', 'utf8'));
+const guide = await readFile(dir + '../../references/worlds.md', 'utf8'), maker = await readFile(dir + 'new-scene.mjs', 'utf8');
+test('worlds: every one is documented, offered and plays known sounds', () => {
+  assert.ok(worldNames.length >= 11);
+  for (const w of worldNames) {
+    assert.match(worldCode.get(w), /^\/\/ World "[a-z]+"[\s\S]*?\/\/ options: /, w + '.js needs a first comment with its options');
+    assert.ok(guide.split('| `' + w + '`').length > 2, w + ' is missing in a table of references/worlds.md'); assert.ok(maker.includes("'" + w + "'"), 'new-scene.mjs does not offer ' + w);
+    const c = { title: 'T', sequence: [w], scenes: { [w]: { module: w + '.js', beats: [{}, {}, {}] } } }; assert.deepEqual(checkSound(c, new Map([[w, worldCode.get(w)]])).errors, [], w);
+    const b = checkBoard({ sequence: [w], scenes: c.scenes, facts: [], board: { [w]: { render: { how: 'traced', world: w } } } }, { models: {} }); assert.ok(!b.errors.some(e => /render\.world/.test(e)), 'board.mjs does not know ' + w);
+  }
 });
 
 for (const f of ['example.json', 'example-new.json', 'example-hybrid.json', 'example-qualitative.json']) {

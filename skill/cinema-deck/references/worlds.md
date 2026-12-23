@@ -1,0 +1,112 @@
+# Worlds: thirteen techniques, ready to start from
+
+A world is a scene computed per pixel: no meshes, no downloaded textures. Each file in [`scenes/worlds/`](../assets/fidelity/scenes/worlds) shows one technique at full quality with a motif of its own. `new-scene.mjs <id> <folder> <world>` copies it into your topic, where you change it.
+
+1. [Which world for which claim](#which-world-for-which-claim)
+2. [Use it as it is, or change the motif](#use-it-as-it-is-or-change-the-motif)
+3. [What each technique does](#what-each-technique-does)
+4. [The engine: kit.world](#the-engine-kitworld)
+5. [Traps](#traps)
+6. [Speed](#speed)
+
+## Which world for which claim
+
+Start from the claim, never from the list. Say the claim in one sentence, find the row that means the same, then ask whether the motif belongs to your topic.
+
+| The claim says | World | Its three beats |
+|---|---|---|
+| it is older or deeper than a life | `traced` ([guide](traced-worlds.md)) | a lantern on rock, sunrise shows the height, the thin top layer |
+| what you see is the small part | `iceberg` | the tip, the lens sinks to the waterline, the body below |
+| the sum is out of proportion | `coins` | the foot of a pile, it enters the clouds, its top above them |
+| this weighs more than that | `scales` | one side loaded, the second weight tips the beam, the heavy pan |
+| it starts small and feeds itself | `snowball` | 8 cm beside a pine cone, 2 m through a fence, 18 m above a hut |
+| it is spread unevenly over parts | `stamps` | one stamp, the whole sheet, every stamp swells by its value |
+| one of them is a person, all of them are a number | `lanterns` | one light, hundreds, lights to the horizon; a share goes out |
+| it concerns everyone, or a thin limit | `planet` | low over a coast, sunrise through the line of air, the whole globe |
+| the same place has two futures | `valleys` | today, a line brings in the other world, the line moves |
+| everything hangs on one word or figure | `word` | plaster, then metal, then ice |
+| look back at the way we came | `recap` | the talk's own pictures on stones in a lake, a flight along them, the whole row |
+| now it is your turn | `page` | the question printed on a sheet, its corner lifts, the last picture lies below |
+| it is a mechanism or a share, said flatly | `poster` ([kit](custom-scenes.md#flat-2d-posters)) | four printed sheets nested in each other |
+
+At most two or three worlds of this kind per deck. Next to them put scanned objects, paper, print and type, so that every scene looks like its own place.
+
+## Use it as it is, or change the motif
+
+Copy a world unchanged only when its motif **is** the claim: a sum of money as coins, a comparison of weights as scales. Otherwise keep the technique and change the thing. The distance function `map` holds the shape, `world` holds the light, and you rarely need to touch both.
+
+| World | Same technique, other motif |
+|---|---|
+| `iceberg` | a reef under a boat, a mangrove and its roots, an oil rig, a seed under soil |
+| `coins` | plates, tyres, books, parcels, phones: anything flat that piles up |
+| `scales` | any still life in window light: a desk after closing time, an empty workshop, a kitchen at six |
+| `snowball` | a dust devil, a wave, a spark that becomes a fire, a rumour as a ball of paper |
+| `stamps` | seed bags, tiles, chocolate, a calendar, keys of a keyboard |
+| `lanterns` | windows of a city, glowing plankton, phone screens in a stadium, candles |
+| `planet` | an orange, a cell, an eye, a drop of water: spheres with a thin skin |
+| `valleys` | a street, a reef, a field, a room with and without the thing you talk about |
+| `word` | a logo you may use, a date, a chemical formula, a sign |
+
+Then make it yours: the topic's own place, one detail only this talk could have, your light. Two decks must not share a frame. Name the shot in the board (`unfilmable`), write the world's name into `render.world`, and put numbers into options with `"@fact-id"`.
+
+If the picture shows a quantity, it must be right or say that it is not. The volume of the irons in `scales` follows the values; the height of a stamp follows its value. The pile in `coins`, the thickness of the air in `planet` and the share of ice under water in `iceberg` are drawn, not measured: do not let a caption read them as a measurement, or set the dimensions in the code from your facts.
+
+## What each technique does
+
+| World | How the picture is made |
+|---|---|
+| `iceberg` | Waves are a sum of moving slopes. A ray that meets water splits: the mirrored part sees sky and ice, the bent part goes on below. Colour under water is distance: red goes first. The lens has its own waterline, 35 cm in front of the eye, which decides per pixel whether the ray starts in air or in water. The sea level follows the camera so the line stays in the frame. Ice: planes cut a body, slabs break off, waves eat a notch. |
+| `coins` | The cloud is a density, sampled 44 times along the ray, with four samples towards the sun at each step. The pile's shadow inside the cloud is one formula, not a march. The milled edge fades out before it gets smaller than a pixel. |
+| `scales` | One function `win(p)` answers "how much window light arrives here?": panes, bars, softer with distance. Walls, brass, beams and dust all ask it. The window's sky and the lit floor are two area lights without shadows. Brass mirrors one real second hit. |
+| `snowball` | The ball keeps its size and the world shrinks around the tip of its track. Snow detail is a set of octaves that hand over to each other, so every scale looks equally fine. Things have real sizes in metres. |
+| `stamps` | The canvas stores tone, not colour, and the shader engraves lines whose width carries the tone. They stay sharp at any distance. The perforation is a 2D distance function. |
+| `lanterns` | The ray walks from cell to cell and models a lantern only where it passes one. Rows are shifted at random so no grid shows. Where a lantern is smaller than a pixel, its average light takes over. The water repeats the same walk with the mirrored ray. |
+| `planet` | A sphere is solved exactly. One function gives sunlight after its way through the air. Ground, clouds and an 18-step integral of the air all use it, so the blue rim and the red dawn come from the same lines. |
+| `valleys` | One terrain, and one switch per pixel that says which climate the ray sees. Ridges, trees and bridge therefore line up across the divider. Trees stand in cells; the dry world shows the same trees, dead. |
+| `word` | Canvas text becomes a distance field in JS, is extruded and traced. A noisy front carries one material into the next, and ground, sky and sun go with it. Ice bends the ray on the way in and on the way out. |
+| `recap` | Pictures of earlier scenes (`ctx.snapshots`) lie in one atlas. Panels and stones are hit exactly, also in the reflection. |
+| `page` | The sheet is one exact bend: flat, roll, straight. Print, light and shadow follow it. |
+
+Options are in the first comment of every file.
+
+## The engine: kit.world
+
+`world.mjs` does what all of them share, so a new world is a shape and a light.
+
+```js
+(ctx, spec) => {
+  const { kit } = ctx, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats);
+  const W = kit.world(S, { dof: true, uniforms: { uOpen: 0 }, glsl: {
+    map: `uniform float uOpen; float gM;
+      float map(vec3 p, float px, bool fine){ float d=p.y; gM=0.; float b=length(p-vec3(0.,1.,0.))-1.; if(b<d){ d=b; gM=1.; } return d; }`,
+    world: `vec4 world(vec3 ro, vec3 rd, float px, float j){ float t=march(ro,rd,.1,80.,px,96,.9); if(t>80.) return vec4(.2,.3,.5,80.);
+      vec3 p=ro+rd*t, n=normal(p,max(px*t,.002)); map(p,px*t,true); float m=gM;
+      float s=shadow(p+n*.02,uSun,.05,30.,12.,j)*max(dot(n,uSun),0.); return vec4((m>.5?vec3(.7,.2,.1):vec3(.5))*(s*vec3(6.,4.5,3.)+occlusion(p,n,.5)*vec3(.2,.3,.45)),t); }` } });
+  W.sun(40, 20); W.lens.aperture = .03;
+  return { resize() { W.reset(); },
+    update(state) { W.shots(state, [{ pos: [0, 2, 9], look: [0, 1, 0], fov: 45 }, { pos: [3, 1, 4], look: [0, 1, 0], fov: 50 }]); caps.update(state); },
+    render(target, state) { W.render(target, state, { shafts: .1, post: { exposure: 1 } }); } };
+}
+```
+
+- **You write** `float map(vec3 p, float px, bool fine)`: the distance to the nearest surface. `px` is the size of a pixel at that point: fade out every detail smaller than it. `fine` is false for shadow and occlusion rays: skip small detail there. And `vec4 world(vec3 ro, vec3 rd, float px, float j)`: the colour of one ray and the distance it went. `j` is a random number per pixel and frame: use it to shift volume steps.
+- **You get in GLSL** `nz` (four smooth noises), `fbm`, `h1`, `h2`, `smin`, `smax`, `rot`, `box`, `box2`, `rod`, `disc`, `toLin`, `fresnel`, `halo` (exact glow of a lamp along a ray), `sat`; after `map` also `march`, `normal`, `occlusion`, `shadow`; uniforms `uSun`, `uT` (seconds), `uP` (progress of the first four beats), `uRo`, `uX`, `uY`, `uZ` (camera).
+- **You get in JS** `W.sun(azimuth, elevation)`, `W.shots(state, keys, { sway, log })` with one key per beat (`log: true` for rides through scales), `W.camera(pos, look, fov, roll)`, `W.lens = { focus, aperture, max }` with `dof: true`, `W.u` (your uniforms), `W.reset()`, `W.render(target, state, { shafts, post })`. `kit.label` works with the camera of the world. `kit.canvas(w, h, draw).t` is a texture painted on a canvas.
+- **It does for you** half resolution with a grid shifted every frame, the previous frame reprojected and blended in, depth of field, light shafts, grade and overlay. After a jump it renders `warm` frames at once, so stills are clean.
+
+Build order: silhouette in grey, then light, then material, then air. Look at a still after each step. The order and the reasons are in [traced worlds](traced-worlds.md#build-order-for-a-new-traced-scene).
+
+## Traps
+
+- **Black pixels:** a negative base in `pow()`, or `normalize` of a zero vector. Wrap the base in `max(x, 0.)`.
+- **The whole picture is black but the caption is there:** the shader did not compile. A `//` comment inside a template line swallows the rest of that line: use `/* */`. The browser console names the line.
+- **The picture stays empty without any error, or turns white:** the shader is too long for the driver. `map` is copied into every place that calls it. Call `march`, `normal`, `shadow` and `occlusion` once each in the source, choose the ray first, and share the result between branches.
+- **Pale discs or dark halos around an object:** a bounding volume that returns a small distance to shadow rays. Return the distance plus the margin that is really there.
+- **Fins at cell borders:** take the minimum of the own cell and the distance to the cell border plus a small margin.
+- **Swimming detail far away:** something smaller than a pixel. Fade it with `px`.
+- **Beams wash out a picture under water or in a room:** set `shafts` to 0 there and compute the light in the volume.
+- **A camera at a boundary** (waterline, cloud edge): lower `sway`, a hand's breadth decides what is seen.
+
+## Speed
+
+Only measured in software rendering so far, never on a real graphics card. Open `deck.html?bench` on the machine that will present. If a world is slow, set `quality` in `kit.world` to .4, then lower the step count of `march`, then the volume steps. `snowball`, `valleys` and `coins` cost the most.
