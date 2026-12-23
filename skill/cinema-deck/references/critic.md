@@ -19,7 +19,8 @@ Write the grades and the weaknesses into `review/scores.md`, one round under the
 
 | What they say | What to change |
 |---|---|
-| "one dim room after another" | The row needs daylight. `review.mjs` measures it (`dark deck`): ten of the thirteen reference scenes are bright. |
+| "one dim room after another" | One bright picture between them: coloured paper, snow, a window wide open (`dark deck`). |
+| "washed-out daylight", "toy trees", "a paper model" | The hero is as bright as the place around it (`lost heroes`). Shade behind it, a darker ground, a lower sun, or move the claim to a place with a lamp or a window. |
 | "a thing in front of a wall" | Something behind the hero and something in front of it: a street outside the window, a row of the same things, weather, a hand's breadth of foreground. |
 | "a dashboard widget dropped into a film" | One statement per beat, three colours, the shape so large that it leaves the frame, a coloured field instead of black. |
 | "the hero is a soft lump" | The model is good from afar only. `closeup.mjs` tells before you build; take another one. |

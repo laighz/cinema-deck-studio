@@ -68,7 +68,8 @@ export function cinemaLight(ctx, K) {
       if(thin>0.) through=(through+keyC*kSh*(max(-t,0.)+.5*pow(max(dot(-v,keyDir),0.),5.)))*thin*thinC*base*1.12; vec2 ab=texture(dfgMap,vec2(nv,rough)).xy; vec3 Fe=F0*ab.x+ab.y; Fe*=1.+F0*(1./max(ab.x+ab.y,.05)-1.); float hz=min(1.+dot(r,ng),1.);
       vec3 c=rho*L*(1.-dot(Fe,LUM))*1.12+many*1.12+through;   // the light keeps its full colour: warm where the sun lies, cool in the shade
       float so=clamp(pow(nv+cavity,exp2(-16.*rough-1.))-1.+cavity,0.,1.)*hz*hz; vec3 key=keyC*kSh, hot=key*glint(F0,rough,n,v,keyDir)+spark, back=mix(envR(normalize(mix(r,n,rough*rough*.5)),rough,p),seen.rgb,seen.a)*Fe*so*rimK;
-      back*=1.-.85*wet; float rim=(1.-wet)*pow(1.-clamp(dot(n,v),0.,1.),3.); back+=keyC*rim*rimK*(.02+.26*max(dot(-v,keyDir),0.))*(.4+.6*nl*kSh)*(1.-metal);
+      back*=1.-.85*wet; float rim=(1.-wet)*pow(1.-clamp(dot(n,v),0.,1.),3.)*(1.-.92*smoothstep(.45,.9,ng.y));   // a rim lifts a thing off its background; on the ground it was a grey veil against the light
+      back+=keyC*rim*rimK*(.02+.26*max(dot(-v,keyDir),0.))*(.4+.6*nl*kSh)*(1.-metal);
       if(coat>0.){ vec3 nk=dot(skin,skin)>0.?skin:n; float Fc=coat*(.04+.96*pow(1.-clamp(abs(dot(nk,v)),0.,1.),5.)); c*=1.-Fc; hot=hot*(1.-Fc)+key*glint(vec3(.04),.12,nk,v,keyDir)*coat+varn; back=back*(1.-Fc)+mix(envR(reflect(-v,nk),.16,p),seen.rgb,seen.a)*Fc*hz*hz*cavity; }
       vec3 lamp=mix(accent,base*1.5,.6)*glow*(.45+.55*light)*(.92+.08*sin(seconds*2.)), straight=(rho*(sun*(1.+rough*st)+glow2)*AF*1.12+many+through+hot)+lamp;   // glow in the object's own colour, warmed by the accent
       c+=hot+back+lamp; kDir=clamp(dot(straight,LUM)/max(dot(c,LUM),1e-4),0.,1.); return c; }
