@@ -46,8 +46,15 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 | Waterline jumps | Camera sway at a boundary | Lower `sway` |
 | Traced worlds look soft next to the reference | Half resolution, gathered over time, never sharpened | Limited sharpening in the last pass: fine detail up by a quarter [measured], a finer pixel footprint while marching gave almost nothing |
 | Caption hidden by things that fly past | Camera at eye level between tall objects | Fly just above their upper edge: they stay below the horizon |
+| Half of a wall stays black with a hard edge | `aim` of a window pattern was computed from a vector that had already been overwritten | Fixed in `light.mjs`; when light lands beside its target, suspect the pattern first [measured] |
+| Falling things shoot apart | They start inside each other, and the solver pushes them out in one step | `kit.tumble` caps the speed after a hit and lets poured things wait for room [measured] |
 | Sound check passes, build fails | A test handed the code over in the wrong form and never looked at it | Let a check fail once on purpose before you trust it |
 | Blank cards in `recap` during tests | `test.seek` creates no snapshots | Visit scenes with `__deck.test.trans(id, .01)` first |
+
+## 4b. Tried and dropped
+
+- **A measured rule "these two scenes look alike".** Compared end frames as a coarse grid of colours, on the reference and on a deck whose scenes a critic called the same tabletop five times. The reference scenes are as close to each other as those of the weak deck (least distance .10 to .12 against .12 to .13) [measured]. Sameness is in the place and the kind of picture, not in colour and layout. The board therefore reads the words of the storyboard (table, desk, shelf) instead.
+- **One template per idea is a style guide.** For a long time the only template with a library object was a thing on a table by a window. A fresh author then set three of six scenes on a table [measured]. Agents copy the place of an example, not only its code, so every way of rendering needs an example in a different place.
 
 ## 5. Open questions, most important first
 

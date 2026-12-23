@@ -13,12 +13,13 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v7, computed worlds)
+## Current state (v8, flat scenes, simulation, crowds)
 
 On top of v6 below:
 
-- **Ways of rendering.** The storyboard decides per scene how it is rendered (`render.how`: traced, scanned, landscape, simulated, crowd, paper, print, type) and which scene is the peak, the shot nobody could film. `board.mjs` checks it.
-- **Eleven computed worlds** in `scenes/worlds/`, sorted by claim in `references/worlds.md`, on one engine (`kit.world`, `world.mjs`). At most two or three per deck, with the topic's own motif: `copied.mjs` warns about copies.
+- **Ways of rendering.** The storyboard decides per scene how it is rendered (`render.how`: traced, scanned, landscape, simulated, crowd, paper, print, type) and which scene is the peak, the shot nobody could film. `board.mjs` checks it, and it looks at the deck as a row of pictures: flat and deep take turns, not everything stands on a table, one scene changes the scale.
+- **A template for every way of rendering.** `still` (scanned object), `fall` (rigid bodies, `kit.tumble`), `crowd` (one, thousands, a share), `valley` (landscape), eleven computed worlds in `scenes/worlds/`, and the flat ones `mechanism`, `poster`, `breakout`, `montage`, `sheet` (`references/flat.md`). `copied.mjs` warns about copies.
+- **Flat marks for 3D scenes** (`marks.mjs`): dimension lines, notes on paper strips, crop marks, numbers that land at their thing.
 - **Own scenes only.** The build refuses the scenes of the reference talk; they stay in the renderer for its tests (`docs/original-scenes.md`).
 - **Objects from the 3D library** (`models.mjs`), physically based light (`light.mjs`), a sound book (`soundbook.mjs`, `references/sound.md`).
 - **Open:** frame rates of the worlds on a real graphics card (`out/worlds-bench.html`, or `build.mjs … --bench`). What is measured, judged and open is in `docs/findings.md`.
