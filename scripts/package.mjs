@@ -15,12 +15,12 @@ if (!/^---\nname: cinema-deck\ndescription: .+\n---/m.test(skill)) throw new Err
 
 execFileSync('zip', ['-r', '-q', '-X', out, 'cinema-deck', '-x', '*.DS_Store', '*/node_modules/*', '*.bak', '*/dist/*'], { cwd: join(root, 'skill'), stdio: 'inherit' });
 
-// Smoke test: unzip into a temporary folder and build the all-new example from there.
+// Smoke test: unzip into a temporary folder and build the worked example from there.
 const tmp = await mkdtemp(join(tmpdir(), 'cinema-deck-pkg-'));
 try {
   execFileSync('unzip', ['-q', out, '-d', tmp]);
   const fidelity = join(tmp, 'cinema-deck/assets/fidelity');
-  execFileSync('node', [join(fidelity, 'build.mjs'), join(fidelity, 'example-new.json'), join(tmp, 'deck.html')], { stdio: 'pipe' });
+  execFileSync('node', [join(fidelity, 'build.mjs'), join(fidelity, 'example-traced.json'), join(tmp, 'deck.html')], { stdio: 'pipe' });
   const size = (await stat(join(tmp, 'deck.html'))).size;
   const files = execFileSync('unzip', ['-Z1', out]).toString().trim().split('\n').length;
   console.log(out + ' (' + ((await stat(out)).size / 1e6).toFixed(1) + ' MB, ' + files + ' entries); smoke build ok (' + (size / 1e6).toFixed(1) + ' MB deck)');

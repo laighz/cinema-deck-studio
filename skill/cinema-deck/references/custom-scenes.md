@@ -44,7 +44,7 @@ Look at a frame after every step. One step per look, because a wrong light hides
 
 Build a topic file that contains only this scene (`dev.json` with one id in `sequence`) with `--draft`. It builds in seconds and `review.mjs deck.html review/ scene-id` renders only its frames.
 
-`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|traced|<world>|valley|summit|poster|exhibit]` copies a working scene to start from:
+`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|traced|<world>|valley|poster]` copies a working scene to start from:
 
 | Template | What it shows |
 |---|---|
@@ -52,11 +52,9 @@ Build a topic file that contains only this scene (`dev.json` with one id in `seq
 | [`traced`](../assets/fidelity/scenes/traced.js) | A world computed per pixel for the peak scene, see [traced worlds](traced-worlds.md). |
 | `iceberg`, `coins`, `scales`, `snowball`, `stamps`, `lanterns`, `planet`, `valleys`, `word`, `recap`, `page` | One technique each, sorted by claim in [worlds](worlds.md). All use the engine `kit.world`. |
 | [`valley`](../assets/fidelity/scenes/valley.js) | A mountain valley of fields at golden hour. Shares of land: `share`, `rise`, `shareTint`, `riseTint`, `labels`. |
-| [`summit`](../assets/fidelity/scenes/summit.js) | A ride along the tallest of a few columns from a sunset sea up through the clouds: `values`, `labels`, `valueLabels`, `highlight`, `cloud`. Only when the height itself is the claim. |
 | [`poster`](../assets/fidelity/scenes/poster.js) | Flat print graphics, four sheets nested in each other. |
-| [`exhibit`](../assets/fidelity/scenes/exhibit.js) | Bars or spheres in a dark room. A last resort for a comparison that has no object. |
 
-A template teaches the calls. It is not the scene.
+A template teaches the calls. It is not the scene: the build compares your file with the templates and warns when little more than numbers and colours has changed.
 
 ## Objects come from the 3D library
 

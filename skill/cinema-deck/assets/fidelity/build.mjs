@@ -117,7 +117,7 @@ export function checkContent(content, { draft = false, research = null, customFi
   const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
   const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
   const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
-  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => [...handMade(id, c.expression), ...copied(id, c.expression, content.board?.[id])])];
+  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => [...handMade(id, c.expression), ...(content.gallery ? [] : copied(id, c.expression, content.board?.[id]))])];
   if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
   return { errors, warnings };
 }

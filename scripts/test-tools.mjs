@@ -159,7 +159,7 @@ test('worlds: every one is documented, offered and plays known sounds', () => {
   for (const w of worldNames) {
     assert.match(worldCode.get(w), /^\/\/ World "[a-z]+"[\s\S]*?\/\/ options: /, w + '.js needs a first comment with its options');
     assert.ok(guide.split('| `' + w + '`').length > 2, w + ' is missing in a table of references/worlds.md'); assert.ok(maker.includes("'" + w + "'"), 'new-scene.mjs does not offer ' + w);
-    const c = { title: 'T', sequence: [w], scenes: { [w]: { module: w + '.js', beats: [{}, {}, {}] } } }; assert.deepEqual(checkSound(c, new Map([[w, worldCode.get(w)]])).errors, [], w);
+    const c = { title: 'T', sequence: [w], scenes: { [w]: { module: w + '.js', beats: [{}, {}, {}] } } }; assert.deepEqual(checkSound(c, new Map([[w, { expression: worldCode.get(w) }]])).errors, [], w);
     const b = checkBoard({ sequence: [w], scenes: c.scenes, facts: [], board: { [w]: { render: { how: 'traced', world: w } } } }, { models: {} }); assert.ok(!b.errors.some(e => /render\.world/.test(e)), 'board.mjs does not know ' + w);
   }
 });
@@ -173,7 +173,7 @@ test('copies: a template with other values is found, a new motif is not', () => 
   assert.deepEqual(copied('pile', other), [], 'same light, other thing'); assert.deepEqual(copied('end', worldCode.get('page')), [], 'the page prints the topic\'s own question');
 });
 
-for (const f of ['example.json', 'example-new.json', 'example-hybrid.json', 'example-qualitative.json']) {
+for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {
   const t = JSON.parse(await readFile(dir + f, 'utf8'));
   assert.ok(Array.isArray(t.facts) && t.story, f + ' needs facts and story');
 }

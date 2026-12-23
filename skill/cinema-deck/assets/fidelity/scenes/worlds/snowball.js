@@ -50,6 +50,6 @@
       U.uR.value = Math.exp(l); U.uRoll.value = -(l - ln[0]) * 11; U.uV.value = state.dt > 0 ? Math.min(1, Math.abs(l - was) / Math.max(state.dt, .008) * .8) : 0; was = l;
       W.shots(state, [{ pos: G(-2.5, 1.15, 5.6), look: G(-.62, .62, 0), fov: 40 }, { pos: G(-3.4, .95, 5.3), look: G(-1.0, 1.15, -1.5), fov: 46 }, { pos: G(-3.5, .20, 4.3), look: G(-1.12, 1.22, -.5), fov: 51 }]); caps.update(state);
       W.lens.focus = 5.0 + 1.2 * e1 - .3 * e2; W.lens.aperture = .10 * (1 - e1) + .035 * e1 * (1 - e2) + .012;
-      const v = U.uV.value; cue.update(state, [[(state.p[1] ?? 0) > .05, 'whoosh', { gain: .5 }], [(state.p[1] ?? 0) > .62, 'crack', { gain: .5 }], [(state.p[2] ?? 0) > .9, 'thud', { gain: .7 }]]); if (state.dt > 0) { ctx.audio.param('wind', .15 + .3 * v); ctx.audio.param('hum', .4 * v * e2); } },
+      const v = U.uV.value; cue.update(state, [[(state.p[1] ?? 0) > .05, 'whoosh', { gain: .5 }], [(state.p[1] ?? 0) > .62, 'snap', { gain: .6 }], [(state.p[2] ?? 0) > .9, 'thud', { gain: .7 }]]); if (state.dt > 0) { ctx.audio.param('wind', .15 + .3 * v); ctx.audio.param('hum', .4 * v * e2); } },
     render(target, state) { W.render(target, state, { post: { exposure: .82, contrast: 1.14, saturation: 1.12, vignette: .28 } }); } };
 }

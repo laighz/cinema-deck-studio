@@ -1,0 +1,83 @@
+{
+  "title": "Templates",
+  "locale": "en",
+  "sequence": [
+    "still",
+    "valley"
+  ],
+  "scenes": {
+    "still": {
+      "title": "A real thing",
+      "module": "./scenes/still.js",
+      "options": {
+        "tag": [
+          "one house",
+          "one card"
+        ],
+        "many": 70
+      },
+      "sound": {
+        "scheme": "reveal",
+        "place": "library"
+      },
+      "beats": [
+        {
+          "caption": "One thing stands in the light of one window.",
+          "notes": "Gallery of templates. Start a scene with new-scene.mjs.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "Something is put beside it.",
+          "notes": "The change of the beat.",
+          "seconds": 6,
+          "hold": 3
+        },
+        {
+          "caption": "It was one of many.",
+          "notes": "The reveal.",
+          "seconds": 8,
+          "hold": 3
+        }
+      ]
+    },
+    "valley": {
+      "title": "A share of land",
+      "module": "./scenes/valley.js",
+      "options": {
+        "share": 0.6,
+        "rise": 0.2,
+        "labels": [
+          "this part",
+          "and this part"
+        ],
+        "palette": "gold"
+      },
+      "sound": {
+        "scheme": "open",
+        "place": "field"
+      },
+      "beats": [
+        {
+          "caption": "Seen from the ground, it is just fields.",
+          "notes": "Gallery of templates.",
+          "seconds": 6,
+          "hold": 3
+        },
+        {
+          "caption": "From above, the plots can be counted.",
+          "notes": "The share.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "One part of them comes up.",
+          "notes": "The second share.",
+          "seconds": 7,
+          "hold": 3
+        }
+      ]
+    }
+  },
+  "gallery": true
+}

@@ -83,7 +83,8 @@
       "render": {
         "how": "traced",
         "why": "the shot goes from one lamp to a whole valley and up to a layer of millimetres without a cut",
-        "effect": "stone layers and mist computed per pixel, revealed by a sunrise"
+        "effect": "stone layers and mist computed per pixel, revealed by a sunrise",
+        "unchanged": "the claim is the age of the Earth, and a column of rock layers is that age in metres"
       },
       "peak": true,
       "unfilmable": "The sun rises over the entire age of the Earth and the camera finds our species as a film of light on top.",

@@ -1,351 +1,404 @@
 {
- "title": "Thirteen Worlds",
- "locale": "en",
- "sequence": [
-  "rock",
-  "iceberg",
-  "scales",
-  "snowball",
-  "coins",
-  "stamps",
-  "lanterns",
-  "planet",
-  "valleys",
-  "sheet",
-  "word",
-  "recap",
-  "page"
- ],
- "scenes": {
-  "rock": {
-   "title": "The lamp",
-   "module": "./scenes/traced.js",
-   "transition": "fade",
-   "options": {},
-   "beats": [
-    {
-     "caption": "One lantern shows an arm's length of rock.",
-     "notes": "Gallery of techniques, references/worlds.md: traced.",
-     "seconds": 9
+  "title": "Thirteen Worlds",
+  "locale": "en",
+  "sequence": [
+    "rock",
+    "iceberg",
+    "scales",
+    "snowball",
+    "coins",
+    "stamps",
+    "lanterns",
+    "planet",
+    "valleys",
+    "sheet",
+    "word",
+    "recap",
+    "page"
+  ],
+  "scenes": {
+    "rock": {
+      "title": "The lamp",
+      "module": "./scenes/traced.js",
+      "transition": "fade",
+      "options": {},
+      "beats": [
+        {
+          "caption": "One lantern shows an arm's length of rock.",
+          "notes": "Gallery of techniques, references/worlds.md: traced.",
+          "seconds": 9
+        },
+        {
+          "caption": "Then the sun shows what was there all along.",
+          "notes": "Gallery of techniques, references/worlds.md: traced.",
+          "seconds": 9
+        },
+        {
+          "caption": "Everything we know about is the thin layer on top.",
+          "notes": "Gallery of techniques, references/worlds.md: traced.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "dawn",
+        "place": "night"
+      }
     },
-    {
-     "caption": "Then the sun shows what was there all along.",
-     "notes": "Gallery of techniques, references/worlds.md: traced.",
-     "seconds": 9
+    "iceberg": {
+      "title": "Below",
+      "module": "./scenes/worlds/iceberg.js",
+      "transition": "fade",
+      "options": {},
+      "beats": [
+        {
+          "caption": "This is the part that makes the news.",
+          "notes": "Gallery of techniques, references/worlds.md: iceberg.",
+          "seconds": 9
+        },
+        {
+          "caption": "Stay at the waterline for a moment.",
+          "notes": "Gallery of techniques, references/worlds.md: iceberg.",
+          "seconds": 9
+        },
+        {
+          "caption": "This is the part that sinks ships.",
+          "notes": "Gallery of techniques, references/worlds.md: iceberg.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "reveal",
+        "place": "shore"
+      }
     },
-    {
-     "caption": "Everything we know about is the thin layer on top.",
-     "notes": "Gallery of techniques, references/worlds.md: traced.",
-     "seconds": 9
+    "scales": {
+      "title": "The balance",
+      "module": "./scenes/worlds/scales.js",
+      "transition": "fade",
+      "options": {
+        "values": [
+          1,
+          3
+        ],
+        "labels": [
+          "what we planned",
+          "what it took"
+        ]
+      },
+      "beats": [
+        {
+          "caption": "The plan looked heavy enough.",
+          "notes": "Gallery of techniques, references/worlds.md: scales.",
+          "seconds": 9
+        },
+        {
+          "caption": "Then the real work landed.",
+          "notes": "Gallery of techniques, references/worlds.md: scales.",
+          "seconds": 9
+        },
+        {
+          "caption": "This side was never on the slide.",
+          "notes": "Gallery of techniques, references/worlds.md: scales.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "trial",
+        "place": "library"
+      }
+    },
+    "snowball": {
+      "title": "Downhill",
+      "module": "./scenes/worlds/snowball.js",
+      "transition": "fade",
+      "options": {},
+      "beats": [
+        {
+          "caption": "It fits into a hand.",
+          "notes": "Gallery of techniques, references/worlds.md: snowball.",
+          "seconds": 9
+        },
+        {
+          "caption": "Nobody was guarding the fence.",
+          "notes": "Gallery of techniques, references/worlds.md: snowball.",
+          "seconds": 9
+        },
+        {
+          "caption": "Now it needs the whole valley.",
+          "notes": "Gallery of techniques, references/worlds.md: snowball.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "climb",
+        "place": "snow"
+      }
+    },
+    "coins": {
+      "title": "The pile",
+      "module": "./scenes/worlds/coins.js",
+      "transition": "fade",
+      "options": {},
+      "beats": [
+        {
+          "caption": "Every small payment lies on the one before.",
+          "notes": "Gallery of techniques, references/worlds.md: coins.",
+          "seconds": 9
+        },
+        {
+          "caption": "The pile leaves the weather behind.",
+          "notes": "Gallery of techniques, references/worlds.md: coins.",
+          "seconds": 9
+        },
+        {
+          "caption": "Nobody at the bottom can see the top.",
+          "notes": "Gallery of techniques, references/worlds.md: coins.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "flood",
+        "place": "rain"
+      }
+    },
+    "stamps": {
+      "title": "The sheet",
+      "module": "./scenes/worlds/stamps.js",
+      "transition": "fade",
+      "options": {},
+      "beats": [
+        {
+          "caption": "One stamp for every day.",
+          "notes": "Gallery of techniques, references/worlds.md: stamps.",
+          "seconds": 9
+        },
+        {
+          "caption": "From here they all look alike.",
+          "notes": "Gallery of techniques, references/worlds.md: stamps.",
+          "seconds": 9
+        },
+        {
+          "caption": "Until each one swells by what it cost.",
+          "notes": "Gallery of techniques, references/worlds.md: stamps.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "gather",
+        "place": "office"
+      }
+    },
+    "lanterns": {
+      "title": "One of them",
+      "module": "./scenes/worlds/lanterns.js",
+      "transition": "fade",
+      "options": {
+        "count": 400,
+        "share": 0.35,
+        "other": "#4aa3ff"
+      },
+      "beats": [
+        {
+          "caption": "This one is a person.",
+          "notes": "Gallery of techniques, references/worlds.md: lanterns.",
+          "seconds": 9
+        },
+        {
+          "caption": "These are a number.",
+          "notes": "Gallery of techniques, references/worlds.md: lanterns.",
+          "seconds": 9
+        },
+        {
+          "caption": "And these blue ones changed their mind.",
+          "notes": "Gallery of techniques, references/worlds.md: lanterns.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "echo",
+        "place": "night"
+      }
+    },
+    "planet": {
+      "title": "All of it",
+      "module": "./scenes/worlds/planet.js",
+      "transition": "fade",
+      "options": {},
+      "beats": [
+        {
+          "caption": "Everything that ever happened, happened down there.",
+          "notes": "Gallery of techniques, references/worlds.md: planet.",
+          "seconds": 9
+        },
+        {
+          "caption": "And this thin line is the air.",
+          "notes": "Gallery of techniques, references/worlds.md: planet.",
+          "seconds": 9
+        },
+        {
+          "caption": "Somebody is reading by each of these lights.",
+          "notes": "Gallery of techniques, references/worlds.md: planet.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "deadline",
+        "place": "space"
+      }
+    },
+    "valleys": {
+      "title": "Two valleys",
+      "module": "./scenes/worlds/valleys.js",
+      "transition": "fade",
+      "options": {
+        "labels": [
+          "no rain",
+          "rain comes back"
+        ]
+      },
+      "beats": [
+        {
+          "caption": "The bridge remembers a river.",
+          "notes": "Gallery of techniques, references/worlds.md: valleys.",
+          "seconds": 9
+        },
+        {
+          "caption": "It is the same bridge.",
+          "notes": "Gallery of techniques, references/worlds.md: valleys.",
+          "seconds": 9
+        },
+        {
+          "caption": "The line can move.",
+          "notes": "Gallery of techniques, references/worlds.md: valleys.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "fork",
+        "place": "field"
+      }
+    },
+    "word": {
+      "title": "One word",
+      "module": "./scenes/worlds/word.js",
+      "transition": "fade",
+      "options": {
+        "text": "WATER"
+      },
+      "beats": [
+        {
+          "caption": "A word can be plaster.",
+          "notes": "Gallery of techniques, references/worlds.md: word.",
+          "seconds": 9
+        },
+        {
+          "caption": "It can be a mirror.",
+          "notes": "Gallery of techniques, references/worlds.md: word.",
+          "seconds": 9
+        },
+        {
+          "caption": "It can start to melt.",
+          "notes": "Gallery of techniques, references/worlds.md: word.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "figure",
+        "place": "cave"
+      }
+    },
+    "recap": {
+      "title": "The way back",
+      "module": "./scenes/worlds/recap.js",
+      "transition": "fade",
+      "options": {},
+      "beats": [
+        {
+          "caption": "This is where we came in.",
+          "notes": "Gallery of techniques, references/worlds.md: recap.",
+          "seconds": 9
+        },
+        {
+          "caption": "Every stone was one claim.",
+          "notes": "Gallery of techniques, references/worlds.md: recap.",
+          "seconds": 9
+        },
+        {
+          "caption": "That was the way.",
+          "notes": "Gallery of techniques, references/worlds.md: recap.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "rewind",
+        "place": "shore"
+      }
+    },
+    "page": {
+      "title": "Your turn",
+      "module": "./scenes/worlds/page.js",
+      "transition": "fade",
+      "options": {},
+      "beats": [
+        {
+          "caption": "Which one would you build?",
+          "notes": "Gallery of techniques, references/worlds.md: page.",
+          "seconds": 9
+        },
+        {
+          "caption": "Questions now, or at the coffee.",
+          "notes": "Gallery of techniques, references/worlds.md: page.",
+          "seconds": 9
+        },
+        {
+          "caption": "Thank you.",
+          "notes": "Gallery of techniques, references/worlds.md: page.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "open",
+        "place": "field"
+      }
+    },
+    "sheet": {
+      "title": "The sheet of paper",
+      "module": "./scenes/poster.js",
+      "transition": "fade",
+      "options": {
+        "share": 0.26,
+        "blades": 26,
+        "ratio": 2,
+        "labels": [
+          "one in four",
+          "open the fan",
+          "one turn, two turns",
+          "keep counting"
+        ],
+        "palette": "bauhaus"
+      },
+      "beats": [
+        {
+          "caption": "Sometimes one flat shape says it.",
+          "notes": "Gallery of techniques: flat print, custom-scenes.md.",
+          "seconds": 7
+        },
+        {
+          "caption": "The next sheet was inside the first.",
+          "notes": "Gallery of techniques: flat print, custom-scenes.md.",
+          "seconds": 7
+        },
+        {
+          "caption": "A gear that really turns.",
+          "notes": "Gallery of techniques: flat print, custom-scenes.md.",
+          "seconds": 7
+        }
+      ],
+      "sound": {
+        "scheme": "work",
+        "place": "machine"
+      }
     }
-   ]
   },
-  "iceberg": {
-   "title": "Below",
-   "module": "./scenes/worlds/iceberg.js",
-   "transition": "fade",
-   "options": {},
-   "beats": [
-    {
-     "caption": "This is the part that makes the news.",
-     "notes": "Gallery of techniques, references/worlds.md: iceberg.",
-     "seconds": 9
-    },
-    {
-     "caption": "Stay at the waterline for a moment.",
-     "notes": "Gallery of techniques, references/worlds.md: iceberg.",
-     "seconds": 9
-    },
-    {
-     "caption": "This is the part that sinks ships.",
-     "notes": "Gallery of techniques, references/worlds.md: iceberg.",
-     "seconds": 9
-    }
-   ]
-  },
-  "scales": {
-   "title": "The balance",
-   "module": "./scenes/worlds/scales.js",
-   "transition": "fade",
-   "options": {
-    "values": [
-     1,
-     3
-    ],
-    "labels": [
-     "what we planned",
-     "what it took"
-    ]
-   },
-   "beats": [
-    {
-     "caption": "The plan looked heavy enough.",
-     "notes": "Gallery of techniques, references/worlds.md: scales.",
-     "seconds": 9
-    },
-    {
-     "caption": "Then the real work landed.",
-     "notes": "Gallery of techniques, references/worlds.md: scales.",
-     "seconds": 9
-    },
-    {
-     "caption": "This side was never on the slide.",
-     "notes": "Gallery of techniques, references/worlds.md: scales.",
-     "seconds": 9
-    }
-   ]
-  },
-  "snowball": {
-   "title": "Downhill",
-   "module": "./scenes/worlds/snowball.js",
-   "transition": "fade",
-   "options": {},
-   "beats": [
-    {
-     "caption": "It fits into a hand.",
-     "notes": "Gallery of techniques, references/worlds.md: snowball.",
-     "seconds": 9
-    },
-    {
-     "caption": "Nobody was guarding the fence.",
-     "notes": "Gallery of techniques, references/worlds.md: snowball.",
-     "seconds": 9
-    },
-    {
-     "caption": "Now it needs the whole valley.",
-     "notes": "Gallery of techniques, references/worlds.md: snowball.",
-     "seconds": 9
-    }
-   ]
-  },
-  "coins": {
-   "title": "The pile",
-   "module": "./scenes/worlds/coins.js",
-   "transition": "fade",
-   "options": {},
-   "beats": [
-    {
-     "caption": "Every small payment lies on the one before.",
-     "notes": "Gallery of techniques, references/worlds.md: coins.",
-     "seconds": 9
-    },
-    {
-     "caption": "The pile leaves the weather behind.",
-     "notes": "Gallery of techniques, references/worlds.md: coins.",
-     "seconds": 9
-    },
-    {
-     "caption": "Nobody at the bottom can see the top.",
-     "notes": "Gallery of techniques, references/worlds.md: coins.",
-     "seconds": 9
-    }
-   ]
-  },
-  "stamps": {
-   "title": "The sheet",
-   "module": "./scenes/worlds/stamps.js",
-   "transition": "fade",
-   "options": {},
-   "beats": [
-    {
-     "caption": "One stamp for every day.",
-     "notes": "Gallery of techniques, references/worlds.md: stamps.",
-     "seconds": 9
-    },
-    {
-     "caption": "From here they all look alike.",
-     "notes": "Gallery of techniques, references/worlds.md: stamps.",
-     "seconds": 9
-    },
-    {
-     "caption": "Until each one swells by what it cost.",
-     "notes": "Gallery of techniques, references/worlds.md: stamps.",
-     "seconds": 9
-    }
-   ]
-  },
-  "lanterns": {
-   "title": "One of them",
-   "module": "./scenes/worlds/lanterns.js",
-   "transition": "fade",
-   "options": {
-    "count": 400,
-    "share": 0.35,
-    "other": "#4aa3ff"
-   },
-   "beats": [
-    {
-     "caption": "This one is a person.",
-     "notes": "Gallery of techniques, references/worlds.md: lanterns.",
-     "seconds": 9
-    },
-    {
-     "caption": "These are a number.",
-     "notes": "Gallery of techniques, references/worlds.md: lanterns.",
-     "seconds": 9
-    },
-    {
-     "caption": "And these blue ones changed their mind.",
-     "notes": "Gallery of techniques, references/worlds.md: lanterns.",
-     "seconds": 9
-    }
-   ]
-  },
-  "planet": {
-   "title": "All of it",
-   "module": "./scenes/worlds/planet.js",
-   "transition": "fade",
-   "options": {},
-   "beats": [
-    {
-     "caption": "Everything that ever happened, happened down there.",
-     "notes": "Gallery of techniques, references/worlds.md: planet.",
-     "seconds": 9
-    },
-    {
-     "caption": "And this thin line is the air.",
-     "notes": "Gallery of techniques, references/worlds.md: planet.",
-     "seconds": 9
-    },
-    {
-     "caption": "Somebody is reading by each of these lights.",
-     "notes": "Gallery of techniques, references/worlds.md: planet.",
-     "seconds": 9
-    }
-   ]
-  },
-  "valleys": {
-   "title": "Two valleys",
-   "module": "./scenes/worlds/valleys.js",
-   "transition": "fade",
-   "options": {
-    "labels": [
-     "no rain",
-     "rain comes back"
-    ]
-   },
-   "beats": [
-    {
-     "caption": "The bridge remembers a river.",
-     "notes": "Gallery of techniques, references/worlds.md: valleys.",
-     "seconds": 9
-    },
-    {
-     "caption": "It is the same bridge.",
-     "notes": "Gallery of techniques, references/worlds.md: valleys.",
-     "seconds": 9
-    },
-    {
-     "caption": "The line can move.",
-     "notes": "Gallery of techniques, references/worlds.md: valleys.",
-     "seconds": 9
-    }
-   ]
-  },
-  "word": {
-   "title": "One word",
-   "module": "./scenes/worlds/word.js",
-   "transition": "fade",
-   "options": {
-    "text": "WATER"
-   },
-   "beats": [
-    {
-     "caption": "A word can be plaster.",
-     "notes": "Gallery of techniques, references/worlds.md: word.",
-     "seconds": 9
-    },
-    {
-     "caption": "It can be a mirror.",
-     "notes": "Gallery of techniques, references/worlds.md: word.",
-     "seconds": 9
-    },
-    {
-     "caption": "It can start to melt.",
-     "notes": "Gallery of techniques, references/worlds.md: word.",
-     "seconds": 9
-    }
-   ]
-  },
-  "recap": {
-   "title": "The way back",
-   "module": "./scenes/worlds/recap.js",
-   "transition": "fade",
-   "options": {},
-   "beats": [
-    {
-     "caption": "This is where we came in.",
-     "notes": "Gallery of techniques, references/worlds.md: recap.",
-     "seconds": 9
-    },
-    {
-     "caption": "Every stone was one claim.",
-     "notes": "Gallery of techniques, references/worlds.md: recap.",
-     "seconds": 9
-    },
-    {
-     "caption": "That was the way.",
-     "notes": "Gallery of techniques, references/worlds.md: recap.",
-     "seconds": 9
-    }
-   ]
-  },
-  "page": {
-   "title": "Your turn",
-   "module": "./scenes/worlds/page.js",
-   "transition": "fade",
-   "options": {},
-   "beats": [
-    {
-     "caption": "Which one would you build?",
-     "notes": "Gallery of techniques, references/worlds.md: page.",
-     "seconds": 9
-    },
-    {
-     "caption": "Questions now, or at the coffee.",
-     "notes": "Gallery of techniques, references/worlds.md: page.",
-     "seconds": 9
-    },
-    {
-     "caption": "Thank you.",
-     "notes": "Gallery of techniques, references/worlds.md: page.",
-     "seconds": 9
-    }
-   ]
-  },
-  "sheet": {
-   "title": "The sheet of paper",
-   "module": "./scenes/poster.js",
-   "transition": "fade",
-   "options": {
-    "share": 0.26,
-    "blades": 26,
-    "ratio": 2,
-    "labels": [
-     "one in four",
-     "open the fan",
-     "one turn, two turns",
-     "keep counting"
-    ],
-    "palette": "bauhaus"
-   },
-   "beats": [
-    {
-     "caption": "Sometimes one flat shape says it.",
-     "notes": "Gallery of techniques: flat print, custom-scenes.md.",
-     "seconds": 7
-    },
-    {
-     "caption": "The next sheet was inside the first.",
-     "notes": "Gallery of techniques: flat print, custom-scenes.md.",
-     "seconds": 7
-    },
-    {
-     "caption": "A gear that really turns.",
-     "notes": "Gallery of techniques: flat print, custom-scenes.md.",
-     "seconds": 7
-    }
-   ]
-  }
- }
+  "gallery": true
 }

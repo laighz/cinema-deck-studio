@@ -26,7 +26,7 @@ export function nearest(source) {
   return best;
 }
 
-/** Warnings for the build. board.render.unchanged is the author's reason why the template's own motif is the claim. */
+/** Warnings for the build. board.render.unchanged is the author's reason why the template's own motif is the claim. A topic with "gallery": true shows the templates themselves. */
 export function copied(id, source, board = {}) {
   const n = nearest(source); if (OWN.includes(n.name)) return [];
   // Measured on earlier decks: scenes with a new motif keep 10-55 % of a template, the ones that only moved values 74-92 %
