@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 const here = new URL('./scenes/', import.meta.url), read = u => readFileSync(u, 'utf8');
 // These take their motif from the topic by themselves: the deck's own word, its earlier pictures, its closing question
-const OWN = ['word', 'recap', 'page'];
+const OWN = ['word', 'recap', 'page', 'breakout'];
 let shelf = null;
 const templates = () => shelf ||= [...readdirSync(here).filter(f => f.endsWith('.js')).map(f => [f.slice(0, -3), new URL(f, here)]),
   ...readdirSync(new URL('worlds/', here)).filter(f => f.endsWith('.js')).map(f => [f.slice(0, -3), new URL('worlds/' + f, here)])].map(([name, u]) => ({ name, world: u.href.includes('/worlds/') || name === 'traced', ...parts(read(u)) }));

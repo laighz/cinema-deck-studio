@@ -1,0 +1,212 @@
+{
+  "title": "Flat templates",
+  "locale": "en",
+  "gallery": true,
+  "sequence": [
+    "lever",
+    "machine",
+    "page",
+    "swing",
+    "chart",
+    "slack"
+  ],
+  "scenes": {
+    "lever": {
+      "title": "Sheets inside sheets",
+      "module": "./scenes/poster.js",
+      "sound": {
+        "scheme": "reveal",
+        "place": "office"
+      },
+      "beats": [
+        {
+          "caption": "A share can be pulled out.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "A ratio can be balanced.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 6,
+          "hold": 3
+        },
+        {
+          "caption": "A count can be burnt.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 6,
+          "hold": 3
+        },
+        {
+          "caption": "Years can be cut open.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 6,
+          "hold": 3
+        }
+      ]
+    },
+    "machine": {
+      "title": "A machine that proves a ratio",
+      "module": "./scenes/mechanism.js",
+      "transition": "flaps",
+      "sound": {
+        "scheme": "work",
+        "place": "machine"
+      },
+      "beats": [
+        {
+          "caption": "One turn, four stitches.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "Two more turns, eight more stitches.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 8,
+          "hold": 3
+        }
+      ]
+    },
+    "page": {
+      "title": "One drawing, on the wall",
+      "module": "./scenes/sheet.js",
+      "transition": "fade",
+      "options": {
+        "part": "wall"
+      },
+      "sound": {
+        "scheme": "reveal",
+        "place": "library"
+      },
+      "beats": [
+        {
+          "caption": "Somebody drew two strings.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "One is four times as long.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 6,
+          "hold": 3
+        },
+        {
+          "caption": "Let them swing.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 5,
+          "hold": 3
+        }
+      ]
+    },
+    "swing": {
+      "title": "One drawing, running",
+      "module": "./scenes/sheet.js",
+      "transition": "fade",
+      "options": {
+        "part": "run"
+      },
+      "sound": {
+        "scheme": "work",
+        "place": "library"
+      },
+      "beats": [
+        {
+          "caption": "Four times the string, twice the time.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 9,
+          "hold": 3
+        }
+      ]
+    },
+    "chart": {
+      "title": "A chart that leaves its page",
+      "module": "./scenes/breakout.js",
+      "transition": "wash",
+      "options": {
+        "points": [
+          [
+            "Mon",
+            1
+          ],
+          [
+            "Tue",
+            2
+          ],
+          [
+            "Wed",
+            4
+          ],
+          [
+            "Thu",
+            8
+          ],
+          [
+            "Fri",
+            16
+          ],
+          [
+            "Sat",
+            32
+          ],
+          [
+            "Sun",
+            64
+          ]
+        ],
+        "inside": 4,
+        "title": "Loaves from one starter, doubled daily",
+        "unit": "loaves",
+        "illustration": true
+      },
+      "sound": {
+        "scheme": "climb",
+        "place": "kitchen"
+      },
+      "beats": [
+        {
+          "caption": "It doubles every day.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "Then the page is too small.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 6,
+          "hold": 3
+        },
+        {
+          "caption": "Sunday is six pages high.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 6,
+          "hold": 3
+        }
+      ]
+    },
+    "slack": {
+      "title": "One word, five looks",
+      "module": "./scenes/montage.js",
+      "transition": "slam",
+      "sound": {
+        "scheme": "reveal",
+        "place": "office"
+      },
+      "beats": [
+        {
+          "caption": "A rope needs one thing.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 4,
+          "hold": 3
+        },
+        {
+          "caption": "Give it room.",
+          "notes": "Gallery of the flat templates. Start a scene with new-scene.mjs.",
+          "seconds": 7,
+          "hold": 3
+        }
+      ]
+    }
+  }
+}

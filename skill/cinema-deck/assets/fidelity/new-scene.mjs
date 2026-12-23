@@ -1,6 +1,6 @@
 // node new-scene.mjs <scene-id> [topic-folder] [template]
 // Copies a kit template (still: a real object on a table beside a window, the default;
-// valley: fields in a mountain valley at golden hour; poster: flat print graphics, zooming from sheet to sheet;
+// valley: fields in a mountain valley at golden hour; mechanism, poster, breakout, montage, sheet: flat print, sorted by claim in references/flat.md;
 // traced: a world computed per pixel, for the peak scene of a deck, see references/traced-worlds.md;
 // or one of the worlds, sorted by claim in references/worlds.md: iceberg, coins, scales, snowball, stamps, lanterns, planet, valleys, word, recap, page)
 // to <topic-folder>/scenes/<scene-id>.js and prints the entry for the topic JSON.
@@ -11,7 +11,7 @@ import { PLACES, SCHEMES } from './soundbook.mjs';
 
 const [id, folder = '.', template = 'still'] = process.argv.slice(2);
 const worlds = ['iceberg', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page'];   // references/worlds.md
-const templates = ['still', 'traced', 'valley', 'poster', ...worlds];
+const templates = ['still', 'traced', 'valley', 'mechanism', 'poster', 'breakout', 'montage', 'sheet', ...worlds];
 if (!templates.includes(template)) { console.error('Templates: ' + templates.join(', ') + '.'); process.exit(1); }
 if (!id || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /-\d+$/.test(id)) {
   console.error('Use a lowercase scene ID like signal-room (no number after the last hyphen).');
@@ -26,7 +26,11 @@ console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this ent
   options: {
     still: { tag: ['<what the card says>', '<second line>'], many: 70 },
     valley: { share: .6, rise: .2, labels: ['<share label>', '<rise label>'], palette: 'gold' },
-    poster: { share: .26, blades: 26, ratio: 2, labels: ['<label sheet 1>', '<label sheet 2>', '<label sheet 3>', '<label sheet 4>'], palette: 'bauhaus' },
+    poster: { share: '@<fact id of a share, 0 to 1>', labels: ['<label sheet 1>', '<label sheet 2>', '<label sheet 3>', '<label sheet 4>'], palette: 'bauhaus' },
+    mechanism: { teeth: [48, 12], turns: [1, 2], labels: [['<one cause>', '<many causes>'], ['<one result>', '<many results>']] },
+    breakout: { points: [['<first label>', '@<fact id>'], ['<last label>', '@<fact id>']], inside: 3, title: '<title of the chart>', unit: '<unit>' },
+    montage: { word: '<WORD>', words: ['<small word>', '<small word>'], looks: ['wall', 'steps', 'rings', 'rope', 'fill'] },
+    sheet: { part: 'wall', labels: ['<left>', '<right>'], note: '<one remark>' },
     traced: { sun: [7, 10.5], mist: 1, quality: .5 },
     iceberg: { boat: true },
     coins: { metal: 'gold', marks: [{ at: .8, text: '<what this height stands for>' }] },
