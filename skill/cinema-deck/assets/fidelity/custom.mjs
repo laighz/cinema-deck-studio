@@ -34,11 +34,11 @@ const KIT_NEEDS = [
 const SHAPES = { pine: 'pine.glb', tree: 'tree.glb', oak: 'oak.glb', rock: 'boulder.glb', house: "house.glb" };
 const STOCK = new Map(readdirSync(new URL('../library/', import.meta.url)).filter(f => /\.(glb|jpg)$/.test(f) && !/-n\.jpg$/.test(f)).map(f => [f.replace(/\.\w+$/, ''), f]));
 export function builtIns(expression, wanted = new Map()) {
-  const out = new Map(), named = [...expression.matchAll(/\b(?:surface|models?)\s*\(\s*\w+\s*,\s*['"`]([\w-]+)['"`]/g)].map(m => m[1]);   // kit.surface(S, 'floor'), kit.models(S, 'wheat', …)
+  const out = new Map(), named = [...expression.matchAll(/\b(?:surface|models?|tumble)\s*\(\s*\w+\s*,\s*\[?\s*['"`]([\w-]+)['"`]/g)].map(m => m[1]);   // kit.surface(S, 'floor'), kit.models(S, 'wheat', …)
   for (const m of expression.matchAll(/\blayers\s*\(\s*\w+\s*,\s*\[([^\]]*)\]/g)) named.push(...[...m[1].matchAll(/['"`]([\w-]+)['"`]/g)].map(q => q[1]));
   for (const name of named) if (STOCK.has(name) && !wanted.has(name)) out.set(name, STOCK.get(name));
   for (const [re, files] of KIT_NEEDS) if (re.test(expression)) for (const [key, file] of Object.entries(files)) if (!wanted.has(key)) out.set(key, file);
-  if (/\bscatter\s*\(|\bfield\s*\(/.test(expression)) for (const [shape, file] of Object.entries(SHAPES)) if (!wanted.has(shape) && (new RegExp('[\'"`]' + shape + '[\'"`]').test(expression) || (shape === 'pine' && /\bscatter\s*\((?![^;]*(shape|model)\s*:)/.test(expression)))) out.set(shape, file);
+  if (/\bscatter\s*\(|\bfield\s*\(/.test(expression)) for (const [shape, file] of Object.entries(SHAPES)) if (!wanted.has(shape) && (new RegExp('\\bshape\\s*:[^,}]*[\'"`]' + shape + '[\'"`]').test(expression) || (shape === 'pine' && /\bscatter\s*\((?![^;]*(shape|model)\s*:)/.test(expression)))) out.set(shape, file);
   return out;
 }
 

@@ -1034,8 +1034,9 @@ ${LX.BODY}`;
   const FX = __cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS });   // flat.mjs: printed sheets, one inside the next
   const TX = __cinemaType(ctx, { THREE, clamp, smooth, color });   // type.mjs: words as the picture
   const MX = __cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw });   // marks.mjs: flat layers that move with a 3D world
+  const BX = __cinemaBodies(ctx, { THREE, models, clamp });   // bodies.mjs: things that fall, computed once
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { drawing, world: WX.world, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, ...BX, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }
