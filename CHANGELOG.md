@@ -104,3 +104,10 @@
 - Fix: `aim` of a window pattern was computed from a vector that had already been overwritten, so the light landed beside its target and half of a wall could stay black. The `still` template and every scene with `aim` are lit differently now.
 - Fix: glass, window and lens materials of library models no longer render black. `hide` drops parts of a model by name.
 - `kit.shots` and `W.shots` take one key more than beats: the first is the entry shot.
+
+## Things that fall, and a crowd
+- `kit.tumble` (`bodies.mjs`): library objects as rigid bodies with friction, spin and weight. Computed once with fixed steps, read out per beat, the same in every showing. Walls, slopes, running belts, stacks that wait for a push.
+- Templates `fall` (stones come down onto a house) and `crowd` (one tree, five thousand trees, a share of them turns). Until now the only template with library objects was a thing on a table by a window, and fresh authors built table after table.
+- `valley` has a computed sky and a higher sun.
+- Fix: a scene with `kit.scatter` and a surface called `rock` got the boulder model in place of the surface and did not start.
+- Single tints on trees colour the leaves, no longer the bark. `kit.models(…).apply` takes a turn as `quat`.

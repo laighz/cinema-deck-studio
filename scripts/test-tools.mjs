@@ -12,6 +12,7 @@ import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
 import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
+import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
@@ -134,6 +135,7 @@ test('metrics rules', () => {
   assert.deepEqual(judge({ ...sharp, changed: .03 }).map(m => m.key), ['same']); assert.deepEqual(judge({ ...sharp, changed: .03 }, 'still'), []); assert.deepEqual(judge({ ...sharp, changed: .2, tags: [{ text: 'x', contrast: 5, size: 20 }, { text: 'y', contrast: 2, size: 34 }] }).map(m => m.key), ['label', 'label-small']);
 });
 
+const sceneDocs = await readFile('skill/cinema-deck/references/custom-scenes.md', 'utf8');
 const flatDocs = await readFile('skill/cinema-deck/references/flat.md', 'utf8'), offered = await readFile(dir + 'new-scene.mjs', 'utf8'), flatGallery = await readFile(dir + 'example-flat.json', 'utf8');
 const soundDocs = await readFile('skill/cinema-deck/references/sound.md', 'utf8'), levels = JSON.parse(await readFile(dir + 'sound.levels.json', 'utf8')), soundSchema = JSON.parse(await readFile(dir + 'sound.schema.json', 'utf8'));
 test('sound book: every part is described, balanced, documented and in the schema', () => {
@@ -230,6 +232,18 @@ test('wheels placed by F.mesh turn without touching', () => {
 
 const reference = await readFile(dir + 'source.html', 'utf8');
 const demo = JSON.parse(await readFile(dir + 'example-qualitative.json', 'utf8'));
+test('things that fall come to rest, do not sink into each other and fall the same way every time', () => {
+  let seed = 5; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647, turn = () => { const q = [rnd() - .5, rnd() - .5, rnd() - .5, rnd() - .5], l = Math.hypot(...q); return q.map(v => v / l); };
+  const cases = Array.from({ length: 40 }, (_, i) => ({ size: [.7, .5, .25], at: [rnd() - .5, 2 + rnd() * 2, rnd() - .5], quat: turn(), when: i * .1 })), a = cinemaTumble(cases, [], { seconds: 8 }), b = cinemaTumble(cases, [], { seconds: 8 });
+  assert.equal(a.resting, 40, 'everything rests'); assert.deepEqual(a.data.slice(-280), b.data.slice(-280)); assert.equal(a.hits.length, 40);
+  for (let i = 0; i < 40; i++) { const [, y] = a.at(99, i); assert.ok(y > .115 && y < 2, 'body ' + i + ' lies at ' + y); }
+  const balls = Array.from({ length: 60 }, (_, i) => ({ size: [.2, .2, .2], round: true, at: [(rnd() - .5) * .3, 1 + rnd(), (rnd() - .5) * .3], when: i * .05 })), r = cinemaTumble(balls, [], { seconds: 7 });
+  for (let i = 0; i < 60; i++) for (let j = 0; j < i; j++) { const p = r.at(99, i), q = r.at(99, j); assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > .19, 'balls ' + i + ' and ' + j + ' overlap'); }
+  const stack = cinemaTumble(Array.from({ length: 6 }, (_, i) => ({ size: [.7, .5, .3], at: [0, .25 + i * .5, 0] })), [], { seconds: 3 }); assert.ok(stack.at(3, 5)[1] > 2.7, 'a stack stands');
+});
+test('every template can be fetched and is described', () => {
+  for (const name of ['still', 'fall', 'crowd', 'valley']) { assert.ok(offered.includes("'" + name + "'"), name + ' in new-scene.mjs'); assert.ok(sceneDocs.includes('scenes/' + name + '.js'), name + ' in custom-scenes.md'); }
+});
 test('scenes of the reference talk stay out of finished decks', () => {
   assert.throws(() => makeReferenceDeck(reference, { ...demo, rendererDemo: undefined }, new Map(), { draft: true }), /scene of the reference talk/);
 });

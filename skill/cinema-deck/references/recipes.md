@@ -15,7 +15,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 ## 1. `scanned`: a thing the audience knows
 
 - **For:** everyday life, a comparison of two real things, the moment before a decision, the callback object.
-- **Start from:** `new-scene.mjs <id> <folder> still`.
+- **Start from:** `new-scene.mjs <id> <folder> still`. Take its steps, not its table: the thing belongs where it is used.
 - **Change per beat:** something lands beside it, is opened, filled, taken away; a printed tag names its number; the light moves on.
 - **Effort goes into:** one light pattern from one window over everything; the right finish (`coat` for glaze, `soft` for food and skin, `thin` for paper bags and shades); feet that touch the ground.
 - **Camera:** as a person standing or sitting there. 28–36° lens, shallow focus in close shots.
@@ -36,7 +36,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 ## 3. `simulated`: it falls, hangs, pours, tears
 
 - **For:** too much of something, a limit that gives way, time that covers things up.
-- **Start from:** `kit.tape` for a strip that runs, `kit.prints` for sheets in a draught, `kit.flakes` for things that fall out of the sky, or your own motion.
+- **Start from:** the template `fall`: [`kit.tumble`](custom-scenes.md#things-that-fall) lets hundreds of library objects fall, hit, roll and pile up. `kit.tape` for a strip that runs, `kit.prints` for sheets in a draught, `kit.flakes` for things that fall out of the sky, or your own motion.
 - **Your own motion:** compute it in the factory for all times with a fixed step (gravity, contact, friction, a seed), store it, and read it out by `state.p`. Then the beat can be opened directly and stepped backward. Never integrate in `update`.
 - **Change per beat:** one short, normal case first; then the same process does not stop.
 - **Effort goes into:** weight. Things start slowly, hit, bounce once, settle. Nothing moves at constant speed.
@@ -46,7 +46,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 ## 4. `crowd`: an amount of the same thing
 
 - **For:** large counts, everyone doing the same thing, one of us against all of us.
-- **Start from:** one, or ten, large enough to read. Then `kit.models` or `kit.prints` for the rest.
+- **Start from:** the template `crowd`: one, or ten, large enough to read, then `kit.models` or `kit.prints` for the rest.
 - **Change per beat:** the first ones → the light or the camera shows how far the same thing goes on → some of them change (turn over, go out, are taken away) to show a share.
 - **Effort goes into:** the reveal. The rest hung or stood there in the dark all the time; lamps come on row by row (`kit.lamps` with `repeat` and `wave`), a mist lifts, a door opens. Small differences in turn, size, shade and timing.
 - **On screen:** what one of them stands for.

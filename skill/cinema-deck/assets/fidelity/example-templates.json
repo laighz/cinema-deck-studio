@@ -3,6 +3,8 @@
   "locale": "en",
   "sequence": [
     "still",
+    "fall",
+    "crowd",
     "valley"
   ],
   "scenes": {
@@ -75,6 +77,66 @@
           "notes": "The second share.",
           "seconds": 7,
           "hold": 3
+        }
+      ]
+    },
+    "fall": {
+      "title": "It does not stop",
+      "module": "./scenes/fall.js",
+      "sound": {
+        "scheme": "reveal",
+        "place": "field"
+      },
+      "beats": [
+        {
+          "caption": "One stone comes down now and then.",
+          "notes": "Gallery of templates. The first stone shows how heavy they are.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "Then the slope lets go.",
+          "notes": "Everything else comes down.",
+          "seconds": 9,
+          "hold": 3
+        },
+        {
+          "caption": "The house was built for one.",
+          "notes": "The picture stands.",
+          "seconds": 5,
+          "hold": 4
+        }
+      ]
+    },
+    "crowd": {
+      "title": "One in five",
+      "module": "./scenes/crowd.js",
+      "options": {
+        "share": 0.2,
+        "label": "one of them"
+      },
+      "sound": {
+        "scheme": "gather",
+        "place": "field"
+      },
+      "beats": [
+        {
+          "caption": "This is one of them.",
+          "notes": "Gallery of templates. Everybody has to know the one before the many.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "They go on to the horizon.",
+          "notes": "The same thing, without a cut.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "One in five is different.",
+          "notes": "The share among the whole.",
+          "seconds": 7,
+          "hold": 4
         }
       ]
     }

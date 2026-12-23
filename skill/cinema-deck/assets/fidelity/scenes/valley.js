@@ -6,8 +6,8 @@
 (ctx, spec) => {
   const { kit } = ctx;
   const o = spec.options || {};
-  const S = kit.stage({ palette: o.palette || 'gold', fov: 40, near: .5, far: 2600, fog: .0005, fogFall: .012, sun: [95, 15], key: [95, 20] });   // sun right of the view: mountains throw shadows across the valley
-  kit.sky(S, { cirrus: .5 });
+  const S = kit.stage({ palette: o.palette || 'gold', fov: 40, near: .5, far: 2600, fog: .0005, fogFall: .012, haze: 'sky', sun: [104, 24], key: [104, 27] });   // sun right of the view: mountains throw shadows across the valley
+  kit.sky(S, { real: !o.palette || o.palette === 'gold', cirrus: .5 });
   const land = kit.terrain(S, { valley: 150, height: 110, seed: o.seed ?? 2, fieldSize: 8, lake: [70, -60, 34],
     farms: o.farms ?? true, snow: o.snow ?? 0, share: o.share ?? .6, rise: o.rise ?? .2, shareTint: o.shareTint || '#c9783a', riseTint: o.riseTint || '#ffd27a' });
   const lake = kit.ocean(S, { level: .2, amp: .06, speed: .4 });
@@ -17,7 +17,7 @@
     where: (x, z, h) => { const r = Math.hypot(x, z * 1.25) / 150; return r > .8 && r < 2.1 && h > 1.5 && h < 55 && clump(x, z) > .15; } });
   kit.scatter(S, land, { count: 500, area: [-200, 200, -200, 200], tint: '#35502a', size: [5, 7, 5], shape: 'tree', seed: 9,
     where: (x, z, h) => { const r = Math.hypot(x, z * 1.25) / 150; return r > .55 && r < 1.05 && h > 1.2 && h < 20 && clump(x * 1.7, z * 1.7) > .35; } });
-  kit.clouds(S, { height: 260, coverage: .42, scale: .0035, thickness: 30 });
+  kit.clouds(S, { height: 260, coverage: .3, scale: .0035, thickness: 30 });
   kit.rays(S, { strength: .5 });
   const fields = new kit.THREE.Box3(new kit.THREE.Vector3(-110, 0, -120), new kit.THREE.Vector3(110, 8, 60));
   kit.hero(S, () => fields);   // the farmland in the valley floor

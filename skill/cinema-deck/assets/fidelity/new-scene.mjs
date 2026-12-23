@@ -1,5 +1,5 @@
 // node new-scene.mjs <scene-id> [topic-folder] [template]
-// Copies a kit template (still: a real object on a table beside a window, the default;
+// Copies a kit template (still: a real object in window light, the default; fall: things that come down and pile up; crowd: one, then thousands, then a share of them;
 // valley: fields in a mountain valley at golden hour; mechanism, poster, breakout, montage, sheet: flat print, sorted by claim in references/flat.md;
 // traced: a world computed per pixel, for the peak scene of a deck, see references/traced-worlds.md;
 // or one of the worlds, sorted by claim in references/worlds.md: iceberg, coins, scales, snowball, stamps, lanterns, planet, valleys, word, recap, page)
@@ -11,7 +11,7 @@ import { PLACES, SCHEMES } from './soundbook.mjs';
 
 const [id, folder = '.', template = 'still'] = process.argv.slice(2);
 const worlds = ['iceberg', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page'];   // references/worlds.md
-const templates = ['still', 'traced', 'valley', 'mechanism', 'poster', 'breakout', 'montage', 'sheet', ...worlds];
+const templates = ['still', 'fall', 'crowd', 'traced', 'valley', 'mechanism', 'poster', 'breakout', 'montage', 'sheet', ...worlds];
 if (!templates.includes(template)) { console.error('Templates: ' + templates.join(', ') + '.'); process.exit(1); }
 if (!id || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /-\d+$/.test(id)) {
   console.error('Use a lowercase scene ID like signal-room (no number after the last hyphen).');
@@ -25,6 +25,8 @@ console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this ent
   title: '<scene title>', module: './scenes/' + id + '.js', transition: 'fade', sound: { scheme: '<what the claim does: ' + Object.keys(SCHEMES).join(', ') + '>', place: '<where we are: ' + Object.keys(PLACES).join(', ') + '>' },
   options: {
     still: { tag: ['<what the card says>', '<second line>'], many: 70 },
+    fall: { count: 190 },
+    crowd: { share: '@<fact id of a share, 0 to 1>', count: 5200, label: '<what one of them stands for>' },
     valley: { share: .6, rise: .2, labels: ['<share label>', '<rise label>'], palette: 'gold' },
     poster: { share: '@<fact id of a share, 0 to 1>', labels: ['<label sheet 1>', '<label sheet 2>', '<label sheet 3>', '<label sheet 4>'], palette: 'bauhaus' },
     mechanism: { teeth: [48, 12], turns: [1, 2], labels: [['<one cause>', '<many causes>'], ['<one result>', '<many results>']] },

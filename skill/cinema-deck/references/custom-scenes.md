@@ -44,11 +44,13 @@ Look at a frame after every step. One step per look, because a wrong light hides
 
 Build a topic file that contains only this scene (`dev.json` with one id in `sequence`) with `--draft`. It builds in seconds and `review.mjs deck.html review/ scene-id` renders only its frames.
 
-`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|traced|<world>|valley|mechanism|poster|breakout|montage|sheet]` copies a working scene to start from:
+`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|fall|crowd|traced|<world>|valley|mechanism|poster|breakout|montage|sheet]` copies a working scene to start from:
 
 | Template | What it shows |
 |---|---|
 | [`still`](../assets/fidelity/scenes/still.js) (default) | A real object on a surface beside a window: library model, window pattern, soft shadows, dust, reflections, one action per beat. The shortest complete example of this guide. |
+| [`fall`](../assets/fidelity/scenes/fall.js) | A hundred and ninety stones come down a slope onto a house at dusk. Real rigid bodies (`kit.tumble`), a scanned slope, wide air. For anything that comes down and does not stop. |
+| [`crowd`](../assets/fidelity/scenes/crowd.js) | One tree in a clearing, then five thousand to the horizon, then a share of them turns. For numbers of the same thing and for shares. |
 | [`traced`](../assets/fidelity/scenes/traced.js) | A world computed per pixel for the peak scene, see [traced worlds](traced-worlds.md). |
 | `iceberg`, `coins`, `scales`, `snowball`, `stamps`, `lanterns`, `planet`, `valleys`, `word`, `recap`, `page` | One technique each, sorted by claim in [worlds](worlds.md). All use the engine `kit.world`. |
 | [`valley`](../assets/fidelity/scenes/valley.js) | A mountain valley of fields at golden hour. Shares of land: `share`, `rise`, `shareTint`, `riseTint`, `labels`. |
@@ -147,6 +149,24 @@ Numbers on real things beat labels in the air: a price on a till roll, a mark on
 | `rays(S)`, `line(S, points)`, `screen(S)`, `card(S)` | Sun rays through gaps; a line that draws itself; a wall screen or a card that shows the previous slide for portal cuts. |
 
 Use `far: 2600` for skies, seas and valleys. A landscape needs a hero in it: one tree in a clearing, one lit house, one animal.
+
+## Things that fall
+
+```js
+const heap = kit.tumble(S, ['suitcase', 'bag'], { count: 140, height: [.7, .4], round: false, seconds: 10, friction: .5, bounce: .12,
+  solids: [{ plane: [.5, .87, 0, -4] }, { box: [[6, 1, 0], [2, 1, 3]], rotY: .3 }, { box: [[0, .4, 0], [8, .1, 1]], belt: [1.2, 0, 0] }],
+  start: (i, rnd) => ({ at: [rnd(-1, 1), 6, rnd(-1, 1)], v: [2, 0, 0], when: i * .05 }) });
+heap.at(s.p[1] * heap.seconds);        // in update(): everything as it is at that second of the fall
+```
+
+Rigid bodies with weight, friction and spin, computed once while the scene is built and then only read out. So a beat can be opened directly, stepped backward and stopped, and the heap at the end is the same in every rehearsal.
+
+- **Units are metres** for a believable fall: 1 unit = 1 m, or set `gravity` (9.81 × units per metre). The motion must fit its beat: give the beat about as many `seconds` as the fall needs.
+- **What collides** is the box of the model, a little smaller than the model (`snug`). `round: true` makes balls of it, `round: ['apple']` only of some. The more a thing looks like a crate, a stone or a ball, the better it lies.
+- **`start(i, rnd)`** gives `at` (the middle of the thing) and, if you like, `v`, `spin`, `turn: [x, y, z]`, `s` (scale) and `when` (second in which it comes in). `stand: true` shows everything from the start, waiting for a push: a row of dominoes, a stack that gives way.
+- **`solids`** hold them up: `plane: [nx, ny, nz, distance]`, `box: [middle, half size]` with `rotY`; `from` and `until` take a wall away at a second, `belt` lets a surface run. The ground is `floor: 0`, `null` for none. Draw the same planes and boxes, or put library objects where they are.
+- **`heap.landed(t)`** counts the hits for the sounds, `heap.where(i, t)` follows one of them, `heap.box(t)` is for `kit.hero`.
+- Up to 250 bodies take about a second to compute. Beyond that let a crowd stand behind them.
 
 ## Many of one thing
 
