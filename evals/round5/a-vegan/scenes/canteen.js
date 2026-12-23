@@ -3,12 +3,12 @@
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, part = spec.options.part, V3 = THREE.Vector3;
   const morning = part === 'lunch', TOP = 9;
-  const S = kit.stage({ fov: 34, near: .2, far: 260, fog: .0035, sun: morning ? [-72, 27] : [-58, 27], palette: morning
+  const S = kit.stage({ fov: 34, near: .2, far: 260, fog: .0035, window: false, probe: { box: [[-34, 0, -66], [52, 31, 60]] }, sun: morning ? [-72, 27] : [-58, 27], palette: morning
     ? { base: 'hall', key: '#ffe7c2', keyI: 2.7, fill: '#c3d2e4', sky: ['#6d7782', '#b4bec6', '#f3e6cf'], ground: '#6f6152', fog: '#9a9c9c', post: { exposure: 1.15, vignette: .24, saturation: 1.06 } }
     : { base: 'hall', key: '#ffe3bd', keyI: 2.5, fill: '#b9c8dc', sky: ['#59626e', '#9aa5ad', '#e2d3b8'], ground: '#6a5d50', fog: '#777b80', post: { exposure: 1.12, vignette: .24, saturation: 1.04 } } });
   const plane = (w, h, mat, at, rx = 0, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...at); m.rotation.set(rx, ry, 0); m.userData.noCast = true; S.world.add(m); return m; };
   // room: terrazzo floor, tiled wall, ceiling, and a window wall on the left whose openings let the low sun in
-  plane(200, 200, kit.surface(S, 'terrazzo', { size: 20, tint: '#b9b2a6', mix: .55, rough: .35 }), [0, 0, 0], -Math.PI / 2);
+  plane(200, 200, kit.surface(S, 'terrazzo', { size: 20, tint: '#b9b2a6', mix: .55, rough: .3, mirror: true }), [0, 0, 0], -Math.PI / 2);
   plane(200, 17, kit.surface(S, 'tiles', { size: 19, tint: '#2f5a4d', mix: .85, rough: .3 }), [0, 8.5, -66]);
   plane(200, 26, kit.material(S, { kind: 'plaster', tint: '#56786a' }), [0, 30, -66.1]); plane(200, 200, kit.material(S, { kind: 'plaster', tint: '#d6d1c6', glow: .12 }), [0, 31, 0], Math.PI / 2);
   plane(200, 32, kit.material(S, { kind: 'plaster', tint: '#56786a' }), [52, 16, 0], 0, -Math.PI / 2);
@@ -20,10 +20,10 @@
   for (const x of [-15, 16]) for (const z of [-21, -37, -53]) { tables.push([x, 0, z, 0]); lamps.push([x, 18.4, z, 0]); for (let i = 0; i < 6; i++) { const back = i > 2, r = i + tables.length * 7; chairs.push([x + (i % 3 - 1) * 7.6 + (rnd(r) - .5) * 1.4, 0, z + (back ? -6.4 : 6.4) + (rnd(r + 5) - .5), (back ? 0 : Math.PI) + (rnd(r + 9) - .5) * .7]); } }
   kit.models(S, 'table', tables, { height: 7.4, vary: 0 }); kit.models(S, 'chair', chairs, { height: 8.4, vary: 0 });
   const globes = kit.models(S, 'lamp', lamps, { height: 11, vary: 0 });
-  kit.model(S, 'counter', { height: TOP, at: [0, 0, -2], tint: '#9a8a76', mix: .25, sat: .8 });
+  kit.model(S, 'counter', { height: TOP, at: [0, 0, -2], tint: '#9a8a76', mix: .25, sat: .8, detail: 'wood', coat: .35 });
   const tray = kit.model(S, 'tray', { size: 4.8, at: [-3.4, TOP, -1.1], tint: '#c8ccce', mix: 1, rough: .55 }), inside = TOP + .074, tx = -3.4, tz = -1.1;
   const till = kit.model(S, 'register', { height: 5.2, at: [4.4, TOP, -2.6], rotY: -.12, split: true }), drawer = till.part('drawer'), d0 = drawer.position.clone();
-  kit.shadows(S, { center: [0, 6, -4], radius: 38, size: 4096, soft: 2.2 }); kit.ao(S, { radius: .7, strength: .95 }); kit.dof(S, { aperture: 1 });
+  kit.shadows(S, { center: [0, 6, -4], radius: 38, size: 4096, soft: 2.2 }); kit.ao(S, { radius: 1.6 }); kit.beams(S, { density: .0012 }); kit.dof(S, { aperture: 1 });
   const captions = kit.captions(S, spec.beats), cues = kit.cues();
 
   // the blank slide: a flat sheet of light that lies exactly on the tray's bottom until the lamps come on
@@ -37,7 +37,7 @@
   let rig, scene = {};
 
   if (part === 'tray') {
-    const burger = kit.model(S, 'burger', { height: 1.25, at: [tx + .3, inside, tz + .1], rotY: .5 }), apple = kit.model(S, 'apple', { height: .78, at: [tx - 1.55, inside, tz - .5], rotY: 1 });
+    const burger = kit.model(S, 'burger', { height: 1.25, soft: .45, at: [tx + .3, inside, tz + .1], rotY: .5 }), apple = kit.model(S, 'apple', { height: .78, soft: .2, coat: .8, at: [tx - 1.55, inside, tz - .5], rotY: 1 });
     kit.hero(S, tray);
     rig = kit.shots(S, [{ pos: [tx, TOP + 4.45, tz + .02], look: [tx, TOP, tz], fov: 32 },
       { pos: [-8.6, 13.2, 8.4], look: [.2, 10.3, -3.4], fov: 34, ease: 'glide', start: .22, hold: .12, via: [[-4.6, 14.4, 3.6]], aperture: .35 }, { pos: [-7.6, 11.9, 5.6], look: [-1.6, 10, -2.2], fov: 31, ease: 'glide', aperture: .5 }]);
@@ -52,8 +52,8 @@
     // 5 cm of paper per 0.44 kg: the beef receipt is 113 times as long as the one for peas. A mark for every kilogram.
     const PEA = .5, RATIO = spec.options.beef / spec.options.peas, LONG = PEA * RATIO, perKg = LONG / spec.options.beef, W = .8;
     const at = (x, y, z) => new V3(x, y, z).applyAxisAngle(new V3(0, 1, 0), -.12).add(till.position).toArray();
-    const burger = kit.model(S, 'burger', { height: 1.25, at: [tx + .1, inside, tz + .1], rotY: .5 });
-    kit.model(S, 'peas', { size: 2.5, at: [.55, TOP, -.1], rotY: -.3, tint: '#6f9c3e', mix: .3, sat: .85 });
+    const burger = kit.model(S, 'burger', { height: 1.25, soft: .45, at: [tx + .1, inside, tz + .1], rotY: .5 });
+    kit.model(S, 'peas', { size: 2.5, soft: .5, softTint: '#c8ff6a', coat: .3, at: [.55, TOP, -.1], rotY: -.3, tint: '#6f9c3e', mix: .3, sat: .85 });
     const slip = kit.print(S, { size: [W, PEA], px: 512, at: [2.55, TOP + .03, .35], grain: 3 }, (c, w, h, font) => { c.fillStyle = '#1d1c1a'; c.font = font('monoMed', 84); c.fillText('PEAS', 34, 104); c.font = font('monoMed', 118); c.textAlign = 'right'; c.fillText('0.4 kg', w - 30, 262); }); slip.mesh.rotation.set(-Math.PI / 2 + .05, 0, .16);
     const path = [at(1.2, 4.3, .02), at(1.75, 4.32, .02), at(2.35, 4.02, .1), at(2.8, 2.9, .25), [7.55, TOP + 1.2, -2.0], [8.2, TOP + .06, -1.6], [9.3, TOP + .05, -1.2], [9.95, TOP - .25, -1], [10.2, 7.2, -.9], [10.25, 3.6, -.8], [10.35, .6, -.5], [10.9, .06, .5], [12, .05, 3], [10.4, .05, 6.4], [5.6, .05, 7.6], [0, .05, 7.4], [-4.6, .05, 9.2], [-5.4, .05, 12.8], [-2.4, .05, 15.4], [1.6, .05, 17.4], [3.4, .05, 21], [3.5, .05, 26], [3.5, .05, 32]];
     const beef = kit.tape(S, path, { width: W, length: LONG + 1, side: [0, 0, 1], px: 512, tint: '#fbf8f1' }, (c, w, u, font, a, b) => {
@@ -80,7 +80,7 @@
   }
 
   if (part === 'lunch') {
-    const plate = kit.model(S, 'falafel', { size: 2.5, at: [tx + .7, inside, tz], rotY: .2 }), apple = kit.model(S, 'apple', { height: .78, at: [tx - 1.5, inside, tz - .55], rotY: 1 }), pod = kit.model(S, 'peas', { size: 1.7, at: [tx - 1.25, inside, tz + .62], rotY: -.6, tint: '#6f9c3e', mix: .3, sat: .85 }), hen = kit.model(S, 'hen', { height: 4.2, at: [0, TOP, 0], life: { face: 'x', hinge: .36, legs: .32 } });
+    const plate = kit.model(S, 'falafel', { size: 2.5, soft: .25, at: [tx + .7, inside, tz], rotY: .2 }), apple = kit.model(S, 'apple', { height: .78, soft: .2, coat: .8, at: [tx - 1.5, inside, tz - .55], rotY: 1 }), pod = kit.model(S, 'peas', { size: 1.7, soft: .5, softTint: '#c8ff6a', coat: .3, at: [tx - 1.25, inside, tz + .62], rotY: -.6, tint: '#6f9c3e', mix: .3, sat: .85 }), hen = kit.model(S, 'hen', { height: 4.2, at: [0, TOP, 0], life: { face: 'x', hinge: .36, legs: .32 } });
     const slip = kit.print(S, { size: [.8, .5], px: 512, at: [2.2, TOP + .03, .2], grain: 3 }, (c, w, h, font) => { c.fillStyle = '#1d1c1a'; c.font = font('monoMed', 62); c.fillText('DAY 1', 34, 92); mono(c, font, 40, 'of 30', 34, 152); }); slip.mesh.rotation.set(-Math.PI / 2 + .05, 0, .2);
     kit.hero(S, tray);
     rig = kit.shots(S, [{ pos: [-7.4, 12.2, 6.4], look: [-2.2, 9.9, -1.8], fov: 31, aperture: .5 }, { pos: [-6.4, 11.4, 4.4], look: [-2.7, 9.7, -1.4], fov: 30, ease: 'glide', aperture: .6 }, { pos: [tx, TOP + 4.45, tz + .02], look: [tx, TOP, tz], fov: 32, ease: 'glide', hold: .42, via: [[-4.8, 14.2, 2.6]] }]);

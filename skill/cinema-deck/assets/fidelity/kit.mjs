@@ -9,6 +9,7 @@ export function cinemaKit(ctx) {
   const lerp = (a, b, t) => a + (b - a) * t;
   const color = h => new THREE.Color(h);
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+  const LX = __cinemaLight(ctx, { THREE, gfx, V, color, raw: (...a) => raw(...a), noise3: () => cloudNoise(), blank: () => blankDepth });   // light.mjs: surfaces, surroundings, shadows, sky
 
   // Value structure: dark or bright ground, one warm key, one cool fill, one accent. Text colours included.
   // far: the haze colour away from the sun (distance turns blue-violet), sky[2]: the horizon toward the sun (warm).
@@ -46,7 +47,7 @@ export function cinemaKit(ctx) {
     uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod, waterOn, waterLvl, waterClear, waterSplit; uniform vec3 waterC;
     uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
     uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
-    float occl=1., gloss=0., rimK=1., micro=.5;   // set before shade(): extra occlusion of the key (terrain or cloud shadow), specular strength, fine grain on the surface (0 = none)
+${LX.HEAD}
     in vec3 kP, kN; flat in vec3 kX, kY, kZ;
     uniform sampler2D dMineral, dFibre, dMetal, dWood, dTurf, dWeave;
     // Surface detail that never runs out. Each map is baked once (1024 px, tileable, mipmaps, anisotropic) and holds height, slope and
@@ -73,9 +74,9 @@ export function cinemaKit(ctx) {
     float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
     float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p*=2.03; a*=.5; } return s; }
     // Horizon colour: warm toward the sun, blue-violet away from it. Haze takes this colour, so distance reads as air, not as beige.
-    vec3 horizonC(vec3 d){ vec2 a=normalize(d.xz+1e-5), b=normalize(sunDir.xz+1e-5); float t=.5+.5*dot(a,b); return mix(farC,sky2,pow(t,2.2)); }
-    vec3 skyBase(vec3 d){ float h=d.y; vec3 c=mix(horizonC(d),sky1,smoothstep(0.,.24,h)); c=mix(c,sky0,smoothstep(.22,.8,h));
-      float s=max(dot(d,sunDir),0.); c+=sunC*(pow(s,60.)*.35+pow(s,8.)*.12+pow(s,2.5)*.08*exp(-abs(h)*5.));
+    vec3 horizonC(vec3 d){ if(skyOn>.5) return skyT(vec3(d.x,length(d.xz)*.035,d.z)); vec2 a=normalize(d.xz+1e-5), b=normalize(sunDir.xz+1e-5); float t=.5+.5*dot(a,b); return mix(farC,sky2,pow(t,2.2)); }
+    vec3 skyBase(vec3 d){ float h=d.y; vec3 c; if(skyOn>.5) c=skyT(vec3(d.x,max(h,.003),d.z)); else { c=mix(horizonC(d),sky1,smoothstep(0.,.24,h)); c=mix(c,sky0,smoothstep(.22,.8,h));
+      float s=max(dot(d,sunDir),0.); c+=sunC*(pow(s,60.)*.35+pow(s,8.)*.12+pow(s,2.5)*.08*exp(-abs(h)*5.)); }
       if(h<0.) c=mix(c,mix(fogC,horizonC(d),fogSky)*.9,smoothstep(0.,-.12,h)); return c; }
     // What shiny surfaces reflect: the sky outdoors (ground below the horizon), a room with a bright window indoors.
     vec3 envC(vec3 r){ if(fogSky>.5) return r.y>0.?skyBase(r):mix(groundC*.5+fillC*.08,skyBase(vec3(r.x,-r.y,r.z))*.35,.3);
@@ -84,7 +85,7 @@ export function cinemaKit(ctx) {
     // Height fog: thick low down, thin with altitude (fogFall), coloured by the sky in that direction (fogSky).
     vec3 fogged(vec3 c, vec3 p){ vec3 v=p-camPos; float d=length(v); vec3 dir=v/max(d,1e-4); float dens=fogDensity*d;
       if(fogFall>0.){ float dy=v.y*fogFall; dens*=exp(-fogFall*max(camPos.y,0.))*(abs(dy)>1e-3?(1.-exp(-dy))/dy:1.); }
-      float f=1.-exp(-dens); vec3 hd=normalize(vec3(dir.x,max(dir.y,0.)*.35+.015,dir.z)); vec3 hz=mix(horizonC(hd),sky1,.25)+sunC*pow(max(dot(dir,sunDir),0.),12.)*.25;
+      float f=1.-exp(-dens); kDir=mix(kDir,1.,f); vec3 hd=normalize(vec3(dir.x,max(dir.y,0.)*.35+.015,dir.z)); vec3 hz=mix(horizonC(hd),sky1,.25)+sunC*pow(max(dot(dir,sunDir),0.),12.)*.25;
       c=mix(c,mix(fogC,hz,fogSky),f);
       if(waterOn>.5&&min(camPos.y,p.y)<waterLvl){   // light travelling through water: absorbed to the water colour, darker with depth
         float a=camPos.y-waterLvl, b=p.y-waterLvl; float under=(a<0.&&b<0.)?1.:(a<0.?a/(a-b):b/(b-a)); float wd=d*clamp(under,0.,1.);
@@ -100,24 +101,12 @@ export function cinemaKit(ctx) {
     float caustic(vec2 p){ vec2 q=p*.55; float t=seconds*.55, c=0.; for(int i=0;i<3;i++){ q+=vec2(sin(q.y*1.3+t),cos(q.x*1.1-t*.8))*.45; c+=.06/max(abs(sin(q.x)*sin(q.y)),.02); } return clamp(c-.25,0.,2.); }
     float cloudDensity(vec2 x){ vec2 q=x*cScale+cWind*seconds*.006; float w=fbm(q*.45+3.1); float n=fbm(q+vec2(w*1.8,w*1.2)); return smoothstep(1.-cCover,1.-cCover+.3,n); }
     float cloudShadow(vec3 p){ if(cloudOn<.5||p.y>cH) return 1.; vec2 q=p.xz+sunDir.xz/max(sunDir.y,.1)*(cH-p.y); return 1.-.7*cloudDensity(q); }
-    // Shadow map of kit.shadows(): 12-tap rotated Poisson PCF.
-    float shadowAt(vec3 p, vec3 n){ if(shadowOn<.5) return 1.; vec4 q=shadowMat*vec4(p+n*.04,1.); vec3 s=q.xyz/q.w*.5+.5;
-      if(s.x<0.||s.y<0.||s.x>1.||s.y>1.||s.z>1.) return 1.; vec2 px=shadowSoft/vec2(textureSize(shadowMap,0)); float sum=0., r0=hash(gl_FragCoord.xy)*6.283;
-      for(int i=0;i<12;i++){ float a=float(i)*2.39996+r0, r=sqrt((float(i)+.5)/12.); sum+=step(s.z-.0012,texture(shadowMap,s.xy+vec2(cos(a),sin(a))*r*px).r); } return sum/12.; }
-    float kSh=1.;   // share of the key light that reached the last lit() point
-    vec3 lit(vec3 base, vec3 n, vec3 p, float glow){ vec3 v=normalize(camPos-p);
-      if(micro>0.){ Grain s=grain(dMineral,vec2(.03,.7)); base*=1.+micro*(.3*s.h+.24*s.b); n=bump(n,s.g,micro*.14); } kSh=occl*shadowAt(p,n)*cloudShadow(p); float d=max(dot(n,keyDir),0.)*kSh;
-      vec3 L=keyC*d*1.05+fillC*(.5+.5*n.y)*.3+keyC*.08*(.5+.5*n.y)+.018; float l=dot(L,vec3(.3,.59,.11));
-      if(waterOn>.5&&p.y<waterLvl){ float dep=waterLvl-p.y; L+=keyC*caustic(p.xz)*max(n.y,0.)*exp(-dep*.12)*.9*occl; }
-      vec3 c=base*mix(vec3(l),L,.5)*1.12;   // light keeps most of the object's own hue, so tints stay readable at dusk
-      float rim=pow(1.-max(dot(n,v),0.),3.); c+=keyC*rim*rimK*(.06+.3*max(dot(-v,keyDir),0.))*(.4+.6*d);
-      c+=keyC*gloss*pow(max(dot(reflect(-keyDir,n),v),0.),40.)*d;
-      c*=1.-.32*exp(-max(p.y,0.)*2.6); c+=mix(accent,base*1.5,.6)*glow*(.45+.55*light)*(.92+.08*sin(seconds*2.));   // glow in the object's own colour, warmed by the accent
-      return c; }
-    vec3 shade(vec3 base, vec3 n, vec3 p, float glow){ return fogged(lit(base,n,p,glow),p); }`;
+${LX.BODY}`;
 
   // fogFall: how fast the haze thins with height (0 = even fog, use .01-.05 outdoors); haze: 'sky' takes the sky colour, 'flat' the palette fog.
-  function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4 } = {}) {
+  // probe: { at: [x, y, z], near } where shiny things look from (default: just above the hero), box: [[x, y, z], [x, y, z]] the walls of the room (two corners),
+  // so tables and floors mirror the right spot; window: false when the room has a real one.
+  function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4, probe, window } = {}) {
     // palette: a name, or your own mood on top of one: { base: 'hall', key: '#dfe8ff', keyI: 1.8, fill: …, sky: [top, middle, horizon], post: { exposure: .8 } }
     const own = typeof palette === 'object' ? palette : null, root = PALETTES[own ? own.base : palette] || PALETTES.night, pal = own ? { ...root, ...own, post: { ...root.post, ...own.post } } : root;
     const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
@@ -130,8 +119,8 @@ export function cinemaKit(ctx) {
       groundC: { value: color(pal.ground) }, farC: { value: color(pal.far || pal.fog) }, fogFall: { value: fogFall },
       fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
       snowAll: { value: 0 }, lod: { value: 1 }, waterOn: { value: 0 }, waterLvl: { value: -1e5 }, waterC: { value: new THREE.Color('#1f5964') }, waterClear: { value: 14 }, waterSplit: { value: -2 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
-      ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 } };
-    return S;
+      ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
+    Object.assign(LX.env(S), probe, { window: window ?? null }); return S;
   }
   // The baked detail maps: strokes drawn on a canvas (fibres, brushed lines, wood grain, blades) or noise (stone, weave), then
   // one pass turns them into height, slope x, slope y and soft blotches. Made once per deck and shared by all scenes.
@@ -189,31 +178,31 @@ export function cinemaKit(ctx) {
     return gfx.cinemaCloud = { value: t.texture };
   }
   const blankDepth = new THREE.DataTexture(new Float32Array([1, 1, 1, 1]), 1, 1, THREE.RGBAFormat, THREE.FloatType); blankDepth.needsUpdate = true;
+  // Solid things write into alpha how much of their brightness is light from the surroundings: contact shadows take only that (0 for sky and
+  // screens). While the floor mirrors the scene (shareOn -1) alpha is the distance instead.
+  const share = f => f.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void kMain()') + '\nvoid main(){ kMain(); ' + (/out\s+vec4\s+(\w+)\s*;/.exec(f)?.[1] || 'o') + '.a=shareOn>.5?1.-kDir:shareOn<-.5?1./gl_FragCoord.w:1.; }';
   const raw = (S, fragment, uniforms = {}, extra = {}, vertex = VERT) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3,
     vertexShader: /\bkP\b/.test(vertex) ? vertex : vertex.replace(/void\s+main\s*\(\s*\)\s*\{/, 'out vec3 kP, kN; flat out vec3 kX, kY, kZ; void main(){ kP=vec3(0.); kN=vec3(0.,1.,0.); kX=vec3(1.,0.,0.); kY=vec3(0.,1.,0.); kZ=vec3(0.,0.,1.);'),   // own vertex shaders carry no surface coordinates
-    fragmentShader: 'precision highp float;\n' + LIGHT + '\n' + fragment, uniforms: { ...S.shared, ...uniforms }, ...extra });
+    fragmentShader: 'precision highp float;\n' + LIGHT + '\n' + (extra.transparent || extra.alphaToCoverage ? fragment : share(fragment)), uniforms: { ...S.shared, ...uniforms }, ...extra });
   const add = (S, geometry, material, at) => { const m = new THREE.Mesh(geometry, material); if (at) m.position.set(...at); S.world.add(m); return m; };
 
   // A lit solid. kind: matte (painted, soft grain) | paper (fibres, light through it) | plaster | stone | concrete | metal (brushed,
   // reflects the sky or room) | glass (transparent, fresnel) | wet (dark, glossy) | wood (grain along x) | fabric (woven) |
   // ceramic (glazed). glow lights it in its own colour as `light` rises. Every kind carries baked detail at all distances.
   const KINDS = {
-    matte: `micro=0.; Grain s=grain(dMineral,vec2(.03,.7)); gloss=max(gloss,.05); vec3 c=shade(base*(1.+.15*s.h+.12*s.b),bump(n,s.g,.08),wp,glow);`,
-    paper: `micro=0.; Grain s=grain(dFibre,vec2(.05,1.2)); gloss=.05; vec3 c=shade(base*(1.+.17*s.h+.07*s.b),bump(n,s.g,.26),wp,glow);
-      float back=max(dot(-n,keyDir),0.)*shadowAt(wp,-n)*cloudShadow(wp); c+=keyC*base*back*.32*(1.+.6*s.h);`,
-    plaster: `micro=0.; Grain s=grain(dMineral,vec2(.05,1.2)), f=grain(dFibre,vec2(.8,3.)); vec3 c=shade(base*(1.+.18*s.h+.26*s.b+.1*f.h),bump(n,s.g+f.g*.7,.16),wp,glow);`,
+    matte: `micro=0.; Grain s=grain(dMineral,vec2(.03,.7)); vec3 c=fogged(surf(base*(1.+.15*s.h+.12*s.b),.6-.25*s.h,0.,bump(n,s.g,.08),wp,glow),wp);`,
+    paper: `micro=0.; thin=1.; Grain s=grain(dFibre,vec2(.05,1.2)); vec3 c=surf(base*(1.+.17*s.h+.07*s.b),.9,0.,bump(n,s.g,.26),wp,glow); c+=keyC*base*max(dot(-n,keyDir),0.)*kSh*.32*(1.+.6*s.h); c=fogged(c,wp);`,
+    plaster: `micro=0.; Grain s=grain(dMineral,vec2(.05,1.2)), f=grain(dFibre,vec2(.8,3.)); vec3 c=fogged(surf(base*(1.+.18*s.h+.26*s.b+.1*f.h),.94,0.,bump(n,s.g+f.g*.7,.16),wp,glow),wp);`,
     stone: `micro=0.; Grain s=grain(dMineral,vec2(.04,8.)); float vein=smoothstep(.42,.5,fbm(kP.xy*1.7+kP.z*1.3)+s.h*.12)*smoothstep(.58,.5,fbm(kP.xy*1.7+kP.z*1.3)-s.h*.12);
-      gloss=.1; vec3 c=shade(base*(.94+.75*s.h+.42*s.b)*(1.-.22*vein),bump(n,s.g,.6),wp,glow);`,
-    concrete: `micro=0.; Grain s=grain(dMineral,vec2(.06,2.5)); float form=fbm(vec2(kP.x*.6+kP.z*.6,kP.y*3.)); gloss=.06; vec3 c=shade(base*(.86+.4*s.h+.3*s.b+.22*form),bump(n,s.g,.3),wp,glow);`,
-    wood: `micro=0.; Grain s=grain(dWood,vec2(.35,2.)); float ring=fbm(vec2(kP.x*.35,(kP.y+kP.z)*5.)); gloss=.22; vec3 wd=base*mix(vec3(.72,.64,.56),vec3(1.16,1.12,1.06),ring); vec3 c=shade(wd*(1.+.62*s.h+.18*s.b),bump(n,s.g,.4),wp,glow);`,
-    fabric: `micro=0.; Grain s=grain(dWeave,vec2(.12,.6)); vec3 c=shade(base*(1.+.55*s.h+.12*s.b),bump(n,s.g,.7),wp,glow); c+=base*fillC*.35*pow(1.-max(dot(n,normalize(camPos-wp)),0.),3.);`,
-    ceramic: `micro=0.; Grain s=grain(dMineral,vec2(.05,.5)); vec3 v=normalize(camPos-wp); vec3 ng=bump(n,s.g,.015), r=reflect(-v,ng); float fr=.05+.95*pow(1.-max(dot(n,v),0.),5.); gloss=.3;
-      vec3 c=shade(base*(1.-.5*smoothstep(.2,.34,-s.h)+.05*s.b),n,wp,glow); c=mix(c,envC(r),fr*.7)+keyC*pow(max(dot(r,keyDir),0.),260.)*3.*shadowAt(wp,n)*occl;`,
-    wet: `micro=0.; Grain s=grain(dMineral,vec2(.05,2.)); n=bump(n,s.g,.1); gloss=.9; vec3 v=normalize(camPos-wp); float fr=.03+.97*pow(1.-max(dot(n,v),0.),5.); vec3 c=mix(shade(base*(.55+.2*s.h),n,wp,glow),envC(reflect(-v,n)),fr*.6);`,
-    metal: `micro=0.; Grain s=grain(dMetal,vec2(.1,1.)); vec3 v=normalize(camPos-wp), nb=bump(n,s.g,.2), r=reflect(-v,nb); float fr=.55+.45*pow(1.-max(dot(n,v),0.),5.); float sh=shadowAt(wp,n)*cloudShadow(wp)*occl;
-      float br=1.+.42*s.h+.12*s.b; vec3 c=base*(envC(r)*fr*1.25*br+fillC*.08)+keyC*(pow(max(dot(r,keyDir),0.),50.)*1.1+pow(max(dot(reflect(-v,n),keyDir),0.),12.)*.12*br)*sh; c=fogged(c,wp);`,
-    glass: `micro=0.; Grain s=grain(dFibre,vec2(.4,20.)); vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.04+.96*pow(1.-abs(dot(n,v)),5.); float sh=shadowAt(wp,n);
-      vec3 c=mix(base*(.08+.1*max(dot(n,keyDir),0.))+fillC*.03,envC(r),fr)+keyC*pow(max(dot(r,keyDir),0.),200.)*4.*sh+keyC*.018*max(s.h,0.); c=fogged(c,wp); alpha=mix(.22,1.,fr);`,
+      vec3 c=fogged(surf(base*(.94+.75*s.h+.42*s.b)*(1.-.22*vein),.78-.3*s.h,0.,bump(n,s.g,.6),wp,glow),wp);`,
+    concrete: `micro=0.; Grain s=grain(dMineral,vec2(.06,2.5)); float form=fbm(vec2(kP.x*.6+kP.z*.6,kP.y*3.)); vec3 c=fogged(surf(base*(.86+.4*s.h+.3*s.b+.22*form),.86-.2*form,0.,bump(n,s.g,.3),wp,glow),wp);`,
+    wood: `micro=0.; coat=.3; skin=n; Grain s=grain(dWood,vec2(.35,2.)); float ring=fbm(vec2(kP.x*.35,(kP.y+kP.z)*5.)); vec3 wd=base*mix(vec3(.72,.64,.56),vec3(1.16,1.12,1.06),ring); vec3 c=fogged(surf(wd*(1.+.62*s.h+.18*s.b),.55-.3*s.h,0.,bump(n,s.g,.4),wp,glow),wp);`,
+    fabric: `micro=0.; Grain s=grain(dWeave,vec2(.12,.6)); vec3 c=surf(base*(1.+.55*s.h+.12*s.b),.97,0.,bump(n,s.g,.7),wp,glow); c+=base*(fillC*.35+keyC*.25*kSh)*pow(1.-max(dot(n,normalize(camPos-wp)),0.),3.); c=fogged(c,wp);`,
+    ceramic: `micro=0.; coat=1.; skin=n; Grain s=grain(dMineral,vec2(.05,.5)); vec3 c=fogged(surf(base*(1.-.5*smoothstep(.2,.34,-s.h)+.05*s.b),.42,0.,bump(n,s.g,.015),wp,glow),wp);`,
+    wet: `micro=0.; coat=1.; skin=n; Grain s=grain(dMineral,vec2(.05,2.)); vec3 c=fogged(surf(base*(.55+.2*s.h),.38,0.,bump(n,s.g,.1),wp,glow),wp);`,
+    metal: `micro=0.; Grain s=grain(dMetal,vec2(.1,1.)); vec3 c=fogged(surf(base*(1.+.24*s.h+.1*s.b),clamp(.3-.35*s.h+.12*s.b,.12,.6),1.,bump(n,s.g,.2),wp,glow),wp);`,
+    glass: `micro=0.; Grain s=grain(dFibre,vec2(.4,20.)); vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.04+.96*pow(1.-abs(dot(n,v)),5.), sh=shadowAt(wp,n);
+      vec3 c=mix(base*(.08+.1*max(dot(n,keyDir),0.))+fillC*.03,envR(r,.03),fr)+keyC*glint(vec3(.04),.08,n,v)*sh+keyC*.018*max(s.h,0.); c=fogged(c,wp); alpha=mix(.22,1.,fr);`,
   };
   function material(S, { tint = '#8a949a', glow = 0, kind = 'matte' } = {}) {
     const body = KINDS[kind] || KINDS.matte;
@@ -282,7 +271,9 @@ export function cinemaKit(ctx) {
   }
 
   // Open sky that follows the camera: gradient, sun disc and glow, thin high cirrus. Pair it with clouds, ocean or terrain.
-  function sky(S, { cirrus = .35 } = {}) {
+  // real: true (or { haze, key, open }) computes the air itself: the height of the sun decides every colour of sky, light and haze.
+  function sky(S, { cirrus = .35, real = false } = {}) {
+    if (real) LX.realSky(S, real === true ? {} : real);
     const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float cirrus;
       void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyBase(d); float s=max(dot(d,sunDir),0.);
         c+=sunC*(smoothstep(.99955,.9999,s)*10.+pow(s,900.)*2.5);
@@ -375,7 +366,7 @@ export function cinemaKit(ctx) {
         o=vec4(c,1.); }`, u, { side: THREE.DoubleSide }, vertex);
     const span = size || S.camera.far * 2, mesh = add(S, new THREE.PlaneGeometry(span, span, segments, segments).rotateX(-Math.PI / 2), m, [0, level, 0]);
     mesh.frustumCulled = false; mesh.userData.noCast = true; mesh.userData.noReflect = true; S.water = { mesh, u, reflect, level };
-    if (reflect) S.mirror = { t: gfx.target({ scale: .5 }), cam: new THREE.PerspectiveCamera(), water: S.water }; S.follow = [...(S.follow || []), { mesh, snap: span / segments }];
+    if (reflect) S.mirror = { t: gfx.target({ scale: .5, depth: true }), cam: new THREE.PerspectiveCamera(), water: S.water }; S.follow = [...(S.follow || []), { mesh, snap: span / segments }];
     return { mesh, uniforms: u, set level(y) { mesh.position.y = y; sh.waterLvl.value = y; S.water.level = y; }, get level() { return mesh.position.y; },
       // split(y): put the camera half under water, the waterline at clip-space height y (-1 bottom … 1 top); split(null) ends it.
       split(y) { sh.waterSplit.value = y === null || y === undefined ? -2 : y; } };
@@ -554,7 +545,7 @@ export function cinemaKit(ctx) {
     g.translate(0, 0, -depth / 2); g.computeVertexNormals(); return g;
   }
   // The 3D library: real objects and scanned surfaces (library.mjs). kit.model, kit.models, kit.surface.
-  const LIB = typeof __cinemaLibrary === 'function' ? __cinemaLibrary(ctx, { THREE, gfx, raw, V, color, clamp }) : {};
+  const LIB = typeof __cinemaLibrary === 'function' ? __cinemaLibrary(ctx, { THREE, gfx, raw, V, color, clamp, mirror }) : {};
   const { model, models, surface, layers } = LIB;
   const PLANTS = { tree: { lift: .6, sat: 1.3 }, pine: { lift: .9 }, oak: { lift: 1.2 } };   // the built-in plants, matched to each other
   // Geometry helpers: merge simple geometries (non-indexed), lumpy crowns for trees. aPart marks the trunk (1).
@@ -656,7 +647,7 @@ export function cinemaKit(ctx) {
         void main(){ vec3 p=position+vec3(cos(seconds*.17+seed*40.)*.09,sin(seconds*.11+seed*31.)*.13,sin(seconds*.2+seed*9.)*.07);
           vec4 e=modelViewMatrix*vec4(p,1.); k=(.06+.14*seed)*smoothstep(80.,2.,-e.z); gl_PointSize=clamp(px*(.008+seed*.02)/max(1.,-e.z),.8,3.6); gl_Position=projectionMatrix*e; }`,
       fragmentShader: `precision highp float; in float k; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint,max(0.,1.-d)*k); }` }));
-    p.userData.noCast = true; p.userData.noReflect = true; S.world.add(p); S.dust = u; return p;
+    p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); S.dust = u; return p;
   }
 
   // Falling flakes, rain or petals in a box around the camera's view: set(k) 0..1 turns it up. fall: units per second.
@@ -668,7 +659,7 @@ export function cinemaKit(ctx) {
         void main(){ vec3 q=position; q.y=fract(q.y-seconds*k.y*(.7+.6*seed)/ext.y); vec3 w=lo+q*ext+vec3(sin(seconds*.7+seed*40.),0.,cos(seconds*.6+seed*30.))*k.z; vec4 e=viewMatrix*vec4(w,1.); float s=px*k.x*(.6+.8*seed)/max(.5,-e.z);
           a=(1.-smoothstep(60.,160.,s))*smoothstep(0.,.08,q.y)*smoothstep(1.,.9,q.y)*step(seed,amount)*min(1.,s*.8); gl_PointSize=clamp(s,1.2,60.); gl_Position=projectionMatrix*e; }`,
       fragmentShader: `precision highp float; in float a; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint,(1.-smoothstep(.45,1.,d))*a*.9); }` }));
-    p.frustumCulled = false; p.userData.noCast = true; p.userData.noReflect = true; S.world.add(p); return { mesh: p, set: k => { u.amount.value = clamp(k); p.visible = k > .001; } };
+    p.frustumCulled = false; p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); return { mesh: p, set: k => { u.amount.value = clamp(k); p.visible = k > .001; } };
   }
 
   // A glowing line through points: paths, connections, trajectories. reveal 0..1 draws it.
@@ -730,7 +721,7 @@ export function cinemaKit(ctx) {
     const paint = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#17181a'; g.textBaseline = 'alphabetic'; draw(g, c.width, c.height, printFont); t.needsUpdate = true; };
     paint(); return { t, paint };
   }
-  const PRINTED = `micro=0.; Grain s=grain(dFibre,vec2(.05,1.2)*grainK); gloss=.05; vec3 c=shade(base*ink*(1.+.13*s.h+.06*s.b),bump(n,s.g,.2),wp,glow); float back=max(dot(-n,keyDir),0.)*shadowAt(wp,-n)*cloudShadow(wp); c+=keyC*base*mix(vec3(1.),ink,.5)*back*.3;`;
+  const PRINTED = `micro=0.; thin=1.; Grain s=grain(dFibre,vec2(.05,1.2)*grainK); vec3 c=surf(base*ink*(1.+.13*s.h+.06*s.b),.86,0.,bump(n,s.g,.2),wp,glow); c+=keyC*base*mix(vec3(1.),ink,.5)*max(dot(-n,keyDir),0.)*kSh*.3; c=fogged(c,wp);`;
   // size: [width, height] in world units; at, rotY, tilt (degrees backward); front print only, the back stays blank.
   function print(S, { size = [1, 1.4], px = 1024, tint = '#f3efe6', glow = 0, grain: grainK = Math.max(...size), at = [0, 0, 0], rotY = 0, tilt = 0, segments = 1, bend = 0 } = {}, draw = () => {}) {
     const [w, h] = size, map = canvasMap(px, px * h / w, draw);
@@ -842,7 +833,8 @@ export function cinemaKit(ctx) {
 
   // Shadow map for the hero and everything near it: an orthographic light camera over a circle of `radius` around `center`.
   // Every kit surface receives it; meshes with userData.noCast (sky, clouds, water, terrain, dust) do not cast.
-  function shadows(S, { center = [0, 0, 0], radius = 20, size = 2048, soft = 1.6 } = {}) {
+  // sun: width of the light as an angle in radians: .01 the bare sun, .03 hazy sun, .08 a window, .2 a softbox. Shadows are sharp at the foot of a thing and widen with it.
+  function shadows(S, { center = [0, 0, 0], radius = 20, size = 2048, soft = 1.6, sun = .03 } = {}) {
     const t = gfx.target({ w: size, h: size, depthTexture: true });
     const cam = new THREE.OrthographicCamera(-radius, radius, radius, -radius, .1, radius * 10);
     const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }',   // Chrome skips a draw whose shader writes no colour
@@ -852,8 +844,10 @@ export function cinemaKit(ctx) {
       vertexShader: 'varying vec2 vU; void main(){ vU=uv; vec3 transformed=position;\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' })); return m; };
     const pose = c => cuts.get(c) || cuts.set(c, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { gait: c.gait, body: c.body }, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }',
       vertexShader: c.glsl + 'void main(){ vec3 transformed=posed(position);\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' })).get(c);
-    S.shadow = { t, cam, mat, cut, pose, center: V(...center), radius };
-    S.shared.shadowMap.value = t.depthTexture; S.shared.shadowOn.value = 1; S.shared.shadowSoft.value = soft;
+    // Distant plants are pictures of themselves: towards the light they turn too, so a far forest has depth.
+    const card = c => cuts.get(c) || cuts.set(c, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { ...c.uniforms, camPos: { value: cam.position } }, vertexShader: c.vertex, fragmentShader: 'precision highp float; in vec2 suv; uniform sampler2D mBase; out vec4 o; void main(){ if(texture(mBase,suv).a<.4) discard; o=vec4(1.); }' })).get(c);
+    S.shadow = { t, cam, mat, cut, pose, card, center: V(...center), radius };
+    S.shared.shadowMap.value = t.depthTexture; S.shared.shadowOn.value = 1; S.shared.shadowSoft.value = soft; S.shared.sunSize.value = sun;
     return S.shadow;
   }
 
@@ -921,47 +915,42 @@ export function cinemaKit(ctx) {
   // field kept from the last frame), so the transition holds 60 fps on a laptop GPU.
   function tick(S, state, light = 0) {
     S.cut = (state.enter ?? 1) < .999 || (state.exit ?? 0) > .001; S.shared.lod.value = S.cut ? .5 : (gfx.q ?? 1) < .95 ? .75 : 1;   // a slow frame first costs cloud and shadow steps, then a little resolution
-    S.shared.seconds.value = state.t; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); if (S.dust) S.dust.px.value = S.frame.height; if (S.pixels) S.pixels.value = S.frame.height / (2 * Math.tan(THREE.MathUtils.degToRad(S.camera.fov / 2)));
+    S.shared.seconds.value = state.t; if (!ctx.headless) S.shared.jig.value = (S.shared.jig.value + 1) % 64; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); if (S.dust) S.dust.px.value = S.frame.height; if (S.pixels) S.pixels.value = S.frame.height / (2 * Math.tan(THREE.MathUtils.degToRad(S.camera.fov / 2)));
+    if (S.air) S.air.move();   // the sky follows the sun
     const c = S.camera.position; (S.lods || []).forEach(f => f(c));
     (S.follow || []).forEach(({ mesh, y, snap }) => { const q = snap || 1; mesh.position.x = Math.round(c.x / q) * q; mesh.position.z = Math.round(c.z / q) * q; if (y) mesh.position.y = c.y; });
   }
   function shadowPass(S) {
     const L = S.shadow; L.cam.position.copy(S.shared.keyDir.value).multiplyScalar(L.radius * 4).add(L.center); L.cam.lookAt(L.center); L.cam.updateMatrixWorld();
     const hidden = []; S.world.traverse(o => { if (o.userData.noCast && o.visible) { o.visible = false; hidden.push(o); } });
-    const worn = []; S.world.traverse(o => { if (!o.isMesh || !o.visible) return; const { cutout: c, posed: q } = o.material.userData || {}; worn.push([o, o.material]); o.material = q ? L.pose(q) : c ? L.cut(c) : L.mat; });
+    const worn = []; S.world.traverse(o => { if (!o.isMesh || !o.visible) return; const { cutout: c, posed: q, card } = o.material.userData || {}; worn.push([o, o.material]); o.material = card ? L.card(card) : q ? L.pose(q) : c ? L.cut(c) : L.mat; });
     gfx.draw(S.world, L.cam, L.t, { color: 0 }); worn.forEach(([o, m]) => { o.material = m; }); hidden.forEach(o => { o.visible = true; });
     S.shared.shadowMat.value.multiplyMatrices(L.cam.projectionMatrix, L.cam.matrixWorldInverse);
   }
-  // Planar reflection for kit.ocean({ reflect: true }): a mirrored camera with an oblique near plane at the water surface.
+  // Planar reflection for kit.ocean({ reflect: true }) and polished floors (kit.mirror): a mirrored camera with an oblique near plane at the surface.
+  // kit.mirror(S, { level }): every kit.surface(..., { mirror: true }) at that height shows the scene upside down, sharp at the foot of things.
+  function mirror(S, { level = 0 } = {}) { S.mirror ||= { t: gfx.target({ scale: .5, depth: true, mips: true }), cam: new THREE.PerspectiveCamera(), level }; return S.mirror; }
   const RP = { n: V(0, 1, 0), p: V(), view: V(), look: V(), target: V(), rot: new THREE.Matrix4(), plane: new THREE.Plane(), clip: new THREE.Vector4(), q: new THREE.Vector4() };
   function mirrorPass(S) {
-    const M = S.mirror, cam = S.camera, vc = M.cam, W = M.water; W.u.reflOn.value = 0;
-    if (!W.mesh.visible || cam.position.y <= W.level + .01) return;
-    RP.p.set(cam.position.x, W.level, cam.position.z); RP.view.subVectors(RP.p, cam.position).reflect(RP.n).negate().add(RP.p);
+    const M = S.mirror, cam = S.camera, vc = M.cam, W = M.water, q = S.shared, level = W ? W.level : M.level; if (W) W.u.reflOn.value = 0; else q.mirOn.value = 0;
+    if ((W && !W.mesh.visible) || cam.position.y <= level + .01) return;
+    RP.p.set(cam.position.x, level, cam.position.z); RP.view.subVectors(RP.p, cam.position).reflect(RP.n).negate().add(RP.p);
     RP.rot.extractRotation(cam.matrixWorld); RP.look.set(0, 0, -1).applyMatrix4(RP.rot).add(cam.position);
     RP.target.subVectors(RP.p, RP.look).reflect(RP.n).negate().add(RP.p);
     vc.position.copy(RP.view); vc.up.set(0, 1, 0).applyMatrix4(RP.rot).reflect(RP.n); vc.lookAt(RP.target); vc.near = cam.near; vc.far = cam.far;
     vc.updateMatrixWorld(); vc.projectionMatrix.copy(cam.projectionMatrix);
-    W.u.reflMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
+    (W ? W.u.reflMat : q.mirMat).value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
     RP.plane.setFromNormalAndCoplanarPoint(RP.n, RP.p).applyMatrix4(vc.matrixWorldInverse); RP.clip.set(RP.plane.normal.x, RP.plane.normal.y, RP.plane.normal.z, RP.plane.constant);
     const e = vc.projectionMatrix.elements; RP.q.set((Math.sign(RP.clip.x) + e[8]) / e[0], (Math.sign(RP.clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);
     RP.clip.multiplyScalar(2 / RP.clip.dot(RP.q)); e[2] = RP.clip.x; e[6] = RP.clip.y; e[10] = RP.clip.z + 1 - .003; e[14] = RP.clip.w;
-    const hidden = []; S.world.traverse(o => { if (o.userData.noReflect && o.visible) { o.visible = false; hidden.push(o); } });
-    const lod = S.shared.lod.value; S.shared.lod.value = .5;
-    gfx.draw(S.world, vc, M.t, { color: 0, alpha: 0 }); S.shared.lod.value = lod; hidden.forEach(o => { o.visible = true; });
-    W.u.reflMap.value = M.t.texture; W.u.reflOn.value = 1;
+    const hidden = []; S.world.traverse(o => { if (o.visible && (o.userData.noReflect || o.material?.userData?.mirror)) { o.visible = false; hidden.push(o); } });
+    const lod = q.lod.value; q.lod.value = .5; q.shareOn.value = W ? 0 : -1;
+    gfx.draw(S.world, vc, M.t, { color: 0, alpha: 0 }); q.lod.value = lod; q.shareOn.value = 1; hidden.forEach(o => { o.visible = true; });
+    if (W) { W.u.reflMap.value = M.t.texture; W.u.reflOn.value = 1; } else { const t = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2); q.mirMap.value = M.t.texture; q.mirLens.value.set(t * cam.aspect, t); q.mirY.value = level; q.mirOn.value = 1; }
   }
-  // Screen-space ambient occlusion: contact darkening where objects meet the ground and in creases (kit.ao).
-  function ao(S, { radius = 1, strength = .7 } = {}) {
-    S.ao = { t: gfx.target({}), radius, strength, pass: gfx.pass(`uniform sampler2D tA, tD; uniform float uNear, uFar, uR, uK, uFov;
-      float lin(float z){ return uNear*uFar/(uFar-z*(uFar-uNear)); }
-      void main(){ vec3 c=texture(tA,vUv).rgb; float d0=lin(texture(tD,vUv).r); if(d0>uFar*.9){ o=vec4(c,1.); return; }
-        float pr=uR/(d0*tan(uFov*.5)*2.); float occ=0., r0=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.283;
-        for(int i=0;i<12;i++){ float a=float(i)*2.39996+r0, rr=sqrt((float(i)+.5)/12.)*pr; vec2 uv=vUv+vec2(cos(a)*uRes.y/uRes.x,sin(a))*rr;
-          float ds=lin(texture(tD,uv).r); float dz=d0-ds; occ+=smoothstep(.02*uR,.2*uR,dz)*(1.-smoothstep(uR,uR*2.5,dz)); }
-        occ/=12.; o=vec4(c*(1.-uK*occ),1.); }`, { tA: null, tD: null, uNear: .1, uFar: 100, uR: radius, uK: strength, uFov: 1 }) };
-    return S.ao;
-  }
+  // Contact shadows where things meet the ground and in creases: kit.ao(S, { radius, strength }). Light shafts in dusty or misty air
+  // (needs kit.shadows): kit.beams(S, { density, low, reach }). Both in light.mjs.
+  const { ao, beams } = LX;
   // The hero: the one object the frame is about. Name it, and the camera focuses on it (unless a key sets focus) and the
   // review checks every beat's end frame: is it on screen, big enough, clear of the caption? target: a mesh or group,
   // or a function returning a THREE.Box3 (e.g. for one instance of a field), evaluated every frame.
@@ -989,11 +978,11 @@ export function cinemaKit(ctx) {
   function finish(S, target, state, post = {}) {
     heroFrame(S);
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
-    if (S.mirror) mirrorPass(S);
+    LX.capture(S, state); if (S.mirror) mirrorPass(S);
     if (S.flat) S.flat.render(S.frame, state.t); else gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
     let img = S.frame;
-    if (S.ao && !S.cut) { const A = S.ao.pass.u; A.tA.value = img.texture; A.tD.value = S.frame.depthTexture; A.uNear.value = S.camera.near; A.uFar.value = S.camera.far;
-      A.uR.value = S.ao.radius; A.uK.value = S.ao.strength; A.uFov.value = THREE.MathUtils.degToRad(S.camera.fov); S.ao.pass.render(S.ao.t); img = S.ao.t; }
+    if (S.ao && !S.cut) img = LX.occlude(S, img);
+    if (S.beams && !S.cut) img = LX.shine(S, img, state);
     if (S.rays) {
       const R = S.rays; S.camera.getWorldDirection(R.dir); const facing = R.dir.dot(S.shared.sunDir.value);
       R.sun.copy(S.shared.sunDir.value).multiplyScalar(S.camera.far * .5).add(S.camera.position).project(S.camera);
@@ -1164,5 +1153,5 @@ export function cinemaKit(ctx) {
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, hero, flat, POSTER, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, mirror, hero, flat, POSTER, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }
