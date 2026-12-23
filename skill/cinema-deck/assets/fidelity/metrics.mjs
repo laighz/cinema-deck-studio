@@ -90,9 +90,13 @@ const PAGE_SCRIPT = async (sources) => {
         const g = 255 * (l.ink <= .0031308 ? 12.92 * l.ink : 1.055 * l.ink ** (1 / 2.4) - .055), way = mid.map(v => g - v), len2 = way.reduce((s, v) => s + v * v, 0) || 1, off = v => { if (!l.line) return Math.hypot(v[0] - mid[0], v[1] - mid[1], v[2] - mid[2]); const t = Math.min(1, Math.max(0, way.reduce((s, w, c) => s + w * (v[c] - mid[c]), 0) / len2)); return Math.hypot(...v.map((x, c) => x - mid[c] - t * way[c])); };
         if (l.print) cross = +(ring.filter(v => off(v) > 70).length / ring.length).toFixed(3);
         if (l.line) busy = +(ring.filter(v => { const Y = .2126 * lin(v[0]) + .7152 * lin(v[1]) + .0722 * lin(v[2]); return (Math.max(Y, l.ink) + .05) / (Math.min(Y, l.ink) + .05) < 2.2; }).length / ring.length).toFixed(3); }
-      return { text: l.text, size: l.size, ...(l.rows ? { rows: l.rows } : {}), ...(l.print ? { print: true } : {}), ...(l.line ? { line: true } : {}), ...(cross === undefined ? {} : { cross }), ...(busy === undefined ? {} : { busy }), contrast: +((Math.max(B, l.ink) + .05) / (Math.min(B, l.ink) + .05)).toFixed(2) }; });
+      return { text: l.text, size: l.size, box: l.box.map(v => Math.round(v)), ...(l.rows ? { rows: l.rows } : {}), ...(l.print ? { print: true } : {}), ...(l.line ? { line: true } : {}), ...(cross === undefined ? {} : { cross }), ...(busy === undefined ? {} : { busy }), contrast: +((Math.max(B, l.ink) + .05) / (Math.min(B, l.ink) + .05)).toFixed(2) }; });
+    // how much light falls on the hero: brightness of its box against the picture around it
+    let heroLight; if (item.hero) { const k = new OffscreenCanvas(480, 270).getContext('2d', { willReadFrequently: true }); k.drawImage(img, 0, 0, 480, 270); const q = k.getImageData(0, 0, 480, 270).data, [x0, y0, x1, y1] = item.hero.map(v => v / 4), inn = [], outn = [];
+      for (let y = 0; y < 270; y++) for (let x = 0; x < 480; x++) { const i = (y * 480 + x) * 4, l = (.2126 * q[i] + .7152 * q[i + 1] + .0722 * q[i + 2]) / 255; (x >= x0 && x < x1 && y >= y0 && y < y1 ? inn : outn).push(l); }
+      const at = (v, p) => v.sort((a, b) => a - b)[Math.floor(p * (v.length - 1))]; if (inn.length > 60 && outn.length > 60) heroLight = { p50: +at(inn, .5).toFixed(3), p90: +at(inn, .9).toFixed(3), around: +at(outn, .5).toFixed(3) }; }
     out.push({
-      ...(tags.length ? { tags } : {}), ...(changed === undefined ? {} : { changed, moved }), ...(crisp === undefined ? {} : { crisp }), mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
+      ...(tags.length ? { tags } : {}), ...(heroLight ? { heroLight } : {}), ...(changed === undefined ? {} : { changed, moved }), ...(crisp === undefined ? {} : { crisp }), mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
       contrast: +(pct(.98) - pct(.02)).toFixed(3), black: +(black / n).toFixed(3), clip: +(clip / n).toFixed(3),
       haze: +(haze / n).toFixed(3), saturation: +(sat / n).toFixed(3), warmth: +(warm / n).toFixed(3),
       ...(box ? (() => {   // the caption block: luminance quartiles of the picture behind the text (box in 0-1 frame fractions)
@@ -120,7 +124,7 @@ export function row(frames) {
   return out;
 }
 
-export async function measure(files, page, boxes = [], before = [], labels = []) {   // before[i]: index of the frame that frame i is compared with; labels[i]: [{ text, box in 1920 x 1080, ink }]
+export async function measure(files, page, boxes = [], before = [], labels = [], heroes = []) {   // before[i]: index of the frame that frame i is compared with; labels[i]: [{ text, box in 1920 x 1080, ink }]
   let browser;
   if (!page) {
     const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -129,7 +133,7 @@ export async function measure(files, page, boxes = [], before = [], labels = [])
     await page.setContent('<!DOCTYPE html><title>metrics</title>');
   }
   try {
-    const sources = await Promise.all(files.map(async (f, i) => { const src = 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64'); return { src, ...(boxes[i] ? { box: boxes[i] } : {}), ...(before[i] === undefined ? {} : { before: before[i] }), ...(labels[i]?.length ? { labels: labels[i] } : {}) }; }));
+    const sources = await Promise.all(files.map(async (f, i) => { const src = 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64'); return { src, ...(boxes[i] ? { box: boxes[i] } : {}), ...(before[i] === undefined ? {} : { before: before[i] }), ...(labels[i]?.length ? { labels: labels[i] } : {}), ...(heroes[i] ? { hero: heroes[i] } : {}) }; }));
     return await page.evaluate(PAGE_SCRIPT, sources);
   } finally { await browser?.close(); }
 }
@@ -151,15 +155,22 @@ export function judge(m, look) {
         const ha = Math.max(1, (a1 - a0) * (b1 - b0)); if (ov / ha > .3) misses.push({ key: 'hero-caption', why: Math.round(ov / ha * 100) + ' % of the hero sits under the caption block; move it right or down' }); }
     }
   }
+  const hl = m.heroLight; if (hl && look !== 'dark' && look !== 'still' && hl.around > .3 && hl.p50 < .3 && hl.p50 < hl.around * .47) misses.push({ key: 'hero-dark', why: 'the hero is much darker than the picture around it (' + hl.p50 + ' against ' + hl.around + '): it stands in a shadow, has its back to the sun, or its model is plain black. Turn the light towards it, or give the beat "look": "dark" if a silhouette or a dark thing (a blackboard) is meant' });
   // the headline, line by line: what runs behind it, and whether each line can be read
   for (const l of m.tags || []) if (l.line) { const t = '"' + l.text.replace(/\s+/g, ' ').slice(0, 44) + '"';
     if (l.size > 150 && l.rows > 1) misses.push({ key: 'headline-long', why: 'the figure ' + t + ' breaks into ' + l.rows + ' lines and pushes everything below it down: keep the number, put the word into "unit"' });
     if (l.out) misses.push({ key: 'headline-out', why: 'the headline line ' + t + ' leaves the frame' });
     else if (l.cross > .03) misses.push({ key: 'headline-cross', why: 'a shape runs into the headline line ' + t + ': the headline block needs free paper. Move the shape, or make the block shorter (a number that breaks into two lines pushes everything below it down)' });
     else if (l.contrast < (l.size < 40 ? 3.2 : 2.5) || l.busy > .14) misses.push({ key: 'headline-busy', why: 'the headline line ' + t + ' stands on things of its own brightness (' + Math.round(100 * (l.busy || 0)) + ' % of its surroundings, contrast ' + l.contrast + ' : 1): trees, stands, a horizon or a dark object behind it. Move them out of the top left, or the camera' }); }
+  // words on words: every pair of labels and headline lines, and the page number in the lower right corner
+  const words = [...(m.tags || []).filter(l => l.box && !l.out && l.size <= 140), { text: 'page number', box: [1822, 1008, 1864, 1044], size: 22, page: true }], cut = v => '"' + v.text.replace(/\s+/g, ' ').slice(0, 40) + '"';
+  words.forEach((a, i) => words.slice(i + 1).forEach(b => { if (a.line && b.line || (a.line || b.line) && (a.page || b.page)) return; const w = Math.min(a.box[2], b.box[2]) - Math.max(a.box[0], b.box[0]), h = Math.min(a.box[3], b.box[3]) - Math.max(a.box[1], b.box[1]);   // the boxes carry no leading: less than two units apart is touching
+    if (w > 6 && h > -2) misses.push({ key: 'label-overlap', why: 'the words ' + cut(a) + ' and ' + (b.page ? 'the page number (lower right corner)' : cut(b)) + ' touch or lie on each other: move one of them' }); }));
+  for (const l of words) { if (l.line || l.page) continue; const [x0, y0, x1, y1] = l.box, inside = Math.max(0, Math.min(1920, x1) - Math.max(0, x0)) * Math.max(0, Math.min(1080, y1) - Math.max(0, y0)) / Math.max(1, (x1 - x0) * (y1 - y0));
+    if (inside > .02 && inside < .96) misses.push({ key: 'label-cut', why: 'the edge of the frame cuts the word ' + cut(l) + ' (its box runs to x ' + Math.round(x1) + ', y ' + Math.round(y1) + ' of 1920 x 1080): move it inside' }); }
   m = { ...m, tags: (m.tags || []).filter(l => !l.line) };
   for (const l of m.tags || []) if (l.print ? !l.out && l.contrast < 2 : l.out || l.contrast < 3) misses.push({ key: 'label', why: l.out ? 'the label "' + l.text + '" is outside the frame' : 'the label "' + l.text + '" hardly stands out from what is behind it (contrast ' + l.contrast + ' : 1, large type needs 3 : 1): move it onto a calm dark part, away from the lamp, or change its tint' });
-  for (const l of m.tags || []) if (l.cross > .06 && l.size <= 90) misses.push({ key: 'label-cross', why: 'a shape runs into the word "' + l.text + '": move the word off the line, the arc or the dot, or put it completely on one colour' });
+  for (const l of m.tags || []) if (l.cross > (l.size <= 90 ? .06 : .25) && l.size <= 200) misses.push({ key: 'label-cross', why: 'a shape runs into the word "' + l.text + '": move the word off the line, the arc or the dot, or put it completely on one colour' });
   for (const l of m.tags || []) if (l.size && l.size < (l.print ? 26 : 28) && !(l.print && l.out)) misses.push({ key: 'label-small', why: 'the label "' + l.text + '" is set at ' + l.size + ' units; nobody in the last row reads it. 28 is the least, 34 is the default: fewer words, larger' });
   // Caption readability: the text pixels are part of the box, so the background shows in the middle quantiles.
   if (m.ink !== undefined && m.capP50 !== undefined) {

@@ -106,7 +106,7 @@ try {
   }
   const boxes = shots.map(s => s.caption ? [s.caption.box[0] / 1920, s.caption.box[1] / 1080, s.caption.box[2] / 1920, s.caption.box[3] / 1080] : null);
   let end = null; const before = shots.map((s, i) => { if (s.cut) return undefined; const b = end !== null && shots[end].scene === s.scene ? end : undefined; end = i; return b; });   // the end frame of the beat before, in the same scene
-  const metrics = await measure(shots.map(s => join(out, s.file)), undefined, boxes, before, shots.map(s => s.labels));
+  const metrics = await measure(shots.map(s => join(out, s.file)), undefined, boxes, before, shots.map(s => s.labels), shots.map(s => s.hero?.onscreen && !s.hero.flat ? s.hero.box : null));
   report = shots.map((s, i) => { const m = { ...metrics[i], ...(s.caption ? { ink: s.caption.ink, captionBox: s.caption.box } : {}), ...(s.hero ? { hero: s.hero } : {}) }; return { ...s, ...m, misses: s.cut ? [] : judge(m, s.look) }; });
   await writeFile(join(out, 'metrics.json'), JSON.stringify(report, null, 2) + '\n');
   const tag = r => plain ? '' : r.misses.length ? ' <b>' + r.misses.map(m => m.key).join(', ') + '</b>' : '';

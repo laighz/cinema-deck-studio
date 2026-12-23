@@ -86,9 +86,12 @@ Do this when the chain of questions and the objects stand, and before any code. 
 - *Leave the table.* The first idea is nearly always a thing on a table by a window. One such scene is good, three are one picture. Hang the thing up, sink it, blow it up until it fills the frame, stand it where it is used, or go where its claim happens.
 - *Switch the light on.* Ten of the thirteen reference scenes are bright. A night scene is strong between two days and nothing in a row of nights, even when the topic is the night: sleep is also a white pillow at noon, a sunlit classroom, an orange sheet. The build counts the worlds that are set in the dark, `review.mjs` measures the frames.
 - *Change the scale.* At least one scene goes out (a landscape, the sea, a planet) or in (a grain, a cell). The jump is what people remember the next day.
+- *A new claim needs a new picture.* If the caption says something else and the picture stays, the audience reads a slide. Either the beat goes into the notes, or something in the world changes with it.
 - *Fewer, larger.* If the hero is a group, the group fills a third of the frame. Take away every prop that does not carry the claim.
 
-Then pick **the peak**: one scene, two at most, usually at the shock or at the turn. It gets `"peak": true`, `unfilmable` (the shot in one sentence) and `render.effect` (one expensive effect written only for this scene). Spend about a third of the build time there. The scenes around it stay quieter, so it can be loud.
+Then pick **the peak**: one scene, two at most, usually at the shock or at the turn. It gets `"peak": true`, `unfilmable` (the shot in one sentence) and `render.effect` (one expensive effect written only for this scene). Spend about a third of the build time there. The scenes around it stay quieter, so it can be loud. When the deck stands, lay the peak next to the scene before it: if a stranger would call the other one the better picture, the peak is not finished.
+
+**Unfilmable means unfilmable.** The same yard at another exposure, a time-lapse, a shot from a drone or through a macro lens can be filmed, so they are no peak. These cannot: standing inside a thing that has no room for you, a year in one breath, an amount that never lay in one place, the same spot at two times at once, a cut through something that is alive.
 
 Three questions find the peak:
 

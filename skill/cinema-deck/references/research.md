@@ -51,12 +51,12 @@ Derived numbers (ratios, sums) still get their own `derivedFrom` entries; illust
 | `id` | Lowercase with hyphens. Beats point at it with `"fact": "id"` or `"facts": ["a", "b"]`; a scene can list `"facts"` for its labels. |
 | `claim` | What exactly was measured, with scope. Numbers in the claim also count as shown values (e.g. the "1" in "1 kg"). |
 | `derivedFrom`, `formula` | For a number you calculated. No page states it, so it has no `url`, `quote` or `checked`; the source line on screen names the sources of its parts. |
-| `value`, `unit` | The number as the source states it. A time like "12h 30 mins" is `12.5` hours or `750` minutes. For a range ("94 to 110 dB") take the end your claim needs and put the range into `display` (`["94–110"]`). Captions may round it (99.48 → 99.5) or hedge it ("about 100"). Shares in 0–1 also match percent captions. |
+| `value`, `unit` | The number as the source states it. A time like "12h 30 mins" is `12.5` hours or `750` minutes. For a range ("94 to 110 dB") take the end your claim needs and put the range into `display` (`["94–110"]`). Captions may round it (99.48 → 99.5) or hedge it ("about 100"). Shares in 0–1 also match percent captions. A ratio stays a ratio: an odds ratio of 1.21 is `value: 1.21`, and "21 percent higher odds" goes into `display` (`["21"]`). Odds are not the risk, so write "odds" on screen. |
 | `source`, `year` | Author or organisation and publication year. Fills an empty `source` line on screen. |
 | `url`, `checked` | The address you opened and the date (YYYY-MM-DD). Required. |
 | `quote` | The passage that states the value, under 25 words, with the number in it: "Failed to load 16%", not "Failed to load". The build warns without a quote and when the number is missing in it. |
 | `display` | Optional extra strings that may appear on screen for this fact (e.g. `["1 in 4"]`). |
-| `qualitative` | `true` for a finding without a number ("pupils who slept remembered more"); then `value` and `unit` may be missing. |
+| `qualitative` | `true` for a finding without a number ("pupils who slept remembered more"); then `value` and `unit` may be missing. A claim in the notes needs an entry too, even when no number is in it. |
 | `spoken` | `true` when only the notes say it, so the build does not ask for it on screen. |
 | `access`, `primary` | When the original is behind a login or CAPTCHA and you read an abstract, an open copy or a summary instead, set `access` to `abstract` or `secondary` and cite the original in `primary`; the source line then says what you read ("via …"). Never get around a login or CAPTCHA. A number that stands only in a picture or a chart of the source gets `"access": "figure"` and `where` (`"figure 3, page 7"`): the text check then says so instead of failing. |
 

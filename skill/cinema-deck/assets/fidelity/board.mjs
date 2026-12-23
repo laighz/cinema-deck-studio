@@ -16,11 +16,16 @@ const STOP = new Set(('a an the of on in at to and or with from by for into onto
   'than no not has have all only still more most very between through against along around behind beside near left right small large big long short new old first last where while when until each every').split(' '));
 // Words that belong to presentations and stock pictures, not to a topic
 const GENERIC = /\b(bars?|bar chart|columns?|pie chart|charts?|graphs?|infographics?|diagrams?|cubes?|spheres?|plinths?|pedestals?|podiums?|icons?|networks?|nodes?|particles?|data points?|hologra\w*|futuristic|abstract|digital world|glowing (?:lines|orbs?|globe|nodes?)|floating (?:shapes|objects|text)|light ?bulbs?|puzzle pieces?|gears? turning|rocket|handshake)\b/gi;
+// An amount shown as many small equal things in rows. The eye reads 24 and 36 of them as the same picture.
+const COUNTED = /\b(?:\d{2,}|ten|eleven|twelve|sixteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|dozens?)(?:[\s-]+(?:and|of|a|one|two|three|four|five|six|seven|eight|nine|small|little|large|big|empty|equal|round|red|blue|green|yellow|black|white|grey|gray|coloured|colored|school|printed))*[\s-]+(?:heads?|dots?|figures?|people|persons?|children|kids|students?|pupils?|faces?|squares?|circles?|outlines?|silhouettes?|marks?|houses?|suitcases?|bags?|seats?|tiles?)\b|\b(?:grids?|rows?) of (?:\w+ ){0,3}(?:heads?|dots?|figures?|people|children|squares?|circles?|outlines?|silhouettes?)\b/i;
+// What a camera, a lens or a film does by itself
+const FILMED = /\b(photograph(?:s|ed|ing)?|exposures?|time-?\s?lapse|slow[ -]motion|drone|helicopter|zoom(?:s|ed)? (?:lens|in|out)|tele(?:photo)? lens|macro (?:lens|shot)|x-?ray (?:photo|picture)|satellite (?:photo|picture|image))\b/i;
 const CAMERA = /^(the )?(camera|shot|view|we)\b|\b(camera (?:moves|pans|orbits|pushes|pulls|flies|circles|zooms))\b/i;
 
 const text = v => typeof v === 'string' ? v.trim() : '';
-const stem = w => w.toLowerCase().replace(/(?:ies)$/, 'y').replace(/(?:ing|ed|es|s)$/, '');
+const stem = w => w.toLowerCase().replace(/(?<=\w{2})ies$/, 'y').replace(/(?<=\w{3})(?:ing|ed)$|(?<=[xz]|[sc]h|ss)es$|(?<=\w{2}[^s])s$/, '').replace(/(?<=\w{2})e$/, '');   // shoes = shoe, closed = close; red stays red
 const bag = s => new Set((text(s).toLowerCase().match(/[a-z0-9äöüß]+/gi) || []).filter(w => (w.length > 2 || /\d/.test(w)) && !STOP.has(w)).map(stem));
+const words = s => [...new Map((text(s).toLowerCase().match(/[a-z0-9äöüß]+/gi) || []).filter(w => (w.length > 2 || /\d/.test(w)) && !STOP.has(w)).map(w => [stem(w), w])).values()];
 const share = (a, b) => { const A = bag(a), B = bag(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); };
 const pictures = b => [text(b?.hero?.what), text(b?.world), ...(b?.beats || []).flatMap(x => [text(x.frame), text(x.change)])].join(' ');
 
@@ -50,12 +55,13 @@ export function checkBoard(content, { models = null } = {}) {
     if (['print', 'type'].includes(r.how) && !PROVES.includes(r.proves)) warnings.push(at + '.render.proves: a flat scene needs a mechanism, a ratio, a rule or a word as its hero ("proves": one of ' + PROVES.join(', ') + '). If the claim is about size, material or a place, give it depth (references/flat.md#when-flat).');
     if (r.how === 'traced' && !r.world && text(hero.model)) warnings.push(at + '.render: a traced world is for things that grew, eroded or flow. "' + hero.model + '" is a thing: render it as "scanned", or make the world the hero.');
     if (b.peak) { if (bag(b.unfilmable).size < 5) say.push(at + '.unfilmable: a peak scene shows a shot no camera could take. Describe it in one sentence.');
+      if (FILMED.test(text(b.unfilmable))) warnings.push(at + '.unfilmable: "' + text(b.unfilmable).match(FILMED)[0] + '" is something a camera can do. Then the shot can be filmed. Go where no camera gets: inside the thing, into the past, to an amount nobody can pile up, to a size nobody has.');
       if (bag(r.effect).size < 4) say.push(at + '.render.effect: name the one expensive effect written only for this scene.'); }
     // beats
     const beats = content.scenes[id]?.beats || [], own = Array.isArray(b.beats) ? b.beats : [];
     if (own.length !== beats.length) say.push(at + '.beats: ' + own.length + ' in the storyboard, ' + beats.length + ' in the deck. One entry per beat.');
     own.forEach((x, k) => { const w = at + '.beats[' + (k + 1) + ']';
-      if (bag(x?.frame).size < 4) say.push(w + '.frame: too short. Describe the end frame as a picture somebody could paint, in at least four words that name things.');
+      if (bag(x?.frame).size < 4) say.push(w + '.frame: too short. Describe the end frame as a picture somebody could paint, in at least four words that name things. Counted so far: ' + (words(x?.frame).join(', ') || 'none') + ' (small words, sizes, colours of place like "left" and numbers up to four do not count).');
       if (bag(x?.change).size < 2) say.push(w + '.change: say what happens in the world during this beat, as subject and verb.');
       else if (CAMERA.test(text(x.change))) warnings.push(w + '.change: "' + text(x.change).slice(0, 60) + '" only moves the camera. What changes in the world?');
       if (x?.fact && facts.size && !facts.has(x.fact)) say.push(w + '.fact: "' + x.fact + '" is not in the ledger.'); });
@@ -74,7 +80,7 @@ export function checkBoard(content, { models = null } = {}) {
       if (!LINKS.includes(text(l.word).toLowerCase())) say.push(at + '.link.word: one of ' + LINKS.join(', ') + '. If only "and then" fits, the two slides are a list.');
       if (bag(l.line).size < 3) say.push(at + '.link.line: one sentence that leads from the slide before to this one.');
       if (!text(l.carries)) say.push(at + '.link.carries: missing. Which object, shape or light is in the last frame before the cut and in the first one after it?');
-      else for (const [side, from] of [['the slide before (' + seq[i - 1] + ')', before], ['this slide', b]]) if (from && share(l.carries, pictures(from)) < .5) say.push(at + '.link.carries: "' + l.carries + '" does not appear in the frames of ' + side + '. Put it into the picture or carry something else.');
+      else for (const [side, from] of [['the slide before (' + seq[i - 1] + ')', before], ['this slide', b]]) if (from && share(l.carries, pictures(from)) < .5) say.push(at + '.link.carries: "' + l.carries + '" does not appear in the frames of ' + side + '. Missing there: ' + words(l.carries).filter(w => !bag(pictures(from)).has(stem(w))).join(', ') + '. Both slides have to name the same thing with the same word in a "frame", "change", "world" or "hero.what": show it there, or carry something else.');
       if (before) { const sameKind = ['medium', 'light', 'scale'].filter(k => text(b[k]) && text(b[k]).toLowerCase() === text(before[k]).toLowerCase());
         if (sameKind.length > 1) warnings.push(at + ': same ' + sameKind.join(' and ') + ' as the slide before. Neighbours should not look alike.'); }
       if (i > 2 && [i - 1, i - 2].every(j => board[seq[j]]?.link && text(board[seq[j]].link.word).toLowerCase() === text(l.word).toLowerCase())) warnings.push(at + '.link.word: "' + l.word + '" three times in a row. Where does the argument turn?');
@@ -101,6 +107,8 @@ export function checkBoard(content, { models = null } = {}) {
   const stands = b => TABLE.test([b?.hero?.what, b?.world].map(text).join(' ')) || (b?.beats || []).filter(x => TABLE.test(text(x.frame))).length > 1;   // a desk seen through a window is no tabletop scene
   const tables = own.filter(id => stands(board[id])); if (own.length > 3 && tables.length > Math.max(2, own.length / 3 | 0)) warnings.push('board: ' + tables.length + ' of ' + own.length + ' scenes are things on a table (' + tables.join(', ') + '). Seen in a row they are one picture. Let the thing stand where it is used, blow it up until it fills the frame, hang it, sink it, or go where its claim happens.');
   const dim = own.filter(id => DIM.test(text(board[id]?.world))); if (own.length > 3 && dim.length > own.length / 2) warnings.push('board: ' + dim.length + ' of ' + own.length + ' scenes are set in the dark (' + dim.join(', ') + '). Ten of the thirteen reference scenes are bright, and a dark one only works beside them. Which claims can stand in daylight, on coloured paper, in snow, on a beach at noon?');
+  const counted = own.filter(id => ['print', 'type', 'paper'].includes(board[id]?.render?.how) && COUNTED.test((board[id].beats || []).map(x => text(x?.frame)).concat(text(board[id].hero?.what)).join(' . ')));
+  if (counted.length) warnings.push('board: ' + counted.join(', ') + (counted.length > 1 ? ' show their' : ' shows its') + ' amount as many small equal things to count ("' + text((board[counted[0]].beats || []).map(x => text(x?.frame)).concat(text(board[counted[0]].hero?.what)).join(' . ').match(COUNTED)?.[0]) + '"). Rows of icons are a bar chart: 24 and 36 of a hundred look the same from the back row. ' + (counted.length > 1 ? 'Two of them in one talk are the same slide twice. ' : '') + 'Let the share be one thing that is cut, poured, folded, filled or missing (references/flat.md#amounts).');
   // cuts
   const later = seq.slice(1).filter(custom), hard = later.filter(id => (content.scenes[id].transition || 'fade') !== 'fade'), want = Math.floor(seq.length / 3); if (seq.length > 3 && later.length > 2 && hard.length < want) warnings.push('cuts: ' + (hard.length ? 'only ' + hard.length + ' of ' + later.length + ' cuts does something, the others' : 'all ' + later.length + ' cuts') + ' only dissolve. The storyboard hands something over at every link: let at least ' + want + ' of them happen on screen (we enter the window, the bill slams down, the page folds). references/choreography.md#which-cut-for-which-hand-over');
   if (own.length > 4 && !own.some(id => FAR.test(pictures(board[id]) + ' ' + text(board[id]?.scale) + ' ' + text(board[id]?.unfilmable)))) warnings.push('board: every scene stays between a hand and a house. Where does the talk go out (a landscape, the sea, a planet) or in (a grain, a cell)? One change of scale is what people remember.');
@@ -123,6 +131,8 @@ export function handMade(id, source) {
   // a remark in the middle of a shader line switches off everything behind it, without an error
   const cut = String(source).split('\n').map((l, i) => [i + 1, l.match(/^\s*(?!\/\/)\S.*?(?<!:)\/\/(.*)$/)?.[1] || '']).filter(([, l]) => /[;}]\s*(?:if\s*\(|for\s*\(|return\b|(?:float|int|bool|vec[234]|mat[234])\s+\w+\s*[=;,]|\w+(?:\.\w+)?\s*[-+*\/]?=[^=;][^;]*;)/.test(l)).map(([i]) => i);
   if (cut.length) stray.push('scene ' + id + ': line ' + cut.join(', ') + ': code stands behind a // on the same line and does not run. Put the remark on its own line or at the end.');
+  // a place outdoors that is only a plane: the lawn ends in a white line and the thing on it looks like a paper model
+  if (/kit\.sky\(/.test(code) && !/kit\.(?:terrain|outside|ocean|scatter|clouds|field|world|waves)\(/.test(code)) stray.push('scene ' + id + ': there is a sky, but nothing between the ground and the horizon. A thing on a bare plane under a sky looks like a paper model. Put it into kit.outside(S) (lawn, trees, hills in one call) or onto kit.terrain, kit.ocean or kit.clouds.');
   const list = Object.entries(found).map(([k, n]) => k + (n > 1 ? ' ×' + n : ''));
   return [...stray, ...(list.length ? ['scene ' + id + ': builds objects by hand (' + list.join(', ') + '). Take things from the 3D library: models.mjs search "<thing>" --sheet, then kit.model(S, name). For a surface that is no object, put "// kit-made: <why>" on the line.'] : [])];
 }

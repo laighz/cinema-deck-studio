@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', thinsp: ' ', minus: '−', deg: '°', times: '×', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', hellip: '…', middot: '·' };
 /** The readable text of a page. */
-export const pageText = html => html.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?(sup|sub|b|i|em|strong|span|a|mark)\b[^>]*>/gi, '').replace(/<[^>]+>/g, ' ')
+export const pageText = html => html.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?(sup|sub|b|i|em|strong|span|a|mark)\b[^>]*>/gi, '').replace(/<[\/!?]?[a-z][^<>]*>/gi, ' ')   // only real tags: "(< 0.1%)" is text
   .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&([a-z]+);/gi, (m, n) => NAMED[n.toLowerCase()] ?? m);
 /** Letters and digits only, so that quotes, dashes, line breaks and hyphenation do not matter. */
 export const bare = s => String(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, '');

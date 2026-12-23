@@ -16,6 +16,7 @@ import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import { unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
+import { leafTone } from '../skill/cinema-deck/assets/fidelity/glb.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
@@ -266,7 +267,7 @@ test('things that fall come to rest, do not sink into each other and fall the sa
   const stack = cinemaTumble(Array.from({ length: 6 }, (_, i) => ({ size: [.7, .5, .3], at: [0, .25 + i * .5, 0] })), [], { seconds: 3 }); assert.ok(stack.at(3, 5)[1] > 2.7, 'a stack stands');
 });
 test('every template can be fetched and is described', () => {
-  for (const name of ['still', 'fall', 'crowd', 'valley']) { assert.ok(offered.includes("'" + name + "'"), name + ' in new-scene.mjs'); assert.ok(sceneDocs.includes('scenes/' + name + '.js'), name + ' in custom-scenes.md'); }
+  for (const name of ['still', 'place', 'fall', 'crowd', 'valley']) { assert.ok(offered.includes("'" + name + "'"), name + ' in new-scene.mjs'); assert.ok(sceneDocs.includes('scenes/' + name + '.js'), name + ' in custom-scenes.md'); }
 });
 test('scenes of the reference talk stay out of finished decks', () => {
   assert.throws(() => makeReferenceDeck(reference, { ...demo, rendererDemo: undefined }, new Map(), { draft: true }), /scene of the reference talk/);
@@ -327,6 +328,34 @@ test('a beat that the back row does not notice, and a deck full of them', () => 
 test('a headline line needs free paper and a calm background', () => {
   const calm = { mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3 }, keys = tag => judge({ ...calm, tags: [{ text: 'Source 2020', size: 28, line: true, contrast: 9, busy: 0, ...tag }] }).map(x => x.key);
   assert.deepEqual(keys({}), []); assert.deepEqual(keys({ cross: .1 }), ['headline-cross']); assert.deepEqual(keys({ busy: .3 }), ['headline-busy']); assert.deepEqual(keys({ contrast: 1.8 }), ['headline-busy']);
+});
+
+test('storyboard: counted icons, a peak a camera could film, clear messages', () => {
+  const beat = frame => ({ frame, change: 'the ball rolls away' }), d = (frame, how = 'print') => ({ sequence: ['a'], scenes: { a: { module: 'a.js', beats: [{}] } }, board: { a: { claim: 'c', hero: { what: 'a school yard', made: 'print', why: 'x' }, world: 'w', render: { how, proves: 'ratio' }, beats: [beat(frame)] } } });
+  const grid = (f, how) => checkBoard(d(f, how)).warnings.some(w => /bar chart/.test(w));
+  assert.ok(grid('A hundred blue heads on paper beside the board')); assert.ok(grid('Two grids of a hundred heads side by side')); assert.ok(grid('one square among one hundred seventy nine empty outlines of suitcases')); assert.ok(!grid('The upper line holds sixteen word cards and stops')); assert.ok(!grid('One slice of twenty minutes fills the dial')); assert.ok(!grid('five hundred people in the stands of a stadium', 'crowd'));
+  const peak = u => { const x = d('the yard'); Object.assign(x.board.a, { peak: true, unfilmable: u }); return checkBoard(x).warnings.some(w => /a camera can do/.test(w)); };
+  assert.ok(peak('the same room and yard photographed with one exposure set for the playground')); assert.ok(!peak('standing between hair cells while the bass rolls through and some rows never stand up again'));
+  assert.ok(checkBoard(d('two small red')).errors.some(e => /Counted so far: red/.test(e)));
+  assert.ok(!checkBoard(d('five shoes, a red ring, a closed box')).errors.some(e => /too short/.test(e)));
+  const link = d('the ball lies under the oak'); link.sequence.push('b'); link.scenes.b = link.scenes.a; link.board.b = { ...structuredClone(link.board.a), link: { word: 'so', line: 'l', carries: 'the red leather ball' } }; assert.ok(checkBoard(link).errors.some(e => /Missing there: red, leather\./.test(e)));
+});
+test('a bare plane under a sky is reported', () => {
+  const bare = code => handMade('yard', code).some(w => /paper model/.test(w));
+  assert.ok(bare('kit.sky(S, { real: true }); kit.ground(S, "meadow", { size: 4 });')); for (const land of ['outside(S)', 'terrain(S, {})', 'ocean(S)', 'clouds(S)']) assert.ok(!bare('kit.sky(S); kit.' + land + ';')); assert.ok(!bare('kit.room(S);'));
+});
+test('a smaller-than sign in a page is text, not a tag', () => {
+  assert.equal(pageText('<p class="x">rose (&lt; 0.1%) and (< 0.1%) by <b>12</b></p>').trim(), 'rose (< 0.1%) and (< 0.1%) by 12');
+});
+test('review: a hero darker than its surroundings, words that touch, words cut by the edge', () => {
+  const calm = { mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3 }, keys = (m, look) => judge({ ...calm, ...m }, look).map(x => x.key), tag = (text, box) => ({ text, size: 40, contrast: 9, box });
+  assert.ok(keys({ heroLight: { p50: .12, p90: .3, around: .6 } }).includes('hero-dark')); assert.ok(!keys({ heroLight: { p50: .4, p90: .8, around: .6 } }).includes('hero-dark')); assert.ok(!keys({ heroLight: { p50: .1, p90: .3, around: .15 } }).includes('hero-dark'));
+  assert.ok(keys({ tags: [tag('retina', [100, 900, 300, 950]), tag('lens', [280, 905, 420, 955])] }).includes('label-overlap')); assert.ok(!keys({ tags: [tag('retina', [100, 900, 300, 950]), tag('lens', [380, 905, 520, 955])] }).includes('label-overlap'));
+  assert.ok(keys({ tags: [tag('percent', [1500, 1010, 1850, 1050])] }).includes('label-overlap')); assert.ok(keys({ tags: [tag('percent', [-30, 500, 200, 550])] }).includes('label-cut'));
+});
+test('leaves get the brightness of leaves, plants photographed on black get their outline', () => {
+  const px = (r, g, b, a = 255) => Uint8Array.from({ length: 4 * 7 * 40 }, (_, i) => [r, g, b, a][i % 4]);
+  const f = leafTone(px(170, 190, 60)); assert.ok(f[1] < .6 && f[0] < f[1]); assert.deepEqual(leafTone(px(70, 90, 40)), [1, 1, 1, 1]);
 });
 
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {

@@ -55,7 +55,7 @@ A sheet is 1920 × 1080 units, y points down. `slot` is where the next sheet wai
 | `text(str,x,y,{size,font,c,align})` `counter(value,x,y,{size,prefix,suffix})` | type inside the drawing; digits that roll |
 | `k(from, to)` | eased progress between two moments of the sheet's clock |
 
-**`F.print(sheet, text, { x, y, size, font, c, align })`** lays real type on a sheet. It flies with the sheet and stays sharp. Use it for every word that is not drawn as a shape. It returns the text: `label.show(p, { style: 'fade' })` brings it in with its beat (0 hides it), `label.set('…')` changes it.
+**`F.print(sheet, text, { x, y, size, font, c, align })`** lays real type on a sheet. `y` is the top of the text, not its baseline. It flies with the sheet and stays sharp. Use it for every word that is not drawn as a shape. It returns the text: `label.show(p, { style: 'fade' })` brings it in with its beat (0 hides it), `label.set('…')` changes it.
 
 ## Leave the sheet
 
@@ -135,12 +135,27 @@ A measured number on such a mark is a number on screen: it needs a ledger fact o
 - **No app interface.** Rounded boxes with a label left and a value right look like software. Print has a ground, shapes and type.
 - **Nothing pretends to be print over 3D.** No poster filter, no outline shader over a rendered scene.
 - **The waiting card shows a shape, not text.** A word smaller than 20 units on the card is left out until the sheet has landed. Plan the next sheet so that its big shape can be recognised at a quarter of its size.
-- **Icons in rows are a bar chart.** Twelve suitcases in a column next to three in another is a diagram with decoration. Show what the number does: something overflows, jams, does not fit through.
+- **Icons in rows are a bar chart.** Twelve suitcases in a column next to three in another is a diagram with decoration. Show what the number does: something overflows, jams, does not fit through. See [amounts](#amounts).
+- **Labels keep away from each other and from the edge.** Leave 60 units to every edge and the lower right corner (x > 1780, y > 980) free: the page number stands there. `review.mjs` reports `label-overlap` and `label-cut`.
 - **All of them first, then the few.** For a share, fill the sheet with the whole, let it stand for a moment, then take the few away or turn them. Growing only the share leaves nobody a feeling for the whole.
 - **Without a `slot` there is no flight:** the next sheet follows with a hard cut. That is right for a contradiction and wrong for a chain of steps.
 - **Headline ink is chosen for you** (dark or light, whichever reads on the field). `ink` on a beat overrules it.
 - **Free paper for the headline.** Keep x 80 to 1100, y 80 to 420 clear of shapes; a headline with `figure`, `unit`, caption and source line needs it down to y 560. A `figure` holds about nine characters in one line (seven with `maxWidth: 900`): write "2" and put "weeks" into `unit`, or it breaks and pushes the source line into your drawing. `headline-cross` in `review.mjs` names the line that is hit.
 - **Own motifs.** No icons with arrows between them, no light bulbs, no gears that drive nothing.
+
+## Amounts
+
+A hundred small heads of which 36 are red is the first idea for every share, and it does not work: from the back row 24 and 36 look the same, and nobody counts. Two such sheets in one talk are the same slide twice. The build warns about them. Look for **one** thing that the share does something to:
+
+| The claim | One thing | The share is |
+|---|---|---|
+| a part of a whole | a loaf, a log, a sheet of paper, a school day drawn as a strip | the piece that is cut off, seen beside the rest |
+| it grew from 24 to 36 percent | a jar, a bath, a thermometer, a shadow on a wall | the level, with the old one still marked |
+| so many fail, leave, are lost | a rope, a bridge, a sentence | the strands, planks or words that are missing |
+| two groups differ | the same object twice, large, side by side | the one property that differs (length, fill, light) |
+| one in five | five things, each a fifth of the sheet | the one that is turned, broken or empty |
+
+Five large things can be seen at a glance. Up to about seven works; from ten on it is a texture. If the number itself is the shock, set the number (`type`). If the audience should stand among all of them, use depth and the template `crowd`.
 
 ## Look at it in motion
 
