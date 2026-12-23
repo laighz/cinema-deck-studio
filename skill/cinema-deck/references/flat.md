@@ -1,0 +1,124 @@
+# Flat scenes and flat marks
+
+Contents: [When flat](#when-flat) · [Which template](#which-template) · [Sheets](#sheets) · [The flight](#the-flight) · [Words as pictures](#words-as-pictures) · [Marks in a 3D scene](#marks-in-a-3d-scene) · [One drawing, two scenes](#one-drawing-two-scenes) · [Rules](#rules) · [Look at it in motion](#look-at-it-in-motion)
+
+## When flat
+
+Print is not the cheap version of a 3D scene. It says other things better.
+
+| Flat, when the claim is | Depth, when the audience should feel |
+|---|---|
+| a **mechanism**: this drives that | size: older, deeper, larger, more |
+| a **ratio**: four of these for one of those | material: wear, weight, warmth, cold |
+| a **rule**: always, never, only if | a place they could stand in |
+| a **word** everybody uses and nobody defines | something falling, tearing, melting |
+
+Two more places for it: between two heavy 3D scenes, so the eye can rest, and at the quiet beginning or end. A deck of six scenes has one or two flat ones. Never three in a row, and never more than three deep ones in a row (`board.mjs` warns).
+
+In the board a flat scene says what it proves: `"render": { "how": "print", "proves": "ratio", "why": "…" }` with `mechanism`, `ratio`, `rule` or `word`. If none of the four fits, the scene should not be flat.
+
+## Which template
+
+`node assets/fidelity/new-scene.mjs <id> <folder> <template>`; `example-flat.json` shows all of them running.
+
+| Claim | Template | What happens |
+|---|---|---|
+| one cause makes n effects, things run in step | [`mechanism`](../assets/fidelity/scenes/mechanism.js) | a machine that really gears: one turn, four stitches, and a tally that proves it |
+| three to five small claims that lead into each other (share, ratio, count, years) | [`poster`](../assets/fidelity/scenes/poster.js) | sheets inside sheets, one flight per beat; the headline is printed and leaves with its sheet |
+| a value so high that the chart cannot hold it | [`breakout`](../assets/fidelity/scenes/breakout.js) | the line runs over the edge of the printed page and up the wall, at the same scale |
+| a word is the claim | [`montage`](../assets/fidelity/scenes/montage.js) | one word, two to five looks in hard cuts, faster in the middle; one line survives every cut |
+| a rule that comes out of the real world: a plan, a form, a patent, a manual | [`sheet`](../assets/fidelity/scenes/sheet.js) | the drawing hangs on a wall as paper, then the same drawing fills the frame and runs |
+
+The motifs in the templates (sewing machine, orange, matches, tree rings, pendulum, rope) belong to the templates. Keep the engine and the timing, bring your topic's own machine. `breakout` takes its motif from your numbers and `montage` from your word, but give `montage` looks that say something about that word.
+
+## Sheets
+
+```js
+const S = kit.stage({ palette: 'studio' }), F = kit.flat(S, { palette: 'bauhaus' });   // 'swiss' | 'editorial' | 'night' | { red: '#…', … }
+const a = F.shader(`vec3 sheet(vec2 p){ vec3 c=BLUE; put(c,ink(cog(p-vec2(960.,600.),24.,220.,uTurn*TAU)),YELLOW); return c; }`, { uniforms: { uTurn: 0 }, slot: { x: 1200, y: 300, w: 560, h: 315, tilt: -.06 } });
+const b = F.poster((d, t) => { d.field('paper'); d.circle(960, 600, 200 * d.k(.2, 1), 'red'); });
+F.print(a, 'one turn', { x: 200, y: 700, size: 36 });
+```
+
+A sheet is 1920 × 1080 units, y points down. `slot` is where the next sheet waits as a card (16:9). Every sheet has its own clock: `t` and `T` are seconds since the camera landed on it, 0 before, so nothing happens while nobody looks.
+
+**`F.shader(glsl, { slot, uniforms })`** computes the sheet per pixel. It is sharp at every distance and costs no upload when it moves, so everything that moves for longer than two seconds belongs here. Uniforms are declared for you; set them with `sheet.u.uName.value`. Available: the palette in capitals (`RED BLUE YELLOW INK WHITE PAPER MINT PINK SKY ORANGE GREEN GREY`), `U` (one screen pixel in sheet units), `T`, `TAU`, `PI`; shapes that return a distance: `circle(p,r)`, `rect(p,halfsize,radius)`, `seg(p,a,b,halfwidth)`, `ngon`, `sector`, `cog(p,teeth,r,rot)`; `ink(distance)` = coverage, `line(distance,width)` = outline, `dash(x,step,share)`, `put(c, coverage, colour)`; motion: `ease(x)`, `ease(a,b,x)`, `turn(p,angle)`, `meshed(rot,n1,n2,direction)` for the second of two wheels, `crank(angle,radius,rod)`, `elbow`; `h1`, `h2`, `noise`.
+
+**`F.poster(draw, { slot })`** paints with a small canvas API. It is painted again only while the picture changes. Good for shapes that pop in and then stand.
+
+| Call | Draws |
+|---|---|
+| `field(c)` `rect(x,y,w,h,c,{r,rot,outline})` `block(x,y,w,h,c)` | the ground; a shape; a painted block with dry-brush strokes |
+| `circle(x,y,r,c,{stroke})` `ring(x,y,r0,r1,c,{from,to})` `pie(x,y,r,share,c,{base})` `fan(x,y,r,{n,lit,spread,open})` | discs, rings, shares |
+| `gear(x,y,r,c,{teeth,rot})` `wheel(one,c)` with `F.mesh(one, teeth, direction)` | wheels whose teeth really fit |
+| `line(…,{dash})` `arc(…,{dash})` `dots` `stripes` `weave` `halftone` `cards` | strokes, rhythms, patterns |
+| `text(str,x,y,{size,font,c,align})` `counter(value,x,y,{size,prefix,suffix})` | type inside the drawing; digits that roll |
+| `k(from, to)` | eased progress between two moments of the sheet's clock |
+
+**`F.print(sheet, text, { x, y, size, font, c, align })`** lays real type on a sheet. It flies with the sheet and stays sharp. Use it for every word that is not drawn as a shape.
+
+## The flight
+
+```js
+const flight = F.flight(spec.beats, { sheets: [0, 1, 1, 2], fly: 1.9 });   // which sheet each beat stands on
+flight.update(state);                       // zoom, clocks and headlines, once per frame
+const t = flight.clock(state, 2);           // seconds since beat 3 landed
+```
+
+The path is one smooth curve through all sheets with motion blur, so nothing jolts at a sheet. The headline of a beat is printed on its sheet and appears after the landing. Do not use `kit.captions` next to it.
+
+- `endless: { beat, speed, ramp }`: from that beat on the flight speeds up and never stops; the sheets repeat. Only for a claim about something that feeds itself. The last sheet needs a `slot` for the first one.
+- `views: [{ x, y, k }]`, one per beat, moves the frame inside a sheet that is larger than the frame: middle of the view and how many frames wide it is. `camera(state, back)` replaces the plain move, for example to follow a tip (see `breakout`).
+
+## Words as pictures
+
+`const T = kit.type(S, 'TIDES', { size: 520, font: 'anton', color, x, y, on: sheet })` gives access to the letters. Call one recipe per frame.
+
+| Recipe | The word | Says |
+|---|---|---|
+| `T.fill({ progress, width, height, lead })` | fills the frame from edge to edge, letter `lead` takes more room | too big, too much, takes over |
+| `T.rings({ progress, time, words })` | runs round in circles | again and again, no way out |
+| `T.stepped({ time, wave })` | jumps in twelve pictures a second, on a pixel grid | machine, game, not smooth |
+| `T.wall({ progress, time, words })` | stands in a wall of its small words | made of many, one among all |
+| `T.each((letter, i, n) => ({ dx, dy, rot, scale, alpha, blur }))` | whatever you write | your own |
+
+`factors: [..]` in `fill` gives every letter its own width, so the word can carry data. Take `anton` for tall fills. Repeated words in `rings` stay under fifteen letters.
+
+`kit.captions(S, beats, { style: 'blur' | 'track' | 'fade', delay: .6 })` changes how a headline comes in; per beat `entry` and `wait` (seconds). `blur` is for quiet scenes: night, water, memory. One style per deck, one exception.
+
+## Marks in a 3D scene
+
+Flat layers in a world with depth **name, measure or select**. None is decoration. They move with the world, and they give way to the headline, so call them after `rig.pose` and `captions.update`.
+
+```js
+const m = kit.measure(S, { from: [0, 0, 0], to: () => [0, top(), 0], text: d => (d * 10).toFixed(0) + ' cm', offset: 34 });   m.update(state, progress, leave);
+```
+
+| Mark | Does |
+|---|---|
+| `kit.measure(S, { from, to, text, offset, ends: 'tick' \| 'arrow' })` | a dimension line that grows between two points; the label takes its angle |
+| `kit.note(S, text, { at, side, rise, pin })` | a paper strip on a thread, for one remark about one place |
+| `kit.frame(S, object, { text })` | printer's crop marks that close in on a thing: "this one" |
+| `kit.fly(S, text, { from, to, height })` | a number leaves the headline and lands at its thing in the world |
+| `kit.pages(S, draws, { places })` | hundreds of pages that write themselves; `write(k)` |
+| `kit.label(S, text)` | a plain word at a point |
+
+A measured number on such a mark is a number on screen: it needs a ledger fact or the word "illustration". Two marks at once are enough.
+
+## One drawing, two scenes
+
+`kit.drawing(draw, { palette, t })` turns the `draw(d, t)` of a poster into a drawing for paper: `kit.print(S, { size: [16, 9] }, kit.drawing(draw))` hangs it in a room, `F.poster(draw)` lets it run. Put both scenes into one file, branch on `options.part` and let the camera fill the frame with the paper before a `fade`. That cut carries more than any transition: the plan on the wall starts to move.
+
+## Rules
+
+- **It has to work.** Wheels mesh, rods keep their length, the count on screen is the count of the things drawn. Someone could build it.
+- **Leave a trace.** A mechanism that only turns is decoration. Let it leave something that can be counted: stitches, slices, burnt matches.
+- **One field colour per sheet**, one hero shape that fills a third of it, two or three colours and ink. The next sheet has another field.
+- **A chart line is data or it says that it is not.** Every point is a ledger value (`"@id"` in the options); otherwise set `illustration: true`.
+- **No app interface.** Rounded boxes with a label left and a value right look like software. Print has a ground, shapes and type.
+- **Nothing pretends to be print over 3D.** No poster filter, no outline shader over a rendered scene.
+- **Own motifs.** No icons with arrows between them, no light bulbs, no gears that drive nothing.
+
+## Look at it in motion
+
+End frames of flat scenes look fine even when the motion is broken. Run `review.mjs deck.html review/ <scene> --strips` and look at the moments inside a flight: is the card already the finished picture of the next sheet, does the headline leave with its sheet, does everything on the new sheet wait until the camera has landed?

@@ -92,3 +92,15 @@
 - Removed: the templates `summit`, `exhibit` and `refraction-lab` (bars and hand-built objects) and the examples `example-new.json` and `example-hybrid.json`. Added the gallery `example-templates.json`.
 - Guides: `shaders.md` (new, formulas with opened sources), `recipes.md` sorted by way of rendering, `choreography.md` about cuts, `storyline.md` points to the storyboard.
 - Fixes: `snowball` fired a sound that does not exist, which broke every deck with that world, and the test that should have caught it checked nothing. The model search survives `| head`. The closing question no longer asks for a number.
+
+## Flat scenes and flat marks
+- Shader sheets for `kit.flat` (`F.shader`): exact shapes with one pixel of coverage, wheels that mesh, no upload while they move. Endless flight for a claim that feeds itself. The camera can stand on a part of a sheet (`views`) or follow a point (`camera`).
+- `kit.type` (`type.mjs`): a word that fills the frame, runs in rings, jumps in twelve pictures a second or stands in a wall of small words. `kit.captions` takes `style`, `delay`, and `entry` and `wait` per beat.
+- Marks for 3D scenes (`marks.mjs`): `kit.measure`, `kit.note`, `kit.frame`, `kit.fly`, `kit.pages`. `kit.drawing` lets a printed sheet and a flat scene share one drawing function.
+- Templates `mechanism`, `breakout`, `montage` and `sheet` next to `poster`, sorted by claim in the new guide `references/flat.md`. Gallery `example-flat.json`.
+- Board: a flat scene names what it proves (`render.proves`: mechanism, ratio, rule, word). Warnings for more than three deep or two flat scenes in a row, for more than a third of the scenes on a table and for a deck that never leaves the range from a hand to a house.
+- Review: `label-small` (a word in the picture under 28 units). `kit.hero` is checked in `kit.world` scenes too. The page number takes the ink of its sheet. A page gets 300 seconds to start, `CINEMA_TEST_PATIENCE` changes that.
+- `test.mjs` renders in software unless `CINEMA_TEST_WEBGL=gpu` is set, as `review.mjs` does.
+- Fix: `aim` of a window pattern was computed from a vector that had already been overwritten, so the light landed beside its target and half of a wall could stay black. The `still` template and every scene with `aim` are lit differently now.
+- Fix: glass, window and lens materials of library models no longer render black. `hide` drops parts of a model by name.
+- `kit.shots` and `W.shots` take one key more than beats: the first is the entry shot.

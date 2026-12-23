@@ -44,7 +44,7 @@ Look at a frame after every step. One step per look, because a wrong light hides
 
 Build a topic file that contains only this scene (`dev.json` with one id in `sequence`) with `--draft`. It builds in seconds and `review.mjs deck.html review/ scene-id` renders only its frames.
 
-`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|traced|<world>|valley|poster]` copies a working scene to start from:
+`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|traced|<world>|valley|mechanism|poster|breakout|montage|sheet]` copies a working scene to start from:
 
 | Template | What it shows |
 |---|---|
@@ -52,7 +52,7 @@ Build a topic file that contains only this scene (`dev.json` with one id in `seq
 | [`traced`](../assets/fidelity/scenes/traced.js) | A world computed per pixel for the peak scene, see [traced worlds](traced-worlds.md). |
 | `iceberg`, `coins`, `scales`, `snowball`, `stamps`, `lanterns`, `planet`, `valleys`, `word`, `recap`, `page` | One technique each, sorted by claim in [worlds](worlds.md). All use the engine `kit.world`. |
 | [`valley`](../assets/fidelity/scenes/valley.js) | A mountain valley of fields at golden hour. Shares of land: `share`, `rise`, `shareTint`, `riseTint`, `labels`. |
-| [`poster`](../assets/fidelity/scenes/poster.js) | Flat print graphics, four sheets nested in each other. |
+| [`mechanism`](../assets/fidelity/scenes/mechanism.js), [`poster`](../assets/fidelity/scenes/poster.js), [`breakout`](../assets/fidelity/scenes/breakout.js), [`montage`](../assets/fidelity/scenes/montage.js), [`sheet`](../assets/fidelity/scenes/sheet.js) | Flat print: a machine that proves a ratio, sheets inside sheets, a chart that leaves its page, one word in five looks, one drawing for two scenes. When and which: [flat scenes](flat.md). |
 
 A template teaches the calls. It is not the scene: the build compares your file with the templates and warns when little more than numbers and colours has changed.
 
@@ -162,13 +162,13 @@ const rig = kit.shots(S, [
   { pos: [8, 6.2, 41], look: [7.6, 3.6, 5], fov: 34, ease: 'glide', start: .1, hold: .2, via: [[14, 9, 14]], aperture: .3 }]);
 ```
 
-`ease`: `inOut`, `glide`, `out`, `in`, `expo`, `linear`. `start` and `hold` are shares of the beat before and after the move. `log: true` keeps a ride from 1 m to 1 km readable. `via` bends the path around things. `focus` and `aperture` drive `kit.dof(S, { aperture })`. Call `rig.pose(state)` in `update`.
+`ease`: `inOut`, `glide`, `out`, `in`, `expo`, `linear`. `start` and `hold` are shares of the beat before and after the move. `log: true` keeps a ride from 1 m to 1 km readable. `via` bends the path around things. `focus` and `aperture` drive `kit.dof(S, { aperture })`. Call `rig.pose(state)` in `update`. One key per beat: beat 1 stands on the first key, beat i moves from key i−1 to key i. With one key more than beats the first key is the entry shot, and beat 1 already moves.
 
-`kit.hero(S, object | () => THREE.Box3)` names what the scene is about. The camera focuses on it, and the review checks at every beat's end that it is on screen, big enough and clear of the caption. Return another box per beat if the hero changes.
+`kit.hero(S, object | () => THREE.Box3)` names what the scene is about. In a `kit.world` scene give it a `THREE.Box3` around your thing; there it is checked only when you declare it. The camera focuses on it, and the review checks at every beat's end that it is on screen, big enough and clear of the caption. Return another box per beat if the hero changes.
 
 `kit.captions(S, spec.beats)` sets the type and `captions.update(state)` shows it. Beats with `figure` and `unit` lead with a very large number. The picture behind the text is darkened only as far as needed (`scrim`). A beat can set `ink: 'dark' | 'light'` for type on a bright picture and `say: .5` to start the caption in the middle of the beat, after the thing has happened.
 
-`kit.label(S, text)` pins a short label to a 3D point: `label.place([x, y, z], show)`.
+`kit.label(S, text)` pins a short label to a 3D point: `label.place([x, y, z], show)`. Dimension lines, notes on paper strips and crop marks: [marks](flat.md#marks-in-a-3d-scene).
 
 `const cues = kit.cues(); cues.update(state, [[p1 > .3, 'thud', { gain: .8, pitch: 1.1, pan: -.2 }], …])` fires a sound once while playing forward, at the frame where the thing happens. Names, schemes and places: [sound guide](sound.md).
 
@@ -176,21 +176,7 @@ const rig = kit.shots(S, [
 
 ## Flat 2D posters
 
-`kit.flat(S, { palette })` replaces the 3D world with posters: `bauhaus`, `swiss`, `editorial`, `night`. `F.poster((d, t) => { … })` adds a sheet drawn in a 1920 × 1080 frame; `F.zoom` (0 … sheets − 1) flies into each sheet's slot while the next sheet stays sharp. Declare the hero as a rectangle in sheet units, `kit.hero(S, () => ({ x, y, w, h }))`.
-
-| Drawing call | Draws |
-|---|---|
-| `field(c)` | The sheet's colour. Colours are palette names (`red`, `blue`, `yellow`, `mint`, `pink`, `sky`, `orange`, `green`, `white`, `ink`, `paper`, `grey`) or hex. |
-| `rect(x, y, w, h, c, { r, rot, outline })`, `block(x, y, w, h, c)` | A flat shape; a painted block with dry-brush strokes. |
-| `circle(x, y, r, c, { stroke })`, `ring(x, y, r0, r1, c, { from, to })`, `pie(x, y, r, share, c, { base })` | Discs, rings, shares of a disc. |
-| `fan(x, y, r, { n, lit, spread, open })` | n blades, `lit` of them in the accent. |
-| `gear(x, y, r, c, { teeth, rot, hole, outline })` | A gear. |
-| `dots`, `weave`, `stripes`, `halftone`, `cards` | Rhythms, patterns, fanned paper cards. |
-| `line(…, { dash })`, `arc(…, { dash })` | Strokes and guides. |
-| `text(str, x, y, { size, font, c, align })`, `counter(value, x, y, { size, prefix, suffix })` | Type as an image element; a number whose digits roll. |
-| `colorBar(y)`, `slot(x, y, w, h, { tilt })` | The printer's colour bar; where the next sheet is printed as a card (keep it 16:9). |
-
-One field colour per sheet, one hero shape that fills a third of it, two or three colours plus ink, outlines on mechanical shapes, the caption on a calm area.
+Print, mechanisms, charts that leave their page and words as pictures have their own guide: [flat scenes and flat marks](flat.md). It also has the marks for 3D scenes (`kit.measure`, `kit.note`, `kit.frame`, `kit.fly`).
 
 ## The scene in the topic JSON
 

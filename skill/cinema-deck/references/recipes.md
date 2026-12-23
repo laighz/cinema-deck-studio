@@ -65,7 +65,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 ## 6. `print`: a mechanism or a loop
 
 - **For:** how something works, a ratio, a rhythm, a process that feeds itself, relief after two heavy 3D scenes.
-- **Start from:** `poster` and the [drawing calls](custom-scenes.md#flat-2d-posters).
+- **Start from:** `mechanism`, `poster`, `breakout` or `sheet`; which one, and how sheets work: [flat scenes](flat.md#which-template).
 - **Change per beat:** the mechanism really runs: gears turn in their ratio, one part pushes the next, the last one drives the first.
 - **Effort goes into:** the logic of the drawing. Someone could build it. One field colour, one shape that fills a third of the sheet, outlines, real type.
 - **Goes wrong:** icons with arrows between them. If the parts only sit side by side, it is a slide.
@@ -74,7 +74,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 ## 7. `type`: a sentence that should hurt
 
 - **For:** a quote, a question, a number that needs silence. At most twice in a deck.
-- **Start from:** `ctx.text` on a plain ground, or words on a real thing: a wall, a till display, a departure board, a printed page.
+- **Start from:** `montage` when one word is the claim, `kit.type` for a word that fills, circles or stands in a wall ([words as pictures](flat.md#words-as-pictures)), `ctx.text` on a plain ground, or words on a real thing: a wall, a till display, a departure board, a printed page.
 - **Change per beat:** one word changes, is struck out, falls, or stays alone.
 - **Effort goes into:** size, space, timing and sound. Nothing else is on screen.
 - **Goes wrong:** a second effect.

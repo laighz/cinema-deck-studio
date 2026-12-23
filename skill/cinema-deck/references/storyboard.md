@@ -73,8 +73,17 @@ Do this when the chain of questions and the objects stand, and before any code. 
 | something falls, hangs, pours, tears or breaks | `simulated` | the motion is the argument, so it must be physics and not keyframes |
 | it is an amount of the same thing | `crowd` | thousands of instances, each one still readable when the camera is close |
 | it was written, promised, printed or signed | `paper` | folds, light through the sheet and ink carry it |
-| it is a mechanism or a loop | `print` | flat geometry that really works explains better than a render |
-| it is a sentence that should hurt | `type` | nothing else on screen |
+| it is a mechanism, a ratio or a rule | `print` | flat geometry that really works explains better than a render |
+| it is a word or a sentence that should hurt | `type` | nothing else on screen |
+
+**Flat or deep?** Flat (`print`, `type`) when the claim is a mechanism, a ratio, a rule or a word; between two heavy 3D scenes, so the eye can rest; or to open and close quietly. Deep when the audience should feel size, material or a place. A flat scene says which of the four it proves: `"proves": "ratio"`. [Flat scenes](flat.md#when-flat) has the templates.
+
+**Look at the deck as one row of pictures.** This is where decks fail even if every scene is fine:
+
+- *Cover the caption.* Would a stranger guess the claim from the end frame alone? "Sleep keeps more words" is not visible as 24 small cards of which some are missing. It is visible as one full and one half-empty box. A comparison has to differ at a glance, by size, height or light, and the difference in the picture has to be the difference in the data.
+- *Leave the table.* The first idea is nearly always a thing on a table by a window. One such scene is good, three are one picture. Hang the thing up, sink it, blow it up until it fills the frame, stand it where it is used, or go where its claim happens.
+- *Change the scale.* At least one scene goes out (a landscape, the sea, a planet) or in (a grain, a cell). The jump is what people remember the next day.
+- *Fewer, larger.* If the hero is a group, the group fills a third of the frame. Take away every prop that does not carry the claim.
 
 Then pick **the peak**: one scene, two at most, usually at the shock or at the turn. It gets `"peak": true`, `unfilmable` (the shot in one sentence) and `render.effect` (one expensive effect written only for this scene). Spend about a third of the build time there. The scenes around it stay quieter, so it can be loud.
 
@@ -129,7 +138,7 @@ One entry per scene, in deck order:
 The build prints what the checker finds:
 
 - **Errors:** a scene without an entry, a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts.
-- **Warnings:** words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, more than three traced worlds, a scene file that is still its template.
+- **Warnings:** words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, more than three traced worlds, a scene file that is still its template, a flat scene that proves nothing (`render.proves`), more than three deep or two flat scenes in a row, more than a third of the scenes on a table, no scene outside the range from a hand to a house.
 
 ## Before you build
 

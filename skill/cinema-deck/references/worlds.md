@@ -27,7 +27,7 @@ Start from the claim, never from the list. Say the claim in one sentence, find t
 | everything hangs on one word or figure | `word` | plaster, then metal, then ice |
 | look back at the way we came | `recap` | the talk's own pictures on stones in a lake, a flight along them, the whole row |
 | now it is your turn | `page` | the question printed on a sheet, its corner lifts, the last picture lies below |
-| it is a mechanism or a share, said flatly | `poster` ([kit](custom-scenes.md#flat-2d-posters)) | four printed sheets nested in each other |
+| it is a mechanism or a share, said flatly | `mechanism`, `poster` ([flat scenes](flat.md)) | a machine that proves it, or printed sheets nested in each other |
 
 At most two or three worlds of this kind per deck; from the fourth on the build warns. Next to them put scanned objects, paper, print and type, so that every scene looks like its own place.
 
@@ -92,8 +92,8 @@ Options are in the first comment of every file.
 ```
 
 - **You write** `float map(vec3 p, float px, bool fine)`: the distance to the nearest surface. `px` is the size of a pixel at that point: fade out every detail smaller than it. `fine` is false for shadow and occlusion rays: skip small detail there. And `vec4 world(vec3 ro, vec3 rd, float px, float j)`: the colour of one ray and the distance it went. `j` is a random number per pixel and frame: use it to shift volume steps.
-- **You get in GLSL** `nz` (four smooth noises), `fbm`, `h1`, `h2`, `smin`, `smax`, `rot`, `box`, `box2`, `rod`, `disc`, `toLin`, `fresnel`, `halo` (exact glow of a lamp along a ray), `sat`; after `map` also `march`, `normal`, `occlusion`, `shadow`; uniforms `uSun`, `uT` (seconds), `uP` (progress of the first four beats), `uRo`, `uX`, `uY`, `uZ` (camera).
-- **You get in JS** `W.sun(azimuth, elevation)`, `W.shots(state, keys, { sway, log })` with one key per beat (`log: true` for rides through scales), `W.camera(pos, look, fov, roll)`, `W.lens = { focus, aperture, max }` with `dof: true`, `W.u` (your uniforms), `W.reset()`, `W.render(target, state, { shafts, post })`. `kit.label` works with the camera of the world. `kit.canvas(w, h, draw).t` is a texture painted on a canvas.
+- **You get in GLSL** `nz` (four smooth noises), `fbm`, `h1`, `h2`, `smin`, `smax`, `rot`, `box`, `box2`, `rod`, `disc`, `toLin`, `fresnel`, `halo` (exact glow of a lamp along a ray), `sat`; after `map` also `march`, `normal`, `occlusion`, `shadow`; uniforms `uSun`, `uT` (seconds), `uP` (progress of the first four beats), `uRo`, `uX`, `uY`, `uZ` (camera). `box(p, halfSize, radius)` and `disc(p, radius, halfHeight)` take their sizes as halves.
+- **You get in JS** `W.sun(azimuth, elevation)`, `W.shots(state, keys, { sway, log })` with one key per beat (`log: true` for rides through scales; a key takes `pos`, `look`, `fov` and `from`, `to`, the share of the beat in which it moves; `ease`, `start`, `hold` and `via` belong to `kit.shots`), `W.camera(pos, look, fov, roll)`, `W.lens = { focus, aperture, max }` with `dof: true`, `W.u` (your uniforms: set `W.u.uOpen.value`), `W.reset()`, `W.render(target, state, { shafts, post })`. `kit.label` works with the camera of the world. `kit.canvas(w, h, draw).t` is a texture painted on a canvas.
 - **It does for you** half resolution with a grid shifted every frame, the previous frame reprojected and blended in, depth of field, light shafts, grade and overlay. After a jump it renders `warm` frames at once, so stills are clean.
 
 Build order: silhouette in grey, then light, then material, then air. Look at a still after each step. The order and the reasons are in [traced worlds](traced-worlds.md#build-order-for-a-new-traced-scene).
