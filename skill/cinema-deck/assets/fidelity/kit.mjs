@@ -118,7 +118,8 @@ export function cinemaKit(ctx) {
 
   // fogFall: how fast the haze thins with height (0 = even fog, use .01-.05 outdoors); haze: 'sky' takes the sky colour, 'flat' the palette fog.
   function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4 } = {}) {
-    const pal = PALETTES[palette] || PALETTES.night;
+    // palette: a name, or your own mood on top of one: { base: 'hall', key: '#dfe8ff', keyI: 1.8, fill: …, sky: [top, middle, horizon], post: { exposure: .8 } }
+    const own = typeof palette === 'object' ? palette : null, root = PALETTES[own ? own.base : palette] || PALETTES.night, pal = own ? { ...root, ...own, post: { ...root.post, ...own.post } } : root;
     const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
       overlay: ctx.overlay(), ready: false, baseFov: fov };
     const dir = ([a, e]) => { const az = THREE.MathUtils.degToRad(a), el = THREE.MathUtils.degToRad(e); return V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); };
@@ -554,7 +555,7 @@ export function cinemaKit(ctx) {
   }
   // The 3D library: real objects and scanned surfaces (library.mjs). kit.model, kit.models, kit.surface.
   const LIB = typeof __cinemaLibrary === 'function' ? __cinemaLibrary(ctx, { THREE, gfx, raw, V, color, clamp }) : {};
-  const { model, models, surface } = LIB;
+  const { model, models, surface, layers } = LIB;
   const PLANTS = { tree: { lift: .6, sat: 1.3 }, pine: { lift: .9 }, oak: { lift: 1.2 } };   // the built-in plants, matched to each other
   // Geometry helpers: merge simple geometries (non-indexed), lumpy crowns for trees. aPart marks the trunk (1).
   function merge(list) {
@@ -658,6 +659,18 @@ export function cinemaKit(ctx) {
     p.userData.noCast = true; p.userData.noReflect = true; S.world.add(p); S.dust = u; return p;
   }
 
+  // Falling flakes, rain or petals in a box around the camera's view: set(k) 0..1 turns it up. fall: units per second.
+  function flakes(S, { count = 2500, area = [-40, 40, 0, 30, -40, 40], tint = '#ffffff', size = .09, fall = 3, drift = .8, seed = 5 } = {}) {
+    const pts = new Float32Array(count * 3), seeds = new Float32Array(count); for (let i = 0; i < count; i++) { const r = k => { const s = Math.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453; return s - Math.floor(s); }; pts.set([r(1), r(2), r(3)], i * 3); seeds[i] = r(4); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1)); const u = { seconds: S.shared.seconds, px: S.pixels ||= { value: 1000 }, amount: { value: 1 }, tint: { value: color(tint) }, lo: { value: V(area[0], area[2], area[4]) }, ext: { value: V(area[1] - area[0], area[3] - area[2], area[5] - area[4]) }, k: { value: new THREE.Vector3(size, fall, drift) } };
+    const p = new THREE.Points(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false,
+      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 viewMatrix, projectionMatrix; uniform float seconds, px, amount; uniform vec3 lo, ext, k; out float a;
+        void main(){ vec3 q=position; q.y=fract(q.y-seconds*k.y*(.7+.6*seed)/ext.y); vec3 w=lo+q*ext+vec3(sin(seconds*.7+seed*40.),0.,cos(seconds*.6+seed*30.))*k.z; vec4 e=viewMatrix*vec4(w,1.); float s=px*k.x*(.6+.8*seed)/max(.5,-e.z);
+          a=(1.-smoothstep(60.,160.,s))*smoothstep(0.,.08,q.y)*smoothstep(1.,.9,q.y)*step(seed,amount)*min(1.,s*.8); gl_PointSize=clamp(s,1.2,60.); gl_Position=projectionMatrix*e; }`,
+      fragmentShader: `precision highp float; in float a; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint,(1.-smoothstep(.45,1.,d))*a*.9); }` }));
+    p.frustumCulled = false; p.userData.noCast = true; p.userData.noReflect = true; S.world.add(p); return { mesh: p, set: k => { u.amount.value = clamp(k); p.visible = k > .001; } };
+  }
+
   // A glowing line through points: paths, connections, trajectories. reveal 0..1 draws it.
   function line(S, points, { tint, width = .03 } = {}) {
     const curve = new THREE.CatmullRomCurve3(points.map(p => V(...p)));
@@ -705,6 +718,67 @@ export function cinemaKit(ctx) {
       in(state) { const p = state.enter ?? 1; return { c: ctx.cinema.portalQuad(quad(), smooth(p / .8)), a: 1 - smooth((p - .55) / .45), shade: .98 }; },
       out(state) { const p = state.exit ?? 0; return { c: ctx.cinema.portalQuad(quad(), 1 - smooth((p - .14) / .86)), a: smooth(p / .24), shade: 1 }; },
     } };
+  }
+
+  // Printed paper in 3D: tickets, pages, labels, maps, receipts. draw(g, w, h, font) paints a canvas (font(name, px) returns a deck
+  // font: display, displayBold, text, textMed, mono, anton, serif); the material adds paper fibres, light and shadow. The print stays
+  // sharp in close-ups because its resolution is set by `px`, the canvas width. redraw() paints again after a change.
+  const printFont = (name, px) => { const [wt, fam] = FONTS[name] || FONTS.display; return wt + ' ' + px + 'px "' + fam + '", Arial, sans-serif'; };
+  function canvasMap(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const g = c.getContext('2d'), t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ctx.headless ? 8 : 16; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    const paint = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#17181a'; g.textBaseline = 'alphabetic'; draw(g, c.width, c.height, printFont); t.needsUpdate = true; };
+    paint(); return { t, paint };
+  }
+  const PRINTED = `micro=0.; Grain s=grain(dFibre,vec2(.05,1.2)*grainK); gloss=.05; vec3 c=shade(base*ink*(1.+.13*s.h+.06*s.b),bump(n,s.g,.2),wp,glow); float back=max(dot(-n,keyDir),0.)*shadowAt(wp,-n)*cloudShadow(wp); c+=keyC*base*mix(vec3(1.),ink,.5)*back*.3;`;
+  // size: [width, height] in world units; at, rotY, tilt (degrees backward); front print only, the back stays blank.
+  function print(S, { size = [1, 1.4], px = 1024, tint = '#f3efe6', glow = 0, grain: grainK = Math.max(...size), at = [0, 0, 0], rotY = 0, tilt = 0, segments = 1, bend = 0 } = {}, draw = () => {}) {
+    const [w, h] = size, map = canvasMap(px, px * h / w, draw);
+    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 base; uniform float glow, grainK; uniform sampler2D map;
+      void main(){ vec3 n=normalize(wn); vec3 ink=gl_FrontFacing?texture(map,suv).rgb:vec3(1.); if(!gl_FrontFacing) n=-n; ${PRINTED} o=vec4(c,1.); }`, { base: { value: color(tint) }, glow: { value: glow }, grainK: { value: grainK }, map: { value: map.t } }, { side: THREE.DoubleSide });
+    const geo = new THREE.PlaneGeometry(w, h, bend ? 24 : segments, bend ? 24 : segments);
+    if (bend) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const v = p.getY(i) / h + .5; p.setZ(i, bend * h * (1 - v) * (1 - v)); } geo.computeVertexNormals(); }   // a sheet that hangs from its top edge and curls forward
+    const mesh = add(S, geo, m, at); mesh.rotation.order = 'YXZ'; mesh.rotation.y = rotY; mesh.rotation.x = -tilt * Math.PI / 180; return { mesh, redraw: map.paint, set: o => { if (o.glow !== undefined) m.uniforms.glow.value = o.glow; if (o.tint) m.uniforms.base.value.copy(color(o.tint)); } };
+  }
+
+  // Many hanging or lying printed sheets in one go: tickets on a rail, ballots, photos, letters, banknotes. kinds: how many different
+  // drawings there are; draw(g, w, h, font, kind) paints one front, back(g, w, h, font, kind) the other side (blank without it).
+  // places: [[x, y, z, rotY?, kind?], ...]; the point is the middle of the top edge. apply(i => ({ at, y, s, rotY, lean, glow, kind })).
+  function prints(S, places, { size = [1, 1.4], kinds = 1, px = 512, tint = '#f3efe6', sway = .02, bend = .06, segments = 6 } = {}, draw = () => {}, back) {
+    const [w, h] = size, n = places.length, ph = Math.round(px * h / w), map = canvasMap(px * kinds, ph * 2, (g, W, H, font) => { for (let k = 0; k < kinds; k++) for (const [side, fn] of [[0, draw], [1, back]]) if (fn) { g.save(); g.beginPath(); g.rect(k * px, side * ph, px, ph); g.clip(); g.translate(k * px, side * ph); fn(g, px, ph, font, k); g.restore(); } });
+    const geo = new THREE.PlaneGeometry(w, h, 1, segments), kind = new Float32Array(n), glow = new Float32Array(n), aK = new THREE.InstancedBufferAttribute(kind, 1), aG = new THREE.InstancedBufferAttribute(glow, 1); geo.translate(0, -h / 2, 0); geo.setAttribute('aKind', aK); geo.setAttribute('aGlow', aG);
+    const m = raw(S, `in vec3 wp, wn; in vec2 suv; flat in float kd, gl; out vec4 o; uniform vec3 base; uniform float grainK, kinds; uniform sampler2D map;
+        void main(){ vec3 n=normalize(wn); float glow=gl, bk=gl_FrontFacing?0.:1.; vec2 q=vec2(mix(suv.x,1.-suv.x,bk),suv.y); q=clamp(q,.004,.996); q=vec2((kd+q.x)/kinds,(q.y+1.-bk)*.5); vec2 dx=dFdx(suv)*vec2(1./kinds,.5), dy=dFdy(suv)*vec2(1./kinds,.5); vec3 ink=textureGrad(map,q,dx,dy).rgb; if(bk>.5) n=-n; ${PRINTED} o=vec4(c,1.); }`,
+      { base: { value: color(tint) }, map: { value: map.t }, grainK: { value: Math.max(w, h) }, kinds: { value: kinds }, sway: { value: sway }, dim: { value: new THREE.Vector3(w, h, bend) } }, { side: THREE.DoubleSide },
+      `precision highp float; in vec3 position; in vec2 uv; in mat4 instanceMatrix; in float aKind, aGlow; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway; uniform vec3 dim; out vec3 wp, wn, kP, kN; out vec2 suv; flat out vec3 kX, kY, kZ; flat out float kd, gl;
+        void main(){ mat4 m=modelMatrix*instanceMatrix; float ph=m[3].x*1.7+m[3].z*1.1+m[3].y, v=-position.y/dim.y, a=sway*(sin(seconds*1.3+ph)+.5*sin(seconds*2.3+ph*2.)), z=dim.z*v*v+a*v; vec3 p=vec3(position.xy,z*dim.y); vec3 n=normalize(vec3(0.,2.*dim.z*v+a,1.));
+          vec4 w=m*vec4(p,1.); wp=w.xyz; wn=normalize(mat3(m)*n); suv=uv; kd=aKind; gl=aGlow; kP=p; kN=vec3(0.,0.,1.); kX=normalize(m[0].xyz); kY=normalize(m[1].xyz); kZ=normalize(m[2].xyz); gl_Position=projectionMatrix*viewMatrix*w; }`);
+    const mesh = new THREE.InstancedMesh(geo, m, n); mesh.frustumCulled = false; S.world.add(mesh); const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), L = new THREE.Quaternion(), P = V(), Sc = V(), Y = V(0, 1, 0), X = V(1, 0, 0);
+    const apply = fn => { for (let i = 0; i < n; i++) { const r = fn ? fn(i) || {} : {}, p = r.at || places[i], s = Math.max(1e-5, r.s ?? 1); Q.setFromAxisAngle(Y, r.rotY ?? places[i][3] ?? 0); if (r.lean) Q.multiply(L.setFromAxisAngle(X, r.lean)); P.set(p[0], p[1] + (r.y ?? 0), p[2]); M4.compose(P, Q, Sc.setScalar(s)); mesh.setMatrixAt(i, M4); kind[i] = r.kind ?? places[i][4] ?? i % kinds; glow[i] = r.glow ?? 0; }
+      mesh.instanceMatrix.needsUpdate = true; aK.needsUpdate = true; aG.needsUpdate = true; };
+    apply(); return { mesh, apply, count: n, redraw: map.paint };
+  }
+
+  // A long printed strip that runs along a path: a till receipt, a measuring tape, a film, a ticker, a chart recorder.
+  // path: points in world units, the strip starts at the first one. side: direction of its width there. length: the whole strip in
+  // world units. draw(g, w, unit, font, from, to) paints it from the free end (0) on, in a frame of `w` pixels width; `unit` is pixels
+  // per world unit, from/to the part being painted (skip what lies outside). set(L, cut): length that lies there, the free end leads; cut: length torn off the free end.
+  function tape(S, path, { width = .08, length = 1, side = [0, 0, 1], px = 384, tint = '#f6f3ea', steps = 40, curl = .5, lift = 0 } = {}, draw = () => {}) {
+    const unit = px / width, col = 4096, cols = Math.ceil(length * unit / col), pad = 8, map = canvasMap(cols * px, col, (g, W, H, font) => { for (let k = 0; k < cols; k++) { g.save(); g.beginPath(); g.rect(k * px, 0, px, H); g.clip(); g.translate(k * px, -k * col); draw(g, px, unit, font, k * col / unit, (k + 1) * col / unit); g.restore(); } });
+    const pts = path.map(p => V(...p)), curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), total = curve.getLength(), n = Math.min(4000, Math.max(24, Math.round(total * steps)));
+    const pos = [], nor = [], uv = [], idx = [], q = V(), t = V(), s = V(...side).normalize(), N = V(), rows = 6; curve.arcLengthDivisions = n * 2; curve.updateArcLengths();
+    for (let i = 0; i <= n; i++) { const u = i / n; curve.getPointAt(u, q); curve.getTangentAt(u, t); s.addScaledVector(t, -s.dot(t)).normalize();
+      const flat = smooth((Math.hypot(t.x, t.z) - .35) / .45); if (flat > 0) s.lerp(V(-t.z, 0, t.x).normalize(), flat * .5).normalize();   // paper that runs along lies level, print up
+      N.crossVectors(s, t).normalize();
+      for (let j = 0; j <= rows; j++) { const x = j / rows - .5; pos.push(q.x + s.x * x * width + N.x * lift, q.y + s.y * x * width + N.y * lift, q.z + s.z * x * width + N.z * lift); nor.push(N.x, N.y, N.z); uv.push(j / rows, u * total); }
+      if (i) for (let j = 0; j < rows; j++) { const a = (i - 1) * (rows + 1) + j, b = a + rows + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 base; uniform float glow, grainK, uLen, uCut, uUnit, uCols, uPx; uniform sampler2D map;
+      void main(){ float at=uLen+uCut-suv.y; vec2 p=vec2(suv.x*uPx,at*uUnit), dx=dFdx(p), dy=dFdy(p); if(at<uCut) discard; vec3 n=normalize(wn); float k=clamp(floor(p.y/4096.),0.,uCols-1.); vec2 sc=1./vec2(uCols*uPx,4096.);
+        vec2 q=vec2(clamp(p.x,4.,uPx-4.)+k*uPx,4096.-clamp(p.y-k*4096.,1.,4095.)); vec3 ink=textureGrad(map,q*sc,vec2(dx.x,-dx.y)*sc,vec2(dy.x,-dy.y)*sc).rgb; if(!gl_FrontFacing){ n=-n; ink=mix(vec3(1.),ink,.12); } ${PRINTED} o=vec4(c,1.); }`,
+    { base: { value: color(tint) }, glow: { value: 0 }, grainK: { value: width * 4 }, uLen: { value: 0 }, uCut: { value: 0 }, uUnit: { value: unit }, uCols: { value: cols }, uPx: { value: px }, map: { value: map.t } }, { side: THREE.DoubleSide });
+    const mesh = add(S, geo, m), per = n > 0 ? rows * 6 : 0; mesh.frustumCulled = false; const P = V();
+    return { mesh, total, redraw: map.paint, set(L, cut = 0) { m.uniforms.uLen.value = L; m.uniforms.uCut.value = cut; geo.setDrawRange(0, Math.max(0, Math.min(n, Math.ceil(L / total * n))) * per); mesh.visible = L > 1e-4; }, at: L => curve.getPointAt(clamp(L / total), P).clone(), side: s };
   }
 
   // Camera: one shot per beat. A key is { pos, look, fov } plus optional
@@ -755,7 +829,7 @@ export function cinemaKit(ctx) {
         a.subVectors(pos, look); const dist = a.length(); a.multiplyScalar(Math.max(1, Math.pow(1.6 / aspect, .8)) * (1 + .12 * (1 - smooth((state.enter ?? 1) * 1.35))));
         b.copy(look).add(a); b.x += Math.sin((state.t || 0) * .21) * .008 * dist + (ctx.mouse?.x ?? 0) * .02 * dist;
         b.y += Math.sin((state.t || 0) * .17) * .003 * dist + (ctx.mouse?.y ?? 0) * .01 * dist;
-        S.camera.position.copy(b); S.camera.up.set(0, 1, 0); S.camera.lookAt(look);
+        S.camera.position.copy(b); const steep = smooth((Math.abs(a.y) / Math.max(1e-6, a.length()) - .94) / .05); S.camera.up.set(0, 1 - steep, -steep * Math.sign(a.y || 1)); S.camera.lookAt(look);   // straight down: north is up, no spinning
         if (roll) S.camera.rotateZ(THREE.MathUtils.degToRad(roll));
         S.camera.updateProjectionMatrix(); S.camera.updateMatrixWorld(); S.ready = true;
         S.focus = (i ? lerp(prev.focus ?? prev.p.distanceTo(prev.l), k.focus ?? dist, t) : (k.focus ?? dist)); S.aperture = ap ?? 0; S.focusSet = k.focus !== undefined;
@@ -774,7 +848,9 @@ export function cinemaKit(ctx) {
       vertexShader: 'void main(){ vec3 transformed=position;\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' });
     const cuts = new Map(), cut = c => { let m = cuts.get(c.map); if (!m) cuts.set(c.map, m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: c.map }, cut: { value: c.cut } }, fragmentShader: 'uniform sampler2D map; uniform float cut; varying vec2 vU; void main(){ if(texture2D(map,vU).a<cut*.8) discard; gl_FragColor=vec4(1.); }',
       vertexShader: 'varying vec2 vU; void main(){ vU=uv; vec3 transformed=position;\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' })); return m; };
-    S.shadow = { t, cam, mat, cut, center: V(...center), radius };
+    const pose = c => cuts.get(c) || cuts.set(c, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { gait: c.gait, body: c.body }, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }',
+      vertexShader: c.glsl + 'void main(){ vec3 transformed=posed(position);\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' })).get(c);
+    S.shadow = { t, cam, mat, cut, pose, center: V(...center), radius };
     S.shared.shadowMap.value = t.depthTexture; S.shared.shadowOn.value = 1; S.shared.shadowSoft.value = soft;
     return S.shadow;
   }
@@ -796,21 +872,23 @@ export function cinemaKit(ctx) {
   // A beat with `figure` leads with the number itself, very large, then its `unit`, then the caption smaller.
   // scrim (0-1, default 1): bright or busy picture under light type is pulled down locally (dark type: lifted), only as far as needed.
   function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1 } = {}) {
-    const rows = beats.map(({ caption, source, figure, unit }) => {
-      const items = []; let top = y;
+    // Per beat: ink ('dark', 'light' or a colour) for type on a bright or dark picture, say (0-1) starts the caption later in the beat.
+    const INK = { dark: ['#15181d', '#4a525c'], light: ['#fbf7ef', '#e6dfd3'] };
+    const rows = beats.map(({ caption, source, figure, unit, ink: inkOf }) => {
+      const items = []; let top = y; const [ink, muted] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted];
       const put = (text, opts, style) => { if (!text) return null; const t = ctx.text(text, { x, y: top, maxWidth, ...opts }); S.overlay.add(t); items.push([t, style]); top += (t.height ?? 0); return t; };
-      if (figure) { put(String(figure), { font: 'display', color: S.pal.ink, size: figureSize, leading: .95 }, 'rise'); top += 4;
-        put(unit, { font: 'display', color: S.pal.ink, size: Math.round(size * .62), leading: 1.1 }, 'rise'); top += 18;
-        put(caption, { font: 'textMed', color: S.pal.muted, size: Math.round(size * .5), leading: 1.2, maxWidth: Math.min(maxWidth, 1000) }, 'fade'); }
-      else put(caption, { font: 'display', color: S.pal.ink, size, leading: 1.12 }, 'rise');
-      top += 22; put(source, { font: 'text', color: S.pal.muted, size: 28, x: x + 4, maxWidth: 1000 }, 'fade');
+      if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, 'rise'); top += 4;
+        put(unit, { font: 'display', color: ink, size: Math.round(size * .62), leading: 1.1 }, 'rise'); top += 18;
+        put(caption, { font: 'textMed', color: muted, size: Math.round(size * .5), leading: 1.2, maxWidth: Math.min(maxWidth, 1000) }, 'fade'); }
+      else put(caption, { font: 'display', color: ink, size, leading: 1.12 }, 'rise');
+      top += 22; put(source, { font: 'text', color: muted, size: 28, x: x + 4, maxWidth: 1000 }, 'fade');
       items.box = [x - 24, y - 24, x + Math.max(0, ...items.map(([t]) => t.width ?? maxWidth)) + 24, top + 8];
-      return items;
+      items.ink = (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(ink)); return items;
     });
-    const inkL = (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(S.pal.ink)); S.captionInk = inkL; S.scrim = scrim;
-    return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const t = i === state.beat ? smooth(Math.min(1, (state.p[i] ?? 0) * 2.7)) : 0;
-      if (t > .02 && items.length) { S.captionBox = items.box; S.captionVis = t; }
-      if (i === state.beat) globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: inkL } : null;
+    S.captionInk = rows[0]?.ink ?? 1; S.scrim = scrim;
+    return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const say = clamp(beats[i].say ?? 0, 0, .9), t = i === state.beat ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37, 1 - say))) : 0;
+      if (t > .02 && items.length) { S.captionBox = items.box; S.captionVis = t; S.captionInk = items.ink; }
+      if (i === state.beat) globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: items.ink } : null;
       items.forEach(([text, style], k) => text.show(smooth(Math.min(1, t * 1.4 - k * .12)), { style })); }); } };
   }
 
@@ -841,14 +919,14 @@ export function cinemaKit(ctx) {
   // field kept from the last frame), so the transition holds 60 fps on a laptop GPU.
   function tick(S, state, light = 0) {
     S.cut = (state.enter ?? 1) < .999 || (state.exit ?? 0) > .001; S.shared.lod.value = S.cut ? .5 : (gfx.q ?? 1) < .95 ? .75 : 1;   // a slow frame first costs cloud and shadow steps, then a little resolution
-    S.shared.seconds.value = state.t; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); if (S.dust) S.dust.px.value = S.frame.height;
+    S.shared.seconds.value = state.t; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); if (S.dust) S.dust.px.value = S.frame.height; if (S.pixels) S.pixels.value = S.frame.height / (2 * Math.tan(THREE.MathUtils.degToRad(S.camera.fov / 2)));
     const c = S.camera.position; (S.lods || []).forEach(f => f(c));
     (S.follow || []).forEach(({ mesh, y, snap }) => { const q = snap || 1; mesh.position.x = Math.round(c.x / q) * q; mesh.position.z = Math.round(c.z / q) * q; if (y) mesh.position.y = c.y; });
   }
   function shadowPass(S) {
     const L = S.shadow; L.cam.position.copy(S.shared.keyDir.value).multiplyScalar(L.radius * 4).add(L.center); L.cam.lookAt(L.center); L.cam.updateMatrixWorld();
     const hidden = []; S.world.traverse(o => { if (o.userData.noCast && o.visible) { o.visible = false; hidden.push(o); } });
-    const worn = []; S.world.traverse(o => { if (!o.isMesh || !o.visible) return; const c = o.material.userData?.cutout; worn.push([o, o.material]); o.material = c ? L.cut(c) : L.mat; });
+    const worn = []; S.world.traverse(o => { if (!o.isMesh || !o.visible) return; const { cutout: c, posed: q } = o.material.userData || {}; worn.push([o, o.material]); o.material = q ? L.pose(q) : c ? L.cut(c) : L.mat; });
     gfx.draw(S.world, L.cam, L.t, { color: 0 }); worn.forEach(([o, m]) => { o.material = m; }); hidden.forEach(o => { o.visible = true; });
     S.shared.shadowMat.value.multiplyMatrices(L.cam.projectionMatrix, L.cam.matrixWorldInverse);
   }
@@ -1084,5 +1162,5 @@ export function cinemaKit(ctx) {
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, line, screen, shots, shadows, dof, ao, hero, flat, POSTER, model, models, surface, captions, label, cues, tick, finish, merge, lumpy };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, hero, flat, POSTER, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }

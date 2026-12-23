@@ -55,18 +55,24 @@ export function cinemaLibrary(ctx, K) {
     });
   }
 
+  // Living things: gait = bow angle, stride, facing (x, z of the file); body = hinge height, leg length, 1 for four legs. Heights are shares of the model's height.
+  const POSE = `uniform vec4 gait; uniform vec3 body;
+    vec3 bowed(vec3 p, vec3 q, float dir){ float w=gait.x*smoothstep(body.x-.12,body.x+.22,q.y), c=cos(w), s=sin(w), a=dot(p.xz,gait.zw), y=p.y-body.x*dir; vec2 side=p.xz-gait.zw*a; return vec3(side+gait.zw*(a*c+y*s),y*c-a*s+body.x*dir).xzy; }
+    vec3 posed(vec3 q){ if(abs(gait.x)+abs(gait.y)<1e-4) return q; float legs=1.-smoothstep(0.,body.y,q.y), sd=sign(dot(q.xz,vec2(gait.w,-gait.z)))*(body.z>.5?sign(dot(q.xz,gait.zw)):1.); vec3 p=bowed(q,q,1.); p.xz+=gait.zw*sd*gait.y*legs; p.y+=max(sd*gait.y,0.)*legs*.25; return p; }`;
   const VERT = `precision highp float; in vec3 position, normal; in vec2 uv; in vec3 aColor;
     #ifdef MANY
       in mat4 instanceMatrix; in vec3 aTint; in float aGlow;
     #endif
     uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway; out vec3 wp, wn, vc, tint, puff; out vec2 suv; out float glowAmt, up, vary; out vec3 kP, kN; flat out vec3 kX, kY, kZ;
-    void main(){ mat4 m=modelMatrix; tint=vec3(-1.); glowAmt=0.; vary=1.; up=clamp(position.y,0.,1.);
+    ${POSE}
+    void main(){ vec3 P=posed(position), Nn=abs(gait.x)>1e-4?bowed(normal,position,0.):normal;
+      mat4 m=modelMatrix; tint=vec3(-1.); glowAmt=0.; vary=1.; up=clamp(position.y,0.,1.);
     #ifdef MANY
       m=modelMatrix*instanceMatrix; tint=aTint; glowAmt=aGlow; vary=.8+.4*fract(sin(dot(m[3].xz,vec2(12.9898,78.233)))*43758.5453);
     #endif
-      vec3 sc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-5); kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; kP=position*sc; kN=normal; vec4 w=m*vec4(position,1.);
+      vec3 sc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-5); kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; kP=position*sc; kN=normal; vec4 w=m*vec4(P,1.);
       float ph=m[3].x*.37+m[3].z*.21, h=max(position.y,0.); w.xz+=(vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))+.35*vec2(sin(seconds*3.1+ph*3.+position.x*4.),cos(seconds*2.7+ph*2.+position.z*4.)))*sway*h*h*sc.y;
-      wp=w.xyz; wn=normalize(mat3(m)*(normal/(sc*sc))); puff=normalize(mat3(m)*(position-vec3(0.,.45,0.))+vec3(0.,sc.y*.12,0.)); suv=uv; vc=aColor; gl_Position=projectionMatrix*viewMatrix*w; }`;
+      wp=w.xyz; wn=normalize(mat3(m)*(Nn/(sc*sc))); puff=normalize(mat3(m)*(position-vec3(0.,.45,0.))+vec3(0.,sc.y*.12,0.)); suv=uv; vc=aColor; gl_Position=projectionMatrix*viewMatrix*w; }`;
   const FRAG = `in vec3 wp, wn, vc, tint, puff; in vec2 suv; in float glowAmt, up, vary; out vec4 o; uniform sampler2D mBase, mNor, mArm, mEmi; uniform vec4 mCol; uniform vec3 mEmiC, mTint; uniform float mCut, mRough, mMetal, mNk, mOcc, mMix, mSat, mLift, mGlow, mTex, mShow;
     void main(){ if(mShow<.999&&hash(gl_FragCoord.xy+3.)>mShow) discard;
     #ifdef CARD
@@ -89,12 +95,14 @@ export function cinemaLibrary(ctx, K) {
       vec3 calm=mix(groundC*.35+fillC*.08,sky1*.45+fillC*.25,.5+.5*n.y), env=mix(envC(r),calm,smoothstep(.08,.7,rough)); float al=max(rough*rough,.012), nh=max(dot(n,hv),0.), d=nh*nh*(al*al-1.)+1.; float D=min(al*al/(3.1416*d*d),60.);
       c+=(env*F*ao*(1.-leaf*.93)+keyC*F*D*nl*kSh*.6*(1.-leaf*.8)); c+=texture(mEmi,suv).rgb*mEmiC*(1.+2.*light); o=vec4(fogged(c,wp),a); }`;
   // One material per material of the file. kind or a full tint can replace the look; by default the object keeps its own textures.
-  function dress(S, M, { tint, mix, sat = 1, lift = 1, glow = 0, sway = 0, rough, metal } = {}, many = false) {
+  const FACE = { x: [1, 0], '-x': [-1, 0], z: [0, 1], '-z': [0, -1] };
+  function dress(S, M, { life = {}, tint, mix, sat = 1, lift = 1, glow = 0, sway = 0, rough, metal } = {}, many = false) {
     const white = solid(255, 255, 255, 255, true), u = { mBase: { value: M.base || white }, mCol: { value: new THREE.Vector4(...M.col) }, mArm: { value: M.arm || solid(255, 255, 255) }, mNor: { value: M.nor || solid(128, 128, 255) }, mEmi: { value: M.emi || white }, mEmiC: { value: V(...M.glow) },
-      mTint: { value: color(tint || '#ffffff') }, mCut: { value: M.cut }, mRough: { value: rough ?? M.rough }, mMetal: { value: metal ?? M.metal }, mNk: { value: M.nor ? M.nk : 0 }, mOcc: { value: M.occ }, mMix: { value: mix ?? (tint ? 1 : 0) }, mSat: { value: sat }, mLift: { value: lift }, mGlow: { value: glow }, mTex: { value: M.base ? 1 : 0 }, mShow: { value: 1 }, sway: { value: sway } };
+      mTint: { value: color(tint || '#ffffff') }, mCut: { value: M.cut }, mRough: { value: rough ?? M.rough }, mMetal: { value: metal ?? M.metal }, mNk: { value: M.nor ? M.nk : 0 }, mOcc: { value: M.occ }, mMix: { value: mix ?? (tint ? 1 : 0) }, mSat: { value: sat }, mLift: { value: lift }, mGlow: { value: glow }, mTex: { value: M.base ? 1 : 0 }, mShow: { value: 1 }, sway: { value: sway }, gait: { value: new THREE.Vector4(0, 0, ...FACE[life.face || 'x']) }, body: { value: V(life.hinge ?? .35, life.legs ?? .3, life.four ? 1 : 0) } };
     const mat = raw(S, FRAG, u, { side: THREE.DoubleSide, ...(many ? { defines: { MANY: 1 } } : {}), ...(M.cut ? { alphaToCoverage: true } : {}), ...(M.glass ? { transparent: true, depthWrite: false } : {}) }, VERT);
     if (M.glass) mat.fragmentShader = mat.fragmentShader.replace('o=vec4(fogged(c,wp),a);', 'o=vec4(fogged(c,wp),clamp(t.a+F.x*1.5,0.,1.));');
     for (const t of [M.base, M.arm, M.nor, M.emi]) if (t) assets.pending.push(t.cinemaReady);
+    if (Object.keys(life).length) mat.userData.posed = { gait: mat.uniforms.gait, body: mat.uniforms.body, glsl: POSE };   // the shadow bows and walks along
     if (M.cut && M.base) mat.userData.cutout = { map: M.base, cut: M.cut };   // leaves cast the shadow of leaves
     return mat;
   }
@@ -108,6 +116,8 @@ export function cinemaLibrary(ctx, K) {
     g.scale.setScalar(size || height || 1); g.position.set(...at); g.rotation.y = rotY; S.world.add(g);
     g.part = re => { const found = g.children.filter(c => new RegExp(re, 'i').test(c.name)); if (!found.length) throw new Error('No part "' + re + '" in ' + name + ': ' + [...new Set(g.children.map(c => c.name))].join(', ')); if (found.length === 1) return found[0]; const h = new THREE.Group(); g.add(h); found.forEach(f => h.add(f)); return h; };
     g.set = o => { for (const m of mats) { const u = m.uniforms; if (o.show !== undefined) u.mShow.value = clamp(o.show); if (o.glow !== undefined) u.mGlow.value = o.glow; if (o.mix !== undefined) u.mMix.value = o.mix; if (o.tint) u.mTint.value.copy(color(o.tint)); if (o.lift !== undefined) u.mLift.value = o.lift; if (o.sat !== undefined) u.mSat.value = o.sat; } };
+    // Animals and people: life: { face: 'x' | '-x' | 'z' | '-z' (where the file looks), hinge, legs (heights as shares), four }. pose({ bow: radians, stride: -.2 … .2 }) lets them peck, graze, nod and walk.
+    g.pose = ({ bow, stride }) => { for (const m of mats) { const v = m.uniforms.gait.value; if (bow !== undefined) v.x = bow; if (stride !== undefined) v.y = stride; } };
     g.box = B.size.clone().multiplyScalar(size || height || 1); g.names = R.names; return g;
   }
 
@@ -136,7 +146,7 @@ export function cinemaLibrary(ctx, K) {
         Q.setFromAxisAngle(Y, r.rotY ?? places[i][3] ?? (vary > 0 ? rnd(i + .5) * 6.283 : 0)); if (r.lean) Q.multiply(L.setFromAxisAngle(X, r.lean)); P.set(p[0], p[1] + (r.y ?? 0), p[2]); Sc.set(s, Math.max(1e-5, s * (r.h ?? 1)), s); if (s < 1e-5) Sc.setScalar(1e-5); M4.compose(P, Q, Sc); meshes[0].setMatrixAt(i, M4);
         if (r.tint) { let c = cols.get(r.tint); if (!c) cols.set(r.tint, c = color(r.tint)); tints[i * 3] = c.r; tints[i * 3 + 1] = c.g; tints[i * 3 + 2] = c.b; } else tints[i * 3] = -1; glows[i] = r.glow ?? 0; }
       shared.needsUpdate = true; aT.needsUpdate = true; aG.needsUpdate = true; if (D) D.changed(); };
-    apply(); return { mesh: g, apply, count: n, box: B.size.clone().multiplyScalar(unit), set: o => [...meshes, ...(D ? [D.cards] : [])].forEach(m => { const u = m.material.uniforms; if (o.mix !== undefined) u.mMix.value = o.mix; if (o.show !== undefined) u.mShow.value = o.show; if (o.sway !== undefined) u.sway.value = o.sway; }) };
+    apply(); return { mesh: g, apply, count: n, box: B.size.clone().multiplyScalar(unit), set: o => [...meshes, ...(D ? [D.cards] : [])].forEach(m => { const u = m.material.uniforms; if (o.mix !== undefined) u.mMix.value = o.mix; if (o.show !== undefined) u.mShow.value = o.show; if (o.sway !== undefined) u.sway.value = o.sway; if (u.gait && o.bow !== undefined) u.gait.value.x = o.bow; if (u.gait && o.stride !== undefined) u.gait.value.y = o.stride; }) };
   }
 
   // Far away, a plant is a picture of itself: the model is photographed once from 12 sides and 3 heights (colour and normals), and
@@ -210,5 +220,14 @@ export function cinemaLibrary(ctx, K) {
         vec3 v=normalize(camPos-wp), c=lit(b,n,wp,0.); float fr=.04+(1.-roughK)*.9*pow(1.-max(dot(n,v),0.),5.); c+=mix(envC(reflect(-v,n)),sky1*.4+fillC*.2,smoothstep(.1,.8,roughK))*fr*(1.-roughK*.6); o=vec4(fogged(c,wp),1.); }`,
       { ...scanUniforms(T), sSize: { value: size }, tintC: { value: color(tint || '#888888') }, tintK: { value: tint ? mix || 1 : 0 }, liftK: { value: lift }, roughK: { value: rough }, reliefK: { value: relief }, spin: { value: new THREE.Vector4(co, si, -si, co) } });
   }
-  return { model, models, surface, stack, has, SCAN, scanUniforms, readModel: read };
+  // Several scanned surfaces on one ground, mixed by your own rule. body is GLSL: it reads wp, p (wp.xz), dx, dy, calls
+  // scan(layer, p, dx, dy, tileSize) -> { c: colour relative to the mean, g: slope, h: height } with sMean[layer] and sets b (colour), g (slope), rough.
+  function layers(S, names, body, uniforms = {}) {
+    const T = stack(names); assets.pending.push(T.ready);
+    return raw(S, SCAN.replace('LAYERS', String(names.length)) + `in vec3 wp, wn; in vec2 suv; out vec4 o; ${uniforms.glsl || ''}
+      void main(){ vec3 n=normalize(wn); vec2 p=wp.xz, dx=dFdx(p), dy=dFdy(p), g=vec2(0.); vec3 b=vec3(.4); float rough=.95, glow=0.; ${body}
+        micro=0.; n=normalize(n+vec3(g.x,0.,g.y)); vec3 v=normalize(camPos-wp), c=lit(b,n,wp,glow); c+=(sky1*.4+fillC*.2)*(1.-rough)*(.04+.6*pow(1.-max(dot(n,v),0.),5.)); o=vec4(fogged(c,wp),1.); }`,
+      { ...scanUniforms(T), ...(uniforms.values || {}) });
+  }
+  return { model, models, surface, layers, stack, has, SCAN, scanUniforms, readModel: read };
 }
