@@ -27,11 +27,12 @@
   const captions = kit.captions(S, spec.beats), cues = kit.cues();
 
   // the blank slide: a flat sheet of light that lies exactly on the tray's bottom until the lamps come on
-  const blank = kit.shader(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float show, walked; uniform vec3 way;
-    void main(){ vec3 c=vec3(1.02,1.02,1.); vec2 p=wp.xz-way.xy; if(walked>0.&&abs(p.y)<.4){ float n0=floor(-p.x/way.z); for(float k=-2.;k<=2.;k++){ float n=n0+k; if(n<0.||n*way.z>walked) continue; float sd=mod(n,2.)*2.-1.; vec2 e=p-vec2(-n*way.z,.05*sin(n*.7)+sd*.05); e=vec2(-e.x,e.y);
-        float d=1e3; for(int j=0;j<4;j++){ float a=j==0?0.:j==1?.62:j==2?-.62:3.1416, len=j==3?.035:.085; vec2 v=vec2(cos(a+sd*.1),sin(a+sd*.1))*len; float h=clamp(dot(e,v)/dot(v,v),0.,1.); d=min(d,length(e-v*h)-.0095*(1.2-h*.6)); }
-        c=mix(c,vec3(.60,.64,.70),1.-smoothstep(-.001,.004,d)); } } o=vec4(c,show); }`, { show: { value: 1 }, walked: { value: 0 }, way: { value: new V3(tx + 2.15, tz + .66, .17) } }, { transparent: true, depthWrite: false });
-  const slide = plane(9, 7, blank, [tx, TOP + .62, tz], -Math.PI / 2); slide.visible = false; let plain = 0;   // plain: how much of the frame is the empty slide
+  const blank = kit.shader(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float show, walked, pace; uniform vec4 way;
+    void main(){ vec3 c=vec3(1.02,1.02,1.); vec2 q=wp.xz-way.xy, p=vec2(q.x*way.z+q.y*way.w,q.y*way.z-q.x*way.w);   // p.x runs along her way, her tracks stay behind her
+      if(walked>0.){ vec2 h=(p-vec2(walked+.05,.1))*vec2(3.4,6.5); c*=1.-.3*exp(-dot(h,h)); if(abs(p.y)<.4){ float n0=floor(p.x/pace); for(float k=-1.;k<=2.;k++){ float n=n0+k; if(n<0.||n*pace>walked) continue; float sd=mod(n,2.)*2.-1.; vec2 e=p-vec2(n*pace,sd*.055);
+        float d=1e3; for(int j=0;j<4;j++){ float a=j==0?0.:j==1?.62:j==2?-.62:3.1416, len=j==3?.04:.095; vec2 v=vec2(cos(a+sd*.1),sin(a+sd*.1))*len; float g=clamp(dot(e,v)/dot(v,v),0.,1.); d=min(d,length(e-v*g)-.0105*(1.2-g*.6)); }
+        c=mix(c,vec3(.56,.60,.67),1.-smoothstep(-.001,.004,d)); } } } o=vec4(c,show); }`, { show: { value: 1 }, walked: { value: 0 }, pace: { value: .18 }, way: { value: new THREE.Vector4(0, 0, 1, 0) } }, { transparent: true, depthWrite: false });
+  const slide = plane(morning ? 90 : 9, morning ? 90 : 7, blank, [tx, TOP + .62, tz], -Math.PI / 2); slide.visible = false; let plain = 0;   // plain: how much of the frame is the empty slide
   const mono = (c, font, size, str, x, y, align = 'left') => { c.font = font('mono', size); c.textAlign = align; c.fillText(str, x, y); };
   let rig, scene = {};
 
@@ -52,7 +53,7 @@
     const PEA = .5, RATIO = spec.options.beef / spec.options.peas, LONG = PEA * RATIO, perKg = LONG / spec.options.beef, W = .8;
     const at = (x, y, z) => new V3(x, y, z).applyAxisAngle(new V3(0, 1, 0), -.12).add(till.position).toArray();
     const burger = kit.model(S, 'burger', { height: 1.25, at: [tx + .1, inside, tz + .1], rotY: .5 });
-    kit.model(S, 'peas', { size: 2.3, at: [.62, TOP, -.25], rotY: .35, tint: '#4f7f2a', mix: .35, sat: .8 });
+    kit.model(S, 'peas', { size: 2.5, at: [.55, TOP, -.1], rotY: -.3, tint: '#6f9c3e', mix: .3, sat: .85 });
     const slip = kit.print(S, { size: [W, PEA], px: 512, at: [2.55, TOP + .03, .35], grain: 3 }, (c, w, h, font) => { c.fillStyle = '#1d1c1a'; c.font = font('monoMed', 84); c.fillText('PEAS', 34, 104); c.font = font('monoMed', 118); c.textAlign = 'right'; c.fillText('0.4 kg', w - 30, 262); }); slip.mesh.rotation.set(-Math.PI / 2 + .05, 0, .16);
     const path = [at(1.2, 4.3, .02), at(1.75, 4.32, .02), at(2.35, 4.02, .1), at(2.8, 2.9, .25), [7.55, TOP + 1.2, -2.0], [8.2, TOP + .06, -1.6], [9.3, TOP + .05, -1.2], [9.95, TOP - .25, -1], [10.2, 7.2, -.9], [10.25, 3.6, -.8], [10.35, .6, -.5], [10.9, .06, .5], [12, .05, 3], [10.4, .05, 6.4], [5.6, .05, 7.6], [0, .05, 7.4], [-4.6, .05, 9.2], [-5.4, .05, 12.8], [-2.4, .05, 15.4], [1.6, .05, 17.4], [3.4, .05, 21], [3.5, .05, 26], [3.5, .05, 32]];
     const beef = kit.tape(S, path, { width: W, length: LONG + 1, side: [0, 0, 1], px: 512, tint: '#fbf8f1' }, (c, w, u, font, a, b) => {
@@ -79,15 +80,20 @@
   }
 
   if (part === 'lunch') {
-    const plate = kit.model(S, 'falafel', { size: 2.5, at: [tx + .7, inside, tz], rotY: .2 }), apple = kit.model(S, 'apple', { height: .78, at: [tx - 1.5, inside, tz - .55], rotY: 1 }), pod = kit.model(S, 'peas', { size: 1.7, at: [tx - 1.25, inside, tz + .62], rotY: .55, tint: '#4f7f2a', mix: .35, sat: .8 }), hen = kit.model(S, 'hen', { height: 4.2, at: [0, TOP, 0], life: { face: 'x', hinge: .36, legs: .32 } });
+    const plate = kit.model(S, 'falafel', { size: 2.5, at: [tx + .7, inside, tz], rotY: .2 }), apple = kit.model(S, 'apple', { height: .78, at: [tx - 1.5, inside, tz - .55], rotY: 1 }), pod = kit.model(S, 'peas', { size: 1.7, at: [tx - 1.25, inside, tz + .62], rotY: -.6, tint: '#6f9c3e', mix: .3, sat: .85 }), hen = kit.model(S, 'hen', { height: 4.2, at: [0, TOP, 0], life: { face: 'x', hinge: .36, legs: .32 } });
     const slip = kit.print(S, { size: [.8, .5], px: 512, at: [2.2, TOP + .03, .2], grain: 3 }, (c, w, h, font) => { c.fillStyle = '#1d1c1a'; c.font = font('monoMed', 62); c.fillText('DAY 1', 34, 92); mono(c, font, 40, 'of 30', 34, 152); }); slip.mesh.rotation.set(-Math.PI / 2 + .05, 0, .2);
     kit.hero(S, tray);
     rig = kit.shots(S, [{ pos: [-7.4, 12.2, 6.4], look: [-2.2, 9.9, -1.8], fov: 31, aperture: .5 }, { pos: [-6.4, 11.4, 4.4], look: [-2.7, 9.7, -1.4], fov: 30, ease: 'glide', aperture: .6 }, { pos: [tx, TOP + 4.45, tz + .02], look: [tx, TOP, tz], fov: 32, ease: 'glide', hold: .42, via: [[-4.8, 14.2, 2.6]] }]);
+    let empty = false, away = [];
     scene.update = s => { const p0 = s.p[0] ?? 0, p1 = s.p[1] ?? 0, p2 = s.p[2] ?? 0; const drop = (m, a, h = 8) => { const t = clamp((p0 - a) / .14); m.visible = p0 > a && p2 < .5; m.position.y = inside + (1 - t * t) * h; };
-      drop(plate, .12); drop(apple, .32); drop(pod, .46); slip.mesh.visible = p1 > .2; slip.mesh.position.y = TOP + .03 + (1 - smooth((p1 - .2) / .3)) * 2;
+      drop(plate, .12); drop(apple, .32); drop(pod, .46); slip.mesh.visible = p1 > .2 && p2 < .57; slip.mesh.position.y = TOP + .03 + (1 - smooth((p1 - .2) / .3)) * 2;
       const off = smooth((p2 - .46) / .1); blank.uniforms.show.value = plain = off; slide.visible = off > .001; globes.apply(() => ({ glow: 1.2 * (1 - off) }));
-      // over the blank slide, seen from above, the hen crosses the picture
-      const w = clamp((p2 - .62) / .3), n = 17, go = (Math.floor(w * n) + smooth(w * n % 1)) / n * 2.9, st = Math.sin(w * n * Math.PI); hen.visible = p2 > .6 || (p1 > .3 && p2 < .3); blank.uniforms.walked.value = p2 > .6 ? go - .1 : 0; hen.pose({ stride: w > 0 && w < 1 ? st * .13 : 0 }); if (p2 > .5) { hen.scale.setScalar(.62); hen.position.set(tx + 2.15 - go, TOP + .62, tz + .66 + .05 * Math.sin(go / .17 * .7)); hen.rotation.set(0, Math.PI + st * .06, 0); } else { hen.scale.setScalar(4.2); hen.position.set(9.4 - 2 * smooth((p1 - .3) / .5), 0, 5); hen.rotation.set(0, Math.PI, 0); }
+      // The slide fills the frame, so nobody sees the camera drop to the floor of it. Then the hen crosses the empty page.
+      const w = clamp((p2 - .6) / .34), n = 16, go = (Math.floor(w * n) + smooth(w * n % 1)) / n * 2.88, st = Math.sin(w * n * Math.PI), dir = [-.96, -.28], y0 = TOP + .62;
+      hen.visible = p2 > .6 || (p1 > .3 && p2 < .3); hen.pose({ stride: w > 0 && w < 1 ? st * .13 : 0, bow: w >= 1 ? smooth((p2 - .94) / .05) * .2 : Math.max(0, Math.cos(w * n * 2 * Math.PI)) * .08 * (w > 0 ? 1 : 0) }); blank.uniforms.way.value.set(tx + 2.35, tz + .75, ...dir); blank.uniforms.walked.value = p2 > .6 ? Math.max(.001, go) : 0;
+      const alone = p2 > .57; if (alone !== empty) { empty = alone; if (alone) { away = S.world.children.filter(o => o.visible && o !== hen && o !== slide); away.forEach(o => { o.visible = false; }); } else { away.forEach(o => { o.visible = true; }); away = []; } }   // behind the page there is no canteen any more
+      if (p2 > .57) { S.camera.position.set(tx + .1 + Math.sin(s.t * .21) * .02, y0 + 1.5, tz + 3.2); S.camera.up.set(0, 1, 0); S.camera.lookAt(tx, y0 + .32, tz); S.camera.updateMatrixWorld(); S.aperture = 0; hen.scale.setScalar(.66); hen.position.set(tx + 2.35 + dir[0] * go, y0, tz + .75 + dir[1] * go); hen.rotation.set(0, Math.atan2(-dir[1], dir[0]) + st * .05, 0); }
+      else { hen.scale.setScalar(4.2); hen.position.set(9.4 - 2 * smooth((p1 - .3) / .5), 0, 5); hen.rotation.set(0, Math.PI, 0); }
       cues.update(s, [[p0 > .26, 'thud', { gain: .7 }], [p0 > .46, 'thud', { gain: .4, pitch: 1.5 }], [p1 > .2, 'bell', { gain: .5, pitch: 1.6 }], [p2 > .46, 'click', { gain: .8 }], ...Array.from({ length: 10 }, (_, i) => [p2 > .64 + i * .033, 'tick', { gain: .25, pitch: .7 }])]); };
   }
   return { update(state) { rig.pose(state); scene.update(state); captions.update(state); kit.tick(S, state, 1); }, resize() {}, render(target, state) { kit.finish(S, target, state, plain > .5 ? { vignette: 0, bloom: 0, halation: 0 } : {}); } };
