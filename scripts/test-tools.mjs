@@ -290,6 +290,10 @@ test('"12 of every 100" states a percentage, a loose 100 does not', () => {
   const errors = caption => checkFacts({ facts, sequence: ['x'], scenes: { x: { beats: [{ caption, notes: 'n', source: 'Example 2024', facts: ['a'] }] } } }).errors.filter(e => /\b100\b/.test(e)).length;
   assert.equal(errors('12 of every 100 bags come late'), 0); assert.ok(errors('We asked 100 people, 12 said yes') > 0);
 });
+test('a remark in the middle of a shader line is reported', () => {
+  assert.ok(handMade('x', "c=mix(b,rf,f);   // no sun in here if(t<70.){ rf=ice(p); } c+=spec;").some(w => /does not run/.test(w)));
+  assert.equal(handMade('x', "c=mix(b,rf,f);   // the mirror; no sun in here\nconst u = 'https://example.org/a;b=c';").length, 0);
+});
 test('a number read in a picture says in which one', () => {
   const f = { id: 'a', value: 12, unit: 'percent', claim: 'Share of bags that come late', url: 'https://example.org/report', publisher: 'Example', year: 2024, quote: 'Bags that come late', access: 'figure' }, says = x => checkLedger([x]).errors.filter(e => /read the number in a picture/.test(e)).length;
   assert.equal(says(f), 1); assert.equal(says({ ...f, where: 'figure 3, page 7' }), 0);

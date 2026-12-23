@@ -143,6 +143,8 @@ A second session without context made a talk about lost luggage from one sentenc
 - `kit.sky({ ceiling })`: a closed layer of cloud with a bright strip under it. Water needs something to mirror.
 - `lanterns` rebuilt: a bank with grass and stones from the library, lit by the lantern, a pebble bed under the shallow water, a crowd that drifts as a stream.
 - Library objects can stand inside a traced world (`S.world`), sorted by distance.
+- `iceberg` uses the wave field: the horizon shows, the reflection of the ice breaks cleanly. Fixed: a bright patch at the waterline (a sky lookup with a vector that was not normalized).
+- The build warns when shader code stands behind a `//` on the same line. Such code is switched off without any error; that is how the iceberg lost its reflection while it was being changed.
 
 ## Measured on a graphics card, and gentler loading
 - First run of the worlds on an Apple M4 (numbers in `docs/findings.md`): 31 of 39 beats at 56 to 60 frames a second, five at 30, three at 3 to 4 while the next scenes were being prepared.

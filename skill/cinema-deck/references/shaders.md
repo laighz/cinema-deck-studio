@@ -47,9 +47,10 @@ If a picture looks wrong, go through these five in order. Most mistakes sit in t
 - **Colour is linear.** `color('#…')` converts. Multiply light, never add white.
 - **Vary three things at once:** height, colour and roughness of a surface come from the same noise. Dust lies where the surface is flat, wear shows at edges.
 - **Names you cannot use:** `flat`, `smooth`, `sample`, `centroid`, `patch`, `half`, `input`, `output` and the other reserved words of GLSL ES 3.
+- **A remark goes on its own line or at the end.** Behind a `//` in the middle of a line everything is switched off, without an error. The build warns.
 - **Loops have fixed ends.** Write `for(int i=0;i<16;i++){ if(float(i)>=n) break; … }`.
 - **When it stays black,** open the console: the compiler names the line. A shader can also be too long for a driver without any message; then call each expensive function in one place only.
 
 ## What it costs
 
-Measured only in software rendering so far, so there are no frame times here. Order of cost, from the code: traced worlds, `kit.beams` with many steps, `kit.ao`, mirrors (they draw the scene a second time), shadow maps above 2048, depth of field. `deck.html?bench` gives the numbers on a real graphics card, and the deck lowers its resolution by itself when frames get slow.
+Frame rates of the worlds on an Apple M4 are in [worlds.md](worlds.md#speed). Software rendering does not predict them, so do not choose a shader by how long `review.mjs` takes. Order of cost, from the code: traced worlds, `kit.beams` with many steps, `kit.ao`, mirrors (they draw the scene a second time), shadow maps above 2048, depth of field. `deck.html?bench` gives the numbers on a real graphics card, and the deck lowers its resolution by itself when frames get slow.

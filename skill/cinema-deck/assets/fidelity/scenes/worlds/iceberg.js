@@ -2,8 +2,8 @@
 // through the waterline and from below. Beat 1 the tip at sunrise, beat 2 the lens sinks to the waterline, beat 3 the body.
 // options: sun [azimuth, elevation], boat (true: a red rowing boat gives the scale)
 (ctx, spec) => {
-  const { kit } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats);
-  const W = kit.world(S, { uniforms: { uBoat: o.boat === false ? 0 : 1 }, glsl: { map: `
+  const { kit } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats), sea = kit.waves({ size: [17, 5.3], slope: [.05, .085], dir: .9, spread: 1, fine: .7 });
+  const W = kit.world(S, { waves: sea, uniforms: { uBoat: o.boat === false ? 0 : 1 }, glsl: { map: `
     uniform float uBoat; float gWho;
     // ice breaks along planes: a body cut by random planes, then worn by water
     float cut(vec3 p,vec3 r,float seed){ float d=-1e3; for(int i=0;i<18;i++){ float a=float(i), y=1.-2.*(a+.5)/18., f=a*2.39996+seed; vec3 n=normalize(vec3(cos(f)*sqrt(1.-y*y),y,sin(f)*sqrt(1.-y*y))+.34*(vec3(h1(a*3.1+seed),h1(a*5.7+seed),h1(a*7.3+seed))-.5)); float s=length(n*r); d=max(d,dot(p,n)-s*(.70+.30*h1(a*9.1+seed))); } return d; }
@@ -17,13 +17,16 @@
     float skiff(vec3 p){ p-=vec3(-9.6,.12+.05*sin(uT*1.1),9.6); p.xz=rot(.75)*p.xz; p.xy=rot(.05*sin(uT*.9))*p.xy; float e=sat(abs(p.x)/1.5); vec3 q=p; q.y-=.20*e*e; float w=.52*(1.-e*e*.85); float hull=max(abs(q.y-.12)-.24,length(vec2(max(abs(q.z)-w+.35*max(.12-q.y,0.),0.)))-.02); hull=max(hull,abs(p.x)-1.5); hull=max(hull,-max(max(abs(q.z)-w+.06,-(q.y-.0)),abs(p.x)-1.36)); float seat=box(q-vec3(.35,.22,0.),vec3(.10,.02,w),.01); return min(hull,seat)*.7; }
     float map(vec3 p,float px,bool fine){ float d=berg(p,px,fine); gWho=0.; if(uBoat>.5){ float b=length(p-vec3(-9.6,.1,9.6))-2.2; if(b<.5) b=skiff(p); if(b<d){ d=b; gWho=1.; } } return d; }
     float gOff=0.;
-    float sea(vec2 p){ float h=-gOff; vec2 d=vec2(.8,.6); float w=.16,a=.17; for(int i=0;i<5;i++){ h+=a*sin(dot(p,d)*w+uT*sqrt(9.8*w)*.6+float(i)); d=rot(1.3)*d; w*=1.72; a*=.60; } vec4 n=nz(vec3(p*.62+uT*.10,uT*.16)),m=nz(vec3(p*1.9-uT*.18,uT*.25)); return h+(n.x-.5)*.20+(m.y-.5)*.065; }
-    vec3 seaN(vec2 p,float px){ float e=max(.03,px*1.5); float h=sea(p); return normalize(vec3(h-sea(p+vec2(e,0.)),e,h-sea(p+vec2(0.,e)))); }`,
+    float sea(vec2 p){ float h=-gOff; vec2 d=vec2(.8,.6); float w=.16,a=.17; for(int i=0;i<5;i++){ h+=a*sin(dot(p,d)*w+uT*sqrt(9.8*w)*.6+float(i)); d=rot(1.3)*d; w*=1.72; a*=.60; } return h+(swellH(p)-.25)*.6; }
+    // slope of the long swell by formula, of the ripples from the wave field, filtered for this pixel; v: how rough the water is inside it
+    vec3 seaN(vec2 p,vec3 rd,float fx,out float v){ vec2 s=vec2(0.); vec2 d=vec2(.8,.6); float w=.16,a=.17; for(int i=0;i<5;i++){ s+=a*cos(dot(p,d)*w+uT*sqrt(9.8*w)*.6+float(i))*w*d; d=rot(1.3)*d; w*=1.72; a*=.60; }
+      vec2 e=normalize(rd.xz+1e-5); float gust=mix(.55,1.25,smoothstep(.35,.65,nz(vec3(p*.05+uT*.02,3.)).x)); s+=gust*ripple(p,vec2(-e.y,e.x)*fx,e*fx/max(abs(rd.y),.02),v); v*=gust*gust; return normalize(vec3(-s.x,1.,-s.y)); }`,
   world: `
     const vec3 SUN=vec3(1.,.52,.24)*9.;
-    vec3 sky(vec3 d){ float s=max(dot(d,uSun),0.),y=max(d.y,0.); float az=pow(max(dot(normalize(d.xz),normalize(uSun.xz)),0.),3.); vec3 c=mix(mix(vec3(.30,.36,.47),vec3(1.15,.55,.27),az),vec3(.09,.17,.32),smoothstep(0.,.40,y));
+    vec3 sky(vec3 d,float disc){ float s=max(dot(d,uSun),0.),y=max(d.y,0.); float az=pow(max(dot(normalize(d.xz),normalize(uSun.xz)),0.),3.); vec3 c=mix(mix(vec3(.30,.36,.47),vec3(1.15,.55,.27),az),vec3(.09,.17,.32),smoothstep(0.,.40,y));
       vec2 q=d.xz/(y+.09); float n=fbm(vec3(q*.55+uT*.004,1.)),m=fbm(vec3(q*vec2(1.6,.9)+7.,2.)); float k=smoothstep(.46,.70,n*.7+m*.3)*smoothstep(.01,.13,y); c=mix(c,mix(vec3(.12,.15,.22),vec3(1.35,.62,.34),az*az*(1.-smoothstep(0.,.45,y))+.10),k*.85);
-      return c+vec3(1.,.55,.28)*(pow(s,24.)*.45+pow(s,300.)*1.6)+vec3(22.,13.,7.)*smoothstep(.99955,.99985,s)*(1.-k*.7); }
+      return c+vec3(1.,.55,.28)*(pow(s,24.)*.45+pow(s,300.)*1.6)+vec3(22.,13.,7.)*smoothstep(.99955,.99985,s)*(1.-k*.7)*disc; }
+    vec3 sky(vec3 d){ return sky(d,1.); }
     const vec3 ABS=vec3(.165,.050,.040);
     vec3 deep(vec3 d,float y){ float u=d.y*.5+.5; vec3 c=mix(vec3(.0010,.0105,.0190),vec3(.045,.235,.255),smoothstep(.15,.95,u)); c+=vec3(.05,.16,.15)*pow(max(dot(d,normalize(vec3(uSun.x*.6,.72,uSun.z*.6))),0.),6.); return c*exp(min(y,0.)*vec3(.075,.040,.034)); }
     float net(vec3 p){ vec2 q=p.xz+p.y*.3; float a=nz(vec3(q*.55,uT*.16)).x,b=nz(vec3(q*.55+4.,uT*.13+3.)).y; return pow(max(1.-abs(a-b)*1.9,0.),9.); }
@@ -37,21 +40,22 @@
     vec4 world(vec3 ro,vec3 rd,float px,float j){ gOff=0.; gOff=exp(-pow(ro.y/1.1,2.))*sea(ro.xz); float lens=.35/max(dot(rd,uZ),.2); vec3 lp=ro+rd*lens; float e=lp.y-sea(lp.xz)-(nz(vec3(lp.xz*3.,uT*.6)).x-.5)*.02; bool under=e<0.; vec3 c; float t;
       if(!under){ t=march(ro,rd,.1,150.,px,110,.85); float ts=seaHit(lp,rd,900.); if(ts>=0.) ts+=lens; bool hit=t<150.;
         if(hit&&(ts<0.||t<ts)){ vec3 p=ro+rd*t; vec3 n=normal(p,max(px*t,.01)); map(p,px*t,true); c=iceCol(p,n,rd,px,t,j); c=mix(c,sky(normalize(vec3(rd.x,.03,rd.z))),1.-exp(-t*.0045)); }
-        else if(ts>=0.){ t=ts; vec3 p=ro+rd*t; vec3 n=seaN(p.xz,px*t); n=normalize(mix(n,vec3(0,1,0),sat(t*.0022))); vec3 r=reflect(rd,n); r.y=abs(r.y)+.004; float f=fresnel(dot(-rd,n),.02); vec3 rf=sky(r); if(t<70.){ float tr=march(p+n*.08,r,.1,40.,.02,34,.9); if(tr<40.){ vec3 q=p+n*.08+r*tr; vec3 m=normal(q,.05); map(q,.05,true); rf=iceCol(q,m,r,.02,tr,j); } }
+        // the mirrored sky has no disc of the sun: its glitter is computed by itself further down
+        else if(ts>=0.){ t=ts; vec3 p=ro+rd*t; float va; vec3 n=seaN(p.xz,rd,px*t,va); float nv=dot(-rd,n); if(nv<.03) n=normalize(n-rd*(.03-nv)); vec3 r=reflect(rd,n); r.y=abs(r.y)+.004; float sg=sqrt(va), f=.02+.98*pow(1.-max(nv,.03),5.*exp(-2.7*sg))/(1.+22.*pow(sg,1.5)); vec3 rf=va>.0004?.5*(sky(normalize(r+vec3(0.,sg*1.1,0.)),0.)+sky(normalize(r+vec3(0.,sg*.3,0.)),0.)):sky(r,0.); if(t<70.){ float tr=march(p+n*.08,r,.1,40.,.02,34,.9); if(tr<40.){ vec3 q=p+n*.08+r*tr; vec3 m=normal(q,.05); map(q,.05,true); rf=iceCol(q,m,r,.02,tr,j); } }
           vec3 g=refract(rd,n,.75); vec3 b=deep(g,-3.)*.55+vec3(.010,.055,.060); if(t<60.){ float tg=march(p-n*.08,g,.1,34.,.02,34,.9); if(tg<34.){ vec3 q=p-n*.08+g*tg; vec3 m=normal(q,.06); map(q,.05,true); b=mix(b,iceCol(q,m,g,.02,tg,j),exp(-tg*.10)); } } float crest=sat(p.y*1.6); b+=vec3(.03,.13,.12)*crest*pow(max(dot(rd,uSun),0.),2.)*1.6;
-          c=mix(b,rf,f); float s=max(dot(r,uSun),0.); c+=SUN*(pow(s,700.)*9.+pow(s,90.)*.55)*f*2.2; float d=map(p,.05,false); float foam=exp(-max(d,0.)*3.2)*smoothstep(.42,.62,nz(vec3(p.xz*2.1+uT*.12,uT*.2)).x+.22*exp(-max(d,0.)*7.)); c=mix(c,vec3(.62,.66,.72)+SUN*.05,foam*.8*step(gWho,.5)); c=mix(c,sky(normalize(vec3(rd.x,.012,rd.z))),1.-exp(-t*.0045)); }
+          c=mix(b,rf,f); float s=max(dot(r,uSun),0.); vec3 hh=normalize(uSun-rd); vec2 so=n.xz/n.y-hh.xz/hh.y; float sig=va+.0009; c+=SUN*min(exp(-dot(so,so)/(2.*sig))/(6.2832*sig)*.0035,2.6)*(.02+.98*pow(1.-max(dot(-rd,hh),0.),5.))/max(nv,.15)*3.*smoothstep(1.,6.,t); float d=map(p,.05,false); float foam=exp(-max(d,0.)*3.2)*smoothstep(.42,.62,nz(vec3(p.xz*2.1+uT*.12,uT*.2)).x+.22*exp(-max(d,0.)*7.)); c=mix(c,vec3(.62,.66,.72)+SUN*.05,foam*.8*step(gWho,.5)); c=mix(c,sky(normalize(vec3(rd.x,.012,rd.z))),1.-exp(-t*.0045)); }
         else { t=900.; c=sky(rd); }
       } else { float far=130.; t=march(lp,rd,.1,far,px,96,.9); bool hit=t<far; vec3 fog=deep(rd,lp.y); c=fog;
         float tu=1e5; if(rd.y>.01){ tu=(sea(lp.xz+rd.xz*(-lp.y/rd.y))-lp.y)/rd.y; }
         if(hit&&t<tu){ vec3 p=lp+rd*t; vec3 n=normal(p,max(px*t,.02)); map(p,px*t,true); c=iceCol(p,n,rd,px,t,j); }
-        else if(tu<far*2.){ t=tu; vec3 p=lp+rd*t; vec3 n=-seaN(p.xz,px*t*1.4); vec3 g=refract(rd,n,1.333); vec3 r=reflect(rd,n); c=deep(r,0.)*1.5; if(dot(g,g)>.01&&g.y>0.){ float f=fresnel(abs(dot(g,n)),.02); c=mix(sky(g)*vec3(.55,.95,1.),c,f); } }
+        else if(tu<far*2.){ t=tu; vec3 p=lp+rd*t; float va; vec3 n=-seaN(p.xz,rd,px*t,va); vec3 g=refract(rd,n,1.333); vec3 r=reflect(rd,n); c=deep(r,0.)*1.5; if(dot(g,g)>.01&&g.y>0.){ float f=fresnel(abs(dot(g,n)),.02); c=mix(sky(g)*vec3(.55,.95,1.),c,f); } }
         else t=far; vec3 T=exp(-ABS*t*.40-t*.003); c=c*T+fog*(1.-T);
         // sunlight focused by the waves, drawn out into the water
         vec3 L=normalize(vec3(uSun.x*.6,.72,uSun.z*.6)); float sh=0.; for(int i=0;i<14;i++){ float s=min(t,40.)*(float(i)+j)/14.; vec3 p=lp+rd*s; vec2 q=p.xz-L.xz/L.y*p.y; sh+=pow(nz(vec3(q*.30,uT*.10)).x*nz(vec3(q*.75+3.,uT*.13)).y*2.6,3.)*exp(p.y*.07-s*.045); } c+=vec3(.10,.42,.40)*sh*min(t,40.)/14.*.030*(.5+pow(max(dot(rd,L),0.),2.)*2.);
         // specks drifting in the water
         for(int i=0;i<3;i++){ float z=1.2+float(i)*1.7; vec3 p=(lp+rd*z)*3.2+vec3(uT*.05,-uT*.07,0.); vec3 g=floor(p); vec3 f=fract(p)-.5; vec2 h=h2(g.xy+g.z*17.)-.5; float d=length(f.xy-h*.7); c+=vec3(.25,.55,.55)*smoothstep(.045,0.,d)*step(.80,h1(dot(g,vec3(1.,57.,113.))))*exp(lp.y*.05)*.35; } }
       // the waterline on the glass
-      float w=abs(e)/.045; c=mix(c,c*.6+vec3(.01,.06,.07),exp(-pow((e/.045+.5)*1.6,2.))*.6); c+=sky(vec3(rd.x,.15,rd.z))*.35*exp(-pow((e/.045-.15)*4.5,2.)); return vec4(c,t); }` } });
+      float w=abs(e)/.045; c=mix(c,c*.6+vec3(.01,.06,.07),exp(-pow((e/.045+.5)*1.6,2.))*.6); c+=sky(normalize(vec3(rd.x,.15,rd.z)),0.)*.35*exp(-pow((e/.045-.15)*4.5,2.)); return vec4(c,t); }` } });
   W.sun(o.sun?.[0] ?? -44, o.sun?.[1] ?? 9);
   const cue = kit.cues();
   return { enter() { cue.reset(); }, resize() { W.reset(); },

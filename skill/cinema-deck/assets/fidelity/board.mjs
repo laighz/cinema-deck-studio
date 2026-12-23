@@ -116,6 +116,9 @@ export function handMade(id, source) {
   // lift multiplies the brightness of an object: .2 is nearly black, 1 leaves it as it is
   const dim = [...code.matchAll(/kit\.(?:models?|tumble)\([^;]*?\blift\s*:\s*(0?\.\d+|0)\b/g)].map(m => +m[1]).filter(v => v < .45);
   if (dim.length) stray.push('scene ' + id + ': lift: ' + dim.join(', ') + ' on a library object. lift multiplies its brightness: 1 leaves it as it is, 1.4 is brighter, .2 is nearly black.');
+  // a remark in the middle of a shader line switches off everything behind it, without an error
+  const cut = String(source).split('\n').map((l, i) => [i + 1, l.match(/^\s*(?!\/\/)\S.*?(?<!:)\/\/(.*)$/)?.[1] || '']).filter(([, l]) => /[;}]\s*(?:if\s*\(|for\s*\(|return\b|(?:float|int|bool|vec[234]|mat[234])\s+\w+\s*[=;,]|\w+(?:\.\w+)?\s*[-+*\/]?=[^=;][^;]*;)/.test(l)).map(([i]) => i);
+  if (cut.length) stray.push('scene ' + id + ': line ' + cut.join(', ') + ': code stands behind a // on the same line and does not run. Put the remark on its own line or at the end.');
   const list = Object.entries(found).map(([k, n]) => k + (n > 1 ? ' ×' + n : ''));
   return [...stray, ...(list.length ? ['scene ' + id + ': builds objects by hand (' + list.join(', ') + '). Take things from the 3D library: models.mjs search "<thing>" --sheet, then kit.model(S, name). For a surface that is no object, put "// kit-made: <why>" on the line.'] : [])];
 }
