@@ -65,7 +65,7 @@ async function sheet(name, body, cols, w) {
 }
 let report = [];
 try {
-  const page = await (await browser.newContext({ offline: true, viewport: { width: size[0], height: size[1] } })).newPage();
+  const page = await (await browser.newContext({ offline: true, viewport: { width: size[0], height: size[1] } })).newPage(); page.setDefaultTimeout(1000 * (+process.env.CINEMA_TEST_PATIENCE || 300));   // software rendering is slow
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto(pathToFileURL(resolve(deck)).href + '?headless');

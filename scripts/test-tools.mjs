@@ -116,14 +116,25 @@ test('research file: table import and verbatim quotes', () => {
   assert.match(checkLedger([{ id: 'z', claim: 'c', value: 1, unit: 'u', source: 's', year: 2020, url: 'https://e.org/x', checked: '2026-01-01' }], md).warnings.join(), /not from the research file/);
 });
 
+test('storyboard: the deck as a row of pictures', () => {
+  const scene = (how, what, extra = {}) => ({ claim: 'x', hero: { what, made: 'print', why: 'a b c d e f' }, world: 'a hall', medium: 'x', light: 'x', scale: 'room', render: { how, why: 'a b c d e f', ...extra }, beats: [{ frame: what, change: 'it falls' }] });
+  const deck = list => ({ sequence: list.map((_, i) => 's' + i), facts: [], scenes: Object.fromEntries(list.map((_, i) => ['s' + i, { module: 's.js', beats: [{}] }])), board: Object.fromEntries(list.map((b, i) => ['s' + i, b])) }), told = list => checkBoard(deck(list)).warnings.join('\n');
+  const deep = scene('scanned', 'a red kettle hangs in the air'), flat = scene('print', 'a saw cuts four slices', { proves: 'ratio' }), table = scene('scanned', 'a cup on a wooden table'), far = scene('landscape', 'the coast from above');
+  assert.match(told([deep, deep, deep, deep, far]), /5 scenes with depth in a row/); assert.doesNotMatch(told([deep, deep, flat, deep, far]), /in a row/); assert.match(told([flat, flat, flat, far]), /3 flat scenes in a row/);
+  assert.match(told([table, flat, table, flat, table]), /3 of 5 scenes are things on a table/); assert.match(told([deep, flat, deep, flat, deep]), /between a hand and a house/); assert.doesNotMatch(told([deep, flat, far, flat, table]), /table|hand and a house/);
+  assert.match(told([scene('print', 'a saw cuts four slices')]), /render\.proves/); assert.doesNotMatch(told([flat]), /render\.proves/);
+});
+
 test('metrics rules', () => {
   assert.deepEqual(judge({ mean: .45, p5: .15, p95: .85, contrast: .78, haze: .2, clip: .01, saturation: .3 }), []);
   assert.deepEqual(judge({ mean: .6, p5: .5, p95: .7, contrast: .3, haze: .8, clip: 0, saturation: .1 }).map(m => m.key), ['flat', 'veil', 'no-darks']);
   const sharp = { mean: .45, p5: .15, p95: .85, contrast: .78, haze: .2, clip: .01, saturation: .3 };
   assert.deepEqual(judge({ ...sharp, crisp: .6 }).map(m => m.key), ['soft']);
   assert.deepEqual(judge({ ...sharp, crisp: .9 }), []); assert.deepEqual(judge({ ...sharp, crisp: .6 }, 'flat'), [], 'posters are flat on purpose');
+  assert.deepEqual(judge({ ...sharp, changed: .03 }).map(m => m.key), ['same']); assert.deepEqual(judge({ ...sharp, changed: .03 }, 'still'), []); assert.deepEqual(judge({ ...sharp, changed: .2, tags: [{ text: 'x', contrast: 5, size: 20 }, { text: 'y', contrast: 2, size: 34 }] }).map(m => m.key), ['label', 'label-small']);
 });
 
+const flatDocs = await readFile('skill/cinema-deck/references/flat.md', 'utf8'), offered = await readFile(dir + 'new-scene.mjs', 'utf8'), flatGallery = await readFile(dir + 'example-flat.json', 'utf8');
 const soundDocs = await readFile('skill/cinema-deck/references/sound.md', 'utf8'), levels = JSON.parse(await readFile(dir + 'sound.levels.json', 'utf8')), soundSchema = JSON.parse(await readFile(dir + 'sound.schema.json', 'utf8'));
 test('sound book: every part is described, balanced, documented and in the schema', () => {
   const c = catalogue({ title: 'T' }), own = Object.keys(c.FX).filter(n => !n.startsWith('_')), book = Object.entries(BOOK.EFFECTS).filter(([g]) => g !== 'from the reference').flatMap(([, l]) => l);
@@ -161,6 +172,10 @@ test('sound: loudness is measured like a meter does', () => {
 const worldNames = (await readdir(dir + 'scenes/worlds')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 const worldCode = new Map(); for (const w of worldNames) worldCode.set(w, await readFile(dir + 'scenes/worlds/' + w + '.js', 'utf8'));
 const guide = await readFile(dir + '../../references/worlds.md', 'utf8'), maker = await readFile(dir + 'new-scene.mjs', 'utf8');
+test('flat: every template is documented, offered and in the gallery', () => {
+  for (const name of ['mechanism', 'poster', 'breakout', 'montage', 'sheet']) { assert.ok(flatDocs.includes('scenes/' + name + '.js'), name + ' in flat.md'); assert.ok(offered.includes("'" + name + "'"), name + ' in new-scene.mjs'); assert.ok(flatGallery.includes('/' + name + '.js'), name + ' in example-flat.json'); }
+  for (const call of ['kit.measure', 'kit.note', 'kit.frame', 'kit.fly', 'kit.pages', 'kit.drawing', 'kit.type', 'T.fill', 'T.rings', 'T.stepped', 'T.wall', 'T.each', 'F.shader', 'F.poster', 'F.print', 'F.flight', 'F.mesh']) assert.ok(flatDocs.includes(call), call + ' in flat.md');
+});
 test('worlds: every one is documented, offered and plays known sounds', () => {
   assert.ok(worldNames.length >= 11);
   for (const w of worldNames) {

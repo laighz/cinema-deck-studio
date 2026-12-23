@@ -13,8 +13,7 @@ const only = new Set((process.env.REFERENCE_TEST_SCENES || '').split(',').filter
 const viewport = process.env.REFERENCE_WIDTH
   ? { width: +process.env.REFERENCE_WIDTH, height: Math.round(+process.env.REFERENCE_WIDTH * 9 / 16) }
   : { width: 640, height: 360 };
-const args = process.env.CINEMA_TEST_WEBGL === 'software'
-  ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [];
+const args = process.env.CINEMA_TEST_WEBGL === 'gpu' ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];   // software by default, as in review.mjs: works everywhere
 const PATIENCE = 1000 * (+process.env.CINEMA_TEST_PATIENCE || 300);   // seconds a page may take to start. Software rendering of traced worlds on a busy machine is slow, and this is no speed test
 let browser;
 

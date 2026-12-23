@@ -7,6 +7,10 @@ const MADE = ['paper', 'terrain', 'water', 'sky', 'light', 'type', 'print', 'lin
 // techniques in scenes/worlds (references/worlds.md)
 const WORLDS = ['traced', 'iceberg', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page'];
 const HOW = ['traced', 'scanned', 'landscape', 'simulated', 'crowd', 'paper', 'print', 'type'];
+// What a flat scene can prove (references/flat.md). Flat is for a claim that is a mechanism, a ratio, a rule or a word; size, material and place need depth.
+const PROVES = ['mechanism', 'ratio', 'rule', 'word'];
+const TABLE = /\b(table(?:top)?|desk|nightstand|night ?stand|workbench|bench|countertop|counter|shelf|sideboard|tray)s?\b/i;
+const FAR = /\b(land|landscapes?|valleys?|mountains?|hills?|fields?|forests?|city|cities|towns?|harbou?rs?|coasts?|sea|oceans?|lakes?|rivers?|deserts?|planets?|earth|moon|sun|stars?|space|sky|horizon|aerial|atoms?|cells?|molecules?|bacteri\w*|grains?|microscop\w*|crystals?|under ?water|seabed|glaciers?|icebergs?|runways?|airports?|streets?)\b/i;
 const STOP = new Set(('a an the of on in at to and or with from by for into onto over under out up down off it its is are was be that this these those one two three four same other next then as he she they their his her which who what ' +
   'than no not has have all only still more most very between through against along around behind beside near left right small large big long short new old first last where while when until each every').split(' '));
 // Words that belong to presentations and stock pictures, not to a topic
@@ -42,6 +46,7 @@ export function checkBoard(content, { models = null } = {}) {
     if (!HOW.includes(r.how)) say.push(at + '.render.how: one of ' + HOW.join(', ') + '. Choose it from what the claim does, not from habit.');
     if (bag(r.why).size < 4) say.push(at + '.render.why: say what this way of rendering shows that the others cannot.');
     if (r.world !== undefined && !WORLDS.includes(r.world)) say.push(at + '.render.world: one of ' + WORLDS.join(', ') + ', or leave it out for a world of your own (references/worlds.md).');
+    if (['print', 'type'].includes(r.how) && !PROVES.includes(r.proves)) warnings.push(at + '.render.proves: a flat scene needs a mechanism, a ratio, a rule or a word as its hero ("proves": one of ' + PROVES.join(', ') + '). If the claim is about size, material or a place, give it depth (references/flat.md#when-flat).');
     if (r.how === 'traced' && !r.world && text(hero.model)) warnings.push(at + '.render: a traced world is for things that grew, eroded or flow. "' + hero.model + '" is a thing: render it as "scanned", or make the world the hero.');
     if (b.peak) { if (bag(b.unfilmable).size < 5) say.push(at + '.unfilmable: a peak scene shows a shot no camera could take. Describe it in one sentence.');
       if (bag(r.effect).size < 4) say.push(at + '.render.effect: name the one expensive effect written only for this scene.'); }
@@ -49,7 +54,7 @@ export function checkBoard(content, { models = null } = {}) {
     const beats = content.scenes[id]?.beats || [], own = Array.isArray(b.beats) ? b.beats : [];
     if (own.length !== beats.length) say.push(at + '.beats: ' + own.length + ' in the storyboard, ' + beats.length + ' in the deck. One entry per beat.');
     own.forEach((x, k) => { const w = at + '.beats[' + (k + 1) + ']';
-      if (bag(x?.frame).size < 4) say.push(w + '.frame: describe the end frame as a picture somebody could paint.');
+      if (bag(x?.frame).size < 4) say.push(w + '.frame: too short. Describe the end frame as a picture somebody could paint, in at least four words that name things.');
       if (bag(x?.change).size < 2) say.push(w + '.change: say what happens in the world during this beat, as subject and verb.');
       else if (CAMERA.test(text(x.change))) warnings.push(w + '.change: "' + text(x.change).slice(0, 60) + '" only moves the camera. What changes in the world?');
       if (x?.fact && facts.size && !facts.has(x.fact)) say.push(w + '.fact: "' + x.fact + '" is not in the ledger.'); });
@@ -82,6 +87,14 @@ export function checkBoard(content, { models = null } = {}) {
   const traced = own.filter(id => board[id]?.render?.how === 'traced'); if (traced.length > 3) warnings.push('board: ' + traced.length + ' traced worlds (' + traced.join(', ') + '). Two or three per deck are enough: the next one no longer surprises. Render the weakest as scanned, paper, print or type.');
   if (peaks.length > 2) warnings.push('board: ' + peaks.length + ' peaks. If every scene is the peak, none is. Keep one or two.');
   if (own.length > 3 && new Set(own.map(id => board[id]?.render?.how)).size < 3) warnings.push('board: fewer than three ways of rendering in ' + own.length + ' scenes. The deck will look like one long scene.');
+  // the deck as a row of pictures
+  const flat = id => ['print', 'type'].includes(board[id]?.render?.how); let run = [], long = [], level = [];
+  for (const id of [...own, null]) { if (id && !flat(id)) run.push(id); else { if (run.length > long.length) long = run; run = []; } }
+  for (const id of [...own, null]) { if (id && flat(id)) run.push(id); else { if (run.length > level.length) level = run; run = []; } }
+  if (long.length > 3) warnings.push('board: ' + long.length + ' scenes with depth in a row (' + long.join(', ') + '). The eye tires and the pictures start to look alike. Which of these claims is a ratio, a rule or a word? Render that one flat.');
+  if (level.length > 2) warnings.push('board: ' + level.length + ' flat scenes in a row (' + level.join(', ') + '). Put a scene with depth between them.');
+  const tables = own.filter(id => TABLE.test(pictures(board[id]))); if (own.length > 3 && tables.length > Math.max(2, own.length / 3 | 0)) warnings.push('board: ' + tables.length + ' of ' + own.length + ' scenes are things on a table (' + tables.join(', ') + '). Seen in a row they are one picture. Let the thing stand where it is used, blow it up until it fills the frame, hang it, sink it, or go where its claim happens.');
+  if (own.length > 4 && !own.some(id => FAR.test(pictures(board[id]) + ' ' + text(board[id]?.scale) + ' ' + text(board[id]?.unfilmable)))) warnings.push('board: every scene stays between a hand and a house. Where does the talk go out (a landscape, the sea, a planet) or in (a grain, a cell)? One change of scale is what people remember.');
   if (seq.length > 4 && told.filter(b => text(b.surprise)).length < 2) warnings.push('board: fewer than two surprises. Where does the audience see something it did not expect?');
   if (seq.length > 4) { const run = text(content.board.running) || text(content.story?.callback?.detail); const seen = seq.filter(id => board[id] && run && share(run, pictures(board[id])) >= .34).length;
     if (run && seen < 3) warnings.push('board: the running thing ("' + run.slice(0, 60) + '") is visible in ' + seen + ' scene' + (seen === 1 ? '' : 's') + '. Let it work in at least three.'); }
