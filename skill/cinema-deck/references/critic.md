@@ -6,7 +6,9 @@ Whoever built a scene sees what it was meant to be. Measured on a finished deck:
 
 > You are a strict art critic for presentation films. You know nothing about how the pictures were made and you do not look for it. You may open only these files: `<review folder>/contact.png`, the pictures in `<skill>/references/targets/` (the level the work is measured against) and the section "Quality rubric" of `<skill>/SKILL.md`. Look at at least twelve target pictures of different scenes first: 2 points on a line means "holds next to the targets", 1 "acceptable but visibly weaker", 0 "fails". Then enlarge the contact sheet by cropping where you cannot see enough. Give every scene seven grades, the sum and pass or fail (12 or more and no 0). Name for every scene the one biggest weakness: what, where in the frame, in which beat, and what would fix it. Then say which scene is strongest and which weakest, whether bright and dark, flat and deep pictures take turns, which picture you will remember tomorrow, and how far the whole is from the targets. Do not be polite, do not inflate.
 
-**When you cannot,** do it yourself with two rules against your own eye:
+Three things critics asked about: a 0 is allowed and useful, it means the line fails. Flat scenes are held against the flat targets (`loop-1` to `loop-4`), not against landscapes. When every scene stays below 12, that is the result: report it, do not grade on a curve.
+
+**When you cannot** (many hosts do not let an agent start another one), do it yourself with two rules against your own eye:
 
 1. Every line starts at 1. A 2 needs the name of the target picture it holds next to, on that line.
 2. Look at the contact sheet from the bottom to the top, captions covered with your hand in mind, and write the weakness of every scene down before its grades.
@@ -20,6 +22,9 @@ Write the grades and the weaknesses into `review/scores.md`, one round under the
 | "one dim room after another" | The row needs daylight. `review.mjs` measures it (`dark deck`): ten of the thirteen reference scenes are bright. |
 | "a thing in front of a wall" | Something behind the hero and something in front of it: a street outside the window, a row of the same things, weather, a hand's breadth of foreground. |
 | "a dashboard widget dropped into a film" | One statement per beat, three colours, the shape so large that it leaves the frame, a coloured field instead of black. |
+| "the hero is a soft lump" | The model is good from afar only. `closeup.mjs` tells before you build; take another one. |
+| "endless blank floor" | `kit.ground` with stains, puddles and lines, or a lower camera that shows less of it. |
+| "beat three looks like beat two" | Nothing in the picture changed, only the caption. Give the beat a change you could describe without words. |
 | "the evidence cannot be read" | Fewer and larger pieces. Words on things count only from 28 units upward; otherwise leave the things blank and let the number count. |
 | "black boxes with yellow squares" | Neighbours need what the hero has: depth, edges, windows with reveals, haze between the rows. If that costs too much, hide them in the dark or in fog. |
 | "the ending gets smaller" | The last frame stays on the wall while people ask. End close. |

@@ -113,6 +113,9 @@ export function handMade(id, source) {
     if (/shape:\s*['"]box['"]/.test(line)) found["shape: 'box'"] = (found["shape: 'box'"] || 0) + 1; }
   // a visible lamp whose light was placed by guess
   const code = String(source).replace(/\/\/.*$/gm, ''), lamp = code.match(/kit\.model\(\s*S\s*,\s*['"]([\w-]*(?:lamp|lantern|candle|torch|chandelier)[\w-]*)['"]/i), stray = lamp && /kit\.lamps\(/.test(code) && !/[{,]\s*in\s*:/.test(code) ? ['scene ' + id + ': the model "' + lamp[1] + '" is in the picture, but the light of kit.lamps is placed by hand. Use in: <the model> instead of at, so that it shines out of its bulb and through its shade.'] : [];
+  // lift multiplies the brightness of an object: .2 is nearly black, 1 leaves it as it is
+  const dim = [...code.matchAll(/kit\.(?:models?|tumble)\([^;]*?\blift\s*:\s*(0?\.\d+|0)\b/g)].map(m => +m[1]).filter(v => v < .45);
+  if (dim.length) stray.push('scene ' + id + ': lift: ' + dim.join(', ') + ' on a library object. lift multiplies its brightness: 1 leaves it as it is, 1.4 is brighter, .2 is nearly black.');
   const list = Object.entries(found).map(([k, n]) => k + (n > 1 ? ' ×' + n : ''));
   return [...stray, ...(list.length ? ['scene ' + id + ': builds objects by hand (' + list.join(', ') + '). Take things from the 3D library: models.mjs search "<thing>" --sheet, then kit.model(S, name). For a surface that is no object, put "// kit-made: <why>" on the line.'] : [])];
 }

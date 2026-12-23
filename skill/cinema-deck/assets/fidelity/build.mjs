@@ -18,6 +18,7 @@ import { applyFacts, checkFacts } from './facts.mjs';
 import { checkStory, deckSeconds } from './story.mjs';
 import { checkBoard, handMade, boardText } from './board.mjs';
 import { copied } from './copied.mjs';
+import { closeUp } from './closeup.mjs';
 import { checkSound, patchSound, soundConf } from './sounddeck.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
@@ -122,6 +123,9 @@ export function checkContent(content, { draft = false, research = null, customFi
   const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
   const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
   const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => [...handMade(id, c.expression), ...(content.gallery ? [] : copied(id, c.expression, content.board?.[id]))])];
+  // the thing that carries a scene is seen large
+  for (const [id, c] of customFiles || []) { const name = content.board?.[id]?.hero?.model, data = name && c.assets?.[name]; if (!data || c.files.some(([k, f]) => k === name && f.startsWith('library/'))) continue;
+    const v = closeUp(Buffer.from(data.split(',')[1], 'base64')); if (!v.ok) warnings.push('board.' + id + '.hero.model: "' + name + '" is good only from afar: ' + v.why + '. The hero fills the frame, so take a better file (models.mjs search with another noun, Poly Haven first) and look at it large: closeup.mjs models/' + name + '.glb --out look.png.'); }
   if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
   return { errors, warnings };
 }

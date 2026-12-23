@@ -1,0 +1,59 @@
+// Does a library object survive a close-up? The hero of a scene fills the frame, so a scan that looks fine on the small picture of the
+// search sheet turns out as a soft lump. This reads the file and names what is missing.
+//   node closeup.mjs models/a.glb [models/b.glb …] [--out look.png]
+// prints the verdict per file and, with --out, renders every object large, from the front and from behind, in the light of the kit.
+import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** Width and height of a PNG, JPEG or WebP. */
+export function pictureSize(b) {
+  if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  if (b.toString('latin1', 8, 12) === 'WEBP') { const k = b.toString('latin1', 12, 16); if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; if (k === 'VP8 ') return [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383]; const v = b.readUInt32LE(21); return [1 + (v & 16383), 1 + (v >> 14 & 16383)]; }
+  if (b.readUInt16BE(0) === 0xffd8) for (let i = 2; i + 9 < b.length;) { const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + b.readUInt16BE(i + 2); }
+  return [0, 0];
+}
+
+/** { ok, faces, materials, picture, normal, why }: ok when the thing can stand large in the frame. */
+export function closeUp(glb) {
+  const n = glb.readUInt32LE(12), j = JSON.parse(glb.toString('utf8', 20, 20 + n)), bin = 28 + n;
+  const faces = Math.round((j.meshes || []).flatMap(m => m.primitives).reduce((s, p) => s + (j.accessors[p.indices ?? p.attributes.POSITION]?.count || 0) / 3, 0));
+  const M = j.materials || [], of = t => { const im = j.images?.[j.textures?.[t?.index]?.source ?? j.textures?.[t?.index]?.extensions?.EXT_texture_webp?.source], v = im && j.bufferViews[im.bufferView]; return v ? pictureSize(glb.subarray(bin + (v.byteOffset || 0), bin + (v.byteOffset || 0) + v.byteLength)) : null; };
+  const base = M.map(m => of(m.pbrMetallicRoughness?.baseColorTexture)).filter(Boolean).sort((a, b) => b[0] * b[1] - a[0] * a[1])[0] || null, normal = M.some(m => m.normalTexture), rough = M.some(m => m.pbrMetallicRoughness?.metallicRoughnessTexture);
+  const area = base ? base[0] * base[1] : 0, scanned = area >= 900000 && (normal || rough), built = faces >= 9000 && M.length >= 3, why = [];
+  if (!base) why.push('no picture on it, only flat colours'); else if (area < 900000) why.push('its picture has only ' + base.join(' × ') + ' pixels');
+  if (!normal) why.push('no relief (normal map)'); if (!rough) why.push('one gloss everywhere (no roughness map)'); if (faces < 9000) why.push(faces + ' faces'); if (M.length < 3) why.push(M.length === 1 ? 'one material for everything' : M.length + ' materials');
+  return { ok: scanned || built, faces, materials: M.length, picture: base, normal, rough, why: scanned || built ? '' : why.join(', ') };
+}
+
+const SCENE = `(ctx, spec) => { const { kit } = ctx, { THREE } = kit, names = spec.options.names, S = kit.stage({ fov: 24, near: .1, far: 200, fog: 0, sun: [-52, 36], window: false, palette: { base: 'hall', key: '#fff1dc', keyI: 3.4, fill: '#b9cde6', fillI: 1.1, bounce: 1, ink: '#fbf7ef', post: { contrast: 1.12 } } });
+  kit.shadows(S, { center: [0, 1, 0], radius: 5, size: 2048, sun: .03 }); kit.ao(S, { radius: .3 });
+  const plane = (w, h, m, at, rx) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(...at); q.rotation.x = rx; q.userData.noCast = true; S.world.add(q); };
+  plane(80, 80, kit.surface(S, 'concrete', { size: 6, lift: .7 }), [0, 0, 0], -Math.PI / 2); plane(90, 40, kit.surface(S, 'wall', { size: 14, tint: '#4d6266', mix: .9 }), [0, 12, -9], 0);
+  const pairs = names.map(n => [[-1.75, -.55], [1.75, 2.6]].map(([x, r]) => kit.model(S, n, { size: 2.6, at: [x, 0, 0], rotY: r }))), rig = kit.shots(S, names.map(() => ({ pos: [0, 2.6, 9.6], look: [0, 1.15, 0] }))), captions = kit.captions(S, spec.beats, { size: 44 });
+  return { enter() {}, update(s) { pairs.forEach((p, i) => p.forEach(m => { m.visible = i === s.beat; })); rig.pose(s); captions.update(s); }, render(target, s) { kit.tick(S, s); kit.finish(S, target, s); } }; }`;
+
+/** Every object large, front and back, in one picture. */
+export async function look(files, out) {
+  const dir = await mkdtemp(join(tmpdir(), 'cinema-look-')), here = dirname(fileURLToPath(import.meta.url)), names = files.map(f => basename(f, '.glb'));
+  try {
+    await mkdir(join(dir, 'models')); const credits = {};
+    for (const f of files) { const n = basename(f, '.glb'); await copyFile(f, join(dir, 'models', n + '.glb')); credits[n] = { licence: 'CC0', name: n, author: '-', url: '-' }; }
+    await writeFile(join(dir, 'models/credits.json'), JSON.stringify(credits)); await writeFile(join(dir, 'look.js'), SCENE);
+    const beats = await Promise.all(files.map(async (f, i) => ({ caption: names[i] + (closeUp(await readFile(f)).ok ? '' : ': only from afar'), notes: '-', seconds: 1 })));
+    await writeFile(join(dir, 'look.json'), JSON.stringify({ title: 'Look', gallery: true, sequence: ['look'], scenes: { look: { title: 'Look', module: './look.js', options: { names }, assets: Object.fromEntries(names.map(n => [n, 'models/' + n + '.glb'])), beats } } }));
+    const run = (...a) => execFileSync(process.execPath, a, { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
+    run(join(here, 'build.mjs'), join(dir, 'look.json'), join(dir, 'look.html'), '--draft'); run(join(here, 'review.mjs'), join(dir, 'look.html'), join(dir, 'review'), '--size', '1280x720', '--plain');
+    await copyFile(join(dir, 'review/contact.png'), out); return out;
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
+  const args = process.argv.slice(2), i = args.indexOf('--out'), out = i >= 0 ? args.splice(i, 2)[1] : null;
+  if (!args.length) { console.error('Usage: node closeup.mjs models/a.glb [models/b.glb …] [--out look.png]'); process.exit(1); }
+  for (const f of args) { const c = closeUp(await readFile(f)); console.log(basename(f, '.glb').padEnd(20) + (c.ok ? 'good for a close-up' : 'only from afar: ' + c.why) + ' (' + c.faces + ' faces, ' + c.materials + ' materials' + (c.picture ? ', ' + c.picture.join(' × ') : '') + ')'); }
+  if (out) console.log('Look at ' + await look(args.map(f => resolve(f)), resolve(out)) + ' before you give one of them the leading part.');
+}

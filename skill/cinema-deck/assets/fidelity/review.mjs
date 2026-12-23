@@ -25,11 +25,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const argv = process.argv.slice(2);
 const compare = [];
 const positional = [];
-let size = [960, 540], strips = false;
+let size = [960, 540], strips = false, plain = false;   // --plain: pictures only, no rules (closeup.mjs)
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--compare') compare.push(argv[++i]);
   else if (argv[i].startsWith('--compare=')) compare.push(argv[i].slice(10));
   else if (argv[i] === '--strips') strips = true;
+  else if (argv[i] === '--plain') plain = true;
   else if (argv[i] === '--size') size = argv[++i].split('x').map(Number);
   else positional.push(argv[i]);
 }
@@ -69,7 +70,8 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto(pathToFileURL(resolve(deck)).href + '?headless');
-  await page.waitForFunction(() => window.ready === true, null, { timeout: 300000, polling: 100 });
+  // an error while the deck starts would leave the wait hanging for minutes: say it at once
+  for (const t = Date.now(); !await page.evaluate(() => window.ready === true);) { if (errors.length || Date.now() - t > 300000) { console.error('The deck does not start: ' + (errors[0] || 'nothing after five minutes')); process.exit(1); } await page.waitForTimeout(100); }
   const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.length })));
   how = await page.evaluate(() => JSON.parse(document.querySelector('meta[name="cinema-render"]')?.content || '{}'));
   const active = scenes.filter(s => !only.length || only.includes(s.id));
@@ -107,7 +109,7 @@ try {
   const metrics = await measure(shots.map(s => join(out, s.file)), undefined, boxes, before, shots.map(s => s.labels));
   report = shots.map((s, i) => { const m = { ...metrics[i], ...(s.caption ? { ink: s.caption.ink, captionBox: s.caption.box } : {}), ...(s.hero ? { hero: s.hero } : {}) }; return { ...s, ...m, misses: s.cut ? [] : judge(m, s.look) }; });
   await writeFile(join(out, 'metrics.json'), JSON.stringify(report, null, 2) + '\n');
-  const tag = r => r.misses.length ? ' <b>' + r.misses.map(m => m.key).join(', ') + '</b>' : '';
+  const tag = r => plain ? '' : r.misses.length ? ' <b>' + r.misses.map(m => m.key).join(', ') + '</b>' : '';
   await sheet('contact', report.map(r => `<figure><img src="${r.file}"><figcaption>${r.label}${tag(r)}</figcaption></figure>`).join(''), 3, 480);
   // Squint test: small, blurred, grey. The hero must still read as one clear shape, away from the caption corner.
   await sheet('squint', report.filter(r => !r.cut).map(r => `<figure><img src="${r.file}" style="filter:grayscale(1) blur(3px) contrast(1.1)"><figcaption>${r.label}</figcaption></figure>`).join(''), 6, 220);

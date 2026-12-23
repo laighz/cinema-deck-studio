@@ -57,13 +57,15 @@ Derived numbers (ratios, sums) still get their own `derivedFrom` entries; illust
 | `display` | Optional extra strings that may appear on screen for this fact (e.g. `["1 in 4"]`). |
 | `qualitative` | `true` for a finding without a number ("pupils who slept remembered more"); then `value` and `unit` may be missing. |
 | `spoken` | `true` when only the notes say it, so the build does not ask for it on screen. |
-| `access`, `primary` | When the original is behind a login or CAPTCHA and you read an abstract, an open copy or a summary instead, set `access` to `abstract` or `secondary` and cite the original in `primary`; the source line then says what you read ("via …"). Never get around a login or CAPTCHA. |
+| `access`, `primary` | When the original is behind a login or CAPTCHA and you read an abstract, an open copy or a summary instead, set `access` to `abstract` or `secondary` and cite the original in `primary`; the source line then says what you read ("via …"). Never get around a login or CAPTCHA. A number that stands only in a picture or a chart of the source gets `"access": "figure"` and `where` (`"figure 3, page 7"`): the text check then says so instead of failing. |
 
 What the build enforces (`facts.mjs`, errors stop the build unless you pass `--draft`):
 
 - every number in a caption, `figure`, `unit`, `secondary`, scene label option or bookend text matches a linked fact (or any ledger fact for deck-level text), or the beat is an illustration;
 - every sourced fact has `claim`, `value`, `unit`, `source`, `year`, `url` and `checked`; derived facts have `derivedFrom` and `formula`;
 - illustrations say "illustration" on screen.
+
+The 100 in "39 of 100" needs no fact of its own when the beat links a share. An illustration that shows a sourced number names both: the source, then "illustration".
 
 It warns about numbers in the notes that are not in the ledger and facts that never appear on screen. Option values written as `"@fact-id"` (or `"@fact-id/100"` for a share) are replaced by the ledger value at build time, so the geometry and the caption cannot drift apart.
 

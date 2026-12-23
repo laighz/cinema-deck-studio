@@ -14,6 +14,7 @@ import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
+import { closeUp } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
@@ -274,6 +275,24 @@ test('a closing question needs no number, the scenes before it do', () => {
   const beats = [{ caption: 'Where do you look first?', notes: 'n' }, { caption: 'Your turn.', notes: 'n' }];
   const w = lintCaptions({ sequence: ['walk', 'close'], scenes: { walk: { beats }, close: { beats } } }, new Set(['walk', 'close']));
   assert.deepEqual(w.filter(x => /no beat has a number/.test(x)).map(x => x.split(':')[0]), ['walk']);
+});
+
+const oak = await readFile('skill/cinema-deck/assets/library/oak.glb'), boulder = await readFile('skill/cinema-deck/assets/library/boulder.glb');
+test('a thing that stands large needs a scan or enough geometry', () => {
+  assert.equal(closeUp(oak).ok, true); const b = closeUp(boulder); assert.equal(b.ok, false); assert.match(b.why, /512 × 512/);
+});
+test('a library object made nearly black is reported', () => {
+  assert.ok(handMade('x', "kit.model(S, 'oak', { size: 2, lift: .2 });").some(w => /nearly black/.test(w)));
+  assert.equal(handMade('x', "kit.model(S, 'oak', { size: 2, lift: 1.2 });").length, 0);
+});
+test('"12 of every 100" states a percentage, a loose 100 does not', () => {
+  const facts = [{ id: 'a', value: 12, unit: 'percent', claim: 'Share of bags that come late', url: 'https://example.org/report', publisher: 'Example', year: 2024, quote: '12 percent of bags come late' }];
+  const errors = caption => checkFacts({ facts, sequence: ['x'], scenes: { x: { beats: [{ caption, notes: 'n', source: 'Example 2024', facts: ['a'] }] } } }).errors.filter(e => /\b100\b/.test(e)).length;
+  assert.equal(errors('12 of every 100 bags come late'), 0); assert.ok(errors('We asked 100 people, 12 said yes') > 0);
+});
+test('a number read in a picture says in which one', () => {
+  const f = { id: 'a', value: 12, unit: 'percent', claim: 'Share of bags that come late', url: 'https://example.org/report', publisher: 'Example', year: 2024, quote: 'Bags that come late', access: 'figure' }, says = x => checkLedger([x]).errors.filter(e => /read the number in a picture/.test(e)).length;
+  assert.equal(says(f), 1); assert.equal(says({ ...f, where: 'figure 3, page 7' }), 0);
 });
 
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {

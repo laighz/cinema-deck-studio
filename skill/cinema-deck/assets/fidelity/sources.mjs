@@ -60,7 +60,7 @@ export async function checkSources(facts, read = open) {
     const p = pages.get(f.url);
     if (p.error) out.push({ id: f.id, url: f.url, result: 'could not open', why: p.error });
     else if (bare(p.text).length < 400) out.push({ id: f.id, url: f.url, result: 'could not open', why: 'the page is empty without its scripts, or asks for a robot check' });
-    else out.push({ id: f.id, url: f.url, result: judgeQuote(f, p.text) });
+    else { const result = judgeQuote(f, p.text); out.push(result === 'missing' && f.access === 'figure' ? { id: f.id, url: f.url, result: 'in a picture', why: String(f.where || '') } : { id: f.id, url: f.url, result }); }
   }
   return out;
 }
@@ -73,7 +73,7 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     process.exit(0);
   }
   const topic = JSON.parse(await readFile(process.argv[2], 'utf8')), found = await checkSources(topic.facts || []);
-  const say = { quote: 'quote found', 'most of the quote': 'quote found, not word for word: copy the passage exactly', number: 'only the number is on the page: copy the sentence that states it', missing: 'NOT ON THE PAGE: neither the quote nor the value', 'could not open': 'could not open' };
+  const say = { quote: 'quote found', 'most of the quote': 'quote found, not word for word: copy the passage exactly', number: 'only the number is on the page: copy the sentence that states it', missing: 'NOT ON THE PAGE: neither the quote nor the value', 'could not open': 'could not open', 'in a picture': 'only in a picture of the page: look at it yourself' };
   for (const f of found) console.log(f.id.padEnd(22) + ' ' + say[f.result] + (f.why ? ' (' + f.why + ')' : '') + '  ' + f.url);
   const bad = found.filter(f => f.result === 'missing').length;
   console.log(found.length + ' sourced facts, ' + found.filter(f => f.result === 'quote').length + ' quotes found, ' + found.filter(f => f.result === 'could not open').length + ' pages could not be opened' + (bad ? ', ' + bad + ' NOT ON THE PAGE' : ''));

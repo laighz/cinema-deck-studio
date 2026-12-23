@@ -124,6 +124,7 @@ async function addCredit(file, name, credit) {
   all[name] = credit; await writeFile(file, JSON.stringify(all, null, 2) + '\n');
 }
 
+import { closeUp } from './closeup.mjs';
 export async function get(id, folder, name, opts = {}) {
   const { reduceModel } = await import('./glb.mjs'), dir = join(resolve(folder), 'models'); let input, credit, name0;
   if (/^[0-9a-f]{32}$/.test(id)) {
@@ -141,7 +142,7 @@ export async function get(id, folder, name, opts = {}) {
   }
   const slug = slugOf(name || name0) || id, out = await reduceModel(input, { ...opts, tool }); await mkdir(dir, { recursive: true });
   await writeFile(join(dir, slug + '.glb'), out.glb); await writeCredit(folder, slug, credit);
-  return { file: 'models/' + slug + '.glb', name: slug, credit, bytes: out.glb.length, ...out.info };
+  return { file: 'models/' + slug + '.glb', name: slug, credit, bytes: out.glb.length, closeUp: closeUp(Buffer.from(out.glb)), ...out.info };
 }
 
 // A surface as two pictures: colour, and slope x / slope y / height with its roughness folded into the colour's alpha-free file.
@@ -175,7 +176,8 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     } else if (cmd === 'get' && rest.length >= 2) {
       const o = clean({ faces: num('--faces'), tex: num('--tex'), node: flag('--node'), thin: num('--thin') }), r = await get(rest[0], rest[1], rest[2], o);
       console.log('Saved ' + r.file + ' (' + (r.bytes / 1e6).toFixed(2) + ' MB, ' + r.faces + ' of ' + r.facesBefore + ' faces, ' + r.size.map(v => v.toFixed(2)).join(' x ') + ' units, parts: ' + r.parts.slice(0, 12).join(', ') + ').\nCredit: "' + r.credit.name + '" by ' + r.credit.author + ', ' + r.credit.licence
-        + '.\nIn the topic: "assets": { "' + r.name + '": "' + r.file + '" } on the scene, then kit.model(S, "' + r.name + '", { height, at, rotY }) or kit.models(S, "' + r.name + '", places).');
+        + '.\n' + (r.closeUp.ok ? 'Good for a close-up.' : 'ONLY FROM AFAR: ' + r.closeUp.why + '. For the hero of a scene take another file: a Poly Haven scan, or a search with another noun.') + ' See it large before you use it: closeup.mjs ' + r.file + ' --out look.png'
+        + '\nIn the topic: "assets": { "' + r.name + '": "' + r.file + '" } on the scene, then kit.model(S, "' + r.name + '", { height, at, rotY }) or kit.models(S, "' + r.name + '", places).');
     } else if (cmd === 'get-surface' && rest.length >= 2) {
       const o = clean({ tex: num('--tex') }), r = await getSurface(rest[0], rest[1], rest[2], o);
       console.log('Saved models/' + r.name + '.jpg and models/' + r.name + '-n.jpg (' + r.size + ' m wide, CC0).\nIn the topic: "assets": { "' + r.name + '": "models/' + r.name + '.jpg" } on the scene, then kit.surface(S, "' + r.name + '", { size: ' + r.size + ' }) or terrain(S, { surfaces: { meadow: "' + r.name + '" } }).');

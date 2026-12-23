@@ -42,6 +42,9 @@ export function numbersIn(text, locale = 'en') {
 // A clock time (12:30) is not a quantity, so it needs no source.
 const counted = (text, locale) => numbersIn(String(text ?? '').replace(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g, m => ' '.repeat(m.length)), locale);
 
+// "39 of 100" and "Of 100 bags, 4 are lost" say a sourced percentage in things that can be counted: the 100 needs no source of its own.
+const base = (n, text, pool) => n.value === 100 && /\b(of|in|out of|per|every|von|je|pro)\s+(every\s+)?100\b/i.test(text) && pool.some(f => /percent|%|share|proportion|anteil|prozent/i.test(f.unit + ' ' + f.claim));
+
 const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 
 /** Does the shown number n match fact f? Rounded to the shown precision, as a share in percent, a literal in the claim, or within 5 % when hedged. */
@@ -116,7 +119,8 @@ export function checkLedger(facts, research = null) {
     if (f.year !== undefined && !(Number.isInteger(f.year) && f.year > 1500 && f.year < 2200)) errors.push(where + ': "year" must be the publication year as a number.');
     if (f.checked !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(f.checked))) errors.push(where + ': "checked" must be the date you opened the source (YYYY-MM-DD).');
     if (f.value !== undefined && typeof f.value !== 'number' && !Number.isFinite(Number(f.value)) && !f.qualitative) errors.push(where + ': "value" must be a number (or set "qualitative": true for a non-numeric finding).');
-    if (f.access !== undefined && !['full', 'abstract', 'secondary'].includes(f.access)) errors.push(where + ': "access" is "full", "abstract" or "secondary".');
+    if (f.access !== undefined && !['full', 'abstract', 'secondary', 'figure'].includes(f.access)) errors.push(where + ': "access" is "full", "abstract", "secondary" or "figure".');
+    if (f.access === 'figure' && !/\d/.test(String(f.where || ''))) errors.push(where + ': you read the number in a picture; say in "where" which one ("figure 3, page 7").');
     if ((f.access === 'secondary' || f.access === 'abstract') && !f.primary) errors.push(where + ': you read a ' + f.access + ' copy; name the original study in "primary" (authors, year, journal).');
     if (!f.quote) warnings.push(where + ': add "quote", the short passage of the source that states the value, so a reviewer can check it.');
     else if (!f.qualitative && !states(f.quote, f.value)) warnings.push(where + ': the quote does not contain ' + f.value + '. Copy the passage that states the number, with a few words around it ("' + String(f.quote).slice(0, 60) + '").');
@@ -170,7 +174,7 @@ export function checkFacts(content, research = null) {
         for (const n of counted(text, locale)) {
           if (illustration) continue;
           if (!hasLedger) { errors.push(where + '.' + key + ': "' + n.text + '" has no facts ledger behind it. Add "facts" to the topic (references/research.md) or mark the beat "illustration": true.'); continue; }
-          if (!pool.some(f => matches(n, f, text))) errors.push(explain(where + '.' + key, n, text, pool));
+          if (!pool.some(f => matches(n, f, text)) && !base(n, text, pool)) errors.push(explain(where + '.' + key, n, text, pool));
         }
       }
       if (refs.length && !(beat.source || '').trim()) {
@@ -195,7 +199,7 @@ export function checkFacts(content, research = null) {
       for (const n of counted(text, locale)) {
         if (illustration) continue;
         if (!hasLedger) { errors.push(path + ': "' + n.text + '" has no facts ledger behind it.'); continue; }
-        if (!pool.some(f => matches(n, f, text))) errors.push(explain(path, n, text, pool));
+        if (!pool.some(f => matches(n, f, text)) && !base(n, text, pool)) errors.push(explain(path, n, text, pool));
       }
     }
   }
@@ -247,6 +251,7 @@ export function applyFacts(content) {
         return beat.illustration && !(beat.source || '').trim() ? { ...beat, source: 'Illustration' } : beat;
       }
       const lines = [...new Set(refs.map(r => byId.get(r)).filter(Boolean).flatMap(f => sourceOf(f).split(' · ')))];   // a derived fact and its inputs name each source once
+      if (beat.illustration === true && !ILLUSTRATION.test([beat.caption, beat.unit, ...lines].join(' '))) lines.push('illustration');   // an invented quantity says so, also when the line fills itself
       return { ...beat, source: lines.join(' · ') };
     }),
   }]));

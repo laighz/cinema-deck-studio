@@ -134,7 +134,9 @@ One entry per scene, in deck order:
 }
 ```
 
-`link.carries` must be visible in both scenes; the checker looks for it in the frames of the previous scene and of this one. `link.word` is one of *but, so, therefore, because*. The first scene has no link.
+`link.carries` must be visible in both scenes; the checker compares words, so name the thing with the same noun in `carries`, in a frame of the previous scene and in a frame of this one. `link.word` is one of *but, so, therefore, because*. The first scene has no link.
+
+**Neighbours stand on different ground.** Two deep scenes in a row on the same concrete, sand or table read as one scene, whatever happens on them. Change ground, height of the camera and time of day together. Open with at most two deep scenes, then a flat one.
 
 The build prints what the checker finds:
 
