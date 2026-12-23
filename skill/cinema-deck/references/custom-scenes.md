@@ -61,7 +61,9 @@ A template teaches the calls. It is not the scene: the build compares your file 
 
 ## Objects come from the 3D library
 
-Nothing is modelled by hand. Surfaces, terrain, water, sky, paper, wires and light come from the kit; every thing with a shape comes from the library.
+Nothing is modelled by hand. Surfaces, terrain, water, sky, paper, wires and light come from the kit; every thing with a shape comes from the library. Walls, a window frame, a cord or a drop may be made in place: end their line with `// kit-made: <why>`, with no code behind it, and the build stays quiet. A box or a cylinder whose height is a number is a bar chart and is reported in any case.
+
+Look at the thing without its name. A real hand pump on a mossy stone base reads as a stone post from ten metres, and a hundred of them as a graveyard. When a stranger would not name it, take another file or show the part everybody knows.
 
 ```bash
 node assets/fidelity/models.mjs search old cash register --sheet /tmp/a.png   # candidates with pictures: look at the sheet, then choose
@@ -140,7 +142,7 @@ Formulas and sources: [shaders.md](shaders.md).
 | `print(S, { size, px, at, rotY, tilt, bend }, (g, w, h, font) => { … })` | A printed sheet: ticket, page, map, receipt, label. You draw with Canvas 2D; `font(name, px)` returns the deck's fonts (`display`, `displayBold`, `text`, `textMed`, `mono`, `monoMed`, `anton`, `serif`). `redraw()` paints again. |
 | `prints(S, places, { size, kinds, sway, bend, gust, thin, late }, draw, back)` | Up to a hundred thousand sheets in one go: tickets, ballots, photos, letters. They sway, let light through, throw their real shadow. A place is `[x, y, z, rotY, kind]`: the fifth number picks one of the `kinds` you draw, it is not a scale. `turn(k)` turns them over one after the other, `apply(i => ({ s, at, rotY, lean, glow, kind }))` changes single ones. |
 | `tape(S, path, { width, length, side, px }, draw)` | A printed strip along a path: receipt, measuring tape, film. `set(length, cut)` runs it out or tears a piece off, `at(length)` is a point on it. |
-| `shader(S, fragment, uniforms)` | Your own surface. The fragment uses `wp`, `wn`, `suv` and writes `o` (all declared for you; your own uniforms you declare yourself) and calls `surf(base, rough, metal, n, wp, glow)` for the full light model, then `fogged(colour, wp)`. `base` is a linear `vec3` colour (`.8` is white paper, `.18` a middle grey), `rough` and `metal` 0–1, `n` the normal, `wp` the place, `glow` 0–1. Set `coat`, `soft`, `thin`, `occl` before it. `noise`, `fbm`, `shadowAt`, `skyBase` are there. |
+| `shader(S, fragment, uniforms)` | Your own surface. The fragment uses `wp`, `wn`, `suv` and writes `o` (all declared for you; your own uniforms you declare yourself) and calls `surf(base, rough, metal, n, wp, glow)` for the full light model, then `fogged(colour, wp)`. `base` is a linear `vec3` colour (`.8` is white paper, `.18` a middle grey), `rough` and `metal` 0–1, `n` the normal, `wp` the place, `glow` 0–1. Set `coat`, `soft`, `thin`, `occl` before it. `noise`, `fbm`, `shadowAt`, `skyBase` are there, and the uniforms `camPos` (not `cameraPosition`), `keyDir`, `keyC`, `sunDir`, `accent`, `waterLvl`. Water, pebbles and earth in a cut are dark and dull: a base above .5 with a pure hue looks like neon plastic. |
 
 Numbers on real things beat labels in the air: a price on a till roll, a mark on a wall, a digit on a scale.
 
@@ -201,7 +203,7 @@ const rig = kit.shots(S, [
 
 `kit.captions(S, spec.beats)` sets the type and `captions.update(state)` shows it. Beats with `figure` and `unit` lead with a very large number. The picture behind the text is darkened only as far as needed (`scrim`). A bright world wants dark type: `kit.captions(S, spec.beats, { ink: 'dark' })`. White type on a bright sky needs so much shade behind it that the sky turns to mud. A single beat can set `ink: 'dark' | 'light'` for type on a bright picture and `say: .5` to start the caption in the middle of the beat, after the thing has happened.
 
-`kit.label(S, text)` pins a short label to a 3D point: `label.place([x, y, z], show)`. Dimension lines, notes on paper strips and crop marks: [marks](flat.md#marks-in-a-3d-scene).
+`kit.label(S, text, { size: 34, tint, font })` pins a short label to a 3D point: `label.place([x, y, z], show)`. It takes the muted colour of the palette; on a bright picture give it a dark `tint` (`'#10222e'`). The review reports `label` when it cannot be read. Dimension lines, notes on paper strips and crop marks: [marks](flat.md#marks-in-a-3d-scene).
 
 `const cues = kit.cues(); cues.update(state, [[p1 > .3, 'thud', { gain: .8, pitch: 1.1, pan: -.2 }], …])` fires a sound once while playing forward, at the frame where the thing happens. Names, schemes and places: [sound guide](sound.md).
 

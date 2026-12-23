@@ -340,6 +340,16 @@ test('storyboard: counted icons, a peak a camera could film, clear messages', ()
   assert.ok(!checkBoard(d('five shoes, a red ring, a closed box')).errors.some(e => /too short/.test(e)));
   const link = d('the ball lies under the oak'); link.sequence.push('b'); link.scenes.b = link.scenes.a; link.board.b = { ...structuredClone(link.board.a), link: { word: 'so', line: 'l', carries: 'the red leather ball' } }; assert.ok(checkBoard(link).errors.some(e => /Missing there: red, leather\./.test(e)));
 });
+test('a bar chart under another name, a wave without a sea', () => {
+  const d = (frame, how = 'landscape') => ({ sequence: ['a'], scenes: { a: { module: 'a.js', beats: [{}] } }, board: { a: { claim: 'c', hero: { what: 'a farm house', made: 'terrain', why: 'x' }, world: 'w', render: { how }, beats: [{ frame, change: 'the ball rolls away' }] } } });
+  const post = (f, how) => checkBoard(d(f, how)).warnings.some(w => /bar chart that stands/.test(w));
+  assert.ok(post('A post of water five metres tall beside the house')); assert.ok(post('Ten posts across the meadow, three of them orange')); assert.ok(!post('A tower of eight chairs, far higher than the others')); assert.ok(!post('A block of one hundred windows at night')); assert.ok(!post('The lamp post beside the house in the rain')); assert.ok(!post('A post of water beside the house', 'print'));
+  const solid = code => handMade('x', code).some(w => /stretched in height/.test(w));
+  assert.ok(solid('const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1), w);   // kit-made: a body of water\nm.scale.y = h;')); assert.ok(!solid('const m = new THREE.Mesh(new THREE.BoxGeometry(1, 4, 1), w);   // kit-made: a wall')); assert.ok(!solid('sheet.scale.y = .5;'));
+  const cut = frame => { const x = d(frame); x.sequence.push('b'); x.scenes.b = { ...x.scenes.a, transition: 'wash' }; x.board.b = { ...structuredClone(x.board.a), link: { word: 'so', line: 'l', carries: 'house' } }; return checkBoard(x).warnings.some(w => /white foam/.test(w)); };
+  assert.ok(cut('A hangar floor with a hundred bags')); assert.ok(!cut('The beach in the evening with a hundred bags'));
+});
+test('number words in a quote', () => { assert.ok(states('Test your well at least once every year', 1)); assert.ok(states('about a fifth of the wells', .2)); });
 test('a bare plane under a sky is reported', () => {
   const bare = code => handMade('yard', code).some(w => /paper model/.test(w));
   assert.ok(bare('kit.sky(S, { real: true }); kit.ground(S, "meadow", { size: 4 });')); for (const land of ['outside(S)', 'terrain(S, {})', 'ocean(S)', 'clouds(S)']) assert.ok(!bare('kit.sky(S); kit.' + land + ';')); assert.ok(!bare('kit.room(S);'));

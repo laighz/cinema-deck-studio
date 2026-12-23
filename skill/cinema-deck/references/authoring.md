@@ -1,4 +1,6 @@
-# Authoring a deck
+# Authoring a deck with the standalone starter
+
+**Only for the engine in `assets/starter/`, when the user asked for one without the reference renderer.** For every other deck this page does not apply: its commands, fields and templates are different ones. Go to [custom scenes](custom-scenes.md) and [storyboard](storyboard.md).
 
 The JSON is the script. Each scene carries a beat array. Each beat carries the on-screen thought, any source line, and the presenter note. Reuse a template under different IDs when the same physical image serves more than one part of the talk. Use the examples to see a complete deck and a smaller chart-free deck.
 

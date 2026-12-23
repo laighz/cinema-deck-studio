@@ -85,7 +85,7 @@ const t = flight.clock(state, 2);           // seconds since beat 3 landed
 The path is one smooth curve through all sheets with motion blur, so nothing jolts at a sheet. The headline of a beat is printed on its sheet and appears after the landing. Do not use `kit.captions` next to it.
 
 - `endless: { beat, speed, ramp }`: from that beat on the flight speeds up and never stops; the sheets repeat. Only for a claim about something that feeds itself. The last sheet needs a `slot` for the first one.
-- `views: [{ x, y, k }]`, one per beat, moves the frame inside a sheet that is larger than the frame: middle of the view and how many frames wide it is. `camera(state, back)` replaces the plain move, for example to follow a tip (see `breakout`).
+- `views: [{ x, y, k }]`, one per beat, moves the frame inside a sheet that is larger than the frame: middle of the view and how many frames wide it is. `{ x: 960, y: 540, k: 1 }` is the whole sheet, `k: .5` shows half of its width, `k: 2` twice its width; with `F.shader` the drawing goes on beyond 0–1920 and 0–1080, with `F.poster` it ends there. The headline always stands at the top left of the frame, not of the sheet. `camera(state, back)` replaces the plain move, for example to follow a tip (see `breakout`).
 
 ## Words as pictures
 
@@ -134,6 +134,8 @@ A measured number on such a mark is a number on screen: it needs a ledger fact o
 - **A chart line is data or it says that it is not.** Every point is a ledger value (`"@id"` in the options); otherwise set `illustration: true`.
 - **No app interface.** Rounded boxes with a label left and a value right look like software. Print has a ground, shapes and type.
 - **Nothing pretends to be print over 3D.** No poster filter, no outline shader over a rendered scene.
+- **The waiting card belongs to the picture.** It is the label on the jar, the field between the fields, the window of the house: the same tilt, size and place as the thing it replaces. A white card laid over the drawing is a leftover to everybody in the room. When no place offers itself, leave the `slot` away.
+- **One thing through all sheets.** Three beats with three new drawings (fields, a disc, two tanks) are three slides. Let the first drawing become the second: the round field is the disc, the slice that leaves it fills the tank.
 - **The waiting card shows a shape, not text.** A word smaller than 20 units on the card is left out until the sheet has landed. Plan the next sheet so that its big shape can be recognised at a quarter of its size.
 - **Icons in rows are a bar chart.** Twelve suitcases in a column next to three in another is a diagram with decoration. Show what the number does: something overflows, jams, does not fit through. See [amounts](#amounts).
 - **Labels keep away from each other and from the edge.** Leave 60 units to every edge and the lower right corner (x > 1780, y > 980) free: the page number stands there. `review.mjs` reports `label-overlap` and `label-cut`.

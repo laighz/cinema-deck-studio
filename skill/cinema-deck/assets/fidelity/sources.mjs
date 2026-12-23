@@ -69,7 +69,8 @@ export async function checkSources(facts, read = open) {
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
   if (process.argv[2] === 'text') {
     const [url, ...words] = process.argv.slice(3); if (!url) { console.error('Usage: node sources.mjs text <url> [word …]'); process.exit(1); }
-    const text = (await twice(open, url)).replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n'); let last = -1e9, n = 0;
+    const page = await twice(open, url).catch(e => { console.error('Could not open ' + url + ' (' + e.message + (e.cause ? ': ' + (e.cause.code || e.cause.message) : '') + '). Look for the same finding on a page that opens: the press release of the university, the agency\'s own report, an open copy (PMC, a repository, par.nsf.gov).'); process.exit(1); });
+    const text = page.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n'); let last = -1e9, n = 0;
     if (!words.length) console.log(text); else { const low = text.toLowerCase(); for (let i = 0; i < low.length && n < 20; i++) if (i - last > 300 && words.some(w => low.startsWith(w.toLowerCase(), i))) { last = i; n++; console.log('… ' + text.slice(Math.max(0, i - 260), i + 340).replace(/\n/g, ' ') + ' …\n'); } if (!n) console.log('None of these words is on the page (' + text.length + ' characters read).'); }
     process.exit(0);
   }

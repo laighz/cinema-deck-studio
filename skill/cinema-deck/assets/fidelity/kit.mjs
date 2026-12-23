@@ -409,7 +409,7 @@ ${LX.BODY}`;
   // Land: a valley floor of fields ringed by hills and mountains. heightAt(x, z) places things on it.
   // Fields can change colour (share, shareMix) and light up (rise, riseMix): field ranks are random, so share is a fraction of all fields.
   // pad: [x, z, radius] a level place at height 0, for things that stand next to each other. farms: false for open meadow without farmland; snow: 0-1 covers the land (1 = winter); snowline: 0-1 of the height where peaks turn white.
-  function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, pad = null, farms = true, snow = 0, snowline = .6, erosion = true,
+  function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, pad = null, farms = true, snow = 0, snowline = .6, bare = 1, erosion = true,
     grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint } = {}) {
     const hs = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = xf * xf * (3 - 2 * xf), b = yf * yf * (3 - 2 * yf);
@@ -444,12 +444,12 @@ ${LX.BODY}`;
     const hmap = new THREE.DataTexture(hm, N, N, THREE.RGBAFormat, THREE.FloatType); hmap.magFilter = hmap.minFilter = THREE.LinearFilter; hmap.needsUpdate = true;
     const u = { grassC: { value: color(grass) }, rockC: { value: color(rock) }, fieldA: { value: color(fieldA) }, fieldB: { value: color(fieldB) },
       shareC: { value: color(shareTint || '#c46a2c') }, riseC: { value: color(riseTint || S.pal.accent) }, fieldSize: { value: fieldSize },
-      share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley }, shoreK: { value: pad ? 0 : 1 },
+      share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley }, shoreK: { value: pad ? 0 : 1 }, bareK: { value: bare },
       hmap: { value: hmap }, tSeg: { value: segments }, tSize: { value: size }, tMax: { value: hMax }, farms: { value: farms ? 1 : 0 }, snowCover: { value: snow }, snowLine: { value: snowline } };
     // Scanned grounds from the library: 0 meadow, 1 soil, 2 straw, 3 rock face, 4 snow. The palette tints them, the photo gives the rest.
     const T = LIB.stack(['meadow', 'soil', 'crop', 'rock', 'snow', 'pasture']); ctx.cinema.pending.push(T.ready); Object.assign(u, LIB.scanUniforms(T));
     const m = raw(S, LIB.SCAN.replace('LAYERS', '6') + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
-      uniform float shoreK, tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
+      uniform float bareK, shoreK, tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
       float terrainShadow(vec3 p){ float t=1.5, sh=1., n=28.*lod, g=lod<.99?1.55:1.24; for(int i=0;i<28;i++){ if(float(i)>=n) break; vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
           if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,(uv*(tSeg)+.5)/(tSeg+1.)).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=g; }
         return sh; }
@@ -468,7 +468,7 @@ ${LX.BODY}`;
           if(w.x>.08){ r=scan(3,wp.zy,sx,sy,46.); rc+=r.c*w.x; rn+=vec3(0.,r.g.y,r.g.x)*w.x; rh+=r.h*w.x; }
           if(w.z>.08){ r=scan(3,wp.xy,fx,fy,46.); rc+=r.c*w.z; rn+=vec3(r.g.x,r.g.y,0.)*w.z; rh+=r.h*w.z; }
           stone=mix(rockC,sMean[3]*1.5,.45)*rc*(.86+.2*sin(wp.y*.55+fbm(G*.05)*6.)); }
-        float rocky=smoothstep(.2,.34,slope+(g2-.5)*.26+rh*.22-md.h*.08);
+        float rocky=smoothstep(.2,.34,slope+(g2-.5)*.26+rh*.22-md.h*.08)*bareK;
         vec3 base=mix(meadow,stone,rocky);
         vec3 white=vec3(.93,.94,.97); if(wp.y>snowLine*HEIGHT*.7){ Scan sw=scan(4,G,dx,dy,6.); white*=mix(vec3(1.),sw.c,.8); slopeG=mix(slopeG,sw.g,.6); } base=mix(base,white,smoothstep(snowLine,snowLine+.14,wp.y/HEIGHT+(fbm(G*.05)-.5)*.3+rh*.3)*(1.-smoothstep(.46,.6,slope+rh*.4)));
         // farmland: follows the valley floor, with a ragged edge where meadow and hedges take over
@@ -526,12 +526,12 @@ ${LX.BODY}`;
   // (0: none). open: the direction [x, z] that stays free of trees, for a view into the distance.
   function outside(S, { room = 18, hills = 62, trees = 900, kind = 'tree', tall = 9, grass: turf = 8, blade = .11, seed = 2, open = null, sky: heaven = {}, ...land0 } = {}) {
     if (heaven && !S.skyU?.real) sky(S, { real: true, cirrus: .4, ...heaven });
-    const land = terrain(S, { farms: false, valley: 150, height: hills, seed, pad: [0, 0, room], ...land0 }), at = [], wild = k => { const v = Math.sin(k + seed * 7.13) * 43758.5453; return v - Math.floor(v); }, od = open && Math.hypot(...open);
+    const land = terrain(S, { farms: false, valley: 150, height: hills, seed, pad: [0, 0, room], snowline: 9, bare: .25, grass: '#4d5636', rock: '#565a44', ...land0 }), at = [], wild = k => { const v = Math.sin(k + seed * 7.13) * 43758.5453; return v - Math.floor(v); }, od = open && Math.hypot(...open);
     const clump = (x, z) => Math.sin(x * .061 + Math.sin(z * .033 + seed) * 2) * Math.sin(z * .053 + Math.cos(x * .027) * 2);
     for (let k = 1; at.length < trees && k < trees * 30; k++) { const a = wild(k * 1.37) * Math.PI * 2, d = room * 1.35 + 300 * wild(k * 2.71) ** 1.5, x = Math.cos(a) * d, z = Math.sin(a) * d, n = d < room * 2 ? .3 : -.05; if (clump(x, z) < n) continue;
       if (open && (x * open[0] + z * open[1]) / (d * od) > .93) continue; const y = land.heightAt(x, z); if (y > hills * .8) continue; at.push([x, y - .15, z, wild(k * 3.1) * 6.283, .7 + .55 * wild(k * 5.3)]); }
     const wood = at.length ? models(S, kind, at, { height: tall, vary: 0, variants: true, sway: .02 }) : null;
-    const lawn = turf ? grass(S, land, { center: [0, 0], radius: turf, count: 14 * 3600, height: blade, seed, wind: .3, near: .75, tint: '#6f8f38' }) : null;
+    const lawn = turf ? grass(S, land, { center: [0, 0], radius: turf, count: 14 * 3600, height: blade, seed, wind: .3, near: .75, tint: '#66803c' }) : null;
     return { land, heightAt: land.heightAt, trees: wood, places: at, grass: lawn };
   }
 
@@ -540,7 +540,8 @@ ${LX.BODY}`;
   function grass(S, land, { center = [0, 0], radius = 40, count = 60000, height = .6, width = .05, tint = '#6d8a3a', dry = '#b9a860', wind = .35, seed = 5, near = .8, where = () => true } = {}) {
     if (LIB.has?.('grass')) {   // scanned tufts from the library; count stays in blades (a tuft carries about forty)
       let r = seed * 9973 + 1; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296), pts = [], N = Math.round(count / 14);
-      for (let k = 0; k < N * 3 && pts.length < N; k++) { const a = rnd() * Math.PI * 2, d = radius * Math.pow(rnd(), near), x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d, y = land ? land.heightAt(x, z) : 0; if (where(x, z, y)) pts.push([x, y - .03 * height, z, rnd() * 6.283, .6 + .9 * rnd()]); }
+      for (let k = 0; k < N * 3 && pts.length < N; k++) { const a = rnd() * Math.PI * 2, d = radius * Math.pow(rnd(), near), x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d, y = land ? land.heightAt(x, z) : 0, rim = smooth((d / radius - .4) / .6);   // thinner and shorter towards the rim, so that the patch has no edge
+        if (rnd() > rim * .9 && where(x, z, y)) pts.push([x, y - .03 * height, z, rnd() * 6.283, (.6 + .9 * rnd()) * (1 - .6 * rim)]); }
       const g = models(S, 'grass', pts, { height: height * 1.5, vary: 0, sway: wind * .5, variants: true, tint, mix: .55, lift: 1.25 }); g.mesh.traverse(o => { o.userData.noCast = true; });
       return { mesh: g.mesh, count: pts.length, set wind(v) { g.set({ sway: v * .5 }); } };
     }

@@ -34,7 +34,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (argv[i] === '--size') size = argv[++i].split('x').map(Number);
   else positional.push(argv[i]);
 }
-const [deck, folder = 'review', ...only] = positional;
+const [deck, folder = 'review', ...named] = positional, only = named.flatMap(n => n.split(',')).map(n => n.trim()).filter(Boolean);
 if (!deck) { console.error('Usage: node review.mjs deck.html review-folder [scene-id ...] [--strips] [--compare scene=glob ...]'); process.exit(1); }
 
 /** Minimal glob: a folder, or a path whose last segment may contain * and ?. */
@@ -74,7 +74,8 @@ try {
   for (const t = Date.now(); !await page.evaluate(() => window.ready === true);) { if (errors.length || Date.now() - t > 300000) { console.error('The deck does not start: ' + (errors[0] || 'nothing after five minutes')); process.exit(1); } await page.waitForTimeout(100); }
   const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.length })));
   how = await page.evaluate(() => JSON.parse(document.querySelector('meta[name="cinema-render"]')?.content || '{}'));
-  const active = scenes.filter(s => !only.length || only.includes(s.id));
+  const active = scenes.filter(s => !only.length || only.includes(s.id)), unknown = only.filter(id => !scenes.some(s => s.id === id));
+  if (unknown.length) { console.error('No scene named ' + unknown.join(', ') + '. This deck has: ' + scenes.map(s => s.id).join(', ')); await browser.close(); process.exit(1); }
   for (const scene of active) {
     const index = scenes.findIndex(s => s.id === scene.id);
     if (index > 0) {

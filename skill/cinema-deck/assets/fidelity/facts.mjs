@@ -67,7 +67,7 @@ export function matches(n, fact, context = '') {
 
 const squash = t => String(t).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
 
-const WORDS = { zero: 0, one: 1, two: 2, twice: 2, double: 2, doubled: 2, three: 3, triple: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, dozen: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1e3, half: .5, third: 1 / 3, quarter: .25, quarters: .25, tenth: .1 };
+const WORDS = { zero: 0, one: 1, once: 1, single: 1, two: 2, twice: 2, double: 2, doubled: 2, three: 3, triple: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, dozen: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1e3, half: .5, third: 1 / 3, fifth: .2, quarter: .25, quarters: .25, tenth: .1 };
 const SCALE = [[/^\s*-?\s*(thousand|k\b|tsd)/i, 1e3], [/^\s*-?\s*(million|mio|mn\b|m\b)/i, 1e6], [/^\s*-?\s*(billion|bn\b|mrd)/i, 1e9], [/^\s*-?\s*(trillion|tn\b)/i, 1e12], [/^\s*(×|x|\*|·)\s*10/, 0]];
 /** Does the quote state the value of its fact? "$6.3 billion" states 6300000000, "one in four" 0.25 and 25, "three-minute" 3. */
 export function states(quote, value) {

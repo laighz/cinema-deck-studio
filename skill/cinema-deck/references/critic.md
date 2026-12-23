@@ -13,7 +13,7 @@ Three things critics asked about: a 0 is allowed and useful, it means the line f
 1. Every line starts at 1. A 2 needs the name of the target picture it holds next to, on that line.
 2. Look at the contact sheet from the bottom to the top, captions covered with your hand in mind, and write the weakness of every scene down before its grades.
 
-Write the grades and the weaknesses into `review/scores.md`, one round under the other. Fix the lowest scene first, then the weakness that several scenes share. After two rounds stop polishing a scene that still fails: its idea is the problem, not its light. Go back to the storyboard and give the claim another picture.
+Write the grades and the weaknesses into `review/scores.md`, one round under the other. Fix the lowest scene first, then the weakness that several scenes share. After two rounds stop polishing a scene that still fails: its idea is the problem, not its light. Go back to the storyboard and give the claim another picture: a new hero, not a new light. Do this for at least the lowest scene and for a peak below 12 before you hand over; a new still costs little, a peak that nobody remembers costs the talk. Only then deliver, and say which scenes stay below 12.
 
 ## What critics found most often
 
@@ -28,4 +28,8 @@ Write the grades and the weaknesses into `review/scores.md`, one round under the
 | "the evidence cannot be read" | Fewer and larger pieces. Words on things count only from 28 units upward; otherwise leave the things blank and let the number count. |
 | "black boxes with yellow squares" | Neighbours need what the hero has: depth, edges, windows with reveals, haze between the rows. If that costs too much, hide them in the dark or in fog. |
 | "the ending gets smaller" | The last frame stays on the wall while people ask. End close. |
+| "a toy bar chart", "anonymous pegs" | A height or a count drawn as posts, tubes or blocks. Show the amount where it is: the water missing in the shaft, the old line on the wall, the heap of the thing itself. |
+| "stickers on the ground" | A share marked with rings or discs. Colour, light or topple the things themselves. |
+| "neon game texture" | A pure hue at full brightness in a shader of your own. Real water, stone and leaves lie between .05 and .4 and lose colour with depth. |
+| "three unrelated layouts" | Every beat has its own drawing. One thing has to turn into the next. |
 | "two headlines on top of each other" | Every cut dissolves. Let something in the picture make the cut ([choreography](choreography.md)). |
