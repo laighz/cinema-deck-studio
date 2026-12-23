@@ -30,7 +30,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 - **Effort goes into:** low sun, long shadows, mist between the ridges (`beams` with `low`), grass in the foreground, animals or a house that give the scale.
 - **Camera:** from the height of a person to the height of a bird in one move (`log: true`), so that the plots can be counted at the end.
 - **Goes wrong:** a landscape without a hero; colours that only a legend could explain; a horizon in the middle of the frame.
-- **Under water:** `ocean({ reflect: true })` and `split(-.05)` for the shot half above and half below the line.
+- **Under water:** `const sea = kit.ocean(S, { reflect: true, shallow: '#12957a', clear: 24 })`. For the shot half above and half below the line keep the camera a little above the water (`pos: [0, .5, 5]`), let the horizon stand at a third of the frame and call `sea.split(.2)` just below it (-1 bottom, 1 top): a strip of sea shows, then the wavy line. `sea.split(null)` before the camera goes down for good. `clear` is how many metres one can see. The kit does the rest: red fades first, the sun throws a moving net of light on everything that faces up, shafts hang in the water, far things melt into it. Give it a floor (`kit.surface(S, 'sand', …)` on a plane with low dunes) and three to six dark things at different distances, or there is nothing for the light to fall on.
 - **Look target:** `lamp-3`, `futures-3`, `boat-2`, `boat-3`.
 
 ## 3. `simulated`: it falls, hangs, pours, tears

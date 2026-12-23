@@ -140,6 +140,7 @@ A second session without context made a talk about lost luggage from one sentenc
 ## Water and lanterns
 - `kit.waves`: a field of moving waves in two tiles, computed once per frame and filtered by the graphics card. Edges of reflections are clean near the lens and calm far away. Before, noise per pixel turned them into crumbs.
 - `kit.ocean` rebuilt on it: swell and ripples filtered per pixel, gusts, light through the flanks that lean towards the lens, a sun path that breaks into flakes, a mirrored sky with clouds in it. `shore` lets a lake turn light where it is shallow. Seen from below, the surface fades into the colour of the water; the hard line at the horizon is gone.
+- Under water rebuilt: light loses red first, a net of light lies on floors and stones, shafts without grain, one colour for floor, water and surface in the distance, a wavy line in the half-under-water shot. Before, stones looked like milk and the floor was blown out.
 - `kit.sky({ ceiling })`: a closed layer of cloud with a bright strip under it. Water needs something to mirror.
 - `lanterns` rebuilt: a bank with grass and stones from the library, lit by the lantern, a pebble bed under the shallow water, a crowd that drifts as a stream.
 - Library objects can stand inside a traced world (`S.world`), sorted by distance.
