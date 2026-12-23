@@ -919,7 +919,7 @@ ${LX.BODY}`;
     const INK = { dark: ['#15181d', '#2d343d'], light: ['#fbf7ef', '#e6dfd3'] };
     const rows = beats.map(({ caption, source, figure, unit, ink: inkOf = inkAll, entry = style }) => {
       const items = [], lines = []; let top = y; const [ink, muted] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted];
-      const put = (text, opts, style) => { if (!text) return null; opts = { maxWidth, ...opts }; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, ...opts, maxWidth: balanced(String(text), opts, opts.maxWidth) }); S.overlay.add(t); items.push([t, style]); lines.push({ text: String(text), size: opts.size, box: [opts.x ?? x, top + (t.height ?? 0) * .08, (opts.x ?? x) + (t.width ?? 0), top + (t.height ?? 0) * .9] }); top += (t.height ?? 0); return t; };
+      const put = (text, opts, style) => { if (!text) return null; opts = { maxWidth, ...opts }; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, ...opts, maxWidth: balanced(String(text), opts, opts.maxWidth) }); S.overlay.add(t); items.push([t, style]); lines.push({ text: String(text), size: opts.size, rows: Math.max(1, Math.round((t.height ?? 0) / (opts.size * (opts.leading ?? 1.15)))), box: [opts.x ?? x, top + (t.height ?? 0) * .08, (opts.x ?? x) + (t.width ?? 0), top + (t.height ?? 0) * .9] }); top += (t.height ?? 0); return t; };
       if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, entry); top += 4;
         put(unit, { font: 'display', color: ink, size: Math.round(size * .62), leading: 1.1 }, entry); top += 18;
         put(caption, { font: 'textMed', color: muted, size: Math.round(size * .5), leading: 1.2, maxWidth: Math.min(maxWidth, 1000) }, 'fade'); }
@@ -1057,12 +1057,11 @@ ${LX.BODY}`;
         S.scrimPass = gfx.pass(`uniform sampler2D tA, tL; uniform vec4 uBox; uniform float uK, uInk;
         void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); d*=vec2(.8,1.25); float m=exp(-pow(dot(d,d)/(uInk>.5?200000.:50000.),.8));   // wide and soft like a graduated filter: no visible block
           if(m<.003){ o=vec4(c,1.); return; }
-          // brightness and spread of the neighbourhood from the blurred copy: they only steer how much to dim, the picture itself stays sharp. Wide on purpose: a narrow one draws a bright rim around dark things
-          vec2 e=vec2(190./1920.,150./1080.); vec2 L=vec2(0.); float W=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x==0?2.:1.)*(y==0?2.:1.); L+=w*textureLod(tL,vUv+vec2(x,y)*e,6.).rg; W+=w; } L/=W;
-          float sd=sqrt(max(L.y-L.x*L.x,0.));
-          if(uInk>.5){ float hi=L.x+sd*.9; float k=smoothstep(.3,.6,hi)*(1.-.46/max(hi,.46)); k=max(k,smoothstep(.05,.17,sd)*.28); float by=1.-k*m*uK, l=clamp(L.x,.08,.92); c=mix(c*by,pow(c,vec3(1.+log(by)/log(l))),.65); }   // deeper, not greyer
+          // brightness and spread of the whole block from the blurred copy, one value for all pixels: like a graduated filter in front of the lens. A value per place drew dark or milky clouds that followed the objects
+          vec2 L=vec2(0.); float hi=0., lo=1., sd=0.; for(int y=0;y<2;y++)for(int x=0;x<4;x++){ vec2 q=mix(uBox.xy,uBox.zw,vec2((float(x)+.5)/4.,(float(y)+.5)/2.)); vec2 g=textureLod(tL,vec2(q.x/1920.,1.-q.y/1080.),5.).rg; float d=sqrt(max(g.y-g.x*g.x,0.)); L+=g/8.; sd+=d/8.; hi=max(hi,g.x+d*.9); lo=min(lo,g.x-d*.7); }
+          if(uInk>.5){ hi=mix(L.x+sd*.9,hi,.5); float k=smoothstep(.3,.6,hi)*(1.-.46/max(hi,.46)); k=max(k,smoothstep(.05,.17,sd)*.28); float by=1.-k*m*uK, l=clamp(L.x,.08,.92); c=mix(c*by,pow(c,vec3(1.+log(by)/log(l))),.65); }   // deeper, not greyer
           else { // dark type: the picture is lifted along a curve that keeps its colour, and only until the type stands at about 4.5 : 1. Mixing in white, as before, laid a milky veil over a third of the frame
-            float lo=clamp(L.x-sd*.7,.06,.94), g=lo<.56?max(log(.56)/log(lo),.42):1.; vec3 up=pow(max(c,vec3(0.)),vec3(mix(1.,g,m*uK))); float lu=dot(up,vec3(.2126,.7152,.0722)); c=mix(vec3(lu),up,1.+.25*(1.-g)*m*uK); }
+            lo=clamp(mix(L.x-sd*.7,lo,.75),.06,.94); float g=lo<.56?max(log(.56)/log(lo),.42):1.; vec3 up=pow(max(c,vec3(0.)),vec3(mix(1.,g,m*uK))); float lu=dot(up,vec3(.2126,.7152,.0722)); c=mix(vec3(lu),up,1.+.25*(1.-g)*m*uK); }
           o=vec4(c,1.); }`, { tA: null, tL: null, uBox: new THREE.Vector4(), uK: 1, uInk: 1 }); }
       gfx.post(img, S.scrimT, grade);
       S.scrimPre.u.tA.value = S.scrimT.texture; S.scrimPre.render(S.scrimLow);

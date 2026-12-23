@@ -315,8 +315,8 @@ test('hours and minutes in a quote state the value in hours', () => {
   assert.ok(states('the weekly limit is 12h 30 mins at 85 dB', 12.5)); assert.ok(states('12 hours and 30 minutes', 750)); assert.ok(!states('12h 30 mins', 13.5));
 });
 test('a figure that breaks into two lines is reported', () => {
-  const said = figure => lintCaptions({ sequence: ['x'], scenes: { x: { beats: [{ figure, caption: 'until the test is normal', source: 'A 2020', notes: 'n' }] } } }, new Set(['x'])).some(w => /two lines/.test(w));
-  assert.equal(said('2 weeks'), true); assert.equal(said('12½ h'), false);
+  const keys = rows => judge({ mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3, tags: [{ text: '2 weeks', size: 210, line: true, contrast: 9, busy: 0, rows }] }).map(x => x.key);
+  assert.deepEqual(keys(2), ['headline-long']); assert.deepEqual(keys(1), []);
 });
 test('a beat that the back row does not notice, and a deck full of them', () => {
   const calm = { mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3 }, keys = m => judge({ ...calm, ...m }).map(x => x.key);

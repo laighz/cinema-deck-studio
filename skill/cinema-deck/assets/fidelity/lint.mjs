@@ -33,7 +33,6 @@ export function lintCaptions(content, customIds = new Set()) {
       const text = [beat.figure, beat.unit, caption].filter(Boolean).join(' ');
       for (const rule of VAGUE) if (rule.test(text)) { warnings.push(where + ': "' + text.match(rule)[0] + '" fits any talk. Name the object, number or person on screen instead.'); break; }
       if (CONTRAST.test(text)) warnings.push(where + ': "not X, but Y" framing. State the fact directly.');
-      if (typeof beat.figure === 'string' && /\s\p{L}{4,}/u.test(beat.figure.trim())) warnings.push(where + '.figure: "' + beat.figure + '" breaks into two lines at the size of a figure. Keep the number, put the word into "unit".');
       if (/(\.\.\.|…)\s*$/.test(caption)) warnings.push(where + ': trailing ellipsis. End the sentence; let the next beat carry the suspense.');
       if (caption && words(caption) > (beat.figure ? 12 : 14)) warnings.push(where + ': ' + words(caption) + ' words. Keep captions under ~12 words; move the rest to notes.');
       if (!Array.isArray(content.facts) && hasNumber(text) && !anySource && !/illustrat|example|beispiel|annahme|assum/i.test(text + notes)) warnings.push(where + ': a number without a source line in this scene. Add "source", or mark it as an illustration.');

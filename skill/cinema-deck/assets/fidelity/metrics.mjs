@@ -90,7 +90,7 @@ const PAGE_SCRIPT = async (sources) => {
         const g = 255 * (l.ink <= .0031308 ? 12.92 * l.ink : 1.055 * l.ink ** (1 / 2.4) - .055), way = mid.map(v => g - v), len2 = way.reduce((s, v) => s + v * v, 0) || 1, off = v => { if (!l.line) return Math.hypot(v[0] - mid[0], v[1] - mid[1], v[2] - mid[2]); const t = Math.min(1, Math.max(0, way.reduce((s, w, c) => s + w * (v[c] - mid[c]), 0) / len2)); return Math.hypot(...v.map((x, c) => x - mid[c] - t * way[c])); };
         if (l.print) cross = +(ring.filter(v => off(v) > 70).length / ring.length).toFixed(3);
         if (l.line) busy = +(ring.filter(v => { const Y = .2126 * lin(v[0]) + .7152 * lin(v[1]) + .0722 * lin(v[2]); return (Math.max(Y, l.ink) + .05) / (Math.min(Y, l.ink) + .05) < 2.2; }).length / ring.length).toFixed(3); }
-      return { text: l.text, size: l.size, ...(l.print ? { print: true } : {}), ...(l.line ? { line: true } : {}), ...(cross === undefined ? {} : { cross }), ...(busy === undefined ? {} : { busy }), contrast: +((Math.max(B, l.ink) + .05) / (Math.min(B, l.ink) + .05)).toFixed(2) }; });
+      return { text: l.text, size: l.size, ...(l.rows ? { rows: l.rows } : {}), ...(l.print ? { print: true } : {}), ...(l.line ? { line: true } : {}), ...(cross === undefined ? {} : { cross }), ...(busy === undefined ? {} : { busy }), contrast: +((Math.max(B, l.ink) + .05) / (Math.min(B, l.ink) + .05)).toFixed(2) }; });
     out.push({
       ...(tags.length ? { tags } : {}), ...(changed === undefined ? {} : { changed, moved }), ...(crisp === undefined ? {} : { crisp }), mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
       contrast: +(pct(.98) - pct(.02)).toFixed(3), black: +(black / n).toFixed(3), clip: +(clip / n).toFixed(3),
@@ -153,9 +153,10 @@ export function judge(m, look) {
   }
   // the headline, line by line: what runs behind it, and whether each line can be read
   for (const l of m.tags || []) if (l.line) { const t = '"' + l.text.replace(/\s+/g, ' ').slice(0, 44) + '"';
+    if (l.size > 150 && l.rows > 1) misses.push({ key: 'headline-long', why: 'the figure ' + t + ' breaks into ' + l.rows + ' lines and pushes everything below it down: keep the number, put the word into "unit"' });
     if (l.out) misses.push({ key: 'headline-out', why: 'the headline line ' + t + ' leaves the frame' });
     else if (l.cross > .03) misses.push({ key: 'headline-cross', why: 'a shape runs into the headline line ' + t + ': the headline block needs free paper. Move the shape, or make the block shorter (a number that breaks into two lines pushes everything below it down)' });
-    else if (l.contrast < 2.5 || l.busy > .14) misses.push({ key: 'headline-busy', why: 'the headline line ' + t + ' stands on things of its own brightness (' + Math.round(100 * (l.busy || 0)) + ' % of its surroundings, contrast ' + l.contrast + ' : 1): trees, stands, a horizon or a dark object behind it. Move them out of the top left, or the camera' }); }
+    else if (l.contrast < (l.size < 40 ? 3.2 : 2.5) || l.busy > .14) misses.push({ key: 'headline-busy', why: 'the headline line ' + t + ' stands on things of its own brightness (' + Math.round(100 * (l.busy || 0)) + ' % of its surroundings, contrast ' + l.contrast + ' : 1): trees, stands, a horizon or a dark object behind it. Move them out of the top left, or the camera' }); }
   m = { ...m, tags: (m.tags || []).filter(l => !l.line) };
   for (const l of m.tags || []) if (l.print ? !l.out && l.contrast < 2 : l.out || l.contrast < 3) misses.push({ key: 'label', why: l.out ? 'the label "' + l.text + '" is outside the frame' : 'the label "' + l.text + '" hardly stands out from what is behind it (contrast ' + l.contrast + ' : 1, large type needs 3 : 1): move it onto a calm dark part, away from the lamp, or change its tint' });
   for (const l of m.tags || []) if (l.cross > .06 && l.size <= 90) misses.push({ key: 'label-cross', why: 'a shape runs into the word "' + l.text + '": move the word off the line, the arc or the dot, or put it completely on one colour' });
