@@ -41,6 +41,7 @@ If a picture looks wrong, go through these five in order. Most mistakes sit in t
 
 ## Writing your own fragment code
 
+- **Sharpen after tracing at half size.** `kit.world` moves each pixel away from the mean of its four neighbours and lets it leave their range by a tenth at most: edges get steeper, grain and lens blur stay as they are. `kit.world(S, { sharp: 0 })` turns it off, 1.6 is the default.
 - **Fade what is smaller than a pixel.** Take the pixel size (`px` in a traced world, `length(fwidth(p))` on a mesh) and mix the pattern to its average before its period reaches two pixels. This is why the grounds of the kit stay sharp near and calm far away.
 - **Ask for light, do not invent it.** `shade(colour, n, p, glow)` for a finished surface, `sunAt(p)` for anything that hangs in the air. A constant such as `+ .1` for "some light" is what makes a scene look like a game from 2005.
 - **Colour is linear.** `color('#…')` converts. Multiply light, never add white.

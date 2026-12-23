@@ -33,7 +33,7 @@ export function cinemaWorld(ctx) {
   float occlusion(vec3 p,vec3 n,float s){ float a=0.; for(int k=1;k<=4;k++){ float h=s*float(k*k)*.25; a+=sat(map(p+n*h,.02*s,false)/h*1.25); } a*=.25; return a*(.15+.85*a); }
   float shadow(vec3 p,vec3 l,float a,float b,float hard,float j){ float s=1.,t=a*(1.+j); for(int i=0;i<26;i++){ float h=map(p+l*t,.01*t,false); s=min(s,hard*h/t); if(s<.005||t>b) break; t+=clamp(h,a*.6+t*.04,b*.12); } s=sat(s); return s*s*(3.-2.*s); }`;
 
-  function world(S, { glsl, uniforms = {}, quality = .5, warm = 14, dof = false }) {
+  function world(S, { glsl, uniforms = {}, quality = .5, warm = 14, dof = false, sharp = 1.6 }) {
     const cam = { uRo: { value: V() }, uX: { value: V() }, uY: { value: V() }, uZ: { value: V() } };
     const U = { tN: { value: volume() }, uSun: { value: V(0, 1, 0) }, uT: { value: 0 }, uFr: { value: 0 }, uJit: { value: new THREE.Vector2() }, uP: { value: new THREE.Vector4() }, ...cam };   // uP: progress of the first four beats
     for (const k in uniforms) U[k] = uniforms[k] && typeof uniforms[k] === 'object' && 'value' in uniforms[k] ? uniforms[k] : { value: uniforms[k] };
@@ -54,7 +54,12 @@ export function cinemaWorld(ctx) {
         vec3 s=c.rgb; float w=1.; for(int i=0;i<44;i++){ float r=sqrt((float(i)+.5)/44.)*R, q=float(i)*2.399963+a; vec4 k=texture(tA,vUv+vec2(cos(q),sin(q))*asp*r); float cc=coc(k.a), rr=cc>me?min(abs(cc),r0*1.5):abs(cc); float m=smoothstep(r-R*.12,r,rr); s+=mix(s/w,k.rgb,m); w+=1.; } o=vec4(s/w,c.a); }`, { tA: null, uFocus: 5, uAp: .02, uMax: .02 }) : null;
     const shaft = gfx.pass(`uniform sampler2D tA; uniform vec2 uS; void main(){ vec3 c=vec3(0.); float w=0.; vec2 d=(uS-vUv)*.85; float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
       for(int i=0;i<26;i++){ float f=(float(i)+j)/26.,k=exp(-f*1.6); vec2 u=vUv+d*f; vec3 s=min(texture(tA,u).rgb,vec3(8.)); s*=smoothstep(.7,2.2,max(s.r,s.g)); c+=s*k*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); w+=k; } o=vec4(c/w,1.); }`, { tA: null, uS: new THREE.Vector2() });
-    const join = gfx.pass(`uniform sampler2D tA,tR; uniform float uK; uniform vec2 uPx; void main(){ vec3 r=vec3(0.); if(uK>0.){ float w=0.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ float g=exp(-float(x*x+y*y)*.35); r+=texture(tR,vUv+vec2(x,y)*uPx).rgb*g; w+=g; } r/=w; } o=vec4(texture(tA,vUv).rgb+r*uK,1.); }`, { tA: null, tR: null, uK: 0, uPx: new THREE.Vector2() });
+    // the picture is traced at half size and gathered over time, so its edges are a little soft. Each pixel moves away from the mean of its four
+    // neighbours, and may leave their range only by a tenth of it: edges get steeper, grain does not grow, blur from the lens stays blur
+    const join = gfx.pass(`uniform sampler2D tA,tR; uniform float uK,uSharp; uniform vec2 uPx; vec3 f(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 g(vec3 c){ return c/max(1e-3,1.-max(c.r,max(c.g,c.b))); }
+      vec3 crisp(){ vec2 e=1./uRes; vec3 c=f(texture(tA,vUv).rgb),n=f(texture(tA,vUv+vec2(0.,e.y)).rgb),s=f(texture(tA,vUv-vec2(0.,e.y)).rgb),l=f(texture(tA,vUv-vec2(e.x,0.)).rgb),r=f(texture(tA,vUv+vec2(e.x,0.)).rgb);
+        vec3 lo=min(c,min(min(n,s),min(l,r))),hi=max(c,max(max(n,s),max(l,r))),m=(hi-lo)*.1; return g(clamp(c+(c-(n+s+l+r)*.25)*uSharp,max(lo-m,0.),min(hi+m,.999))); }
+      void main(){ vec3 r=vec3(0.); if(uK>0.){ float w=0.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ float g=exp(-float(x*x+y*y)*.35); r+=texture(tR,vUv+vec2(x,y)*uPx).rgb*g; w+=g; } r/=w; } o=vec4(crisp()+r*uK,1.); }`, { tA: null, tR: null, uK: 0, uSharp: sharp, uPx: new THREE.Vector2() });
     const low = gfx.target({ scale: quality, filter: THREE.NearestFilter }), hist = [gfx.target({}), gfx.target({})], ray = gfx.target({ scale: .25 }), out = gfx.target({}), soft = dof ? gfx.target({}) : null;
     let cur = 0, fresh = true, frame = 0, last = -9; const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
     const step = () => { frame++; U.uFr.value = frame % 64; U.uJit.value.set(halton(frame % 32 + 1, 2) - .5, halton(frame % 32 + 1, 3) - .5); trace.render(low);

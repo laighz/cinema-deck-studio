@@ -40,7 +40,7 @@ Score each scene 0–2 per line. A scene passes with 12 of 14 and no 0. For flat
 2. One hero object, readable at a glance, framed away from the caption.
 3. Light has a direction; real darks next to controlled highlights (the look warnings `flat`, `veil`, `no-darks` say where not).
 4. A restrained palette; the accent arrives with the claim.
-5. Materials look like something (paper, water, stone, glass, metal), not flat colour.
+5. Materials look like something (paper, water, stone, glass, metal), not flat colour, and are sharp where the eye rests (the warning `soft` says that nothing in the frame is).
 6. The camera reveals something per beat, eased, with a composed end frame.
 7. The caption names a sourced fact or a concrete action, humanized, under ~12 words, readable over the image.
 

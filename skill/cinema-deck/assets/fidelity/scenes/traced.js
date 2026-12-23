@@ -110,7 +110,11 @@
   // light shafts: what is bright near the sun is smeared away from it
   const shafts = gfx.pass(`uniform sampler2D tA; uniform vec2 uS; void main(){ vec3 c=vec3(0.); float w=0.; vec2 d=(uS-vUv)*.85; float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     for(int i=0;i<26;i++){ float f=(float(i)+j)/26.,k=exp(-f*1.6); vec2 u=vUv+d*f; vec3 s=min(texture(tA,u).rgb,vec3(8.)); s*=smoothstep(.7,2.2,max(s.r,s.g)); c+=s*k*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); w+=k; } o=vec4(c/w,1.); }`, { tA: null, uS: new THREE.Vector2() });
-  const join = gfx.pass(`uniform sampler2D tA,tR; uniform float uK; uniform vec2 uPx; void main(){ vec3 r=vec3(0.); float w=0.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ float g=exp(-float(x*x+y*y)*.35); r+=texture(tR,vUv+vec2(x,y)*uPx).rgb*g; w+=g; } o=vec4(texture(tA,vUv).rgb+r/w*uK,1.); }`, { tA: null, tR: null, uK: 0, uPx: new THREE.Vector2() });
+  const join = gfx.pass(`uniform sampler2D tA,tR; uniform float uK; uniform vec2 uPx; vec3 f(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 g3(vec3 c){ return c/max(1e-3,1.-max(c.r,max(c.g,c.b))); }
+    // steeper edges after tracing at half size: away from the mean of the four neighbours, but hardly out of their range, so grain does not grow
+    vec3 crisp(){ vec2 e=1./uRes; vec3 c=f(texture(tA,vUv).rgb),n=f(texture(tA,vUv+vec2(0.,e.y)).rgb),s=f(texture(tA,vUv-vec2(0.,e.y)).rgb),l=f(texture(tA,vUv-vec2(e.x,0.)).rgb),r=f(texture(tA,vUv+vec2(e.x,0.)).rgb);
+      vec3 lo=min(c,min(min(n,s),min(l,r))),hi=max(c,max(max(n,s),max(l,r))),m=(hi-lo)*.1; return g3(clamp(c+(c-(n+s+l+r)*.25)*1.6,max(lo-m,0.),min(hi+m,.999))); }
+    void main(){ vec3 r=vec3(0.); float w=0.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ float g=exp(-float(x*x+y*y)*.35); r+=texture(tR,vUv+vec2(x,y)*uPx).rgb*g; w+=g; } o=vec4(crisp()+r/w*uK,1.); }`, { tA: null, tR: null, uK: 0, uPx: new THREE.Vector2() });
 
   const low = gfx.target({ scale: o.quality ?? .5, filter: THREE.NearestFilter }), hist = [gfx.target({}), gfx.target({})], ray = gfx.target({ scale: .25 }), out = gfx.target({});
   let cur = 0, fresh = true, frame = 0, last = -9;

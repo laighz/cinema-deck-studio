@@ -1,4 +1,4 @@
-// Image metrics for frame review: value range, true blacks, highlights, haze, saturation, colour temperature.
+// Image metrics for frame review: sharpness, value range, true blacks, highlights, haze, saturation, colour temperature.
 // node metrics.mjs image.png [more images ...]        prints one JSON line per image
 // import { measure, judge } from './metrics.mjs'      used by review.mjs
 //
@@ -29,6 +29,8 @@ export const RULES = [
     why: 'blown out: over 15 % of pixels above 0.97; lower exposure or bloom, keep pure white for the sun and the hero rim' },
   { key: 'exposure', test: m => m.mean < 0.03 || (m.mean > 0.85 && m.saturation > 0.02),
     why: 'exposure: mean luminance outside 0.03-0.85' },
+  { key: 'soft', test: m => m.crisp !== undefined && m.crisp < .7,
+    why: 'soft: no part of the picture is sharp (fine to coarse detail below 0.70; 46 of 47 reference frames are above); put the focus on the hero, lower the aperture, give the surface near the camera finer detail or a bigger texture' },
 ];
 
 const PAGE_SCRIPT = async (sources) => {
@@ -61,8 +63,16 @@ const PAGE_SCRIPT = async (sources) => {
       warm += (r - b) / 255;
     }
     const pct = q => { let acc = 0; for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= q * n) return i / 255; } return 1; };
+    // sharpness on an 800 px copy: detail of one to two pixels against detail of about ten, per 50 px tile. A blurred texture has only the second.
+    // crisp is the 95th percentile over all tiles with structure outside the caption: somewhere the frame has to be sharp.
+    const W = 800, H = Math.max(1, Math.round(img.height * W / img.width)), T = 50, grey = blur => { const k = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); k.imageSmoothingQuality = 'high'; if (blur) k.filter = 'blur(' + blur + 'px)'; k.drawImage(img, 0, 0, W, H);
+      const q = k.getImageData(0, 0, W, H).data, v = new Float32Array(W * H); for (let i = 0; i < v.length; i++) v[i] = (.299 * q[i * 4] + .587 * q[i * 4 + 1] + .114 * q[i * 4 + 2]) / 255; return v; };
+    const s0 = grey(0), s1 = grey(1), s2 = grey(2), s5 = grey(5), ratio = [];
+    for (let y = 24; y + T < H - 16; y += T) for (let x = 16; x + T < W - 16; x += T) { if (y > H * .9 && x > W * .9) continue; if (box && x + T > box[0] * W && x < box[2] * W && y + T > box[1] * H && y < box[3] * H) continue;
+      let a = 0, b = 0; for (let v = y; v < y + T; v++) for (let u = x; u < x + T; u++) { const i = v * W + u; a += (s0[i] - s1[i]) ** 2; b += (s2[i] - s5[i]) ** 2; } b = Math.sqrt(b / T / T); if (b > .012) ratio.push(Math.sqrt(a / T / T) / b); }
+    ratio.sort((a, b) => a - b); const crisp = ratio.length > 5 ? +ratio[Math.floor(.95 * (ratio.length - 1))].toFixed(3) : undefined;
     out.push({
-      mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
+      ...(crisp === undefined ? {} : { crisp }), mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
       contrast: +(pct(.98) - pct(.02)).toFixed(3), black: +(black / n).toFixed(3), clip: +(clip / n).toFixed(3),
       haze: +(haze / n).toFixed(3), saturation: +(sat / n).toFixed(3), warmth: +(warm / n).toFixed(3),
       ...(box ? (() => {   // the caption block: luminance quartiles of the picture behind the text (box in 0-1 frame fractions)
@@ -93,7 +103,7 @@ export async function measure(files, page, boxes = []) {
 }
 
 // A beat can declare its intended look ("look": "dark" | "bright" | "even") so the rules that a deliberate choice breaks are skipped.
-const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
+const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
 export function judge(m, look) {
   const skip = new Set(INTENT[look || (m.hero?.flat ? 'flat' : m.hero?.underwater ? 'even' : '')] || []);   // posters choose their own values; the caption and hero checks still apply

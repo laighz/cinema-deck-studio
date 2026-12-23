@@ -44,6 +44,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 | Fins at cell borders | Neighbouring cell ignored | Minimum of own cell and border distance plus a margin |
 | Washed-out water or room | Screen-space shafts on top of light in the volume | `shafts: 0` |
 | Waterline jumps | Camera sway at a boundary | Lower `sway` |
+| Traced worlds look soft next to the reference | Half resolution, gathered over time, never sharpened | Limited sharpening in the last pass: fine detail up by a quarter [measured], a finer pixel footprint while marching gave almost nothing |
 | Caption hidden by things that fly past | Camera at eye level between tall objects | Fly just above their upper edge: they stay below the horizon |
 | Sound check passes, build fails | A test handed the code over in the wrong form and never looked at it | Let a check fail once on purpose before you trust it |
 | Blank cards in `recap` during tests | `test.seek` creates no snapshots | Visit scenes with `__deck.test.trans(id, .01)` first |

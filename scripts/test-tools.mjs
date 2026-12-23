@@ -118,6 +118,9 @@ test('research file: table import and verbatim quotes', () => {
 test('metrics rules', () => {
   assert.deepEqual(judge({ mean: .45, p5: .15, p95: .85, contrast: .78, haze: .2, clip: .01, saturation: .3 }), []);
   assert.deepEqual(judge({ mean: .6, p5: .5, p95: .7, contrast: .3, haze: .8, clip: 0, saturation: .1 }).map(m => m.key), ['flat', 'veil', 'no-darks']);
+  const sharp = { mean: .45, p5: .15, p95: .85, contrast: .78, haze: .2, clip: .01, saturation: .3 };
+  assert.deepEqual(judge({ ...sharp, crisp: .6 }).map(m => m.key), ['soft']);
+  assert.deepEqual(judge({ ...sharp, crisp: .9 }), []); assert.deepEqual(judge({ ...sharp, crisp: .6 }, 'flat'), [], 'posters are flat on purpose');
 });
 
 const soundDocs = await readFile('skill/cinema-deck/references/sound.md', 'utf8'), levels = JSON.parse(await readFile(dir + 'sound.levels.json', 'utf8')), soundSchema = JSON.parse(await readFile(dir + 'sound.schema.json', 'utf8'));
