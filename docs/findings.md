@@ -24,7 +24,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 4. **A bug in shared code made every scene worse.** `lit()` removed colour from the light. `light.mjs` replaced it. When several scenes look dull in the same way, suspect the kit first.
 5. **Too few looks.** Most weak scenes were never compared with a target after the first render.
 6. **The author graded the author.** A fresh author gave its scenes 12 to 13 of 14, an independent critic 8 to 11 with the same rubric [measured, one deck]. All passes in the older rounds were graded by people who knew the intention. `references/critic.md` now asks for a stranger.
-7. **Everything was dark.** Ten of the thirteen reference scenes have a mean brightness of .4 or more, none of the five scenes of the sleep deck did (.14 to .29) [measured]. Two of our three first templates were dusk scenes, and authors copy the mood of an example.
+7. **Everything was dark.** Ten of the thirteen reference scenes have a mean brightness of .4 or more, none of the five scenes of the sleep deck did (.14 to .29) [measured]. **We drew the wrong conclusion from it:** the rule "most scenes are bright" sent the next four authors into daylight, where this kit is weakest (section 5 item 1). Two of our three first templates were dusk scenes, and authors copy the mood of an example.
 
 ## 3. What worked
 
@@ -34,7 +34,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 4. **A shared engine.** With `kit.world`, a new world is a shape and a light. Camera, accumulation, lens and shafts are solved.
 5. **Real sizes next to the hero.** A pine cone, a fence and a hut tell the scale faster than a number.
 6. **Hero right or low.** The caption owns the top left. Four scenes had to be reframed because the hero stood behind the text. Block the caption in from the first render.
-7. **Large steps [measured].** From beat to beat the composition of the reference changes by 0.25 of the full range (middle value of 34 steps in `reference/targets`, 48 x 27 pixels after a strong blur, caption corner left out); 4 of the 34 steps stay under 0.10. In three decks by fresh authors it was 0.11, 0.12 and 0.13, with 15 of 34 under 0.10. A critic who did not know which deck was which ranked them below the reference and gave this as the reason. The kit can do it (templates: 0.21 and 0.24); it has to be planned in the storyboard (`view`).
+7. **Large steps [measured].** From beat to beat the composition of the reference changes by 0.25 of the full range (middle value of 34 steps in `reference/targets`, 48 x 27 pixels after a strong blur, caption corner left out); 4 of the 34 steps stay under 0.10. In three decks by fresh authors it was 0.11, 0.12 and 0.13, with 15 of 34 under 0.10. A critic who did not know which deck was which ranked them below the reference and gave this as the reason. **Corrected later:** over both blind comparisons the size of the step has no connection with the grade of a scene (rank correlation 0.04, section 5 item 1). Critics grade stills. Large steps keep a talk alive, that is a reason of its own, but they do not explain the grades. The kit can do it (templates: 0.21 and 0.24); it has to be planned in the storyboard (`view`).
 
 ## 4. Technical traps
 
@@ -59,10 +59,36 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
 - **A measured rule "these two scenes look alike".** Compared end frames as a coarse grid of colours, on the reference and on a deck whose scenes a critic called the same tabletop five times. The reference scenes are as close to each other as those of the weak deck (least distance .10 to .12 against .12 to .13) [measured]. Sameness is in the place and the kind of picture, not in colour and layout. The board therefore reads the words of the storyboard (table, desk, shelf) instead.
 - **One template per idea is a style guide.** For a long time the only template with a library object was a thing on a table by a window. A fresh author then set three of six scenes on a table [measured]. Agents copy the place of an example, not only its code, so every way of rendering needs an example in a different place.
+- **"The sun behind the camera is what makes our daylight flat."** Nearly all daylight scenes of fresh authors have it there, because the default and the templates do. Nine pictures were rendered with the sun in front, at the side and behind, and a critic ranked them without knowing the difference: the sun behind the camera won six rows, against the light two, from the side one [judged]. The default stays. The test found a real fault, though: the rim that lifts things off their background also lay on every ground as a grey veil when the camera looked towards the sun. It is gone.
 
 ## 5. Open questions, most important first
 
-1. **Does a fresh agent find strong shots alone? [tested four times: partly]** Four sessions with the skill folder and one sentence each (`evals/round6`). They chose their peak themselves (a hundred windows at night, 240 suitcases against an airliner, a field of hair cells, a classroom in the light of the playground), picked the way of rendering from the claim, copied no template and invented no number: all quotes were found on their pages. The pictures stay below the reference: a blind critic gave the reference 11.9 of 14 (without its two slides that are boring on purpose) and the decks 10.4, 9.2 and 7.8; 8 of its 12 scenes reached 12 points, 2 of our 17. Repairs between the first and the third deck did not raise the grade. The fourth deck (critic 10.6, two of seven scenes pass, no blind comparison) took the large steps the third one lacked: 0.21 instead of 0.11 to 0.13. The grade hardly moved [measured], so the step is necessary and not sufficient. What pulled it down: a bare lawn, two grids of icons, and a peak that a camera could have taken. All three are checked by the build now; no fresh author has worked with those checks yet [open].
+1. **Does a fresh agent find strong shots alone? [tested five times: partly]** Five sessions with the skill folder and one sentence each (`evals/round6`). They chose their peak themselves (a hundred windows at night, 240 suitcases against an airliner, a field of hair cells, a classroom in the light of the playground, the ground under a well cut open), picked the way of rendering from the claim, copied no template and invented no number: all 84 quotes were found on their pages. The pictures stay below the reference. Two blind comparisons, each with the same twelve reference scenes [judged]:
+
+   | | First critic (sees targets) | Blind 1 | Blind 2 | Step from beat to beat |
+   |---|---:|---:|---:|---:|
+   | sleep | 10.2 | 10.4 | 11.4 | 0.11 |
+   | luggage | 10.6 | 7.8 | | 0.12 |
+   | hearing | 9.8 | 9.2 | | 0.13 |
+   | myopia | 10.6 | | 10.2 | 0.21 |
+   | groundwater | 9.0 | | 8.8 | 0.26 |
+   | reference, without its two slides that are boring on purpose | | 11.9 | 11.9 | 0.25 |
+
+   The same sheet of `sleep` got 10.4 and 11.4, so differences of a point between two decks mean nothing. What does mean something: **four rounds of repairs did not raise the grade.** Each repair removed its fault (the counted icons, the filmable peak and the small steps are gone in the fifth deck), and the next author made another one. Checks take faults out, they do not put an idea in.
+
+   Then we asked which measurable property goes with the blind grades, over all 19 scenes with depth from the five decks [measured, small sample, one critic per sheet]:
+
+   | Property of the end frames | Rank correlation with the grade |
+   |---|---:|
+   | mean brightness | -0.75 (chance of this by accident about 1 in 1000; -0.63 without `sleep`) |
+   | darkest 5 percent | -0.77 |
+   | how far the hero stands off from its surroundings | +0.55 |
+   | amount of fine edges | -0.48 |
+   | step from beat to beat | +0.04 |
+
+   Our dark scenes (mean under .45) got 11.3, our bright ones 8.5. The reference got 12.3 and 12.1. **The distance to the reference is in the bright scenes.** And after the first deck, which was all dark and is still the best, this skill had told its authors to make most scenes bright. That rule is gone. What replaced it: a light source that can be named, a hero lighter or darker than what is behind it (`lost heroes` in `review.mjs`). Whether this helps a fresh author is [open].
+
+   Not tried: another model as author. All five authors and all critics were the same smaller model.
 2. **Does it run fast enough? [measured once, one part open]** Chrome 159 on an Apple M4, 1854 × 1118, median frames a second for beats 1 / 2 / 3:
 
    | World | fps | World | fps |

@@ -70,10 +70,11 @@ Fresh sessions got the skill folder and one sentence. They did the research, the
 
 | Deck | Request | Facts looked up, quotes found | Critic, mean of 14 | Blind critic | Step from beat to beat |
 |---|---|---|---:|---:|---:|
-| `sleep` | "Make a 6-minute talk about sleep for high-school students." | 9, all | 10.2 | 10.4 | 0.11 |
+| `sleep` | "Make a 6-minute talk about sleep for high-school students." | 9, all | 10.2 | 10.4 / 11.4 | 0.11 |
 | `luggage` | "… about lost luggage for airline managers." | 28, all | 10.6 | 7.8 | 0.12 |
 | `hearing` | "… about hearing loss for concert-goers." | 16, all | 9.8 | 9.2 | 0.13 |
-| `myopia` | "… about short-sightedness for parents of schoolchildren." | 14, all | 10.6 | not run | 0.21 |
+| `myopia` | "… about short-sightedness for parents of schoolchildren." | 14, all | 10.6 | 10.2 | 0.21 |
+| `water` | "… about groundwater for farmers." | 17, all | 9.0 | 8.8 | 0.26 |
 | the reference | | | | 10.4 (11.9 without its two boring slides) | 0.25 |
 
-The blind critic graded five sheets without names; the comparison is described in `round6/hearing/scores.md`. Each folder holds the topic with its ledger, the storyboard, the scenes, the contact sheet, the strips and `scores.md`.
+Two blind critics graded five sheets each without names. The first comparison is described in `round6/hearing/scores.md`, the second in `round6/water/scores.md`; the reference (without its two boring slides) got 11.9 both times. What the grades go with and what not: `docs/findings.md`, section 5 item 1. Each folder holds the topic with its ledger, the storyboard, the scenes, the contact sheet, the strips and `scores.md`.

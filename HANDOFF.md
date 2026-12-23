@@ -13,7 +13,15 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v10, outdoors, plants, cuts)
+## Current state (v11, light instead of brightness)
+
+On top of v10 below:
+
+- **A fifth proof** (`evals/round6/water`): the checks from the fourth removed their faults, the grade fell to 9.0. Rules take faults out, they do not put an idea in. Do not start a sixth round of the same kind.
+- **Measured over five decks:** the blind grade follows the light (dark scenes with a visible source 11.3, bright ones 8.5; the reference 12.3 and 12.1), not the size of the step. The rule "most scenes are bright" is gone; `lost heroes` is new (`docs/findings.md`, section 5 item 1).
+- **Next, in this order:** daylight scenes that hold beside the reference, as templates and not as rules (`place` is done: a white thing before shade, a tree out of focus in front; `still`, `crowd` and `sheet` are not); one proof with a stronger model as author; the second run of `worlds-bench.html` on the M4.
+
+## State v10, outdoors, plants, cuts
 
 On top of v9 below:
 
