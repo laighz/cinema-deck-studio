@@ -1158,5 +1158,6 @@ ${LX.BODY}`;
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, flat, POSTER, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  const WX = __cinemaWorld(ctx);   // world.mjs: scenes computed per pixel
+  return { world: WX.world, ease: WX.ease, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, flat, POSTER, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }

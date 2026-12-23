@@ -1,0 +1,91 @@
+// kit.world: the engine behind every traced scene (references/worlds.md). A scene brings a distance function and a
+// function that colours one ray; the engine brings camera, noise, marching helpers, accumulation over frames, depth of
+// field, light shafts, grade and captions. Serialized into the deck with toString(): no imports.
+export function cinemaWorld(ctx) {
+  const { THREE, gfx } = ctx, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), once = (k, f) => (gfx.cinemaWorld ||= {})[k] ||= f();
+  const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+  // 32^3 random bytes: the only texture a world needs
+  const volume = () => once('volume', () => { const n = 32, b = new Uint8Array(n * n * n * 4); let s = 9137; for (let i = 0; i < b.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; b[i] = s >>> 24; }
+    const t = new THREE.Data3DTexture(b, n, n, n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; });
+  const LIB = `
+  uniform highp sampler3D tN; uniform vec3 uRo,uX,uY,uZ,uSun; uniform float uT,uFr; uniform vec2 uJit; uniform vec4 uP;
+  #define sat(x) clamp(x,0.,1.)
+  vec4 nz(vec3 p){ vec3 i=floor(p),f=p-i; f=f*f*(3.-2.*f); return textureLod(tN,(i+f+.5)/32.,0.); }                    // four smooth noises, 0..1
+  float fbm(vec3 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*nz(p).x; p=p*2.03+vec3(1.7,9.2,3.1); a*=.5; } return s; }
+  float h1(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
+  vec2 h2(vec2 p){ vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
+  float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
+  float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+  float smax(float a,float b,float k){ return -smin(-a,-b,k); }
+  mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+  float box(vec3 p,vec3 b,float r){ vec3 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r; }
+  float box2(vec2 p,vec2 b){ vec2 q=abs(p)-b; return length(max(q,0.))+min(max(q.x,q.y),0.); }
+  float rod(vec3 p,vec3 a,vec3 b,float r){ vec3 u=p-a,v=b-a; return length(u-v*sat(dot(u,v)/dot(v,v)))-r; }
+  float disc(vec3 p,float r,float h){ vec2 d=vec2(length(p.xz)-r,abs(p.y)-h); return min(max(d.x,d.y),0.)+length(max(d,0.)); }
+  vec3 toLin(vec3 c){ return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c)); }
+  float fresnel(float c,float f0){ return f0+(1.-f0)*pow(1.-sat(c),5.); }
+  // light scattered towards the eye along a ray of length t by a lamp at L: exact, no steps
+  float halo(vec3 ro,vec3 rd,vec3 L,float t){ vec3 q=ro-L; float b=dot(q,rd),D=sqrt(max(dot(q,q)-b*b,1e-4)); return (atan((t+b)/D)-atan(b/D))/D; }
+  float map(vec3 p,float px,bool fine);`;
+  const MARCH = `
+  float march(vec3 ro,vec3 rd,float t,float far,float px,int n,float k){ for(int i=0;i<n;i++){ float d=map(ro+rd*t,px*t,true); if(d<px*t*.8||t>far) break; t+=d*k; } return t; }
+  vec3 normal(vec3 p,float e){ vec2 k=vec2(1,-1); return normalize(k.xyy*map(p+k.xyy*e,e,true)+k.yyx*map(p+k.yyx*e,e,true)+k.yxy*map(p+k.yxy*e,e,true)+k.xxx*map(p+k.xxx*e,e,true)); }
+  float occlusion(vec3 p,vec3 n,float s){ float a=0.; for(int k=1;k<=4;k++){ float h=s*float(k*k)*.25; a+=sat(map(p+n*h,.02*s,false)/h*1.25); } a*=.25; return a*(.15+.85*a); }
+  float shadow(vec3 p,vec3 l,float a,float b,float hard,float j){ float s=1.,t=a*(1.+j); for(int i=0;i<26;i++){ float h=map(p+l*t,.01*t,false); s=min(s,hard*h/t); if(s<.005||t>b) break; t+=clamp(h,a*.6+t*.04,b*.12); } s=sat(s); return s*s*(3.-2.*s); }`;
+
+  function world(S, { glsl, uniforms = {}, quality = .5, warm = 14, dof = false }) {
+    const cam = { uRo: { value: V() }, uX: { value: V() }, uY: { value: V() }, uZ: { value: V() } };
+    const U = { tN: { value: volume() }, uSun: { value: V(0, 1, 0) }, uT: { value: 0 }, uFr: { value: 0 }, uJit: { value: new THREE.Vector2() }, uP: { value: new THREE.Vector4() }, ...cam };   // uP: progress of the first four beats
+    for (const k in uniforms) U[k] = uniforms[k] && typeof uniforms[k] === 'object' && 'value' in uniforms[k] ? uniforms[k] : { value: uniforms[k] };
+    const trace = gfx.pass(LIB + glsl.map + MARCH + glsl.world + `
+    void main(){ vec2 uv=(gl_FragCoord.xy+uJit)/uRes*2.-1.; vec3 rd=normalize(uZ+uX*uv.x+uY*uv.y); vec4 c=world(uRo,rd,length(uY)*2./uRes.y*.8,fract(ign(gl_FragCoord.xy)+uFr*.618034)); if(any(isnan(c))||any(isinf(c))) c=vec4(0.,0.,0.,1e3); o=vec4(clamp(c.rgb,0.,80.),c.a); }`, U);
+    const prev = { pRo: { value: V() }, pX: { value: V() }, pY: { value: V() }, pZ: { value: V() } };
+    const gather = gfx.pass(`uniform sampler2D tC,tH; uniform vec2 uJit,uLow; uniform vec3 uRo,uX,uY,uZ,pRo,pX,pY,pZ; uniform float uFresh;
+      vec3 f(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 g(vec3 c){ return c/max(1e-3,1.-max(c.r,max(c.g,c.b))); }
+      void main(){ vec2 l=vUv*uLow-uJit-.5; ivec2 ip=ivec2(floor(l+.5)), mx=ivec2(uLow)-1; vec3 a=vec3(0.),m1=a,m2=a; float w=0.,best=0.,t=1e9;
+        for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec2 q=clamp(ip+ivec2(x,y),ivec2(0),mx); vec4 s=texelFetch(tC,q,0); vec3 c=f(s.rgb); vec2 e=vec2(ip+ivec2(x,y))-l; float k=exp(-dot(e,e)*2.2); a+=c*k; w+=k; m1+=c; m2+=c*c; best=max(best,exp(-dot(e,e)*4.5)); if(abs(x)+abs(y)<2) t=min(t,s.a); }
+        a/=w; m1/=9.; m2/=9.; vec3 sg=sqrt(max(m2-m1*m1,0.)); vec2 n=vUv*2.-1.; vec3 P=uRo+normalize(uZ+uX*n.x+uY*n.y)*t-pRo; float z=dot(P,pZ); vec2 u=vec2(dot(P,pX)/dot(pX,pX),dot(P,pY)/dot(pY,pY))/max(z,1e-4)*.5+.5;
+        if(uFresh>.5||z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){ o=vec4(g(a),t); return; }
+        vec3 h=clamp(f(texture(tH,u).rgb),m1-sg*1.4,m1+sg*1.4); o=vec4(g(mix(h,a,mix(.03,.17,best))),t); }`, { tC: null, tH: null, uLow: new THREE.Vector2(), uFresh: 1, uJit: U.uJit, ...cam, ...prev });
+    // depth of field from the traced distance; near things may blur over their edges, far things may not
+    const lens = dof ? gfx.pass(`uniform sampler2D tA; uniform float uFocus,uAp,uMax; float coc(float t){ return clamp((1./uFocus-1./max(t,.01))*uAp,-uMax,uMax); }
+      void main(){ vec4 c=texture(tA,vUv); float me=coc(c.a),r0=abs(me),near=0.; vec2 asp=vec2(uRes.y/uRes.x,1.); float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283;
+        for(int i=0;i<10;i++){ float q=float(i)*.628+a; vec2 u=vUv+vec2(cos(q),sin(q))*asp*uMax*(i%2==0?1.:.5); near=max(near,-coc(texture(tA,u).a)); } float R=max(r0,near); if(R<.0006){ o=c; return; }
+        vec3 s=c.rgb; float w=1.; for(int i=0;i<44;i++){ float r=sqrt((float(i)+.5)/44.)*R, q=float(i)*2.399963+a; vec4 k=texture(tA,vUv+vec2(cos(q),sin(q))*asp*r); float cc=coc(k.a), rr=cc>me?min(abs(cc),r0*1.5):abs(cc); float m=smoothstep(r-R*.12,r,rr); s+=mix(s/w,k.rgb,m); w+=1.; } o=vec4(s/w,c.a); }`, { tA: null, uFocus: 5, uAp: .02, uMax: .02 }) : null;
+    const shaft = gfx.pass(`uniform sampler2D tA; uniform vec2 uS; void main(){ vec3 c=vec3(0.); float w=0.; vec2 d=(uS-vUv)*.85; float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      for(int i=0;i<26;i++){ float f=(float(i)+j)/26.,k=exp(-f*1.6); vec2 u=vUv+d*f; vec3 s=min(texture(tA,u).rgb,vec3(8.)); s*=smoothstep(.7,2.2,max(s.r,s.g)); c+=s*k*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); w+=k; } o=vec4(c/w,1.); }`, { tA: null, uS: new THREE.Vector2() });
+    const join = gfx.pass(`uniform sampler2D tA,tR; uniform float uK; uniform vec2 uPx; void main(){ vec3 r=vec3(0.); if(uK>0.){ float w=0.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ float g=exp(-float(x*x+y*y)*.35); r+=texture(tR,vUv+vec2(x,y)*uPx).rgb*g; w+=g; } r/=w; } o=vec4(texture(tA,vUv).rgb+r*uK,1.); }`, { tA: null, tR: null, uK: 0, uPx: new THREE.Vector2() });
+    const low = gfx.target({ scale: quality, filter: THREE.NearestFilter }), hist = [gfx.target({}), gfx.target({})], ray = gfx.target({ scale: .25 }), out = gfx.target({}), soft = dof ? gfx.target({}) : null;
+    let cur = 0, fresh = true, frame = 0, last = -9; const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+    const step = () => { frame++; U.uFr.value = frame % 64; U.uJit.value.set(halton(frame % 32 + 1, 2) - .5, halton(frame % 32 + 1, 3) - .5); trace.render(low);
+      gather.u.tC.value = low.texture; gather.u.tH.value = hist[cur].texture; gather.u.uLow.value.set(low.width, low.height); gather.u.uFresh.value = fresh ? 1 : 0; cur ^= 1; gather.render(hist[cur]); fresh = false;
+      for (const [a, b] of [['pRo', 'uRo'], ['pX', 'uX'], ['pY', 'uY'], ['pZ', 'uZ']]) prev[a].value.copy(cam[b].value); };
+    const pos = V(), look = V(), a = V(), b = V();
+    const W = {
+      u: U, lens: { focus: 5, aperture: 0, max: .02 },
+      sun(az, el) { az *= Math.PI / 180; el *= Math.PI / 180; U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); return W; },   // azimuth 0 = straight ahead (-z)
+      // one camera key per beat: { pos, look, fov }. log: distances shrink and grow by a factor, for rides through scales
+      shots(state, keys, { sway = .02, log = false } = {}) {
+        pos.set(...keys[0].pos); look.set(...keys[0].look); let fov = keys[0].fov ?? 45;
+        for (let i = 1; i < keys.length; i++) { const k = keys[i], raw = clamp(((state.p[i] ?? 0) - (k.from ?? 0)) / ((k.to ?? 1) - (k.from ?? 0))), e = ease(raw); if (!raw) continue; a.set(...k.look); b.set(...k.pos);
+          if (log) { const d0 = pos.distanceTo(look), d1 = b.distanceTo(a), d = d0 * Math.pow(d1 / d0, e), n0 = pos.clone().sub(look).normalize(), n1 = b.clone().sub(a).normalize(); const w = d1 === d0 ? e : (d - d0) / (d1 - d0); look.lerp(a, w); pos.copy(n0.lerp(n1, e).normalize().multiplyScalar(d).add(look)); }
+          else { pos.lerp(b, e); look.lerp(a, e); } fov += ((k.fov ?? 45) - fov) * e; }
+        const d = pos.distanceTo(look) * sway, t = state.t, m = ctx.mouse || {}; pos.x += d * (.5 * Math.sin(t * .19) + (m.x || 0)); pos.y += d * (.3 * Math.sin(t * .23 + 1) + (m.y || 0) * .4);
+        return W.camera(pos, look, fov); },
+      camera(p, l, fov, roll = 0) { const f = Math.tan(fov * Math.PI / 360), asp = gfx.W / gfx.H, z = cam.uZ.value.copy(l).sub(p).normalize(); cam.uRo.value.copy(p); cam.uX.value.set(-z.z, 0, z.x).normalize(); if (roll) cam.uX.value.applyAxisAngle(z, roll);
+        cam.uY.value.crossVectors(cam.uX.value, z).normalize().multiplyScalar(f); cam.uX.value.multiplyScalar(f * asp); return W; },
+      project(p) { const v = V(...(p.toArray ? p.toArray() : p)).sub(cam.uRo.value), z = v.dot(cam.uZ.value); if (z <= 0) return null; return [v.dot(cam.uX.value) / cam.uX.value.lengthSq() / z, v.dot(cam.uY.value) / cam.uY.value.lengthSq() / z, z]; },   // clip x, clip y, depth
+      reset() { fresh = true; },
+      render(target, state, { shafts = 0, post = {} } = {}) {
+        U.uT.value = state.t; U.uP.value.set(state.p[0] ?? 0, state.p[1] ?? 0, state.p[2] ?? 0, state.p[3] ?? 0); S.shared.seconds.value = state.t;
+        const jump = Math.abs(state.t - last) > .13 || state.t < last || fresh; last = state.t; if (jump) fresh = true; for (let i = 0; i < (jump ? warm : 1); i++) step();
+        let h = hist[cur]; if (lens && W.lens.aperture > 0) { const u = lens.u; u.tA.value = h.texture; u.uFocus.value = W.lens.focus; u.uAp.value = W.lens.aperture; u.uMax.value = W.lens.max; lens.render(soft); h = soft; }
+        const s = W.project(U.uSun.value.clone().multiplyScalar(1e4).add(cam.uRo.value)), k = s ? shafts : 0;
+        if (k > 0) { shaft.u.tA.value = h.texture; shaft.u.uS.value.set(s[0] * .5 + .5, s[1] * .5 + .5); shaft.render(ray); }
+        join.u.tA.value = h.texture; join.u.tR.value = ray.texture; join.u.uPx.value.set(1 / ray.width, 1 / ray.height); join.u.uK.value = k; join.render(out);
+        gfx.post(out, target, { tone: 'aces', exposure: 1, bloom: .4, threshold: 1, radius: .9, contrast: 1.08, saturation: 1.08, vignette: .26, grain: .024, halation: .4, time: state.t, ...post }); S.overlay.render(target); },
+    };
+    return W;
+  }
+  return { world, ease };
+}
