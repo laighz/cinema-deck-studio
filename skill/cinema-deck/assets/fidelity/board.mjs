@@ -21,7 +21,7 @@ const pictures = b => [text(b?.hero?.what), text(b?.world), ...(b?.beats || []).
 export function checkBoard(content, { models = null } = {}) {
   const errors = [], warnings = [], board = content.board || {}, seq = content.sequence, custom = id => !!content.scenes[id]?.module;
   if (!content.board) { if (seq.some(custom)) errors.push('board: missing. Write the storyboard first: one entry per scene with claim, hero, world, link and beats (references/storyboard.md).'); return { errors, warnings }; }
-  for (const id of Object.keys(board)) if (!seq.includes(id)) warnings.push('board.' + id + ': there is no scene with this id in the sequence.');
+  for (const id of Object.keys(board)) if (id !== 'running' && !seq.includes(id)) warnings.push('board.' + id + ': there is no scene with this id in the sequence.');
   const facts = new Set((content.facts || []).map(f => f.id));
 
   seq.forEach((id, i) => {
@@ -90,13 +90,19 @@ export function handMade(id, source) {
   return list.length ? ['scene ' + id + ': builds objects by hand (' + list.join(', ') + '). Take things from the 3D library: models.mjs search "<thing>" --sheet, then kit.model(S, name). For a surface that is no object, put "// kit-made: <why>" on the line.'] : [];
 }
 
-/** The storyboard as Markdown, for storyboard.md and for reading aloud. */
+/** Storyline and storyboard as Markdown, for storyboard.md and for reading aloud. */
 export function boardText(content) {
-  const b = content.board || {}, out = ['# Storyboard: ' + content.title, ''];
-  if (content.story?.thesis) out.push('**Thesis:** ' + content.story.thesis, '');
+  const b = content.board || {}, st = content.story || {}, arc = st.arc || {}, out = ['# Storyboard: ' + content.title, ''];
+  const dot = t => { t = text(t); return !t || /[.!?…]$/.test(t) ? t : t + '.'; }, up = t => { t = text(t); return t ? t[0].toUpperCase() + t.slice(1) : t; };
+  const shown = x => [x?.figure, x?.unit, x?.caption].map(v => typeof v === 'object' ? v?.value : v).filter(Boolean).join(' ').replace(/\n/g, ' ');
+  const role = {}; for (const [k, v] of Object.entries(arc)) for (const at of [].concat(v)) role[at] = [...(role[at] || []), k];
+  if (st.callback) { (role[st.callback.plant] ||= []).push('callback planted'); (role[st.callback.return] ||= []).push('callback returns'); }
+  if (st.thesis) out.push('**Thesis.** ' + dot(st.thesis), '', '**Audience.** ' + dot(st.audience) + ' ' + st.minutes + ' minutes. **They leave with:** ' + dot(st.action), '');
+  const peaks = content.sequence.filter(id => b[id]?.peak); for (const id of peaks) out.push('**The peak: ' + (content.scenes[id].title || id) + '.** ' + dot(b[id].unfilmable) + ' It carries the claim people nod at but do not feel: ' + dot(b[id].claim), '');
+  if (st.callback) out.push('**What comes back.** ' + up(st.callback.detail) + ': first ' + dot(st.callback.first) + ' Last ' + dot(st.callback.last) + (text(b.running) ? ' Running through the deck: ' + dot(b.running) : ''), '');
   content.sequence.forEach((id, i) => { const s = b[id]; if (!s) return; if (s.link) out.push('> **' + s.link.word + '** … ' + s.link.line + ' *(carried over: ' + s.link.carries + ')*', '');
-    out.push('## ' + (i + 1) + '. ' + (content.scenes[id].title || id), '', '**Claim.** ' + s.claim, '', '**Picture.** ' + s.hero?.what + ': ' + s.hero?.why, '', '**World.** ' + s.world + [s.medium, s.light, s.scale].filter(Boolean).map(x => ' · ' + x).join(''), '',
-      '| Beat | End frame | What changes | Caption |', '|---|---|---|---|', ...(s.beats || []).map((x, k) => '| ' + id + '.' + (k + 1) + ' | ' + x.frame + ' | ' + x.change + ' | ' + String(content.scenes[id].beats[k]?.caption || content.scenes[id].beats[k]?.figure?.value || '').replace(/\n/g, ' ') + ' |'), '',
-      '**Only here.** ' + s.onlyHere, ...(s.render ? ['', '**Rendered as.** ' + s.render.how + ': ' + s.render.why + (s.render.effect ? ' Effect: ' + s.render.effect : '')] : []), ...(s.peak ? ['', '**Peak.** ' + s.unfilmable] : []), ...(s.surprise ? ['', '**Surprise.** ' + s.surprise] : []), ...(s.asks ? ['', '**Now they ask:** ' + s.asks] : []), ''); });
+    out.push('## ' + (i + 1) + '. ' + (content.scenes[id].title || id) + (s.peak ? ' (the peak)' : ''), '', '**Claim.** ' + dot(s.claim), '', '**Picture.** ' + up(s.hero?.what) + ': ' + dot(s.hero?.why), '', '**World.** ' + up(s.world) + [s.medium, s.light, s.scale].filter(Boolean).map(x => ' · ' + x).join(''), '',
+      '| Beat | Role | End frame | What changes | On screen |', '|---|---|---|---|---|', ...(s.beats || []).map((x, k) => '| ' + [id + '.' + (k + 1), (role[id + '.' + (k + 1)] || []).join(', '), x.frame, x.change, shown(content.scenes[id].beats[k])].join(' | ') + ' |'), '',
+      '**Only here.** ' + dot(s.onlyHere), ...(s.render ? ['', '**Rendered as ' + s.render.how + '.** ' + up(dot(s.render.why)) + (s.render.effect ? ' Effect: ' + dot(s.render.effect) : '')] : []), ...(s.peak ? ['', '**The shot nobody could film.** ' + dot(s.unfilmable)] : []), ...(s.surprise ? ['', '**Surprise.** ' + dot(s.surprise)] : []), ...(s.asks ? ['', '**Now they ask:** ' + s.asks] : []), ''); });
   return out.join('\n');
 }

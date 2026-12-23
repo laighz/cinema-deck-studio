@@ -15,10 +15,13 @@
 const ROLES = ['hook', 'shock', 'why', 'escalation', 'turn', 'act'];
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 
+/** What the presenter says aloud: the notes without stage directions in brackets on their own line and without the model credits. */
+export const aloud = notes => String(notes || '').split('\n').filter(l => !/^\s*3D model: /.test(l) && !/^\s*\([^()]*\)\s*$/.test(l)).join('\n');
+
 /** Seconds a beat holds the screen, and seconds its notes take to say (about 2.3 words a second, i.e. 140 per minute). */
 export function beatSeconds(beat) {
   const shown = (beat.delay || 0) + (beat.dur ?? beat.seconds ?? 4) + (beat.hold ?? 3);
-  const spoken = words(beat.notes) / 2.3;
+  const spoken = words(aloud(beat.notes)) / 2.3;
   return Math.max(shown, spoken);
 }
 

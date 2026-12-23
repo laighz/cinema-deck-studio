@@ -12,6 +12,8 @@
 // A beat that shows invented quantities sets "illustration": true and says "illustration" on screen.
 // Option values "@id" are replaced by the fact's value at build time, "@id/100" by the value divided by 100.
 
+import { aloud } from './story.mjs';
+
 const SOURCED = ['id', 'claim', 'value', 'unit', 'source', 'year', 'url', 'checked'];
 const HEDGE = /\b(about|around|roughly|nearly|almost|over|more than|under|less than|up to|some|approximately|circa|ca\.|etwa|rund|fast|knapp|über|mehr als|unter|weniger als|bis zu)\b|[~≈<>≥≤]/i;
 const ILLUSTRATION = /\b(illustration|illustrative|illustrated|example|hypothetical|assumed|modelled|modeled|illustriert|beispiel|annahme|angenommen)\b/i;
@@ -36,6 +38,9 @@ export function numbersIn(text, locale = 'en') {
   }
   return found;
 }
+
+// A clock time (12:30) is not a quantity, so it needs no source.
+const counted = (text, locale) => numbersIn(String(text ?? '').replace(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g, m => ' '.repeat(m.length)), locale);
 
 const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 
@@ -143,12 +148,12 @@ export function checkFacts(content, research = null) {
       const pool = [...new Set([...refs, ...sceneRefs])].filter(r => byId.has(r)).map(r => byId.get(r));
       const shown = ['figure', 'unit', 'caption', 'secondary'].map(k => [k, beat[k]]).filter(([, v]) => typeof v === 'string' || typeof v === 'number').map(([k, v]) => [k, String(v)]);
       const illustration = beat.illustration === true || pool.some(f => f.illustration);
-      const showsNumber = shown.some(([, text]) => numbersIn(text, locale).length);
+      const showsNumber = shown.some(([, text]) => counted(text, locale).length);
       if (illustration && showsNumber && !ILLUSTRATION.test([beat.caption, beat.source, beat.unit].join(' '))) {
         errors.push(where + ': an illustration must say so on screen. Put "illustration" in the source line.');
       }
       for (const [key, text] of shown) {
-        for (const n of numbersIn(text, locale)) {
+        for (const n of counted(text, locale)) {
           if (illustration) continue;
           if (!hasLedger) { errors.push(where + '.' + key + ': "' + n.text + '" has no facts ledger behind it. Add "facts" to the topic (references/research.md) or mark the beat "illustration": true.'); continue; }
           if (!pool.some(f => matches(n, f, text))) errors.push(explain(where + '.' + key, n, text, pool));
@@ -158,7 +163,7 @@ export function checkFacts(content, research = null) {
         // filled in by applyFacts; nothing to report
       }
       if (hasLedger && beat.notes && !illustration) {
-        for (const n of numbersIn(beat.notes, locale)) {
+        for (const n of counted(aloud(beat.notes), locale)) {
           if (n.value === 0 || n.value === 1) continue;
           if (!allFacts.some(f => matches(n, f, beat.notes)) && !ILLUSTRATION.test(beat.notes)) {
             warnings.push(where + '.notes: "' + n.text + '" is not in the ledger. Say only numbers you can source, or say it is an estimate.');
@@ -173,7 +178,7 @@ export function checkFacts(content, research = null) {
       if (/^@[a-z0-9-]+(\/100)?$/.test(text)) { unknown(text.slice(1).replace('/100', ''), path); continue; }
       if (!/label|title|text|caption|word|name|unit|counter|header|secondary/i.test(path)) continue;
       const illustration = (scene.beats || []).some(b => b.illustration === true);
-      for (const n of numbersIn(text, locale)) {
+      for (const n of counted(text, locale)) {
         if (illustration) continue;
         if (!hasLedger) { errors.push(path + ': "' + n.text + '" has no facts ledger behind it.'); continue; }
         if (!pool.some(f => matches(n, f, text))) errors.push(explain(path, n, text, pool));
@@ -187,7 +192,7 @@ export function checkFacts(content, research = null) {
   const strip = o => o && Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'fact' && k !== 'facts'));
   for (const [path, text] of strings({ opening: strip(content.opening), closing: strip(content.closing) }, 'deck', [])) {
     if (deckIllustration) continue;
-    for (const n of numbersIn(text, locale)) {
+    for (const n of counted(text, locale)) {
       if (!hasLedger) { errors.push(path + ': "' + n.text + '" has no facts ledger behind it.'); continue; }
       if (!allFacts.some(f => matches(n, f, text))) errors.push(explain(path, n, text, []));
     }
