@@ -6,8 +6,8 @@
 // options: count (how many come down in beat 2)
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, o = spec.options || {}, N = clamp(o.count ?? 190, 1, 260) + 1;
-  const S = kit.stage({ fov: 32, near: .3, far: 900, fog: .0055, haze: 'sky', sun: [118, 13], palette: { base: 'dusk', key: '#ffd0a0', keyI: 3.1, fill: '#7286b8', fillI: 1.05, bounce: 1.1, ground: '#4a4038', sky: ['#33405f', '#8d8a9c', '#f0b98c'], fog: '#a08c88', post: { exposure: .92, vignette: .3 } } });
-  kit.sky(S); kit.shadows(S, { center: [2, 0, 0], radius: 30, size: 4096, sun: .03 }); kit.ao(S, { radius: 1.4 }); kit.dof(S, { aperture: 1 });
+  const S = kit.stage({ fov: 32, near: .3, far: 900, fog: .0016, haze: 'sky', sun: [112, 30], palette: { base: 'gold', key: '#ffe6c2', keyI: 4, fill: '#8fb0dc', fillI: .85, bounce: .9, ground: '#5e5144', sky: ['#2f6db4', '#8fb7de', '#e9e2d2'], fog: '#b9c8d8', post: { exposure: 1.12, contrast: 1.18, vignette: .22 } } });
+  kit.sky(S, { real: true, cirrus: .5 }); kit.shadows(S, { center: [2, 0, 0], radius: 30, size: 4096, sun: .03 }); kit.ao(S, { radius: 1.4 }); kit.dof(S, { aperture: 1 });
 
   // the ground and the slope: two planes for the eye, and the same two for the stones
   const TILT = .56, FOOT = -9, slab = (w, h, material, at, rx, rz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 1, 1), material); m.rotation.set(rx, 0, 0); const g = new THREE.Group(); g.add(m); g.rotation.z = rz; g.position.set(...at); S.world.add(g); return m; };

@@ -1,0 +1,683 @@
+{
+ "title": "Before the Alarm",
+ "locale": "en",
+ "story": {
+  "thesis": "Most high school students sleep too little, and sleep is part of learning, so protect it like homework.",
+  "audience": "High school students, about 15 to 18, in a classroom or assembly. English. No questions could be asked.",
+  "minutes": 6,
+  "action": "Set an alarm for going to bed, 8 hours or more before the one for getting up.",
+  "arc": {
+   "hook": "alarm.1",
+   "shock": "block.3",
+   "why": "dial.1",
+   "escalation": [
+    "dial.2",
+    "dial.3",
+    "words.3"
+   ],
+   "turn": "words.4",
+   "act": "bedtime.2"
+  },
+  "callback": {
+   "detail": "the alarm clock",
+   "plant": "alarm.1",
+   "return": "bedtime.2",
+   "first": "the thing that ends the night",
+   "last": "the thing that starts it"
+  }
+ },
+ "facts": [
+  {
+   "id": "teen-need-min",
+   "claim": "Hours of sleep a night that adolescents aged 13 to 18 should get (American Academy of Sleep Medicine, quoted by CDC)",
+   "value": 8,
+   "unit": "hours",
+   "source": "CDC, citing the American Academy of Sleep Medicine",
+   "year": 2026,
+   "url": "https://www.cdc.gov/yrbs/youth-health-in-focus/sleep.html",
+   "checked": "2026-12-23",
+   "quote": "adolescents aged 13–18 get 8 to 10 hours of sleep a night"
+  },
+  {
+   "id": "teen-need-max",
+   "claim": "Hours of sleep a night that adolescents aged 13 to 18 should get (American Academy of Sleep Medicine, quoted by CDC)",
+   "value": 10,
+   "unit": "hours",
+   "source": "CDC, citing the American Academy of Sleep Medicine",
+   "year": 2026,
+   "url": "https://www.cdc.gov/yrbs/youth-health-in-focus/sleep.html",
+   "checked": "2026-12-23",
+   "quote": "adolescents aged 13–18 get 8 to 10 hours of sleep a night"
+  },
+  {
+   "id": "teen-8h",
+   "claim": "Share of US high school students who got at least 8 hours of sleep on an average school night, 2025 (100 students as the base)",
+   "value": 24,
+   "unit": "percent",
+   "display": [
+    "24 in 100",
+    "100"
+   ],
+   "source": "CDC, Youth Risk Behavior Survey",
+   "year": 2025,
+   "url": "https://www.cdc.gov/yrbs/youth-health-in-focus/sleep.html",
+   "checked": "2026-12-23",
+   "quote": "in 2025, 24% of high school students got at least 8 hours of sleep on an average school night"
+  },
+  {
+   "id": "teen-short",
+   "claim": "Share of US high school students who got less than 8 hours on an average school night, 2025",
+   "value": 76,
+   "unit": "percent",
+   "display": [
+    "76 in 100",
+    "100"
+   ],
+   "derivedFrom": [
+    "teen-8h"
+   ],
+   "formula": "100 - 24 = 76"
+  },
+  {
+   "id": "asleep-11",
+   "claim": "Time before which the average teenager has difficulty falling asleep (11 pm)",
+   "value": 11,
+   "unit": "pm",
+   "display": [
+    "11:00",
+    "11 pm"
+   ],
+   "source": "American Academy of Pediatrics, Pediatrics 134(3)",
+   "year": 2014,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8194457/",
+   "checked": "2026-12-23",
+   "quote": "the average teenager in today’s society has difficulty falling asleep before 11:00 pm"
+  },
+  {
+   "id": "alarm",
+   "claim": "Example alarm time on a school morning",
+   "value": 6.5,
+   "unit": "am",
+   "display": [
+    "6:30"
+   ],
+   "illustration": true
+  },
+  {
+   "id": "night-length",
+   "claim": "Hours from falling asleep at 11 pm to an alarm at 6:30",
+   "value": 7.5,
+   "unit": "hours",
+   "display": [
+    "7.5",
+    "11 pm",
+    "6:30"
+   ],
+   "derivedFrom": [
+    "asleep-11",
+    "alarm"
+   ],
+   "formula": "23:00 to 06:30 = 7.5 h"
+  },
+  {
+   "id": "awake-bac",
+   "claim": "After 17 to 19 hours without sleep, performance on some tests was equivalent to or worse than at a blood alcohol concentration of 0.05% (39 adults)",
+   "value": 0.05,
+   "unit": "% BAC",
+   "display": [
+    "17",
+    "19",
+    "0.05%",
+    "17 to 19",
+    "17–19"
+   ],
+   "source": "Williamson & Feyer, Occupational and Environmental Medicine",
+   "year": 2000,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1739867/",
+   "checked": "2026-12-23",
+   "quote": "After 17-19 hours without sleep, corresponding to 2230 and 0100, performance on some tests was equivalent or worse than that at a BAC of 0.05%"
+  },
+  {
+   "id": "up-late",
+   "claim": "Clock time 17 hours after a 6:30 alarm",
+   "value": 11.5,
+   "unit": "pm",
+   "display": [
+    "11:30",
+    "17",
+    "6:30"
+   ],
+   "derivedFrom": [
+    "alarm",
+    "awake-bac"
+   ],
+   "formula": "06:30 + 17 h = 23:30"
+  },
+  {
+   "id": "words-slept",
+   "claim": "Mean number of studied words recalled 12 hours after hearing the lists, when a night of sleep lay between (college students)",
+   "value": 21.9,
+   "unit": "words",
+   "display": [
+    "22",
+    "12"
+   ],
+   "source": "Payne et al., Neurobiology of Learning and Memory",
+   "year": 2009,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2789473/",
+   "checked": "2026-12-23",
+   "quote": "21.9±1.2 vs . 15.7±0.9 (mean words recalled"
+  },
+  {
+   "id": "words-awake",
+   "claim": "Mean number of studied words recalled 12 hours after hearing the lists, when a day awake lay between (college students)",
+   "value": 15.7,
+   "unit": "words",
+   "display": [
+    "16",
+    "12"
+   ],
+   "source": "Payne et al., Neurobiology of Learning and Memory",
+   "year": 2009,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2789473/",
+   "checked": "2026-12-23",
+   "quote": "21.9±1.2 vs . 15.7±0.9 (mean words recalled"
+  },
+  {
+   "id": "bedtime",
+   "claim": "Latest bedtime that leaves 8 hours before a 6:30 alarm",
+   "value": 10.5,
+   "unit": "pm",
+   "display": [
+    "10:30",
+    "8",
+    "6:30"
+   ],
+   "derivedFrom": [
+    "alarm",
+    "teen-need-min"
+   ],
+   "formula": "06:30 - 8 h = 22:30"
+  },
+  {
+   "id": "school-start",
+   "claim": "Earliest start time middle and high schools should aim for, in most districts",
+   "value": 8.5,
+   "unit": "am",
+   "display": [
+    "8:30"
+   ],
+   "source": "American Academy of Pediatrics, Pediatrics 134(3)",
+   "year": 2014,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8194457/",
+   "checked": "2026-12-23",
+   "quote": "middle and high schools should aim for a starting time of no earlier than 8:30 am"
+  },
+  {
+   "id": "gais-students",
+   "claim": "High school students in the second vocabulary experiment who learned before a night of sleep or of staying awake",
+   "value": 14,
+   "unit": "students",
+   "source": "Gais, Lucas & Born, Learning & Memory 13(3)",
+   "year": 2006,
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10807868/",
+   "checked": "2026-12-23",
+   "quote": "Fourteen male high school students"
+  }
+ ],
+ "sequence": [
+  "alarm",
+  "block",
+  "dial",
+  "words",
+  "bedtime"
+ ],
+ "scenes": {
+  "alarm": {
+   "title": "6:30",
+   "module": "./scenes/bed.js",
+   "transition": "fade",
+   "assets": {
+    "clock": "models/clock.glb",
+    "lamp": "models/lamp.glb",
+    "stand": "models/stand.glb"
+   },
+   "options": {
+    "part": "morning"
+   },
+   "sound": {
+    "song": "nocturne",
+    "place": "night"
+   },
+   "beats": [
+    {
+     "caption": "6:30. The alarm goes off.",
+     "illustration": true,
+     "fact": "alarm",
+     "source": "Example school morning (illustration)",
+     "seconds": 6,
+     "hold": 3,
+     "notes": "(Let the clock ring. Wait until it stops.) You know this moment. It's dark, the clock says half past six, and you'd pay real money for ten more minutes. No hands, just answer for yourself: what time did you fall asleep last night?"
+    },
+    {
+     "caption": "How long did you sleep?",
+     "seconds": 6,
+     "hold": 4,
+     "notes": "Count it in your head, from the moment you fell asleep to the alarm. Time spent in bed scrolling doesn't count. Keep that number, we'll need it in a minute."
+    },
+    {
+     "caption": "Teens need 8 to 10 hours a night.",
+     "facts": [
+      "teen-need-min",
+      "teen-need-max"
+     ],
+     "seconds": 7,
+     "hold": 4,
+     "notes": "The American Academy of Sleep Medicine puts the range for people your age at eight to ten hours. That's every night, including school nights. So compare your number with eight. (Pause.) Now let's see how high school students across the country are doing."
+    }
+   ]
+  },
+  "block": {
+   "title": "One hundred windows",
+   "module": "./scenes/block.js",
+   "transition": "fade",
+   "options": {
+    "share": "@teen-8h/100"
+   },
+   "sound": {
+    "scheme": "gather",
+    "place": "city"
+   },
+   "beats": [
+    {
+     "caption": "One window, one student.",
+     "seconds": 6,
+     "hold": 3,
+     "notes": "Picture one student whose light is still on late on a school night. Maybe it's homework, maybe a game or the group chat. Maybe it's you."
+    },
+    {
+     "caption": "Now picture 100 US high school students.",
+     "fact": "teen-8h",
+     "source": "Each window stands for one student",
+     "seconds": 8,
+     "hold": 4,
+     "notes": "Here are a hundred of you, one window each. The CDC asks high school students across the United States how long they sleep on an average school night. Before I press the button, guess: how many of these hundred get at least eight hours? (Give them a few seconds. Let a couple of people call out a number.)"
+    },
+    {
+     "figure": "24 in 100",
+     "unit": "slept 8 hours or more",
+     "fact": "teen-8h",
+     "source": "CDC Youth Risk Behavior Survey, 2025 · dark = 8 h+",
+     "seconds": 9,
+     "hold": 6,
+     "notes": "(Say nothing while the windows go dark.) Twenty-four. The dark windows are the people who got their eight hours. That was the 2025 survey, and the CDC reports no change from the one before. If you guessed higher, you're in good company."
+    },
+    {
+     "caption": "Why are 76 windows still on?",
+     "fact": "teen-short",
+     "seconds": 8,
+     "hold": 4,
+     "notes": "So seventy-six out of a hundred start the school day short. When three quarters of people have the same problem, I don't think laziness explains it. Look at the clock on the roof. It says eleven, and your body has a lot to do with that."
+    }
+   ]
+  },
+  "dial": {
+   "title": "The dial",
+   "module": "./scenes/dial.js",
+   "transition": "fade",
+   "options": {
+    "asleep": 23,
+    "alarm": "@alarm",
+    "need": "@teen-need-min",
+    "awake": 17,
+    "zone": 19
+   },
+   "sound": {
+    "scheme": "deadline",
+    "place": "office"
+   },
+   "beats": [
+    {
+     "caption": "Your body clock runs late.",
+     "fact": "asleep-11",
+     "source": "American Academy of Pediatrics, 2014: average teenager",
+     "ink": "light",
+     "seconds": 7,
+     "hold": 4,
+     "notes": "This is one whole day on a dial, midnight at the top. During puberty your body starts releasing melatonin, the hormone that tells you it's night, later in the evening. The American Academy of Pediatrics says the average teenager has trouble falling asleep before eleven. So if you go to bed at nine and lie there awake, you're not doing it wrong."
+    },
+    {
+     "caption": "11 pm to 6:30 is 7.5 hours.",
+     "facts": [
+      "night-length",
+      "teen-need-min",
+      "asleep-11",
+      "alarm"
+     ],
+     "source": "Alarm time: illustration · need: CDC, 2026",
+     "ink": "light",
+     "seconds": 9,
+     "hold": 4,
+     "notes": "Now add the alarm. Half past six is just an example, put your own in. From eleven to half past six is seven and a half hours. The outer arc is eight hours, the low end of what you need. The red piece is half an hour you don't get, on a good night, every school night. That's also why pediatricians ask schools not to start before half past eight. Do the same sum with your own times later. If your bus comes early, your arc gets even shorter."
+    },
+    {
+     "caption": "Still up at 11:30? That is 17 hours awake.",
+     "facts": [
+      "up-late",
+      "awake-bac",
+      "alarm"
+     ],
+     "source": "Alarm time: illustration",
+     "ink": "light",
+     "say": 0.3,
+     "seconds": 9,
+     "hold": 4,
+     "notes": "The hand keeps going. Say you're still up at half past eleven, finishing something. You've been awake for seventeen hours. A study with adults found that after seventeen to nineteen hours awake, people did some tests as badly as, or worse than, with a blood alcohol level of 0.05 percent. The authors point out that some laws already step in at that alcohol level. Think about that before your next late study session."
+    }
+   ]
+  },
+  "words": {
+   "title": "Two lines of words",
+   "module": "./scenes/words.js",
+   "transition": "fade",
+   "assets": {
+    "clock": "models/clock.glb"
+   },
+   "options": {
+    "awake": "@words-awake",
+    "slept": "@words-slept"
+   },
+   "sound": {
+    "scheme": "reveal",
+    "place": "library"
+   },
+   "beats": [
+    {
+     "caption": "Students heard lists of words.",
+     "fact": "words-slept",
+     "source": "Payne et al., 2009: college students · card words are examples",
+     "seconds": 7,
+     "hold": 3,
+     "notes": "So what does the night do with what you studied? Researchers played word lists to college students and asked them twelve hours later to write down what they remembered. Some heard the lists in the morning and spent the day awake. Others heard them in the evening and slept."
+    },
+    {
+     "figure": "16",
+     "unit": "words after a day awake",
+     "fact": "words-awake",
+     "source": "Payne et al., 2009: mean 15.7",
+     "say": 0.6,
+     "seconds": 8,
+     "hold": 4,
+     "notes": "Each card is one word that came back. After twelve hours of an ordinary day, about sixteen words. Keep an eye on where this line ends."
+    },
+    {
+     "figure": "22",
+     "unit": "words after a night of sleep",
+     "fact": "words-slept",
+     "source": "Payne et al., 2009: mean 21.9",
+     "say": 0.6,
+     "seconds": 8,
+     "hold": 5,
+     "notes": "Same lists, same twelve hours, but with a night in between: about twenty-two. These were different people, assigned at random. A study with high school students learning German vocabulary pointed the same way: they remembered more when they slept after learning. (If someone asks: the same study found that sleep also made people more likely to \"remember\" a related word they had never heard.)"
+    },
+    {
+     "caption": "Sleep is part of studying.",
+     "facts": [
+      "words-slept",
+      "words-awake"
+     ],
+     "seconds": 8,
+     "hold": 5,
+     "notes": "It's easy to see sleep as the thing that cuts into study time. In this experiment, the night helped people keep what they'd heard. So if you stay up for one more chapter, you may lose more than that chapter gives you. It goes for a test tomorrow too: plan the revision so that you can stop, and let the night come after it."
+    }
+   ]
+  },
+  "bedtime": {
+   "title": "The other alarm",
+   "module": "./scenes/bed.js",
+   "transition": "fade",
+   "assets": {
+    "clock": "models/clock.glb",
+    "lamp": "models/lamp.glb",
+    "stand": "models/stand.glb"
+   },
+   "options": {
+    "part": "night"
+   },
+   "sound": {
+    "song": "nocturne",
+    "place": "night"
+   },
+   "beats": [
+    {
+     "caption": "Same clock. New job.",
+     "seconds": 6,
+     "hold": 3,
+     "notes": "Back to the clock. This morning it ended your night. It can also start one."
+    },
+    {
+     "figure": "10:30",
+     "unit": "pm: ring for bed",
+     "fact": "bedtime",
+     "source": "8 hours before a 6:30 alarm (illustration)",
+     "say": 0.55,
+     "seconds": 9,
+     "hold": 5,
+     "notes": "Set an alarm for going to bed. Take the time you get up and count back eight hours, more if you can. With a half past six alarm, that's half past ten. Your body may say eleven, so help it: dim the lights, leave the phone across the room, and try to keep the weekend close to the week. If eight hours sounds impossible right now, move the alarm a quarter of an hour earlier this week and again next week. And if you lie awake for weeks on end, or you're sleepy no matter how long you sleep, tell a parent or a doctor."
+    },
+    {
+     "caption": "Set it tonight.",
+     "seconds": 8,
+     "hold": 6,
+     "notes": "If you're allowed to, take your phone out now and set one alarm that repeats on school nights. Try it for a week and see how your mornings feel. Thank you, and sleep well."
+    }
+   ]
+  }
+ },
+ "board": {
+  "alarm": {
+   "claim": "Your night ends when the clock says so, and you probably got too little.",
+   "asks": "Is it only me?",
+   "hero": {
+    "what": "an alarm clock on a nightstand",
+    "model": "clock",
+    "why": "it is the thing that ends the night, and its hands show the time the whole talk turns on"
+   },
+   "onlyHere": "The hands of the clock show half past six, the alarm every later calculation in this talk starts from.",
+   "fact": "alarm",
+   "world": "a bedroom before dawn, one window looking at the block across the street",
+   "medium": "rendered room",
+   "light": "blue night then one bedside lamp",
+   "scale": "hand",
+   "render": {
+    "how": "scanned",
+    "why": "everyone knows a bedside clock with its dents and bells"
+   },
+   "beats": [
+    {
+     "frame": "The alarm clock stands dark beside the lamp and shakes",
+     "change": "the clock rings and jumps on the nightstand"
+    },
+    {
+     "frame": "The lamp lights the alarm clock and the window",
+     "change": "the lamp switches on"
+    },
+    {
+     "frame": "The alarm clock sits low, the window shows a block with lit windows against a paling sky",
+     "change": "the sky outside the window pales and the camera finds the lit windows"
+    }
+   ]
+  },
+  "block": {
+   "claim": "Only 24 of 100 high school students sleep eight hours.",
+   "asks": "Why do so many stay up?",
+   "hero": {
+    "what": "a block of one hundred windows",
+    "made": "light",
+    "why": "a lit window late at night is a person still awake, and a hundred can be counted"
+   },
+   "world": "a wet street at night, a block with one hundred windows and a clock on the roof",
+   "medium": "traced world",
+   "light": "warm windows against a night sky",
+   "scale": "street",
+   "render": {
+    "how": "traced",
+    "why": "the camera goes from one window to the whole block without a cut and the street mirrors it",
+    "effect": "rooms seen through every window in depth, mirrored in a wet street"
+   },
+   "peak": true,
+   "unfilmable": "A house with exactly one hundred windows, one per student, where only those who slept enough turn their light off.",
+   "link": {
+    "word": "so",
+    "carries": "window",
+    "line": "So is it only you? Look out of the window at everyone else."
+   },
+   "beats": [
+    {
+     "frame": "One lit window with a head behind the glass fills the right side",
+     "change": "one window burns alone"
+    },
+    {
+     "frame": "The whole block stands with a hundred lit window rooms over the wet street",
+     "change": "the other ninety-nine window lights come on"
+    },
+    {
+     "frame": "Twenty-four window rooms of the block are dark, the rest still burn",
+     "change": "twenty-four lights go out one after another",
+     "fact": "teen-8h"
+    },
+    {
+     "frame": "The window lights below, the round clock on the roof above reads eleven",
+     "change": "the roof clock comes into view over the lit windows"
+    }
+   ],
+   "onlyHere": "Exactly 24 of the 100 windows go dark, the share the survey measured.",
+   "fact": "teen-8h",
+   "surprise": "The house turns out to be a chart of the room: the dark windows are the good ones."
+  },
+  "dial": {
+   "claim": "A late body clock and an early alarm leave less than eight hours.",
+   "asks": "Does a short night matter if I still study?",
+   "hero": {
+    "what": "a day drawn as a dial of 24 hours",
+    "made": "print",
+    "why": "a clock face is already a day, so the night can be measured on it with arcs"
+   },
+   "world": "a printed dial on a dark sheet",
+   "medium": "flat print",
+   "light": "flat",
+   "scale": "hand",
+   "render": {
+    "how": "print",
+    "proves": "ratio",
+    "why": "7.5 against 8 and 17 hours are arcs that can be compared exactly"
+   },
+   "link": {
+    "word": "because",
+    "carries": "clock",
+    "line": "Because the clock inside you says eleven while the alarm clock says half past six."
+   },
+   "beats": [
+    {
+     "frame": "A clock dial of one day, a blue hand points to eleven at night",
+     "change": "the body hand travels round the clock and stops at 11 pm"
+    },
+    {
+     "frame": "A blue arc from 11 to 6:30 under a longer outer arc, a red sliver missing, the red alarm clock hand",
+     "change": "the alarm cuts off the sleep arc and the missing half hour turns red",
+     "fact": "night-length"
+    },
+    {
+     "frame": "A yellow arc runs round the clock from 6:30 into a striped red zone at 11:30",
+     "change": "the hand of the day keeps running until it enters the striped zone",
+     "fact": "awake-bac"
+    }
+   ],
+   "onlyHere": "The sleep arc stops half an hour short of the needed arc because the body starts late and school starts early.",
+   "fact": "night-length"
+  },
+  "words": {
+   "claim": "A night of sleep keeps more of what you learned.",
+   "asks": "What can I do tonight?",
+   "hero": {
+    "what": "two washing lines of word cards",
+    "made": "paper",
+    "why": "every remembered word is one card, so the longer line is the bigger memory"
+   },
+   "world": "a teal wall in low morning sun with two lines and a shelf",
+   "medium": "paper on a wall",
+   "light": "low morning sun through window bars",
+   "scale": "room",
+   "render": {
+    "how": "paper",
+    "why": "words learned are things on paper, and two lengths can be compared at a glance"
+   },
+   "link": {
+    "word": "but",
+    "carries": "clock",
+    "line": "But the alarm clock hours you spend asleep are not lost to studying."
+   },
+   "beats": [
+    {
+     "frame": "A few word cards hang on the upper line, the alarm clock beside them",
+     "change": "the first word cards are pegged up"
+    },
+    {
+     "frame": "The upper line holds sixteen cards and stops, the clock beside",
+     "change": "the upper line fills and stops short",
+     "fact": "words-awake"
+    },
+    {
+     "frame": "The lower line holds twenty-two cards and runs past the upper one, clock beside",
+     "change": "the lower line fills and runs further",
+     "fact": "words-slept"
+    },
+    {
+     "frame": "Both lines in the sun, the longer one below, the clock",
+     "change": "the sun moves onto the six extra word cards"
+    }
+   ],
+   "onlyHere": "One line is 22 cards long and one 16, the mean words recalled.",
+   "fact": "words-slept"
+  },
+  "bedtime": {
+   "claim": "You can set an alarm that protects the night.",
+   "asks": "Will I do it tonight?",
+   "hero": {
+    "what": "the same alarm clock, set for the evening",
+    "model": "clock",
+    "why": "the thing that ended the night can be told to start it"
+   },
+   "onlyHere": "The same clock hands run from the morning alarm round to half past ten, eight hours before it rings again.",
+   "surprise": "The alarm clock that woke you is now the thing that sends you to bed.",
+   "world": "the same bedroom in the evening",
+   "medium": "rendered room",
+   "light": "bedside lamp, then moonlight",
+   "scale": "hand",
+   "render": {
+    "how": "scanned",
+    "why": "the same real clock makes the callback"
+   },
+   "link": {
+    "word": "therefore",
+    "carries": "clock",
+    "line": "Therefore give the clock a second job."
+   },
+   "beats": [
+    {
+     "frame": "The alarm clock under the lamp beside the night window",
+     "change": "the lamp lights the clock in the evening"
+    },
+    {
+     "frame": "The alarm clock reads half past ten",
+     "change": "the hands run round to 10:30",
+     "fact": "bedtime"
+    },
+    {
+     "frame": "The lamp is out, the clock stands in the moonlight by the window",
+     "change": "the lamp goes off and the lights across the street go out"
+    }
+   ]
+  }
+ }
+}

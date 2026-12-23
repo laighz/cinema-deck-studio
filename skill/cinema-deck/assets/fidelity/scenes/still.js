@@ -5,9 +5,9 @@
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, o = spec.options || {};
 
-  // 1. light: a low sun from the left, through tall windows with bars. `aim` puts the window where its light meets the object
-  const S = kit.stage({ fov: 30, near: .2, far: 260, fog: .0008, sun: [-76, 29], window: false, probe: { box: [[-30, 0, -34], [46, 30, 40]] },
-    palette: { base: 'hall', key: '#ffe0b8', keyI: 2.9, fill: '#b4c6de', fillI: .8, bounce: 1, ground: '#5d4a38', post: { exposure: 1.08 } },
+  // 1. light: a bright morning. A sun from the left, through tall windows with bars, and a pale wall that throws it back. `aim` puts the window where its light meets the object
+  const S = kit.stage({ fov: 30, near: .2, far: 260, fog: .0008, sun: [-64, 33], window: false, probe: { box: [[-30, 0, -34], [46, 30, 40]] },
+    palette: { base: 'hall', key: '#ffe9cb', keyI: 3.4, fill: '#b9cde6', fillI: 1.15, bounce: 1.1, ground: '#8a765f', ink: '#1d1a16', muted: '#5b5146', post: { exposure: .98, contrast: 1.16, vignette: .2 } },
     pattern: { kind: 'window', at: [-30, 0, 0], facing: [1, 0, 0], aim: [.5, 1.5, -.4], size: [9.6, 16], bars: [2, 4], bar: .42, repeat: [4, 11] } });
   kit.shadows(S, { center: [0, 1, -4], radius: 17, size: 4096, sun: .05 });
   kit.ao(S, { radius: .7 });
@@ -18,7 +18,7 @@
   // 2. surfaces: scanned wood with a worn varnish for the table, a painted wall behind it. Backdrops do not cast
   const plane = (w, h, material, at, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material); m.position.set(...at); m.rotation.x = rx; m.userData.noCast = true; S.world.add(m); return m; };
   plane(160, 90, kit.surface(S, 'floor', { size: 9, rough: .34, coat: .3, mirror: true }), [0, 0, 4], -Math.PI / 2);
-  plane(200, 70, kit.surface(S, 'wall', { size: 26, tint: '#6d8078', mix: .7 }), [0, 30, -34]);
+  plane(200, 70, kit.surface(S, 'wall', { size: 26, tint: '#a9c6c4', mix: .85 }), [0, 30, -34]);
 
   // 3. the object, from the library, and what happens to it
   const TALL = 2.6, hero = kit.model(S, 'house', { height: TALL, at: [.6, 0, 0], rotY: -.62 });
