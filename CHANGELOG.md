@@ -111,3 +111,17 @@
 - `valley` has a computed sky and a higher sun.
 - Fix: a scene with `kit.scatter` and a surface called `rock` got the boulder model in place of the surface and did not start.
 - Single tints on trees colour the leaves, no longer the bark. `kit.models(…).apply` takes a turn as `quat`.
+
+## What a fresh author and a critic found
+A session without context made a deck from one sentence and graded itself 12 to 13 of 14. A second session that saw only the contact sheet and the targets gave 8 to 11. Every point became a helper, a check, an example or a guide:
+- Lamps: `kit.lamps({ in: model })` puts the light into the bulb of the lamp (`g.bulb`), lights the shade from inside and turns the lamp to what it lights. The lint warns when a lamp is in the picture and its light is placed by hand.
+- Fix: clear glass of library models rendered black (clock faces, windows, screens).
+- `g.hinge` for parts that turn: clock hands, lids, doors.
+- Portal cuts through any flat thing: `kit.portal(S, mesh)`. In a fade the outgoing headline leaves first, so two headlines never stand on top of each other.
+- Headlines break into even lines. `F.print` words come and go with their beat.
+- Storyboard checks: more than half of the scenes in the dark; cuts that only dissolve; the table rule counts what stands in the frame, not every mention of a desk.
+- Review checks for the whole deck: `dark deck` (fewer than a third of the scenes are bright) and `ending` (the last hero is small). For words in the picture: `label-cross` (a shape runs through a word).
+- `--compare all=` picks targets that were rendered the same way, not only the ones with similar colours.
+- `sources.mjs text <url> <word>` prints the passages of a page as the check reads them. Facts may be `qualitative` or `spoken`.
+- `references/critic.md`: a brief for an independent critic, rules for grading alone, and what critics found most often.
+- Templates `still`, `fall` and `crowd` are set in daylight. Authors copy the mood of an example, and two of the three were dusk.

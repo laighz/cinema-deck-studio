@@ -23,6 +23,8 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 3. **Advice did not change behaviour.** "Make it cinematic" had no effect. A working example plus a check that stops the build did better.
 4. **A bug in shared code made every scene worse.** `lit()` removed colour from the light. `light.mjs` replaced it. When several scenes look dull in the same way, suspect the kit first.
 5. **Too few looks.** Most weak scenes were never compared with a target after the first render.
+6. **The author graded the author.** A fresh author gave its scenes 12 to 13 of 14, an independent critic 8 to 11 with the same rubric [measured, one deck]. All passes in the older rounds were graded by people who knew the intention. `references/critic.md` now asks for a stranger.
+7. **Everything was dark.** Ten of the thirteen reference scenes have a mean brightness of .4 or more, none of the five scenes of the sleep deck did (.14 to .29) [measured]. Two of our three first templates were dusk scenes, and authors copy the mood of an example.
 
 ## 3. What worked
 
@@ -48,6 +50,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 | Caption hidden by things that fly past | Camera at eye level between tall objects | Fly just above their upper edge: they stay below the horizon |
 | Half of a wall stays black with a hard edge | `aim` of a window pattern was computed from a vector that had already been overwritten | Fixed in `light.mjs`; when light lands beside its target, suspect the pattern first [measured] |
 | Falling things shoot apart | They start inside each other, and the solver pushes them out in one step | `kit.tumble` caps the speed after a hit and lets poured things wait for room [measured] |
+| Clear glass renders black (clock face, window, screen) | A string replacement in the glass shader looked for a variable that had been renamed, and nobody checks that a replacement hits | Fixed in `library.mjs` [measured]; when you patch code by string, stop if the string is not found |
 | Sound check passes, build fails | A test handed the code over in the wrong form and never looked at it | Let a check fail once on purpose before you trust it |
 | Blank cards in `recap` during tests | `test.seek` creates no snapshots | Visit scenes with `__deck.test.trans(id, .01)` first |
 
