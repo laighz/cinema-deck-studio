@@ -86,6 +86,7 @@
 - The board warns from the fourth traced world on.
 - Scenes of the reference talk no longer reach a finished deck: the build stops when `sequence` names one. `rendererDemo: true` is for the two decks that test the renderer. The worked example closes with the `page` world; the tables about the original scenes moved to `docs/original-scenes.md`.
 - Worlds: `recap` flies above the pictures, so none passes behind the caption. `snowball` places cone, fence and hut from the `radius` option. `stamps` has figures on a level face, a shadow behind the first caption and one material on the sides. `word` has white plaster and deeper ice. `traced` keeps the sun clear of the last caption.
+- `sources.mjs`: opens the page of every fact and looks for its quote, also in PDFs and in the tables behind Our World in Data charts. It found a dead address in the worked example.
 - Bench: names the graphics card, always draws 1920 × 1080 pixels, shows fps and the resolution step, copies its table. `build.mjs … --bench` writes a file that starts by itself.
 - Removed: the templates `summit`, `exhibit` and `refraction-lab` (bars and hand-built objects) and the examples `example-new.json` and `example-hybrid.json`. Added the gallery `example-templates.json`.
 - Guides: `shaders.md` (new, formulas with opened sources), `recipes.md` sorted by way of rendering, `choreography.md` about cuts, `storyline.md` points to the storyboard.

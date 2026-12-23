@@ -11,6 +11,7 @@ import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
 import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
+import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
@@ -173,6 +174,18 @@ test('copies: a template with other values is found, a new motif is not', () => 
   assert.equal(copied('pile', moved, { render: { unchanged: 'looks nice' } }).length, 1);
   const map = coins.match(/map\s*:\s*`([\s\S]*?)`/)[1], other = coins.replace(map, worldCode.get('scales').match(/map\s*:\s*`([\s\S]*?)`/)[1]);
   assert.deepEqual(copied('pile', other), [], 'same light, other thing'); assert.deepEqual(copied('end', worldCode.get('page')), [], 'the page prints the topic\'s own question');
+});
+
+test('a quote is looked up on its page', () => {
+  const page = pageText('<p>Teens need <b>8&ndash;10</b> hours of sleep, says the panel. Only 27&#46;5&nbsp;% get it.</p><script>const n = 4711;</script>');
+  assert.equal(judgeQuote({ value: 10, quote: 'Teens need 8-10 hours of sleep' }, page), 'quote');
+  assert.equal(judgeQuote({ value: 27.5, quote: 'Teens need 8–10 hours … 27.5 % get it' }, page), 'quote');
+  assert.equal(judgeQuote({ value: 27.5, quote: 'about a quarter of all teenagers in the survey reach the goal' }, page), 'number');
+  assert.equal(judgeQuote({ value: 7.5, quote: 'about a quarter of all teenagers in the survey reach the goal' }, page), 'missing', '7.5 is not 27.5');
+  assert.equal(judgeQuote({ value: 4711, quote: 'made up from start to end' }, page), 'missing', 'scripts are no text');
+  const table = 'Entity,Year,Cow,Chicken,Duck World,2023,298177696,76951160000,4173312000 and 1,200 people were asked in a survey';
+  assert.equal(judgeQuote({ value: 76951160000, quote: 'World 2023 the chicken column of it' }, table), 'number');
+  assert.equal(judgeQuote({ value: 200, quote: 'two hundred people were asked there' }, table), 'missing', '200 is not 1,200');
 });
 
 const reference = await readFile(dir + 'source.html', 'utf8');

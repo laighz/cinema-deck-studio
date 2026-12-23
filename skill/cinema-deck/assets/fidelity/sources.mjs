@@ -1,0 +1,68 @@
+// Opens the source of every fact and looks for its quote on the page. The build checks that a fact has a url and a quote; this checks that they belong together.
+//   node sources.mjs topic.json            one line per fact: quote found / number found / not found / could not open
+// Exit code 1 when a page opens and holds neither the quote nor the value. Pages behind a login, a robot check or a script-only site cannot be
+// judged from here: open them by hand and say so in the log.
+import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', thinsp: ' ', minus: '−', deg: '°', times: '×', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', hellip: '…', middot: '·' };
+/** The readable text of a page. */
+export const pageText = html => html.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?(sup|sub|b|i|em|strong|span|a|mark)\b[^>]*>/gi, '').replace(/<[^>]+>/g, ' ')
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&([a-z]+);/gi, (m, n) => NAMED[n.toLowerCase()] ?? m);
+/** Letters and digits only, so that quotes, dashes, line breaks and hyphenation do not matter. */
+export const bare = s => String(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, '');
+const spoken = v => { const n = Number(v); return Number.isFinite(n) ? [String(v), n.toLocaleString('en-US'), n.toLocaleString('en-US', { maximumFractionDigits: 1 })] : [String(v)]; };
+
+/** How a fact relates to the text of its page: 'quote', 'most of the quote', 'number' or 'missing'. */
+export function judgeQuote(fact, text) {
+  const hay = bare(text), parts = String(fact.quote || '').split(/\s*(?:…|\.{3}|\[[^\]]*\])\s*/).map(bare).filter(p => p.length > 3);
+  if (parts.length && parts.every(p => hay.includes(p))) return 'quote';
+  const w = String(fact.quote || '').split(/\s+/).map(bare).filter(Boolean), runs = []; for (let i = 0; i + 4 <= w.length; i++) runs.push(w.slice(i, i + 4).join(''));
+  if (runs.length && runs.filter(r => hay.includes(r)).length / runs.length > .6) return 'most of the quote';
+  const flat = ' ' + text.replace(/\s+/g, ' ') + ' ';
+  // 7.5 is not the end of 27.5 and 200 is not a part of 1,200; a long or decimal number between commas is a cell of a table
+  const has = v => { const cell = /\d{5}|\.\d/.test(v); return new RegExp((cell ? '(^|[^\\d.])' : '(^|[^\\d.,])') + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (cell ? '(?!\\d|\\.\\d)' : '(?!\\d|[.,]\\d)')).test(flat); };
+  return spoken(fact.value).some(v => v.length && has(v)) ? 'number' : 'missing';
+}
+
+async function open(url) {
+  // a chart page draws its numbers with a script; the table behind it is a file of its own
+  const chart = url.match(/^(https:\/\/ourworldindata\.org\/grapher\/[\w-]+)(?:[?#].*)?$/);
+  return chart ? (await get(url)) + '\n' + await get(chart[1] + '.csv').catch(() => '') : get(url);
+}
+
+async function get(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; cinema-deck/1.0; source check)', Accept: 'text/html,application/pdf,text/csv,*/*' }, redirect: 'follow', signal: AbortSignal.timeout(40000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const body = Buffer.from(await r.arrayBuffer());
+  if (body.subarray(0, 5).toString() !== '%PDF-') return pageText(body.toString('utf8'));
+  const dir = await mkdtemp(join(tmpdir(), 'cinema-source-'));
+  try { await writeFile(join(dir, 'a.pdf'), body); return execFileSync('pdftotext', ['-q', join(dir, 'a.pdf'), '-'], { maxBuffer: 1 << 28 }).toString(); }
+  catch { throw new Error('a PDF, and pdftotext is not installed'); }
+  finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+export async function checkSources(facts, read = open) {
+  const pages = new Map(), out = [];
+  for (const f of facts.filter(f => f.url)) {
+    if (!pages.has(f.url)) pages.set(f.url, await read(f.url).then(text => ({ text }), e => ({ error: e.name === 'TimeoutError' ? 'no answer in 40 s' : e.message + (e.cause ? ': ' + (e.cause.code || e.cause.message) : '') })));
+    const p = pages.get(f.url);
+    if (p.error) out.push({ id: f.id, url: f.url, result: 'could not open', why: p.error });
+    else if (bare(p.text).length < 400) out.push({ id: f.id, url: f.url, result: 'could not open', why: 'the page is empty without its scripts, or asks for a robot check' });
+    else out.push({ id: f.id, url: f.url, result: judgeQuote(f, p.text) });
+  }
+  return out;
+}
+
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
+  const topic = JSON.parse(await readFile(process.argv[2], 'utf8')), found = await checkSources(topic.facts || []);
+  const say = { quote: 'quote found', 'most of the quote': 'quote found, not word for word: copy the passage exactly', number: 'only the number is on the page: copy the sentence that states it', missing: 'NOT ON THE PAGE: neither the quote nor the value', 'could not open': 'could not open' };
+  for (const f of found) console.log(f.id.padEnd(22) + ' ' + say[f.result] + (f.why ? ' (' + f.why + ')' : '') + '  ' + f.url);
+  const bad = found.filter(f => f.result === 'missing').length;
+  console.log(found.length + ' sourced facts, ' + found.filter(f => f.result === 'quote').length + ' quotes found, ' + found.filter(f => f.result === 'could not open').length + ' pages could not be opened' + (bad ? ', ' + bad + ' NOT ON THE PAGE' : ''));
+  if (bad) process.exitCode = 1;
+}
