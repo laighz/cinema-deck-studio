@@ -62,7 +62,19 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 ## 5. Open questions, most important first
 
 1. **Does a fresh agent find strong shots alone? [open]** Rules, templates and checks exist. No agent without context has been tested on the new version. Test this before you build more worlds.
-2. **Does it run fast enough? [open]** Everything was rendered in software. No frame rate on a real graphics card is known. Suspects: `snowball`, `valleys`, `coins`.
+2. **Does it run fast enough? [measured once, one part open]** Chrome 159 on an Apple M4, 1854 × 1118, median frames a second for beats 1 / 2 / 3:
+
+   | World | fps | World | fps |
+   |---|---|---|---|
+   | rock (traced) | 60 / 60 / **3** | planet | 60 / **31** / 57 |
+   | iceberg | **4** / **3** / 60 | valleys | 56 / 60 / 60 |
+   | scales | 58 / 30 / 30 | sheet | 60 / 60 / 60 |
+   | snowball | 30 / 30 / 60 | word | 60 / 60 / 60 |
+   | coins | 60 / 60 / 60 | recap | 60 / 60 / 60 |
+   | stamps | 60 / 60 / 60 | page | 60 / 60 / 60 |
+   | lanterns (old version) | 60 / 60 / 60 | | |
+
+   Software rendering does not predict this: `rock` costs 417 ms there and runs at 60, `planet` costs 144 ms and falls to 31. The three beats at 3 to 4 are one stretch of about 18 seconds across two scenes. In software the same beats cost no more than their neighbours. That points to the preparation of later scenes in the background (compiling shaders, first pictures), not to the scenes. **[open]** The preparation has been rebuilt since; whether that removes the stretch has to be measured again on the same machine.
 3. **Will the agent copy worlds instead of adapting them? [open, but now checked]** `copied.mjs` compares every scene with the templates, without numbers, colours and labels, and the build warns. Thresholds were set on the scenes of rounds 1 to 5 [measured]: scenes with a new motif keep 10 to 55 % of a template, scenes that only moved values 74 to 92 %. In rounds 1 and 2 four of 32 scenes were such copies, and nobody had noticed.
 4. **Motion, cuts and sound [open]** were not compared with the reference. Stills are close to it [judged].
 

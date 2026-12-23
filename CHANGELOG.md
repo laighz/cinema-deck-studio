@@ -126,3 +126,26 @@ A session without context made a deck from one sentence and graded itself 12 to 
 - `references/critic.md`: a brief for an independent critic, rules for grading alone, and what critics found most often.
 - Templates `still`, `fall` and `crowd` are set in daylight. Authors copy the mood of an example, and two of the three were dusk.
 - `S.present` is the last step of every frame. The shade behind the caption now also works in the worlds and in `traced`; before, white type stood on bright clouds there. The shade deepens a colour instead of greying it. Bright worlds use dark type (`kit.captions(S, beats, { ink: 'dark' })`).
+
+## What the second author found
+A second session without context made a talk about lost luggage from one sentence: seven scenes, 28 sourced facts, 28 quotes found. The critic gave 9 to 12 of 14 (`evals/round6/`). What the skill learned:
+- `closeup.mjs`: tells before the build whether a library object can stand large in the frame, and what it lacks (picture size, relief, gloss map, faces). `build.mjs` and `models.mjs get` use it. The hero suitcase of that deck was soft because nothing said so.
+- `kit.ground`: a floor that is not one flat colour (scanned surface, stains, puddles that mirror, painted lines). An endless clean floor was the most common fault of its wide shots.
+- The board warns when `lift` makes an object nearly black. The author read it as "a little brighter".
+- Flat sheets: words on the waiting card that would be too small to read are left out until the sheet has landed; the headline picks dark or light ink by itself and waits for the cut.
+- Ledger: "39 of 100" needs no fact for the 100 when the beat links a share. A number read in a chart gets `access: "figure"` and `where`. A quote has to contain the number it is quoted for.
+- `review.mjs` stops at the first error instead of taking pictures of a broken deck; `--plain` leaves out the checks.
+- Guides: neighbours stand on different ground, icons in rows are a bar chart, all of them first and then the few.
+
+## Water and lanterns
+- `kit.waves`: a field of moving waves in two tiles, computed once per frame and filtered by the graphics card. Edges of reflections are clean near the lens and calm far away. Before, noise per pixel turned them into crumbs.
+- `kit.ocean` rebuilt on it: swell and ripples filtered per pixel, gusts, light through the flanks that lean towards the lens, a sun path that breaks into flakes, a mirrored sky with clouds in it. `shore` lets a lake turn light where it is shallow. Seen from below, the surface fades into the colour of the water; the hard line at the horizon is gone.
+- `kit.sky({ ceiling })`: a closed layer of cloud with a bright strip under it. Water needs something to mirror.
+- `lanterns` rebuilt: a bank with grass and stones from the library, lit by the lantern, a pebble bed under the shallow water, a crowd that drifts as a stream.
+- Library objects can stand inside a traced world (`S.world`), sorted by distance.
+
+## Measured on a graphics card, and gentler loading
+- First run of the worlds on an Apple M4 (numbers in `docs/findings.md`): 31 of 39 beats at 56 to 60 frames a second, five at 30, three at 3 to 4 while the next scenes were being prepared.
+- Scenes are prepared in the background one picture at a time, never during a cut, and shaders compile without blocking.
+- A slow world first gets fewer rays; only then the whole picture loses resolution.
+- `?bench` shows the time on the processor and on the graphics card, and what was loaded when.

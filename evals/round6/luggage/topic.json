@@ -1,0 +1,1062 @@
+{
+ "title": "Late, not lost",
+ "locale": "en",
+ "sequence": [
+  "lastbag",
+  "margin",
+  "mountain",
+  "transfer",
+  "hundred",
+  "reflight",
+  "end"
+ ],
+ "story": {
+  "thesis": "Lost luggage is mostly late luggage, and late luggage is process work your operation can remove, starting at transfers.",
+  "audience": "Airline managers in operations, ground handling and finance.",
+  "minutes": 6,
+  "action": "Name your worst transfer connection this week, automate reflight there, and measure again in a month.",
+  "arc": {
+   "hook": "lastbag.1",
+   "shock": "margin.3",
+   "why": "mountain.1",
+   "escalation": [
+    "mountain.2",
+    "transfer.1",
+    "transfer.2"
+   ],
+   "turn": "hundred.3",
+   "act": "end.1"
+  },
+  "callback": {
+   "detail": "the orange rush tag on the grey suitcase",
+   "plant": "lastbag.2",
+   "return": "end.2",
+   "first": "this bag now costs money",
+   "last": "the tag the fix makes unnecessary"
+  }
+ },
+ "board": {
+  "running": "the grey suitcase",
+  "lastbag": {
+   "claim": "One mishandled bag starts a chain of paid work.",
+   "asks": "Is 260 dollars a lot for an airline?",
+   "hero": {
+    "what": "a grey suitcase alone on an arrivals belt",
+    "model": "greycase",
+    "why": "the bag left behind after everyone went home is where the cost starts"
+   },
+   "world": "an airport arrivals hall in morning window light, teal wall, polished concrete",
+   "medium": "rendered hall",
+   "light": "warm morning window light",
+   "scale": "hand",
+   "render": {
+    "how": "scanned",
+    "why": "a scanned suitcase with real dents reads as somebody's own bag"
+   },
+   "beats": [
+    {
+     "frame": "grey suitcase on the belt in the window light of the hall",
+     "change": "the belt carries the suitcase in and stops"
+    },
+    {
+     "frame": "orange rush tag hanging beside the grey suitcase",
+     "change": "a rush tag drops onto the suitcase and swings"
+    }
+   ],
+   "onlyHere": "the orange rush tag printed REFLIGHT on the suitcase",
+   "returns": "the hall returns at the end",
+   "fact": "cost-bag"
+  },
+  "margin": {
+   "claim": "The same bag eats the profit of 29, then 60, then 96 passengers.",
+   "asks": "How many bags are there?",
+   "hero": {
+    "what": "boarding passes laid beside the grey suitcase",
+    "made": "paper",
+    "why": "each pass is one passenger whose profit goes to the bag"
+   },
+   "world": "a concrete apron stand under a low hard sun with a yellow line",
+   "medium": "paper on concrete from above",
+   "light": "low golden sun",
+   "scale": "room",
+   "render": {
+    "how": "paper",
+    "why": "passes can be laid out and counted one by one"
+   },
+   "beats": [
+    {
+     "frame": "three rows of boarding passes beside the grey suitcase",
+     "change": "passes drop into rows until there are twenty nine"
+    },
+    {
+     "frame": "five rows of boarding passes beside the grey suitcase",
+     "change": "more passes fall and fill the rows to sixty"
+    },
+    {
+     "frame": "eight rows of boarding passes beside the grey suitcase",
+     "change": "the passes keep falling until ninety six lie there"
+    }
+   ],
+   "onlyHere": "ninety six boarding passes counted out against one suitcase",
+   "surprise": "The price of the bag stays the same while the stack of passengers triples.",
+   "link": {
+    "word": "but",
+    "carries": "grey suitcase",
+    "line": "The grey suitcase costs 260 dollars, but the margin that pays it shrinks."
+   },
+   "fact": "pax27"
+  },
+  "mountain": {
+   "claim": "24 million mishandled bags a year, despite a rate that sounds small.",
+   "asks": "Where do they go wrong?",
+   "hero": {
+    "what": "a heap of suitcases burying the apron in front of an airliner",
+    "model": "greycase",
+    "why": "a rate hides the amount, so the amount falls from the sky and piles up"
+   },
+   "world": "an open airport apron under a wide evening sky with an airliner",
+   "medium": "rendered landscape",
+   "light": "late sun with long shadows",
+   "scale": "landscape",
+   "render": {
+    "how": "simulated",
+    "why": "the fall and the pile make the amount felt with weight",
+    "effect": "two hundred and forty rigid suitcases tumbling into one heap against an airliner"
+   },
+   "beats": [
+    {
+     "frame": "one grey suitcase alone on the apron before the airliner",
+     "change": "one suitcase drops and settles on the concrete"
+    },
+    {
+     "frame": "a high heap of grey suitcase shapes in front of the airliner",
+     "change": "the rest pour from the sky and bury the apron"
+    },
+    {
+     "frame": "the whole heap of grey suitcase shapes and the airliner behind",
+     "change": "the heap lies still while the bill is named"
+    }
+   ],
+   "onlyHere": "one suitcase stands for one hundred thousand bags and two hundred forty fall",
+   "peak": true,
+   "unfilmable": "A whole year of the industry's mishandled suitcases rains onto one apron until the airliner stands behind a mountain.",
+   "link": {
+    "word": "so",
+    "carries": "grey suitcase",
+    "line": "One grey suitcase costs that much, so count all of them."
+   },
+   "fact": "bags"
+  },
+  "transfer": {
+   "claim": "The transfer is the biggest cause, and international flying shows it.",
+   "asks": "Are those bags gone for good?",
+   "hero": {
+    "what": "suitcases sorted by cause into printed chutes",
+    "made": "print",
+    "why": "the pile for the missed connection towers over the other causes"
+   },
+   "world": "a printed sorting sheet on white paper with a red transfer chute",
+   "medium": "flat print",
+   "light": "flat daylight paper",
+   "scale": "room",
+   "render": {
+    "how": "print",
+    "proves": "ratio",
+    "why": "counting suitcases per cause shows the ratio at a glance"
+   },
+   "beats": [
+    {
+     "frame": "hundred suitcases sorted into chutes with transfer tallest",
+     "change": "the suitcases slide into seven cause piles"
+    },
+    {
+     "frame": "nine suitcases in the international row against under two domestic",
+     "change": "suitcases drop into two rows per thousand passengers"
+    }
+   ],
+   "onlyHere": "thirty nine suitcases stay in the transfer chute of one hundred",
+   "link": {
+    "word": "because",
+    "carries": "suitcases",
+    "line": "The heap of suitcases exists because bags fail at certain points."
+   },
+   "fact": "transfer"
+  },
+  "hundred": {
+   "claim": "Only 4 in 100 are lost; the late ones carry most of the cost.",
+   "asks": "What would we change on Monday?",
+   "hero": {
+    "what": "one hundred suitcases in a square on a hangar floor",
+    "model": "greycase",
+    "why": "a hundred bags let the room count lost against late"
+   },
+   "world": "a bright hangar floor with polished grey concrete in morning light",
+   "medium": "rendered crowd",
+   "light": "high bright daylight",
+   "scale": "hall",
+   "render": {
+    "how": "crowd",
+    "why": "thousands are not needed, one hundred real bags can each be counted"
+   },
+   "beats": [
+    {
+     "frame": "four red suitcases in the front row of a grey square",
+     "change": "four suitcases jump and turn red"
+    },
+    {
+     "frame": "seventy five orange suitcases and four red among the square",
+     "change": "the late ones light up orange row after row"
+    },
+    {
+     "frame": "orange suitcases rise taller while the others shrink",
+     "change": "the late suitcases swell to show their share of the cost"
+    }
+   ],
+   "onlyHere": "four red suitcases among one hundred and seventy five orange ones",
+   "surprise": "The thing the industry calls lost luggage is almost never lost.",
+   "link": {
+    "word": "but",
+    "carries": "suitcases",
+    "line": "The suitcases in the chutes are mostly not lost but late."
+   },
+   "fact": "lost-vol"
+  },
+  "reflight": {
+   "claim": "Automation turns a three minute task into one second.",
+   "asks": "Which connection do we start with?",
+   "hero": {
+    "what": "a sheet of one hundred eighty seconds with one left",
+    "made": "print",
+    "why": "a second square per second lets the old time be counted"
+   },
+   "world": "a printed blue poster of seconds on a wall",
+   "medium": "flat print",
+   "light": "flat poster light",
+   "scale": "hand",
+   "render": {
+    "how": "print",
+    "proves": "ratio",
+    "why": "one square against one hundred eighty shows the ratio exactly"
+   },
+   "beats": [
+    {
+     "frame": "one yellow square left among one hundred seventy nine empty outlines of suitcases",
+     "change": "the squares for each suitcases second drop away to one"
+    },
+    {
+     "frame": "a clock face of recovery time with a red quarter cut and a blank orange tag",
+     "change": "a quarter of the recovery circle slides away"
+    }
+   ],
+   "onlyHere": "one hundred eighty squares for the seconds Thai Airways spent per rush bag",
+   "link": {
+    "word": "therefore",
+    "carries": "suitcases",
+    "line": "The late suitcases are process work, therefore process speed is the lever."
+   },
+   "fact": "thai"
+  },
+  "end": {
+   "claim": "Start with one transfer connection and aim to print no rush tags.",
+   "asks": "",
+   "hero": {
+    "what": "the grey suitcase leaving the belt while a blank tag stays",
+    "model": "greycase",
+    "why": "the same bag leaving shows the job done with nothing to chase"
+   },
+   "world": "an airport arrivals hall in morning window light, teal wall, polished concrete",
+   "medium": "rendered hall",
+   "light": "warm morning window light",
+   "scale": "hand",
+   "render": {
+    "how": "scanned",
+    "why": "the same scanned bag returns so the change is visible"
+   },
+   "beats": [
+    {
+     "frame": "grey suitcase with orange tag alone on the belt",
+     "change": "the suitcase waits with its orange tag"
+    },
+    {
+     "frame": "blank orange tag standing on the empty belt",
+     "change": "the suitcase rides away and the tag stays blank"
+    }
+   ],
+   "onlyHere": "the orange rush tag left blank on the belt of the first scene",
+   "returns": "it returns on purpose to the first picture",
+   "link": {
+    "word": "so",
+    "carries": "orange tag",
+    "line": "The fix is concrete, so the orange tag can stay blank."
+   },
+   "fact": "cost-bag"
+  }
+ },
+ "facts": [
+  {
+   "id": "bags",
+   "claim": "Bags mishandled worldwide in 2025: 24 million",
+   "value": 24000000,
+   "unit": "bags",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://www.sita.aero/about-us/pressroom/news-releases/tech-drove-down-mishandled-bag-rates-by-23-in-2025-but-mishandling-still-costs-the-industry-$6.3-billion-a-year",
+   "checked": "2026-12-23",
+   "quote": "5 billion passengers traveled globally, yet 24 million bags were still mishandled"
+  },
+  {
+   "id": "rate",
+   "claim": "Mishandled bags per 1,000 passengers worldwide, 2025",
+   "value": 4.9,
+   "unit": "per 1,000 passengers",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://www.airport-suppliers.com/tech-drove-down-mishandled-bag-rates-by-23-in-2025-but-mishandling-still-costs-the-industry-6-3-billion-a-year/",
+   "checked": "2026-12-23",
+   "quote": "Rate fell 23% to 4.9 per 1,000 passengers",
+   "access": "secondary",
+   "primary": "SITA, Baggage IT Insights 2026"
+  },
+  {
+   "id": "cost-bag",
+   "claim": "Global average cost per mishandled bag, survey-based benchmark",
+   "value": 260,
+   "unit": "USD",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://www.sita.aero/about-us/pressroom/news-releases/tech-drove-down-mishandled-bag-rates-by-23-in-2025-but-mishandling-still-costs-the-industry-$6.3-billion-a-year",
+   "checked": "2026-12-23",
+   "quote": "Each bag carries an average cost of $260"
+  },
+  {
+   "id": "cost-total",
+   "claim": "Annual industry cost of mishandled bags, $6.3 billion",
+   "value": 6300000000,
+   "unit": "USD",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://www.sita.aero/about-us/pressroom/news-releases/tech-drove-down-mishandled-bag-rates-by-23-in-2025-but-mishandling-still-costs-the-industry-$6.3-billion-a-year",
+   "checked": "2026-12-23",
+   "quote": "Mishandling still costs the industry $6.3 billion annually"
+  },
+  {
+   "id": "p25",
+   "claim": "Airline net profit per passenger transported, 2025",
+   "value": 8.9,
+   "unit": "USD",
+   "source": "IATA outlook, December 2026",
+   "year": 2026,
+   "url": "https://www.iata.org/en/pressroom/2026-releases/12-08-airline-margins-will-be-squeezed-in-2027/",
+   "checked": "2026-12-23",
+   "quote": "less than a third of the $8.90 in 2025 and down on the $4.30 earned in 2026"
+  },
+  {
+   "id": "p26",
+   "claim": "Airline net profit per passenger transported, 2026 estimate",
+   "value": 4.3,
+   "unit": "USD",
+   "source": "IATA outlook, December 2026",
+   "year": 2026,
+   "url": "https://www.iata.org/en/pressroom/2026-releases/12-08-airline-margins-will-be-squeezed-in-2027/",
+   "checked": "2026-12-23",
+   "quote": "less than a third of the $8.90 in 2025 and down on the $4.30 earned in 2026"
+  },
+  {
+   "id": "p27",
+   "claim": "Airline net profit per passenger transported, 2027 forecast",
+   "value": 2.7,
+   "unit": "USD",
+   "source": "IATA outlook, December 2026",
+   "year": 2026,
+   "url": "https://www.iata.org/en/pressroom/2026-releases/12-08-airline-margins-will-be-squeezed-in-2027/",
+   "checked": "2026-12-23",
+   "quote": "Net profit per passenger transported is expected to be $2.70"
+  },
+  {
+   "id": "delay-cost",
+   "claim": "Delayed bags, share of total mishandling cost",
+   "value": 70,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "delayed bags account for 70% of total costs"
+  },
+  {
+   "id": "delay-vol",
+   "claim": "Delayed bags, share of mishandled bags by number",
+   "value": 75,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "75% of volume"
+  },
+  {
+   "id": "lost-vol",
+   "claim": "Lost bags, share of mishandled bags",
+   "value": 4,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "lost bags represent just 4% of cases"
+  },
+  {
+   "id": "delay-ops",
+   "claim": "Share of a delayed bag's cost linked to operations: recovery, rerouting, delivery",
+   "value": 70,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "For delayed bags, around 70% is linked to operational activities such as recovery, rerouting and delivery"
+  },
+  {
+   "id": "transfer",
+   "claim": "Transfer mishandling, share of cases 2025",
+   "value": 39,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://www.sita.aero/about-us/pressroom/news-releases/tech-drove-down-mishandled-bag-rates-by-23-in-2025-but-mishandling-still-costs-the-industry-$6.3-billion-a-year",
+   "checked": "2026-12-23",
+   "quote": "Transfers remain the core mishandling driver at 39% of cases in 2025"
+  },
+  {
+   "id": "c-ticket",
+   "claim": "Delay cause: ticketing error, bag switch, security",
+   "value": 18,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "Ticketing error/bag switch/security"
+  },
+  {
+   "id": "c-load",
+   "claim": "Delay cause: failed to load",
+   "value": 16,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "Failed to load"
+  },
+  {
+   "id": "c-restrict",
+   "claim": "Delay cause: airport, customs, weather or space-weight restriction",
+   "value": 11,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "Airport/customs/weather/space-weight restriction"
+  },
+  {
+   "id": "c-onoff",
+   "claim": "Delay cause: loading or offloading error",
+   "value": 8,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "Loading/offloading error"
+  },
+  {
+   "id": "c-tag",
+   "claim": "Delay cause: tagging error",
+   "value": 4,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "Tagging error"
+  },
+  {
+   "id": "c-arr",
+   "claim": "Delay cause: arrival station mishandling",
+   "value": 4,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "Arrival station mishandling"
+  },
+  {
+   "id": "dom",
+   "claim": "Mishandled bags per 1,000 passengers, domestic flights",
+   "value": 1.65,
+   "unit": "per 1,000",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "the rate rises from 1.65 per 1,000 for domestic flights to 9.12 on international routes"
+  },
+  {
+   "id": "intl",
+   "claim": "Mishandled bags per 1,000 passengers, international routes",
+   "value": 9.12,
+   "unit": "per 1,000",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "the rate rises from 1.65 per 1,000 for domestic flights to 9.12 on international routes"
+  },
+  {
+   "id": "thai",
+   "claim": "Thai Airways: time for a reflight task per bag before automation (vendor case study), 3-minute task to 1 second",
+   "value": 3,
+   "unit": "minutes",
+   "source": "SITA case study, 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "reduced a three-minute task to just one second per bag"
+  },
+  {
+   "id": "apple",
+   "claim": "Reduction in recovery time of delayed bags with Apple Find My sharing (vendor data)",
+   "value": 26,
+   "unit": "percent",
+   "source": "SITA case study, 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "26% reduction in recovery time of delayed bags"
+  },
+  {
+   "id": "per100",
+   "claim": "The hundred bags shown on screen",
+   "value": 100,
+   "unit": "bags",
+   "derivedFrom": [
+    "lost-vol"
+   ],
+   "formula": "shares are read per 100 bags"
+  },
+  {
+   "id": "pax25",
+   "claim": "Passengers whose 2025 profit equals the cost of one mishandled bag",
+   "value": 29,
+   "unit": "passengers",
+   "derivedFrom": [
+    "cost-bag",
+    "p25"
+   ],
+   "formula": "260 / 8.90 = 29.2"
+  },
+  {
+   "id": "pax26",
+   "claim": "Passengers whose 2026 profit equals one mishandled bag",
+   "value": 60,
+   "unit": "passengers",
+   "derivedFrom": [
+    "cost-bag",
+    "p26"
+   ],
+   "formula": "260 / 4.30 = 60.5, shown as 60"
+  },
+  {
+   "id": "pax27",
+   "claim": "Passengers whose 2027 forecast profit equals one mishandled bag",
+   "value": 96,
+   "unit": "passengers",
+   "derivedFrom": [
+    "cost-bag",
+    "p27"
+   ],
+   "formula": "260 / 2.70 = 96.3"
+  },
+  {
+   "id": "intl-times",
+   "claim": "International routes mishandle this many times as many bags per passenger as domestic",
+   "value": 5.5,
+   "unit": "times",
+   "derivedFrom": [
+    "intl",
+    "dom"
+   ],
+   "formula": "9.12 / 1.65 = 5.53"
+  },
+  {
+   "id": "damaged",
+   "claim": "Damaged bags, share of mishandled bags",
+   "value": 21,
+   "unit": "percent",
+   "derivedFrom": [
+    "delay-vol",
+    "lost-vol"
+   ],
+   "formula": "100 - 75 - 4 = 21"
+  },
+  {
+   "id": "before-s",
+   "claim": "Three minutes in seconds",
+   "value": 180,
+   "unit": "seconds",
+   "derivedFrom": [
+    "thai"
+   ],
+   "formula": "3 x 60 = 180"
+  },
+  {
+   "id": "after-s",
+   "claim": "Time per bag after automation",
+   "value": 1,
+   "unit": "second",
+   "derivedFrom": [
+    "thai"
+   ],
+   "formula": "just one second per bag"
+  },
+  {
+   "id": "per-case",
+   "claim": "One suitcase in the picture stands for this many bags (240 suitcases for 24 million)",
+   "value": 100000,
+   "unit": "bags",
+   "derivedFrom": [
+    "bags"
+   ],
+   "formula": "24,000,000 / 240 = 100,000"
+  },
+  {
+   "id": "cases",
+   "claim": "Suitcases drawn in the pile",
+   "value": 240,
+   "unit": "suitcases",
+   "derivedFrom": [
+    "bags"
+   ],
+   "formula": "24,000,000 / 100,000 = 240",
+   "spoken": true
+  },
+  {
+   "id": "pax-total",
+   "claim": "Passengers who travelled in 2025: 5 billion",
+   "value": 5000000000,
+   "unit": "passengers",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://www.sita.aero/about-us/pressroom/news-releases/tech-drove-down-mishandled-bag-rates-by-23-in-2025-but-mishandling-still-costs-the-industry-$6.3-billion-a-year",
+   "checked": "2026-12-23",
+   "quote": "In 2025 alone, 5 billion passengers traveled globally",
+   "spoken": true
+  },
+  {
+   "id": "lost-cost",
+   "claim": "Average cost of a lost bag",
+   "value": 635,
+   "unit": "USD",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "A lost bag? $635",
+   "spoken": true
+  },
+  {
+   "id": "apple-n",
+   "claim": "Airlines using the Apple Find My integration",
+   "value": 29,
+   "unit": "airlines",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "29 airlines now using the Apple Find My integration",
+   "spoken": true
+  },
+  {
+   "id": "old-bench",
+   "claim": "The older widely cited cost per bag that SITA's benchmark replaces",
+   "value": 150,
+   "unit": "USD",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "replaces the widely cited $150",
+   "spoken": true
+  },
+  {
+   "id": "rate-fall",
+   "claim": "Fall in mishandling rate in 2025",
+   "value": 23,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "Mishandling rates and total mishandled bag volumes fell 23% and 19%",
+   "spoken": true
+  },
+  {
+   "id": "transfer-24",
+   "claim": "Transfer share of mishandling in 2024",
+   "value": 41,
+   "unit": "percent",
+   "source": "SITA Baggage IT Insights 2026",
+   "year": 2026,
+   "url": "https://media.asianaviation.com/uploads/SITA_2026_IT_BAGGAGE_REPORT_DIGITAL__3_.pdf",
+   "checked": "2026-12-23",
+   "quote": "down from 41% in 2024",
+   "spoken": true
+  }
+ ],
+ "scenes": {
+  "lastbag": {
+   "title": "The last bag",
+   "module": "./scenes/hall.js",
+   "assets": {
+    "belt": "models/belt.glb",
+    "greycase": "models/greycase.glb",
+    "beigecase": "models/beigecase.glb"
+   },
+   "sound": {
+    "scheme": "figure",
+    "place": "crowd"
+   },
+   "beats": [
+    {
+     "notes": "Morning in arrivals. The flight has gone home and one suitcase is still going round. (Let it arrive before you speak.) We call this lost luggage, and most of us file it under customer complaints. I want six minutes to move it to your operations agenda.",
+     "seconds": 7,
+     "hold": 3,
+     "caption": "One suitcase is left on the belt."
+    },
+    {
+     "notes": "Then somebody ties this tag on it. From here on people are working for this bag: they trace it, rebook it, drive it. SITA surveyed airline and ground handling staff and put the average cost of one mishandled bag at two hundred and sixty dollars. It replaces the old hundred and fifty that many of you still have in a spreadsheet.",
+     "seconds": 6,
+     "hold": 4,
+     "figure": "$260",
+     "unit": "per mishandled bag",
+     "caption": "The average cost, on SITA's new benchmark.",
+     "fact": "cost-bag"
+    }
+   ]
+  },
+  "margin": {
+   "title": "Who pays for one bag",
+   "module": "./scenes/margin.js",
+   "transition": "fold",
+   "assets": {
+    "greycase": "models/greycase.glb"
+   },
+   "options": {
+    "counts": [
+     "@pax25",
+     "@pax26",
+     "@pax27"
+    ]
+   },
+   "sound": {
+    "scheme": "climb",
+    "place": "office"
+   },
+   "beats": [
+    {
+     "notes": "Two hundred and sixty dollars is abstract, so let's pay it in passengers. In 2025 an airline kept eight dollars ninety of net profit on each one. Every card here is one passenger. It takes twenty-nine of them to cover one bag.",
+     "seconds": 7,
+     "hold": 3,
+     "figure": "29",
+     "unit": "passengers",
+     "caption": "Their 2025 profit pays for one bag.",
+     "facts": [
+      "pax25",
+      "p25",
+      "cost-bag"
+     ]
+    },
+    {
+     "notes": "Then the margin halved. IATA's estimate for 2026 is four dollars thirty a head, so the same bag now needs sixty passengers. (I hold the bag cost at the 2025 figure; only the profit moves.) Your own yield will differ, so put your number in this place.",
+     "seconds": 6,
+     "hold": 3,
+     "figure": "60",
+     "unit": "passengers",
+     "caption": "In 2026, the same bag needs twice as many.",
+     "facts": [
+      "pax26",
+      "p26",
+      "cost-bag"
+     ]
+    },
+    {
+     "notes": "And the forecast for next year is two dollars seventy. Ninety-six passengers fly, and everything you earn on them goes to one suitcase. Nothing about the bag changed. You have less room to absorb it.",
+     "seconds": 6,
+     "hold": 4,
+     "figure": "96",
+     "unit": "passengers",
+     "caption": "At the 2027 forecast of $2.70 each.",
+     "facts": [
+      "pax27",
+      "p27",
+      "cost-bag"
+     ]
+    }
+   ]
+  },
+  "mountain": {
+   "title": "A year of them",
+   "module": "./scenes/mountain.js",
+   "transition": "daybreak",
+   "options": {
+    "count": "@cases",
+    "first": 1
+   },
+   "assets": {
+    "greycase": "models/greycase.glb",
+    "beigecase": "models/beigecase.glb",
+    "plane": "models/plane.glb"
+   },
+   "sound": {
+    "scheme": "flood",
+    "place": "field"
+   },
+   "beats": [
+    {
+     "notes": "The industry number sounds reassuring. Four point nine bags per thousand passengers, down twenty-three percent in a year. It is real progress, and it is easy to stop listening here. In these pictures, one suitcase stands for a hundred thousand bags. That one on the concrete is a hundred thousand of them.",
+     "seconds": 5,
+     "hold": 4,
+     "figure": "4.9",
+     "unit": "per 1,000 passengers",
+     "caption": "Mishandled in 2025. It sounds small.",
+     "fact": "rate",
+     "illustration": true,
+     "source": "SITA 2026 · suitcases are an illustration"
+    },
+    {
+     "notes": "So here is the whole of 2025. (Stay quiet until the last one has landed.) Twenty-four million bags, with about five billion people flying. Each one of them had an owner waiting for it, and somebody on your side or your handler side working the file.",
+     "seconds": 11,
+     "hold": 3,
+     "figure": "24 million",
+     "unit": "bags in one year",
+     "caption": "One suitcase here is 100,000 bags.",
+     "facts": [
+      "bags",
+      "per-case"
+     ],
+     "illustration": true,
+     "say": 0.55,
+     "source": "SITA, 2026 · pile is an illustration"
+    },
+    {
+     "notes": "SITA puts the bill at six point three billion dollars for that year. That money left the industry in compensation, courier vans, rebooking and staff hours.",
+     "seconds": 6,
+     "hold": 4,
+     "figure": "$6.3bn",
+     "caption": "What they cost the industry in 2025. Suitcases are illustrative.",
+     "facts": [
+      "cost-total"
+     ],
+     "illustration": true,
+     "source": "SITA, 2026 · pile is an illustration"
+    }
+   ]
+  },
+  "transfer": {
+   "title": "Where it goes wrong",
+   "module": "./scenes/transfer.js",
+   "transition": "flaps",
+   "options": {
+    "causes": [
+     [
+      "transfer",
+      "@transfer"
+     ],
+     [
+      "ticketing",
+      "@c-ticket"
+     ],
+     [
+      "not loaded",
+      "@c-load"
+     ],
+     [
+      "restrictions",
+      "@c-restrict"
+     ],
+     [
+      "loading",
+      "@c-onoff"
+     ],
+     [
+      "tagging",
+      "@c-tag"
+     ],
+     [
+      "arrival",
+      "@c-arr"
+     ]
+    ],
+    "dom": "@dom",
+    "intl": "@intl"
+   },
+   "sound": {
+    "scheme": "work",
+    "place": "machine",
+    "tools": [
+     "gear",
+     "thud",
+     "beep"
+    ]
+   },
+   "beats": [
+    {
+     "notes": "Where do delayed bags come from? SITA splits them by cause, and here are a hundred of them. One pile is bigger than the next two together: thirty-nine never made the connection. It was forty-one a year before, so it moves, slowly. Those seven piles are your weekly review. Ask which of them your station managers can name from last month.",
+     "seconds": 8,
+     "hold": 4,
+     "caption": "39 of 100 delayed bags: the transfer.",
+     "facts": [
+      "transfer",
+      "c-ticket",
+      "c-load",
+      "c-restrict",
+      "c-onoff",
+      "c-tag",
+      "c-arr",
+      "per100"
+     ]
+    },
+    {
+     "notes": "You can see the same thing in the route mix. Domestic flying mishandles one point six five bags per thousand passengers. International flying mishandles nine point one two, with more handlers and tighter connections on the way. If you fly long haul through a hub, your exposure sits on the right-hand side.",
+     "seconds": 8,
+     "hold": 4,
+     "caption": "International: 5.5 times the domestic rate.",
+     "facts": [
+      "dom",
+      "intl",
+      "intl-times"
+     ]
+    }
+   ]
+  },
+  "hundred": {
+   "title": "Late, not lost",
+   "module": "./scenes/hundred.js",
+   "transition": "slam",
+   "assets": {
+    "greycase": "models/greycase.glb"
+   },
+   "options": {
+    "late": "@delay-vol",
+    "lost": "@lost-vol"
+   },
+   "sound": {
+    "scheme": "reveal",
+    "place": "library"
+   },
+   "beats": [
+    {
+     "notes": "Take a hundred mishandled bags. How many are really gone? (Let someone guess.) Four. They are expensive, about six hundred and thirty-five dollars each, and they are rare.",
+     "seconds": 7,
+     "hold": 3,
+     "caption": "Of 100 mishandled bags, 4 are lost.",
+     "facts": [
+      "lost-vol",
+      "per100"
+     ]
+    },
+    {
+     "notes": "Seventy-five are simply late. The bag exists, somebody can find it, and it will reach its owner. The other twenty-one arrive damaged. So the word lost points your attention at the smallest group. The big group is a delivery problem with a deadline.",
+     "seconds": 7,
+     "hold": 3,
+     "caption": "75 are only late.",
+     "facts": [
+      "delay-vol",
+      "damaged"
+     ]
+    },
+    {
+     "notes": "And the late ones carry seventy percent of the total cost. Within a delayed bag's cost, around seventy percent is operational work: recovering it, rerouting it, delivering it. That work sits in your own process. A compensation rule is hard to negotiate, and a handover is something you can shorten.",
+     "seconds": 7,
+     "hold": 5,
+     "caption": "Late bags carry 70% of the cost, mostly operational work.",
+     "facts": [
+      "delay-cost",
+      "delay-ops"
+     ]
+    }
+   ]
+  },
+  "reflight": {
+   "title": "Three minutes to one second",
+   "module": "./scenes/fix.js",
+   "transition": "wash",
+   "options": {
+    "before": "@before-s",
+    "after": "@after-s",
+    "cut": "@apple/100"
+   },
+   "sound": {
+    "scheme": "deadline",
+    "place": "office"
+   },
+   "beats": [
+    {
+     "notes": "One example: at Bangkok, Thai Airways let software validate the passenger and flight data and move a missed bag to the next flight. A three-minute task became one second, and the paper rush tag went away. This is SITA's own customer story, so test it on your own station. Time the task today, before anybody buys anything.",
+     "seconds": 8,
+     "hold": 4,
+     "caption": "Thai Airways: a 3-minute reflight task now takes 1 second.",
+     "ink": "light",
+     "facts": [
+      "thai",
+      "before-s",
+      "after-s"
+     ]
+    },
+    {
+     "notes": "Passengers can help too. When travellers share the location of an Apple tracker, airlines using that link spend twenty-six percent less time recovering delayed bags. This is vendor data again. Twenty-nine airlines use it already, and your app team can tell you what it takes to add it.",
+     "seconds": 6,
+     "hold": 4,
+     "caption": "Shared tracker locations cut recovery time by 26%.",
+     "facts": [
+      "apple"
+     ]
+    }
+   ]
+  },
+  "end": {
+   "title": "The tag nobody prints",
+   "module": "./scenes/hall.js",
+   "transition": "line",
+   "assets": {
+    "belt": "models/belt.glb",
+    "greycase": "models/greycase.glb",
+    "beigecase": "models/beigecase.glb"
+   },
+   "options": {
+    "part": "end"
+   },
+   "sound": {
+    "scheme": "open",
+    "place": "crowd"
+   },
+   "beats": [
+    {
+     "notes": "Back to our suitcase. This week, pick the one transfer connection where you miss the most bags. Put one name on it, from your operation, and ask for the count and the minutes available. Finance should know the two hundred and sixty dollars next to that count.",
+     "seconds": 6,
+     "hold": 3,
+     "caption": "This week: name your worst transfer connection."
+    },
+    {
+     "notes": "Then automate the reflight there and measure again in a month. The bag leaves with its owner, and the orange tag stays blank. If the count hasn't moved, look for the cause somewhere else. (Stop here and take questions.)",
+     "seconds": 7,
+     "hold": 6,
+     "caption": "Aim for a rush tag nobody has to print."
+    }
+   ]
+  }
+ }
+}
