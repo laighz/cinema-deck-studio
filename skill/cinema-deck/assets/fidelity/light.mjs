@@ -233,15 +233,28 @@ export function cinemaLight(ctx, K) {
   // air > 0 their light stands in the haze. One lamp: { at: [x, y, z], to: [x, y, z] (left out: shines all around), color, power: light on a white wall `reach`
   // away (like keyI), reach, angle: half the opening in degrees, range: where it ends, size: of the bulb, air: 0-1 how much of it shows in the haze (0 for a lamp outside the frame),
   // repeat: { x: [count, step], z: [count, step] } turns it into a street or a hall of lamps, spread: how much later the outer columns come on }.
+  // in: a lamp model (kit.model) instead of `at`: the light sits in its bulb, leaves through its shade and makes the bulb glow; with `to` the model turns until the
+  // shade faces that point (turn: false keeps it as placed). bulb: 'regex' names the part when it has another name.
   // Up to 16 slots; a lamp takes one, a row of lamps two, a grid four. Lamps cast no shadows by themselves: say what stands in their way in the light pattern
   // (`lamps`, see pattern above). Returns set(i, { power, at, to, color }) for switching and swinging, wave(i, rows) and lit(i, column, row) for a grid that comes on row by row.
   function lamps(S, list, { air = 0, walk, reach: far } = {}) {
-    const q = S.shared, all = list.map(o => ({ color: '#ffd6a0', power: 1.5, reach: 5, angle: 45, size: .25, air: 1, front: 1e4, spread: 0, ...o })), slots = [];
+    const q = S.shared, all = list.map(o => ({ color: '#ffd6a0', power: 1.5, reach: 5, angle: o.in ? undefined : 45, size: .25, air: 1, front: 1e4, spread: 0, ...o })), slots = [];
     all.forEach((o, i) => { const [nx] = o.repeat?.x || [1], [nz] = o.repeat?.z || [1]; for (let a = 0; a < (nx > 1 ? 2 : 1); a++) for (let b = 0; b < (nz > 1 ? 2 : 1); b++) slots.push([i, a, b]); });
+    all.forEach((o, i) => { if (o.in && slots.length < 16 && o.in.bulb(o.bulb).rim > 0) slots.push([i, 0, 0, 1]); });   // a second, short light makes the inside of the shade bright
     if (slots.length > 16) throw new Error('kit.lamps: at most 16 slots, this scene asks for ' + slots.length + '. A row of equal lamps takes two: use repeat.');
-    const put = k => { const [i, ox, oz] = slots[k], o = all[i], c = color(o.color), p = o.power * (o.reach * o.reach + o.size * o.size), r = o.range || o.reach * 5, [nx, dx] = o.repeat?.x || [1, 1e6], [nz, dz] = o.repeat?.z || [1, 1e6];
+    // the light of a lamp model: out of its bulb, through its shade
+    const house = o => { let b = o.in.bulb(o.bulb); const to = o.to && V(...o.to);
+      if (to && b.dir && o.turn !== false) for (let n = 0; n < 5; n++) { if (Math.hypot(b.dir[0], b.dir[2]) < .12) break; o.in.rotation.y += Math.atan2(to.x - b.at[0], to.z - b.at[2]) - Math.atan2(b.dir[0], b.dir[2]); b = o.in.bulb(o.bulb); }
+      o.at = b.at; o.rim = b.rim; b.glow(Math.min(9, o.power * 3)); const wide = o.angle ?? (b.dir ? b.angle * .92 : 45), out = b.dir && V(...b.dir); let d = to ? to.sub(V(...b.at)).normalize() : out;
+      if (d && out) { const off = out.angleTo(d), most = Math.PI / 5; if (off > most) d = out.clone().lerp(d, most / off).normalize(); }   // no light through the back of the shade
+      o.head = d ? [d, wide] : null; };
+    for (const o of all) if (!o.in && !o.at) throw new Error('kit.lamps: every lamp needs a place: in: lampModel (the light sits in its bulb) or at: [x, y, z].');
+    const put = k => { const [i, ox, oz, inside] = slots[k], o = all[i]; if (o.in) house(o); const c = color(o.color);
+      if (inside) { const R = o.rim, e = Math.min(16, o.power * 6) * R * R; q.lampP.value[k].set(...o.at, 1 / (9 * R * R)); q.lampC.value[k].set(c.r * e, c.g * e, c.b * e, R * R * .2); q.lampR.value[k].set(1e6, 1e6, 0, 1); q.lampO.value[k].set(0, 0, 1e4, 0); q.lampD.value[k].set(0, -1, 0, -2); return; }
+      const p = o.power * (o.reach * o.reach + o.size * o.size), r = o.range || o.reach * 5, [nx, dx] = o.repeat?.x || [1, 1e6], [nz, dz] = o.repeat?.z || [1, 1e6];
       q.lampP.value[k].set(...o.at, 1 / (r * r)); q.lampC.value[k].set(c.r * p, c.g * p, c.b * p, o.size * o.size); q.lampR.value[k].set(dx, dz, o.repeat ? nx : 0, nz); q.lampO.value[k].set(o.repeat ? ox : o.air, oz, o.front, o.spread);
-      if (o.to) { const d = V(o.to[0] - o.at[0], o.to[1] - o.at[1], o.to[2] - o.at[2]).normalize(); q.lampD.value[k].set(d.x, d.y, d.z, Math.cos(o.angle * Math.PI / 180)); } else q.lampD.value[k].set(0, -1, 0, -2); };
+      if (o.in) { if (o.head) { const [d, a] = o.head; q.lampD.value[k].set(d.x, d.y, d.z, Math.cos(a * Math.PI / 180)); } else q.lampD.value[k].set(0, -1, 0, -2); }
+      else if (o.to) { const d = V(o.to[0] - o.at[0], o.to[1] - o.at[1], o.to[2] - o.at[2]).normalize(); q.lampD.value[k].set(d.x, d.y, d.z, Math.cos(o.angle * Math.PI / 180)); } else q.lampD.value[k].set(0, -1, 0, -2); };
     slots.forEach((_, k) => put(k)); q.lampN.value = slots.length; const march = S.pattern?.lamps || all.some(o => o.repeat);
     if (air > 0) { if (S.beams) S.beams.cones = air; else beams(S, { density: 0, lamps: air, walk }); S.beams.far = far; S.beams.march.u.uWalk.value = march ? 1 : 0; }
     const set = (i, o) => { Object.assign(all[i], o); slots.forEach((s, k) => { if (s[0] === i) put(k); }); };

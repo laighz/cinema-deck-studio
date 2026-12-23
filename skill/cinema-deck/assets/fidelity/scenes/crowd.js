@@ -6,7 +6,7 @@
 // options: share (0..1 of all of them) · count · label (what one stands for) · turned (colour of those that change)
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth } = kit, o = spec.options || {}, N = clamp(o.count ?? 5200, 50, 9000), share = clamp(o.share ?? .2), turned = o.turned || '#d9641e';
-  const S = kit.stage({ fov: 34, near: .4, far: 2600, fog: .0012, fogFall: .012, haze: 'sky', sun: [118, 17], palette: { base: 'gold', key: '#ffd9a4', keyI: 2.9, fill: '#86a0cc', sky: ['#5b7fb0', '#b3c0cf', '#f7dcb4'], fog: '#c4cbd2', post: { exposure: 1.06, vignette: .26, saturation: 1.1 } } });
+  const S = kit.stage({ fov: 34, near: .4, far: 2600, fog: .0006, fogFall: .012, haze: 'sky', sun: [118, 21], palette: { base: 'gold', key: '#ffd9a4', keyI: 3.5, fill: '#86a0cc', sky: ['#5b7fb0', '#b3c0cf', '#f7dcb4'], fog: '#c4cbd2', post: { exposure: 1.6, contrast: 1.2, vignette: .22, saturation: 1.1 } } });
   kit.sky(S, { real: true, cirrus: .4 });
   const land = kit.terrain(S, { farms: false, valley: 170, height: 95, seed: 4 }), high = (x, z) => land.heightAt(x, z);
 

@@ -37,7 +37,7 @@ export function cinemaWorld(ctx) {
     const cam = { uRo: { value: V() }, uX: { value: V() }, uY: { value: V() }, uZ: { value: V() } };
     const U = { tN: { value: volume() }, uSun: { value: V(0, 1, 0) }, uT: { value: 0 }, uFr: { value: 0 }, uJit: { value: new THREE.Vector2() }, uP: { value: new THREE.Vector4() }, ...cam };   // uP: progress of the first four beats
     for (const k in uniforms) U[k] = uniforms[k] && typeof uniforms[k] === 'object' && 'value' in uniforms[k] ? uniforms[k] : { value: uniforms[k] };
-    const trace = gfx.pass(LIB + glsl.map + MARCH + glsl.world + `
+    const trace = gfx.pass(LIB + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
     void main(){ vec2 uv=(gl_FragCoord.xy+uJit)/uRes*2.-1.; vec3 rd=normalize(uZ+uX*uv.x+uY*uv.y); vec4 c=world(uRo,rd,length(uY)*2./uRes.y*.8,fract(ign(gl_FragCoord.xy)+uFr*.618034)); if(any(isnan(c))||any(isinf(c))) c=vec4(0.,0.,0.,1e3); o=vec4(clamp(c.rgb,0.,80.),c.a); }`, U);
     const prev = { pRo: { value: V() }, pX: { value: V() }, pY: { value: V() }, pZ: { value: V() } };
     const gather = gfx.pass(`uniform sampler2D tC,tH; uniform vec2 uJit,uLow; uniform vec3 uRo,uX,uY,uZ,pRo,pX,pY,pZ; uniform float uFresh;

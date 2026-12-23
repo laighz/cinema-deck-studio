@@ -78,7 +78,8 @@
           "seconds": 7,
           "hold": 3
         }
-      ]
+      ],
+      "transition": "daybreak"
     },
     "fall": {
       "title": "It does not stop",
@@ -106,7 +107,8 @@
           "seconds": 5,
           "hold": 4
         }
-      ]
+      ],
+      "transition": "portal-out"
     },
     "crowd": {
       "title": "One in five",

@@ -187,6 +187,8 @@ export function patchRuntime(source, content, files = new Map()) {
     '<!doctype html><html lang="' + escapeMarkup(content.locale || 'en') + '"><head>' +
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'">',
     'local HTML wrapper');
+  // how each scene is rendered, for the review tool (which look targets fit)
+  if (content.board) next = occurrence(next, '</title>', '</title><meta name="cinema-render" content="' + escapeMarkup(JSON.stringify(Object.fromEntries(content.sequence.filter(id => content.board[id]?.render?.how).map(id => [id, content.board[id].render.how])))) + '">', 'render choices');
   if (custom) next = patchCustomHooks(next);
   return occurrence(next, 'C3({createDeck:A3,scenes:[' + all + '],transitions:',
     custom + transitionOverrides + 'C3({createDeck:A3,scenes:[' +

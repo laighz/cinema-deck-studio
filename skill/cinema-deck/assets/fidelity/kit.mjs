@@ -869,6 +869,13 @@ ${LX.BODY}`;
     return S.dof;
   }
 
+  // the narrowest measure that needs no extra line: no lone word on the last line of a caption or a strip
+  function balanced(text, opts, max) {
+    const t = ctx.text(text, { ...opts, maxWidth: max }), n = t.lines.length; let lo = max / 4, hi = Math.min(max, t.width + 1);
+    if (n > 1) for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; t.o.maxWidth = m; t.text = null; t.set(text); if (t.lines.length > n || t.width > m) lo = m; else hi = m; }
+    t.dispose(); return n > 1 ? hi : max;
+  }
+
   // Caption grammar of the reference: one statement top left in the display face, a source line under it.
   // A beat with `figure` leads with the number itself, very large, then its `unit`, then the caption smaller.
   // scrim (0-1, default 1): bright or busy picture under light type is pulled down locally (dark type: lifted), only as far as needed.
@@ -879,7 +886,7 @@ ${LX.BODY}`;
     const INK = { dark: ['#15181d', '#4a525c'], light: ['#fbf7ef', '#e6dfd3'] };
     const rows = beats.map(({ caption, source, figure, unit, ink: inkOf, entry = style }) => {
       const items = []; let top = y; const [ink, muted] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted];
-      const put = (text, opts, style) => { if (!text) return null; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, maxWidth, ...opts }); S.overlay.add(t); items.push([t, style]); top += (t.height ?? 0); return t; };
+      const put = (text, opts, style) => { if (!text) return null; opts = { maxWidth, ...opts }; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, ...opts, maxWidth: balanced(String(text), opts, opts.maxWidth) }); S.overlay.add(t); items.push([t, style]); top += (t.height ?? 0); return t; };
       if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, entry); top += 4;
         put(unit, { font: 'display', color: ink, size: Math.round(size * .62), leading: 1.1 }, entry); top += 18;
         put(caption, { font: 'textMed', color: muted, size: Math.round(size * .5), leading: 1.2, maxWidth: Math.min(maxWidth, 1000) }, 'fade'); }
@@ -892,7 +899,7 @@ ${LX.BODY}`;
     return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const dur = beats[i].seconds ?? 4, say = clamp((beats[i].say ?? 0) + (beats[i].wait ?? delay) / dur, 0, .9), soft = (beats[i].entry || style) === 'blur' ? 1.35 : 1, t = i === state.beat ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37 * soft, 1 - say))) : 0;
       if (t > .02 && items.length) { S.captionBox = items.box; S.captionVis = t; S.captionInk = items.ink; }
       if (i === state.beat) globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: items.ink } : null;
-      items.forEach(([text, style], k) => text.show(smooth(Math.min(1, t * 1.4 - k * .12)), { style })); }); } };
+      const stays = i === state.beat ? leaving(state) : 1; items.forEach(([text, style], k) => { text.alpha = stays; text.show(stays > .001 ? smooth(Math.min(1, t * 1.4 - k * .12)) : 0, { style }); }); }); } };
   }
 
   // A label pinned to a point in 3D. It slides below the visible caption block instead of running into it.
@@ -1029,14 +1036,22 @@ ${LX.BODY}`;
     mono: [400, 'GeistMono'], monoMed: [500, 'GeistMono'], anton: [400, 'Anton'], serif: [400, 'Newsreader'], pixel: [400, 'Pixel'] };
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
-  const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
+  // your own surface; wp, wn, suv and o are declared for you when the fragment uses them without declaring them
+  const shader = (S, fragment, uniforms = {}, extra = {}) => { const body = fragment.replace(/\/\*[\s\S]*?\*\//g, ' '), has = (dir, n) => new RegExp('\\b' + dir + '\\s+vec\\d\\s+[^;]*\\b' + n + '\\b').test(body), uses = n => new RegExp('\\b' + n + '\\b').test(body);
+    return raw(S, [['wp', 'vec3'], ['wn', 'vec3'], ['suv', 'vec2']].filter(([n]) => uses(n) && !has('in', n)).map(([n, t]) => 'in ' + t + ' ' + n + '; ').join('') + (has('out', 'o') ? '' : 'out vec4 o; ') + fragment, uniforms, extra); };
+  // A cut through something flat in the picture: a window, a poster, a page, a phone. portal: kit.portal(S, mesh) in the object the scene returns; then
+  // "portal-out" on the next scene lets it grow out of the mesh, "portal-in" on this one lets the last picture shrink onto it.
+  const portal = (S, mesh, { width, height } = {}) => { mesh.geometry.computeBoundingBox(); const b = mesh.geometry.boundingBox, w = width || b.max.x - b.min.x, h = height || b.max.y - b.min.y, quad = () => { if (!S.ready && S.rig) S.rig.pose({ p: [], t: 0, enter: 1 }); return ctx.cinema.projectQuad(mesh, S.camera, w, h); };
+    return { in: state => { const p = state.enter ?? 1; return { c: ctx.cinema.portalQuad(quad(), smooth(p / .8)), a: 1 - smooth((p - .62) / .38), shade: .98 }; }, out: state => { const p = state.exit ?? 0; return { c: ctx.cinema.portalQuad(quad(), 1 - smooth((p - .14) / .86)), a: smooth(p / .24), shade: 1 }; } }; };
+  // 1 while a scene holds the screen; while it dissolves into the next one (a fade) its words go first, so that two headlines never lie on each other
+  const leaving = state => { const cut = ctx.deck?.trans; return cut && cut.name === 'fade' && ctx.deck.R?.[cut.from]?.s === state ? 1 - smooth(clamp(cut.p / .35)) : 1; };
   const WX = __cinemaWorld(ctx);   // world.mjs: scenes computed per pixel
-  const FX = __cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS });   // flat.mjs: printed sheets, one inside the next
+  const FX = __cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanced, leaving: state => leaving(state) });   // flat.mjs: printed sheets, one inside the next
   const TX = __cinemaType(ctx, { THREE, clamp, smooth, color });   // type.mjs: words as the picture
-  const MX = __cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw });   // marks.mjs: flat layers that move with a 3D world
+  const MX = __cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw, balanced });   // marks.mjs: flat layers that move with a 3D world
   const BX = __cinemaBodies(ctx, { THREE, models, clamp });   // bodies.mjs: things that fall, computed once
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, ...BX, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { drawing, world: WX.world, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, ...BX, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }

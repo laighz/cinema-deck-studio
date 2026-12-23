@@ -1,7 +1,7 @@
 // Flat layers that live inside a 3D scene: they name, measure or select, and move with the world (references/flat.md).
 // Serialized into the deck with toString(): no imports, nothing from module scope.
 // Call order in a scene's update: pose the camera, captions.update (notes keep clear of it), then each mark's update.
-export function cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw }) {
+export function cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw, balanced }) {
   const lerp = (a, b, t) => a + (b - a) * t;
   const out = t => 1 - Math.pow(1 - clamp(t), 3), glide = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
   const part = (p, a, b) => clamp((p - a) / (b - a));
@@ -181,12 +181,6 @@ export function cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw }) 
       set(x, y, w, h, open, dir, k) { u.r.value.set(x, y, w, h); u.open.value = open; u.dir.value = dir; u.k.value = k; u.px.value = px(); mesh.visible = open > 0 && k > 0; },
       hide() { mesh.visible = false; },
     };
-  }
-  // the narrowest measure that needs no extra line: no lone word on the second line of a strip
-  function balanced(text, opts, max) {
-    const t = ctx.text(text, { ...opts, maxWidth: max }), n = t.lines.length; let lo = max / 4, hi = Math.min(max, t.width + 1);
-    if (n > 1) for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; t.o.maxWidth = m; t.text = null; t.set(text); if (t.lines.length > n || t.width > m) lo = m; else hi = m; }
-    t.dispose(); return n > 1 ? hi : max;
   }
   function note(S, text, { at, side = 'right', reach = 84, rise = 72, size = 28, font = 'textMed', ink = '#1b1b1d', paper = '#f3efe5', pin = 'dot', maxWidth = 440 } = {}) {
     const z = order(S), dir = side === 'left' ? -1 : 1;

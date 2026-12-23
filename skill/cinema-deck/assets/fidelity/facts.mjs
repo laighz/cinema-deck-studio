@@ -98,7 +98,7 @@ export function checkLedger(facts, research = null) {
       continue;
     }
     if (research !== null) warnings.push(where + ': not from the research file. You sourced it yourself; make sure the user wants numbers beyond their research.');
-    for (const key of SOURCED) if (f[key] === undefined || f[key] === '') errors.push(where + ': missing "' + key + '".');
+    for (const key of SOURCED) if ((f[key] === undefined || f[key] === '') && !(f.qualitative && ['value', 'unit'].includes(key))) errors.push(where + ': missing "' + key + '".');
     if (f.url !== undefined && !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(String(f.url))) errors.push(where + ': "url" must be the http(s) address you opened.');
     if (f.year !== undefined && !(Number.isInteger(f.year) && f.year > 1500 && f.year < 2200)) errors.push(where + ': "year" must be the publication year as a number.');
     if (f.checked !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(f.checked))) errors.push(where + ': "checked" must be the date you opened the source (YYYY-MM-DD).');
@@ -164,7 +164,7 @@ export function checkFacts(content, research = null) {
       }
       if (hasLedger && beat.notes && !illustration) {
         for (const n of counted(aloud(beat.notes), locale)) {
-          if (n.value === 0 || n.value === 1) continue;
+          if (n.value === 0 || n.value === 1 || (/^(19|20)\d\d$/.test(n.text))) continue;   // a year is a date, not a quantity
           if (!allFacts.some(f => matches(n, f, beat.notes)) && !ILLUSTRATION.test(beat.notes)) {
             warnings.push(where + '.notes: "' + n.text + '" is not in the ledger. Say only numbers you can source, or say it is an estimate.');
             break;
@@ -202,7 +202,7 @@ export function checkFacts(content, research = null) {
   }
   refsOf(content.chart || {}).forEach(r => unknown(r, 'chart'));
   for (const f of allFacts) for (const ref of f.derivedFrom || []) used.add(ref);
-  for (const f of allFacts) if (!used.has(f.id)) warnings.push('facts ' + f.id + ': not used on screen. Remove it or show it.');
+  for (const f of allFacts) if (!used.has(f.id) && !f.spoken) warnings.push('facts ' + f.id + ': not used on screen. Show it, remove it, or set "spoken": true when only the notes say it.');
   return { errors, warnings };
 }
 

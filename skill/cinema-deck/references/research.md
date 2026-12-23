@@ -27,7 +27,7 @@ Derived numbers (ratios, sums) still get their own `derivedFrom` entries; illust
 
 1. **Search** for the strongest facts that prove the thesis: one scale shock, the facts for each escalation step, the fact behind the turn. Prefer primary sources (papers, statistical offices, international agencies, the organisation's own report) and well-maintained secondary sources that cite them (Our World in Data, IPCC, national statistics).
 2. **Open every source** and find the exact passage. Never cite from a search snippet, from memory or from another deck. If a page cannot be opened, find another source or drop the number.
-3. **Write the ledger entry right away**, with the passage as `quote`, copied and not retyped. `node assets/fidelity/sources.mjs topic.json` opens every page again and looks for the quote; it also reads PDFs and the tables behind Our World in Data charts. `NOT ON THE PAGE` means a wrong page or a wrong quote: fix it or drop the number. Pages that ask for a login or a robot check are named, open those yourself. If the source says 380–700 nm and you wanted 400–700, the caption changes, not the quote.
+3. **Write the ledger entry right away**, with the passage as `quote`, copied and not retyped. A fetch tool may shorten or rephrase a page; `node assets/fidelity/sources.mjs text <url> <word> …` prints the passages around your words exactly as the check will read them, from pages and PDFs. `node assets/fidelity/sources.mjs topic.json` opens every page again and looks for the quote; it also reads PDFs and the tables behind Our World in Data charts. `NOT ON THE PAGE` means a wrong page or a wrong quote: fix it or drop the number. Pages that ask for a login or a robot check are named, open those yourself. If the source says 380–700 nm and you wanted 400–700, the caption changes, not the quote.
 4. **Note the scope** in `claim`: global or national, which year, per what unit, average or median. A caption must not claim more than the source.
 5. **Derived numbers** (ratios, differences, "31 times as much") get their own entry with `derivedFrom` and `formula`.
 6. **Invented quantities** (an example household, a modelled curve, a geometry demo) get an entry with `"illustration": true`. Every beat that shows them says "illustration" on screen; the build fills the source line with "Illustration" when you leave it empty.
@@ -55,6 +55,8 @@ Derived numbers (ratios, sums) still get their own `derivedFrom` entries; illust
 | `url`, `checked` | The address you opened and the date (YYYY-MM-DD). Required. |
 | `quote` | The passage that states the value, under 25 words. Strongly recommended; the build warns without it. |
 | `display` | Optional extra strings that may appear on screen for this fact (e.g. `["1 in 4"]`). |
+| `qualitative` | `true` for a finding without a number ("pupils who slept remembered more"); then `value` and `unit` may be missing. |
+| `spoken` | `true` when only the notes say it, so the build does not ask for it on screen. |
 | `access`, `primary` | When the original is behind a login or CAPTCHA and you read an abstract, an open copy or a summary instead, set `access` to `abstract` or `secondary` and cite the original in `primary`; the source line then says what you read ("via …"). Never get around a login or CAPTCHA. |
 
 What the build enforces (`facts.mjs`, errors stop the build unless you pass `--draft`):

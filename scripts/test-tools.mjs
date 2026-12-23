@@ -6,7 +6,7 @@ import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
 import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity/script.mjs';
-import { judge } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
+import { judge, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
@@ -126,12 +126,25 @@ test('storyboard: the deck as a row of pictures', () => {
   assert.match(told([scene('print', 'a saw cuts four slices')]), /render\.proves/); assert.doesNotMatch(told([flat]), /render\.proves/);
 });
 
+test('storyboard and review: daylight, cuts, endings, lamps', () => {
+  const scene = (world, i) => ({ claim: 'x', hero: { what: 'a red kettle ' + i, made: 'print', why: 'a b c d e f' }, world, render: { how: ['scanned', 'print', 'landscape'][i % 3], why: 'x', proves: 'ratio' }, link: { word: 'so', carries: 'kettle' }, beats: [{ frame: 'x', change: 'it falls' }] });
+  const told = (worlds, cut) => checkBoard({ sequence: worlds.map((_, i) => 's' + i), facts: [], scenes: Object.fromEntries(worlds.map((_, i) => ['s' + i, { module: 's.js', beats: [{}], ...(cut && i === 2 ? { transition: cut } : {}) }])), board: Object.fromEntries(worlds.map((w, i) => ['s' + i, scene(w, i)])) }).warnings.join('\n');
+  const night = 'a street at night', day = 'a beach at noon';
+  assert.match(told([night, night, 'a dark hall', day]), /3 of 4 scenes are set in the dark/); assert.doesNotMatch(told([night, day, night, day]), /set in the dark/);
+  assert.match(told([day, day, day, day]), /all 3 cuts only dissolve/); assert.doesNotMatch(told([day, day, day, day], 'slam'), /cuts:/);
+  const window = scene('a street at noon', 0); window.beats = [{ frame: 'a lit window with a head at a desk', change: 'x' }]; assert.doesNotMatch(checkBoard({ sequence: ['a', 'b', 'c', 'd'], facts: [], scenes: Object.fromEntries(['a', 'b', 'c', 'd'].map(k => [k, { module: 's.js', beats: [{}] }])), board: { a: window, b: window, c: window, d: window } }).warnings.join('\n'), /things on a table/, 'a desk behind a window is no tabletop scene');
+  const frame = (s, mean, area) => ({ scene: s, mean, hero: { area } });
+  assert.match(row(['a', 'b', 'c', 'd'].map(s => frame(s, .2, .3))).join(), /dark deck: none of 4/); assert.deepEqual(row(['a', 'b', 'c', 'd'].map((s, i) => frame(s, i < 2 ? .5 : .2, .3))), []);
+  assert.match(row([frame('a', .5, .3), frame('b', .5, .3), frame('c', .5, .3), frame('d', .5, .2), frame('d', .5, .04)]).join(), /ending/);
+  assert.match(handMade('x', "const m = kit.model(S, 'desk-lamp', {}); kit.lamps(S, [{ at: [0, 1, 0] }]);").join(), /placed by hand/); assert.deepEqual(handMade('x', "const m = kit.model(S, 'desk-lamp', {}); kit.lamps(S, [{ in: m }]);"), []);
+});
+
 test('metrics rules', () => {
   assert.deepEqual(judge({ mean: .45, p5: .15, p95: .85, contrast: .78, haze: .2, clip: .01, saturation: .3 }), []);
   assert.deepEqual(judge({ mean: .6, p5: .5, p95: .7, contrast: .3, haze: .8, clip: 0, saturation: .1 }).map(m => m.key), ['flat', 'veil', 'no-darks']);
   const sharp = { mean: .45, p5: .15, p95: .85, contrast: .78, haze: .2, clip: .01, saturation: .3 };
   assert.deepEqual(judge({ ...sharp, crisp: .6 }).map(m => m.key), ['soft']);
-  assert.deepEqual(judge({ ...sharp, crisp: .9 }), []); assert.deepEqual(judge({ ...sharp, crisp: .6 }, 'flat'), [], 'posters are flat on purpose');
+  assert.deepEqual(judge({ ...sharp, crisp: .9 }), []); assert.deepEqual(judge({ ...sharp, tags: [{ text: 'x', contrast: 9, size: 40, print: true, cross: .2 }, { text: 'y', contrast: 2.4, size: 40, print: true, cross: 0 }, { text: 'z', out: true, size: 20, print: true }] }).map(m => m.key), ['label-cross'], 'printed words'); assert.deepEqual(judge({ ...sharp, crisp: .6 }, 'flat'), [], 'posters are flat on purpose');
   assert.deepEqual(judge({ ...sharp, changed: .03 }).map(m => m.key), ['same']); assert.deepEqual(judge({ ...sharp, changed: .03 }, 'still'), []); assert.deepEqual(judge({ ...sharp, changed: .2, tags: [{ text: 'x', contrast: 5, size: 20 }, { text: 'y', contrast: 2, size: 34 }] }).map(m => m.key), ['label', 'label-small']);
 });
 

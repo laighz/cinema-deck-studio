@@ -39,6 +39,7 @@
   const captions = kit.captions(S, spec.beats), cues = kit.cues();
 
   return {
+    portal: kit.portal(S, tag.mesh),   // "transition": "portal-out" on the next scene lets it grow out of the card
     enter() { cues.reset(); },
     update(s) {
       const p1 = s.p[1] ?? 0, p2 = s.p[2] ?? 0; wide = s.beat > 1;

@@ -3,7 +3,7 @@
 // flight has landed on it. Headlines are printed on their sheet and leave with it.
 // Colours reach the screen as they are in the palette: no tone curve, no vignette, only paper grain around zero.
 // Serialized into the deck with toString(): no imports, nothing from module scope.
-export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS }) {
+export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanced, leaving = () => 1 }) {
   const w = 1920, h = 1080, TAU = Math.PI * 2;
   const POSTER = {
     bauhaus: { paper: '#f4efe2', ink: '#151412', red: '#ef4129', blue: '#292ba3', yellow: '#f9c41a', mint: '#9fe3c6', pink: '#f2b3a8', sky: '#2fa0dc', orange: '#f39a3c', green: '#1f8f5f', white: '#fbf7ee', grey: '#8e8b84' },
@@ -174,7 +174,7 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS }) {
         const sheet = { u, mat: MAT(glsl, u) }; sheet.scene = stageOf(sheet.mat); sheet.tiny = gfx.target({ w: 480, h: 270, mips: true, type: THREE.UnsignedByteType }); add(sheet, slot); return sheet; },
       // type printed on a sheet, sharp at every size; it also shows in the card. Returns the text block (ctx.text), so its letters can move.
       // (light type gets a soft shadow over pictures; print has none, see plain())
-      print(sheet, text, { x = 960, y = 540, size = 48, font = 'textMed', c = 'ink', align = 'left', valign = 'top', raster = 1.5, ...more } = {}) { const t = plain(text, { x, y, size, font, color: col(c), align, valign, raster, ...more }); t.show(1, { style: 'fade' }); sheet.type.group.add(t.mesh); sheet.type.texts.push({ t, size }); return t; },
+      print(sheet, text, { x = 960, y = 540, size = 48, font = 'textMed', c = 'ink', align = 'left', valign = 'top', raster = 1.5, ...more } = {}) { const t = plain(text, { x, y, size, font, color: col(c), align, valign, raster, ...more }); const show = t.show.bind(t); t.show = (s, o = {}) => { t.hid = s <= 0 || (o.q || 0) >= 1; return show(s, o); }; t.show(1, { style: 'fade' }); sheet.type.group.add(t.mesh); const k = new THREE.Color(col(c)); sheet.type.texts.push({ t, size, ink: .2126 * k.r + .7152 * k.g + .0722 * k.b }); return t; },
     };
     const paint = (sheet, face, t) => { const res = clamp(Math.ceil(ppu * 4 - .05) / 4, 1, 2); if (face.res !== res) { face.res = res; face.c.width = w * res; face.c.height = h * res; face.tex.dispose(); face.sum = null; }
       face.log.start(); sheet.draw(api(face.log.g, sheet, t), t); if (face.log.sum() === face.sum) return; face.sum = face.log.sum();
@@ -212,7 +212,7 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS }) {
       const WHOLE = { x: w / 2, y: h / 2, k: 1 }, V = i => views?.[i] || WHOLE;
       const pan = camera || ((state, back) => { let v = V(0); for (let i = 1; i < beats.length; i++) { const u = glide((time(state, i) - back) / Math.min(move, dur[i] * .7)), a = v, b = V(i); if (u > 0 && a !== b) v = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, k: a.k * Math.pow(b.k / a.k, u) }; } return v; });
       const S1 = []; if (captions) beats.forEach((b, i) => { const sheet = levels[at(E && i === E.beat ? to[i - 1] ?? 0 : to[i])], ink = b.ink ? { dark: P.ink, light: P.white }[b.ink] || col(b.ink) : P.ink, items = [], v = V(i), K = v.k, X0 = v.x - w / 2 * K + x * K; let top = v.y - h / 2 * K + y * K;
-        const put = (text, o, st) => { if (!text) return; const t = plain(String(text), { x: X0, y: top, maxWidth: maxWidth * K, color: ink, raster: Math.max(.25, 1.5 / K), ...o, size: o.size * K, ...(o.maxWidth ? { maxWidth: o.maxWidth * K } : {}) }); sheet.type.group.add(t.mesh); items.push([t, st]); top += t.height ?? 0; };
+        const put = (text, o, st) => { if (!text) return; const wide = o.maxWidth || maxWidth, t = plain(String(text), { x: X0, y: top, color: ink, raster: Math.max(.25, 1.5 / K), ...o, size: o.size * K, maxWidth: balanced(String(text), o, wide) * K }); sheet.type.group.add(t.mesh); items.push([t, st]); top += t.height ?? 0; };
         if (b.figure) { put(b.figure, { font: 'display', size: 210, leading: /[gjpqy,;]/.test(b.figure) ? 1.16 : .95 }, style); top += 4 * K; put(b.unit, { font: 'display', size: Math.round(size * .62), leading: 1.1 }, style); top += 18 * K; put(b.caption, { font: 'textMed', size: Math.round(size * .5), leading: 1.2, maxWidth: Math.min(maxWidth, 1000) }, 'fade'); }
         else put(b.caption, { font: 'display', size, leading: 1.12 }, style);
         top += 22 * K; put(b.source, { font: 'text', size: 28, x: X0 + 4 * K, maxWidth: 1000 }, 'fade');
@@ -226,7 +226,7 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS }) {
             const i = to.indexOf(level); return i < 0 ? 0 : flight.clock(state, i); };
           S.captionBox = null; S.captionVis = 0; globalThis.__cinemaCaption = null;
           for (const { items, i, box, ink } of S1) { const say = beats[i].say ?? 0, s = i <= state.beat ? flight.clock(state, i) - .15 - say * dur[i] : 0, t = clamp(s / .95), stays = i + 1 >= beats.length || !(i < state.beat) || moves(i + 1) || rides(i + 1) || (E && i + 1 === E.beat);
-            const gone = stays ? (i < state.beat && rides(i + 1) ? smooth(clamp((time(state, i + 1) - .5) / .8)) : 0) : clamp(time(state, i + 1) / .3); items.forEach(([text, st], k) => { const v = clamp(t * 1.4 - k * .14); text.alpha = 1 - gone; text.show(gone >= 1 ? 0 : smooth(v), { style: st }); });
+            const gone = stays ? (i < state.beat && rides(i + 1) ? smooth(clamp((time(state, i + 1) - .5) / .8)) : 0) : clamp(time(state, i + 1) / .3); items.forEach(([text, st], k) => { const v = clamp(t * 1.4 - k * .14); text.alpha = (1 - gone) * leaving(state); text.show(text.alpha < .001 ? 0 : smooth(v), { style: st }); });
             if (i === state.beat && items.length && t > .5 && !(E && i === E.beat && time(state, i) > 1.2)) { S.captionBox = box; S.captionVis = t; globalThis.__cinemaCaption = { box, ink }; } } } };
       return flight; };
 
@@ -257,8 +257,11 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS }) {
         u.uM.value.set(m[0], m[1], b[0], b[1]); u.uView.value.copy(V4); u.uU.value = px; u.uT.value = c; u.uGrain.value = .035 * paper; u.uSeed.value = at(i); u.uAll.value = up ? 0 : 1; u.uBorder.value = edge; u.uRect.value.set(hx, hy); u.uHalf.value.set(...(up ? [hx + edge + 40 * inner, hy + edge + 40 * inner] : [24000, 24000]));
         if (slot) { const q = mul([12, 16], [Math.cos(slot.tilt), -Math.sin(slot.tilt)]); u.uShade.value.set(q[0] * inner, q[1] * inner, 9 * inner, slot.shadow); u.uEdge.value = slot.ink ||= rgb(slot.edge); }
         R.setRenderTarget(out); R.render(sheet.scene, view.cam);
-        const { group, scene, texts } = sheet.type; if (!group.children.length) continue; texts.forEach(({ t: text, size }) => { text.mesh.visible = text.alpha > .001 && size * (text.scale || 1) * k * ppu > 5; });
+        const { group, scene, texts } = sheet.type; if (!group.children.length) continue; texts.forEach(({ t: text, size }) => { text.mesh.visible = !text.hid && text.alpha > .001 && size * (text.scale || 1) * k * ppu > 5; });
         const x0 = 960 + b[0] - (m[0] * 960 - m[1] * 540), y0 = 540 + b[1] - (m[0] * 540 + m[1] * 960); group.matrix.set(m[0], -m[1], 0, x0, m[1], m[0], 0, y0, 0, 0, 1, 0, 0, 0, 0, 1); group.matrixWorldNeedsUpdate = true;
+        // the review reads where printed words stand on the sheet that fills the screen
+        if (ctx.headless && !up && !moving) for (const { t: text, size, ink } of texts) { const o = text.box; if (!o || !text.mesh.visible) continue; const s = text.scale || 1, X = text.x + o.x * s, Y = text.y + o.y * s, at = (x, y) => [x0 + m[0] * x - m[1] * y, y0 + m[1] * x + m[0] * y], a = at(X, Y + o.h * s * .1), z2 = at(X + o.w * s, Y + o.h * s * .88);   // without the leading above and below
+          (globalThis.__cinemaLabels ||= {})[text.text] = { box: [Math.min(a[0], z2[0]), Math.min(a[1], z2[1]), Math.max(a[0], z2[0]), Math.max(a[1], z2[1])], ink, size: Math.round(size * s * k), print: true }; }
         // headlines belong to the visit, not to the card: only the sheet that has landed shows them
         const card = c <= 0 && i > now.base; group.children.forEach(o => { if (!texts.some(e => e.t.mesh === o)) o.userData.hush = card; }); const hushed = group.children.filter(o => o.userData.hush && o.visible); hushed.forEach(o => { o.visible = false; }); R.render(scene, view.cam); hushed.forEach(o => { o.visible = true; }); }
       if (moving) { blur.u.tA.value = out.texture; blur.u.uTo.value.set(to.a[0], to.a[1], to.b[0], to.b[1]); blur.render(target); }

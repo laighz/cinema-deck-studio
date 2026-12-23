@@ -82,6 +82,7 @@ Do this when the chain of questions and the objects stand, and before any code. 
 
 - *Cover the caption.* Would a stranger guess the claim from the end frame alone? "Sleep keeps more words" is not visible as 24 small cards of which some are missing. It is visible as one full and one half-empty box. A comparison has to differ at a glance, by size, height or light, and the difference in the picture has to be the difference in the data.
 - *Leave the table.* The first idea is nearly always a thing on a table by a window. One such scene is good, three are one picture. Hang the thing up, sink it, blow it up until it fills the frame, stand it where it is used, or go where its claim happens.
+- *Switch the light on.* Ten of the thirteen reference scenes are bright. A night scene is strong between two days and nothing in a row of nights, even when the topic is the night: sleep is also a white pillow at noon, a sunlit classroom, an orange sheet. The build counts the worlds that are set in the dark, `review.mjs` measures the frames.
 - *Change the scale.* At least one scene goes out (a landscape, the sea, a planet) or in (a grain, a cell). The jump is what people remember the next day.
 - *Fewer, larger.* If the hero is a group, the group fills a third of the frame. Take away every prop that does not carry the claim.
 
@@ -104,7 +105,7 @@ node assets/fidelity/models.mjs search "till receipt printer" --sheet sheet.png 
 node assets/fidelity/models.mjs get <id> <task folder> printer --faces 30000
 ```
 
-The kit makes only what is not an object: terrain, water, sky, clouds, floors and walls, sheets of paper, lines, light and type. Write the model name in `board.<scene>.hero.model`; for something the kit makes, write `"made": "paper"` (or `terrain`, `water`, `sky`, `light`, `type`, `print`).
+The kit makes only what is not an object: terrain, water, sky, clouds, floors and walls, sheets of paper, lines, light and type. Write the model in `board.<scene>.hero.model` by the file name the scene loads (`clock` for `models/clock.glb`), not by its name in the library; for something the kit makes, write `"made": "paper"` (or `terrain`, `water`, `sky`, `light`, `type`, `print`).
 
 ## The board block
 

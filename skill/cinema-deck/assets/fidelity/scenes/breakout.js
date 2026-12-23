@@ -24,7 +24,7 @@
       put(c,ink(length(p-tip)-w*2.3),LINE); put(c,ink(length(p-tip)-w*1.05),WHITE); return c; }`.replace(/\bFIELD\b/g, (o.field || 'mint').toUpperCase()).replace(/\bLINE\b/g, (o.ink || 'red').toUpperCase()),
     { uniforms: { uTip: 0, uFrom: 0, uP: P.map(p => new ctx.THREE.Vector2(p.x, p.y)) } });
   if (o.title) F.print(sheet, o.title, { x: page.x + 46, y: page.y + 34, size: 34, font: 'textBold' });
-  if (o.illustration) F.print(sheet, 'Illustration', { x: page.x + page.w - 46, y: page.y + 40, size: 26, align: 'right' });
+  if (o.illustration) F.print(sheet, 'Illustration', { x: page.x + page.w - 46, y: page.y + 40, size: 28, align: 'right' });
   F.print(sheet, say(axis), { x: x0 - 22, y: base - high, size: 28, align: 'right', valign: 'middle' }); F.print(sheet, '0', { x: x0 - 22, y: base, size: 28, align: 'right', valign: 'middle' });
   pts.forEach((p, i) => { if (pts.length < 9 || i % 2 === 0 || i === pts.length - 1) F.print(sheet, p[0], { x: P[i].x, y: base + 24, size: 28, align: 'center' }); });
   const marks = []; for (let k = 2; k <= steps; k++) marks.push([F.print(sheet, say(axis * k), { x: page.x + page.w + 26, y: base - k * high, size: 34, valign: 'middle' }), k]);

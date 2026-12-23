@@ -83,6 +83,9 @@ const drawer = till.part('drawer');            // one node of the file, moves on
 | `tint`, `mix` 0–1, `sat`, `lift` | Recolour it. Without them it keeps its own textures, which is usually better. |
 | `rough`, `metal`, `coat` 0–1 | Finish. `coat` is varnish, glaze, a wet film. |
 | `soft` 0–1, `softTint` | Light that sinks in and comes out again: bread, fruit, cheese, skin, wax, snow. |
+| `hide: /regex/i` | Leaves out parts whose node or material name matches: a pane, a stand, dust. |
+| `.hinge('regex', { at })` | A part that turns on its own axis (with `split: true`): a clock hand, a lid, a door. Returns a group with `.rotation`; `.point(degrees)` sets a hand clockwise from twelve. If the file stores no pivot, the error says so and gives the reach of the part: pass `at: [x, y, z]` in shares of the model's height. |
+| `.bulb()` | Lamps: where the light sits and where the shade opens. `kit.lamps({ in: model })` uses it. |
 | `thin` 0–1 | Light that comes through from behind: a paper bag, a sail, a lampshade. Leaves do it by themselves. |
 | `detail` | What takes over in a close-up when the photo runs out of pixels: `wood`, `metal`, `fibre`, `weave`, `turf`, `mineral`. |
 | `life: { face, hinge, legs, four }` → `.pose({ bow, stride })`, `.mouth()` | Animals and people peck, graze, nod and walk. `face` is where the file looks (`x`, `-x`, `z`, `-z`), `hinge` and `legs` are shares of the height, `four` for four legs. `.mouth()` is the tip of beak or muzzle in world space: whatever it holds follows. |
@@ -114,7 +117,7 @@ kit.dust(S, { count: 300, area: [-20, 20, 8, 20, -20, 10] });
 
 **Contact and air.** `kit.ao(S, { radius })` darkens creases, `radius` in units of the hero's small parts. `kit.beams(S, { density, low, steps })` makes light visible in the air, `low` keeps mist near the ground. Interiors need almost no `fog` (.0005–.002); more turns them milky. Outdoors `fog` .001–.004 with `fogFall` .01–.05.
 
-**Lamps.** `kit.lamps(S, [{ at, to, color, power, reach, angle, size, range, air }], { air: .02 })` are real lamps: light falls with the square of the distance, shows in mirrors and stands in the haze as a cone. `power` is the light on a white wall `reach` units away. `repeat: { x: [count, step], z: [count, step] }` makes a street or a hall out of one entry; `wave(i, rows)` switches it on row by row, `lit(i, column, row)` tells the lamp model how bright to glow. Lamps cast no shadows by themselves: say what hangs in between with `lamps: 'name'` in a `glsl` pattern, `float name(vec3 p, vec3 lamp)`.
+**Lamps.** A lamp you can see lights from its own bulb: `kit.lamps(S, [{ in: lampModel, to: [x, y, z], power, reach }])` finds the bulb and the opening of the shade, turns the model until it faces `to`, and lets the bulb glow (`bulb: 'regex'` if the part has an odd name). `const L = kit.lamps(…)`, then `L.set(0, { power: on * 2.4 })` in `update` switches or dims the first one. A lamp outside the frame, or without a model, gets `at` instead: `kit.lamps(S, [{ at, to, color, power, reach, angle, size, range, air }], { air: .02 })` are real lamps: light falls with the square of the distance, shows in mirrors and stands in the haze as a cone. `power` is the light on a white wall `reach` units away. `repeat: { x: [count, step], z: [count, step] }` makes a street or a hall out of one entry; `wave(i, rows)` switches it on row by row, `lit(i, column, row)` tells the lamp model how bright to glow. Lamps cast no shadows by themselves: say what hangs in between with `lamps: 'name'` in a `glsl` pattern, `float name(vec3 p, vec3 lamp)`.
 
 **Mirrors.** `kit.surface(S, name, { mirror: true, rough: .2 })` is a polished floor that shows the scene, clear at the foot of things. Shiny objects mirror their real surroundings by themselves; in a room pass `probe: { box: [[x0, y0, z0], [x1, y1, z1]] }` and `window: false`, so they mirror your walls.
 
@@ -132,7 +135,7 @@ Formulas and sources: [shaders.md](shaders.md).
 | `print(S, { size, px, at, rotY, tilt, bend }, (g, w, h, font) => { … })` | A printed sheet: ticket, page, map, receipt, label. You draw with Canvas 2D; `font(name, px)` returns the deck's fonts (`display`, `displayBold`, `text`, `textMed`, `mono`, `monoMed`, `anton`, `serif`). `redraw()` paints again. |
 | `prints(S, places, { size, kinds, sway, bend, gust, thin, late }, draw, back)` | Up to a hundred thousand sheets in one go: tickets, ballots, photos, letters. They sway, let light through, throw their real shadow. `turn(k)` turns them over one after the other, `apply(i => ({ s, at, rotY, lean, glow, kind }))` changes single ones. |
 | `tape(S, path, { width, length, side, px }, draw)` | A printed strip along a path: receipt, measuring tape, film. `set(length, cut)` runs it out or tears a piece off, `at(length)` is a point on it. |
-| `shader(S, fragment, uniforms)` | Your own surface. The fragment gets `wp`, `wn`, `suv`, writes `o` and calls `surf(base, rough, metal, n, wp, glow)` for the full light model, then `fogged(colour, wp)`. Set `coat`, `soft`, `thin`, `occl` before it. `noise`, `fbm`, `shadowAt`, `skyBase` are there. |
+| `shader(S, fragment, uniforms)` | Your own surface. The fragment uses `wp`, `wn`, `suv` and writes `o` (all declared for you; your own uniforms you declare yourself) and calls `surf(base, rough, metal, n, wp, glow)` for the full light model, then `fogged(colour, wp)`. Set `coat`, `soft`, `thin`, `occl` before it. `noise`, `fbm`, `shadowAt`, `skyBase` are there. |
 
 Numbers on real things beat labels in the air: a price on a till roll, a mark on a wall, a digit on a scale.
 
@@ -225,7 +228,7 @@ Transitions: `fade`, `portal-in`, `portal-out`, `fold`, `wash`, `flaps`, `slam`,
 
 The module is one synchronous expression, `(ctx, spec) => { … }`. Return `update(state)` and `render(target, state)`, plus any of `resize`, `enter`, `exit`, `dispose`, `portal`, `anchor`. Create everything while the factory runs. Derive every frame only from `state.beat`, `state.p[i]` (progress of beat i, 0 to 1), `state.t`, `state.dt`, `state.dir`, `state.enter` and `state.exit`, so any beat can be opened directly and stepped backward. No randomness without a seed, no memory between frames: a simulation is either computed in the factory for all times or written as a function of `p`.
 
-`portal-in` uses the destination's `portal.in(state)`, `portal-out` the source's `portal.out(state)`; `kit.screen` and `kit.card` provide both. For your own surface, `ctx.cinema.projectQuad(mesh, camera, width, height)` returns its corners and `ctx.cinema.portalQuad(corners, weight)` interpolates from the full frame to it; return `{ c, a, shade }`. A `fold` can use `anchor(state)` with the place, size and angle of a shared shape. `ctx.cinema.previousFrame()` is the image of the previous scene, or `null` when the scene was opened directly.
+`portal-in` uses the destination's `portal.in(state)`, `portal-out` the source's `portal.out(state)`; `kit.screen` and `kit.card` provide both, and `portal: kit.portal(S, mesh)` turns any flat mesh in the picture into one: a window, a poster, a page, a phone. That is the cheapest strong cut there is: the camera looks at the window, and the next scene grows out of it. For anything else, `ctx.cinema.projectQuad(mesh, camera, width, height)` returns its corners and `ctx.cinema.portalQuad(corners, weight)` interpolates from the full frame to it; return `{ c, a, shade }`. A `fold` can use `anchor(state)` with the place, size and angle of a shared shape. `ctx.cinema.previousFrame()` is the image of the previous scene, or `null` when the scene was opened directly.
 
 Without the kit: `ctx.gfx.draw(scene, camera, frame)`, `ctx.gfx.pass(fragment, uniforms)`, `ctx.gfx.post(frame, target, { exposure, bloom, … })`, `ctx.overlay()`, `ctx.text()`, `ctx.sfx(name, { gain, pitch, pan })`.
 
@@ -242,6 +245,7 @@ Without the kit: `ctx.gfx.draw(scene, camera, frame)`, `ctx.gfx.pass(fragment, u
 - **Milky interior:** `fog` too high for the size of the room. Divide it by ten before touching anything else.
 - **Light looks dead:** the sun is in front (azimuth near 0). Turn it to the side or behind.
 - **Nothing casts a shadow or everything does:** the hero is outside `shadows({ center, radius })`, or a backdrop or window wall casts (`noCast`).
+- **The arm of a lamp glows, its shade is dark:** the light was placed by guess. Use `in: lampModel` instead of `at`.
 - **A lamp stays dark:** its own housing stands in front of the bulb. Give the housing `noCast` and put `at` below it.
 - **A white object is blue in the shade:** lower `cool` or `fillI`. Grey and lifeless: raise `bounce`.
 - **Grain or stripes across a bent sheet:** the sheet shades itself; use `print`, `prints` or `tape`, which throw the shadow of their real shape.

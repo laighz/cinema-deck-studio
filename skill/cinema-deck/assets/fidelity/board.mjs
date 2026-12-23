@@ -11,6 +11,7 @@ const HOW = ['traced', 'scanned', 'landscape', 'simulated', 'crowd', 'paper', 'p
 const PROVES = ['mechanism', 'ratio', 'rule', 'word'];
 const TABLE = /\b(table(?:top)?|desk|nightstand|night ?stand|workbench|bench|countertop|counter|shelf|sideboard|tray)s?\b/i;
 const FAR = /\b(land|landscapes?|valleys?|mountains?|hills?|fields?|forests?|city|cities|towns?|harbou?rs?|coasts?|sea|oceans?|lakes?|rivers?|deserts?|planets?|earth|moon|sun|stars?|space|sky|horizon|aerial|atoms?|cells?|molecules?|bacteri\w*|grains?|microscop\w*|crystals?|under ?water|seabed|glaciers?|icebergs?|runways?|airports?|streets?)\b/i;
+const DIM = /\b(night\w*|midnight|dusk|dawn|before sunrise|evening|dark\w*|dim(?:ly)?|unlit|black|moonl\w+|starl\w+|candle\w*|lamplight|cellar|tunnel|deep sea)\b/i;
 const STOP = new Set(('a an the of on in at to and or with from by for into onto over under out up down off it its is are was be that this these those one two three four same other next then as he she they their his her which who what ' +
   'than no not has have all only still more most very between through against along around behind beside near left right small large big long short new old first last where while when until each every').split(' '));
 // Words that belong to presentations and stock pictures, not to a topic
@@ -19,7 +20,7 @@ const CAMERA = /^(the )?(camera|shot|view|we)\b|\b(camera (?:moves|pans|orbits|p
 
 const text = v => typeof v === 'string' ? v.trim() : '';
 const stem = w => w.toLowerCase().replace(/(?:ies)$/, 'y').replace(/(?:ing|ed|es|s)$/, '');
-const bag = s => new Set((text(s).toLowerCase().match(/[a-z0-9äöüß]+/gi) || []).filter(w => w.length > 2 && !STOP.has(w)).map(stem));
+const bag = s => new Set((text(s).toLowerCase().match(/[a-z0-9äöüß]+/gi) || []).filter(w => (w.length > 2 || /\d/.test(w)) && !STOP.has(w)).map(stem));
 const share = (a, b) => { const A = bag(a), B = bag(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); };
 const pictures = b => [text(b?.hero?.what), text(b?.world), ...(b?.beats || []).flatMap(x => [text(x.frame), text(x.change)])].join(' ');
 
@@ -37,14 +38,14 @@ export function checkBoard(content, { models = null } = {}) {
     if (i < seq.length - 1) need('asks', 'What does the audience want to know after this slide? The next one has to answer it.');
     const hero = b.hero || {};
     if (!text(hero.what)) say.push(at + '.hero.what: missing. Which one thing does the slide show?');
-    if (bag(hero.why).size < 4) say.push(at + '.hero.why: say why this thing behaves like the claim. "It illustrates the topic" is not a reason.');
+    if (bag(hero.why).size < 4) say.push(at + '.hero.why: say why this thing behaves like the claim, with at least four words that carry meaning. "It illustrates the topic" is not a reason.');
     if (!text(hero.model) && !text(hero.made)) say.push(at + '.hero: name the library model ("model") or what the kit makes ("made": ' + MADE.join(', ') + ').');
     if (hero.made && !MADE.includes(hero.made)) say.push(at + '.hero.made: "' + hero.made + '" is an object. Objects come from the 3D library (models.mjs search). The kit only makes ' + MADE.join(', ') + '.');
-    if (hero.model && models && custom(id) && !(models.get(id) || []).includes(hero.model)) say.push(at + '.hero.model: the scene does not load a model named "' + hero.model + '".');
+    if (hero.model && models && custom(id) && !(models.get(id) || []).includes(hero.model)) say.push(at + '.hero.model: the scene does not load a model named "' + hero.model + '". Use the file name the scene loads: ' + ((models.get(id) || []).join(', ') || 'none so far, list the .glb in "assets"') + '.');
     // the way it is rendered
     const r = b.render || {};
     if (!HOW.includes(r.how)) say.push(at + '.render.how: one of ' + HOW.join(', ') + '. Choose it from what the claim does, not from habit.');
-    if (bag(r.why).size < 4) say.push(at + '.render.why: say what this way of rendering shows that the others cannot.');
+    if (bag(r.why).size < 4) say.push(at + '.render.why: say what this way of rendering shows that the others cannot, with at least four words that carry meaning.');
     if (r.world !== undefined && !WORLDS.includes(r.world)) say.push(at + '.render.world: one of ' + WORLDS.join(', ') + ', or leave it out for a world of your own (references/worlds.md).');
     if (['print', 'type'].includes(r.how) && !PROVES.includes(r.proves)) warnings.push(at + '.render.proves: a flat scene needs a mechanism, a ratio, a rule or a word as its hero ("proves": one of ' + PROVES.join(', ') + '). If the claim is about size, material or a place, give it depth (references/flat.md#when-flat).');
     if (r.how === 'traced' && !r.world && text(hero.model)) warnings.push(at + '.render: a traced world is for things that grew, eroded or flow. "' + hero.model + '" is a thing: render it as "scanned", or make the world the hero.');
@@ -59,7 +60,7 @@ export function checkBoard(content, { models = null } = {}) {
       else if (CAMERA.test(text(x.change))) warnings.push(w + '.change: "' + text(x.change).slice(0, 60) + '" only moves the camera. What changes in the world?');
       if (x?.fact && facts.size && !facts.has(x.fact)) say.push(w + '.fact: "' + x.fact + '" is not in the ledger.'); });
     // only this slide
-    if (bag(b.onlyHere).size < 4) say.push(at + '.onlyHere: name the detail that would be wrong in any other talk.');
+    if (bag(b.onlyHere).size < 4) say.push(at + '.onlyHere: name the detail that would be wrong in any other talk, in at least four words that carry meaning.');
     else if (facts.size && !b.fact && !own.some(x => x?.fact)) warnings.push(at + '.fact: tie the detail in onlyHere to a ledger fact, or say in the notes that it is an illustration.');
     if (b.fact && facts.size && !facts.has(b.fact)) say.push(at + '.fact: "' + b.fact + '" is not in the ledger.');
     const stock = [...new Set((pictures(b).match(GENERIC) || []).map(w => w.toLowerCase()))];
@@ -93,7 +94,11 @@ export function checkBoard(content, { models = null } = {}) {
   for (const id of [...own, null]) { if (id && flat(id)) run.push(id); else { if (run.length > level.length) level = run; run = []; } }
   if (long.length > 3) warnings.push('board: ' + long.length + ' scenes with depth in a row (' + long.join(', ') + '). The eye tires and the pictures start to look alike. Which of these claims is a ratio, a rule or a word? Render that one flat.');
   if (level.length > 2) warnings.push('board: ' + level.length + ' flat scenes in a row (' + level.join(', ') + '). Put a scene with depth between them.');
-  const tables = own.filter(id => TABLE.test(pictures(board[id]))); if (own.length > 3 && tables.length > Math.max(2, own.length / 3 | 0)) warnings.push('board: ' + tables.length + ' of ' + own.length + ' scenes are things on a table (' + tables.join(', ') + '). Seen in a row they are one picture. Let the thing stand where it is used, blow it up until it fills the frame, hang it, sink it, or go where its claim happens.');
+  const stands = b => TABLE.test([b?.hero?.what, b?.world].map(text).join(' ')) || (b?.beats || []).filter(x => TABLE.test(text(x.frame))).length > 1;   // a desk seen through a window is no tabletop scene
+  const tables = own.filter(id => stands(board[id])); if (own.length > 3 && tables.length > Math.max(2, own.length / 3 | 0)) warnings.push('board: ' + tables.length + ' of ' + own.length + ' scenes are things on a table (' + tables.join(', ') + '). Seen in a row they are one picture. Let the thing stand where it is used, blow it up until it fills the frame, hang it, sink it, or go where its claim happens.');
+  const dim = own.filter(id => DIM.test(text(board[id]?.world))); if (own.length > 3 && dim.length > own.length / 2) warnings.push('board: ' + dim.length + ' of ' + own.length + ' scenes are set in the dark (' + dim.join(', ') + '). Ten of the thirteen reference scenes are bright, and a dark one only works beside them. Which claims can stand in daylight, on coloured paper, in snow, on a beach at noon?');
+  // cuts
+  const later = seq.slice(1).filter(custom), hard = later.filter(id => (content.scenes[id].transition || 'fade') !== 'fade'), want = Math.floor(seq.length / 3); if (seq.length > 3 && later.length > 2 && hard.length < want) warnings.push('cuts: ' + (hard.length ? 'only ' + hard.length + ' of ' + later.length + ' cuts does something, the others' : 'all ' + later.length + ' cuts') + ' only dissolve. The storyboard hands something over at every link: let at least ' + want + ' of them happen on screen (we enter the window, the bill slams down, the page folds). references/choreography.md#which-cut-for-which-hand-over');
   if (own.length > 4 && !own.some(id => FAR.test(pictures(board[id]) + ' ' + text(board[id]?.scale) + ' ' + text(board[id]?.unfilmable)))) warnings.push('board: every scene stays between a hand and a house. Where does the talk go out (a landscape, the sea, a planet) or in (a grain, a cell)? One change of scale is what people remember.');
   if (seq.length > 4 && told.filter(b => text(b.surprise)).length < 2) warnings.push('board: fewer than two surprises. Where does the audience see something it did not expect?');
   if (seq.length > 4) { const run = text(content.board.running) || text(content.story?.callback?.detail); const seen = seq.filter(id => board[id] && run && share(run, pictures(board[id])) >= .34).length;
@@ -106,8 +111,10 @@ export function handMade(id, source) {
   const found = {}; for (const line of String(source).split('\n')) { if (/kit-made:/.test(line)) continue;
     for (const [, a, b] of line.matchAll(/new\s+(?:\w+\.)*THREE\.(Box|Sphere|Cylinder|Cone|Torus|TorusKnot|Capsule|Lathe|Extrude|Tube|Icosahedron|Dodecahedron|Octahedron|Tetrahedron|Polyhedron)Geometry|kit\.(roundedBox|lathe|extrude)\(/g)) { const n = a ? a + 'Geometry' : 'kit.' + b; found[n] = (found[n] || 0) + 1; }
     if (/shape:\s*['"]box['"]/.test(line)) found["shape: 'box'"] = (found["shape: 'box'"] || 0) + 1; }
+  // a visible lamp whose light was placed by guess
+  const code = String(source).replace(/\/\/.*$/gm, ''), lamp = code.match(/kit\.model\(\s*S\s*,\s*['"]([\w-]*(?:lamp|lantern|candle|torch|chandelier)[\w-]*)['"]/i), stray = lamp && /kit\.lamps\(/.test(code) && !/[{,]\s*in\s*:/.test(code) ? ['scene ' + id + ': the model "' + lamp[1] + '" is in the picture, but the light of kit.lamps is placed by hand. Use in: <the model> instead of at, so that it shines out of its bulb and through its shade.'] : [];
   const list = Object.entries(found).map(([k, n]) => k + (n > 1 ? ' ×' + n : ''));
-  return list.length ? ['scene ' + id + ': builds objects by hand (' + list.join(', ') + '). Take things from the 3D library: models.mjs search "<thing>" --sheet, then kit.model(S, name). For a surface that is no object, put "// kit-made: <why>" on the line.'] : [];
+  return [...stray, ...(list.length ? ['scene ' + id + ': builds objects by hand (' + list.join(', ') + '). Take things from the 3D library: models.mjs search "<thing>" --sheet, then kit.model(S, name). For a surface that is no object, put "// kit-made: <why>" on the line.'] : [])];
 }
 
 /** Storyline and storyboard as Markdown, for storyboard.md and for reading aloud. */

@@ -55,7 +55,16 @@ A sheet is 1920 × 1080 units, y points down. `slot` is where the next sheet wai
 | `text(str,x,y,{size,font,c,align})` `counter(value,x,y,{size,prefix,suffix})` | type inside the drawing; digits that roll |
 | `k(from, to)` | eased progress between two moments of the sheet's clock |
 
-**`F.print(sheet, text, { x, y, size, font, c, align })`** lays real type on a sheet. It flies with the sheet and stays sharp. Use it for every word that is not drawn as a shape.
+**`F.print(sheet, text, { x, y, size, font, c, align })`** lays real type on a sheet. It flies with the sheet and stays sharp. Use it for every word that is not drawn as a shape. It returns the text: `label.show(p, { style: 'fade' })` brings it in with its beat (0 hides it), `label.set('…')` changes it.
+
+## One statement per sheet
+
+A diagram becomes a dashboard when every beat adds an arc and no beat takes one away.
+
+- One statement per beat, at most three colours besides ink and paper. When the next statement needs the same shape, the last one turns grey or leaves.
+- The shape is larger than you think: it may leave the frame on two sides. A dial in the middle of an empty field is a widget.
+- Words stand beside shapes, never across an edge (`review.mjs` reports `label-cross`). Each word sits next to the thing it names, so there is no legend.
+- The field is a colour. A black sheet only between two bright scenes.
 
 ## The flight
 

@@ -27,7 +27,7 @@ Pick the cut from what the storyboard carries over (`link.carries`), never from 
 | `line` | 2.4 | the picture closes to a line of light and opens again | a horizon, a border, a pulse, a screen that is switched off |
 | `tear` | 2.8 | the picture rips and the next one lies behind it | what we believed was only the surface |
 
-One strong cut per third of the talk is enough. The others stay quiet.
+One strong cut per third of the talk is enough. The others stay quiet. The build warns when every cut is a `fade`: the storyboard says what is handed over, and nobody in the room sees it.
 
 ## Coming back
 

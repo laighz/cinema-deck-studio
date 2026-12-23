@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { resolve, join, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { measure, judge } from './metrics.mjs';
+import { measure, judge, row } from './metrics.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -63,7 +63,7 @@ async function sheet(name, body, cols, w) {
   await page.screenshot({ path: join(out, name + '.png'), fullPage: true });
   await page.close();
 }
-let report = [];
+let report = [], how = {};
 try {
   const page = await (await browser.newContext({ offline: true, viewport: { width: size[0], height: size[1] } })).newPage(); page.setDefaultTimeout(1000 * (+process.env.CINEMA_TEST_PATIENCE || 300));   // software rendering is slow
   page.on('pageerror', error => errors.push(error.message));
@@ -71,6 +71,7 @@ try {
   await page.goto(pathToFileURL(resolve(deck)).href + '?headless');
   await page.waitForFunction(() => window.ready === true, null, { timeout: 300000, polling: 100 });
   const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.length })));
+  how = await page.evaluate(() => JSON.parse(document.querySelector('meta[name="cinema-render"]')?.content || '{}'));
   const active = scenes.filter(s => !only.length || only.includes(s.id));
   for (const scene of active) {
     const index = scenes.findIndex(s => s.id === scene.id);
@@ -122,13 +123,15 @@ try {
     if (!targets.length) { console.error('No target images for ' + spec); process.exitCode = 1; continue; }
     const ids = key === 'all' ? active.map(s => s.id) : [key];
     const allMetrics = await measure(targets);
-    // With many targets ("all"), each scene is compared with the 4 targets closest to it in value, saturation and warmth.
+    // With many targets ("all"), each scene is compared with four of them: those made the same way (render.how in the storyboard), and among these the closest in value, saturation and warmth.
+    const KIN = { scanned: 'aim|dominoes|lamp-[12]', traced: 'lamp-[34]|swarm-[34]|futures|boat', landscape: 'futures|boat|lamp-[34]', simulated: 'dominoes|boat|aim', crowd: 'swarm|lamp-[12]|dominoes', paper: 'tower|calendar|pile', print: 'loop|office', type: 'office|loop|questions' };
     const dist = (a, b) => Math.abs(a.mean - b.mean) + Math.abs(a.p5 - b.p5) + Math.abs(a.p95 - b.p95) + Math.abs(a.saturation - b.saturation) + Math.abs(a.warmth - b.warmth);
     for (const id of ids) {
       const mine = report.filter(r => r.scene === id && !r.cut);
       if (!mine.length) { console.error('No reviewed frames for scene ' + id); process.exitCode = 1; continue; }
       let pick = targets.map((f, i) => i);
-      if (pick.length > 6) pick = pick.map(i => [i, Math.min(...mine.map(m => dist(m, allMetrics[i])))]).sort((a, b) => a[1] - b[1]).slice(0, 4).map(([i]) => i);
+      const kin = KIN[how[id]] && new RegExp('^(' + KIN[how[id]] + ')'), near = kin ? pick.filter(i => kin.test(basename(targets[i]))) : [];
+      if (pick.length > 6) pick = (near.length ? near : pick).map(i => [i, Math.min(...mine.map(m => dist(m, allMetrics[i])))]).sort((a, b) => a[1] - b[1]).slice(0, 4).map(([i]) => i);
       const targetsHere = pick.map(i => targets[i]), targetMetrics = pick.map(i => allMetrics[i]);
       const rows = Math.max(mine.length, targetsHere.length);
       let body = '<h2>' + id + ' (left) · look targets (right)</h2>';
@@ -142,6 +145,7 @@ try {
     }
   }
 } finally { await browser.close(); }
+if (!only.length) for (const w of row(report)) console.warn('look: ' + w);
 console.log(shots.length + ' frames, contact.png and metrics.json in ' + out);
 for (const r of report) for (const m of r.misses) console.warn('look: ' + r.label + ': ' + m.why);
 if (errors.length) { console.error('Page errors:\n' + [...new Set(errors)].join('\n')); process.exitCode = 1; }
