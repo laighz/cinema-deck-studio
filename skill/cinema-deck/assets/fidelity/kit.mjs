@@ -934,8 +934,9 @@ ${LX.BODY}`;
     // (closes up), 'fade'. delay: seconds before it starts, so the picture speaks first. Per beat: `entry` and `wait` overrule both,
     // ink ('dark', 'light' or a colour; also as an option for the whole scene) for type on a bright or dark picture, say (0-1) starts the caption at that share of the beat.
     const INK = { dark: ['#15181d', '#2d343d'], light: ['#fbf7ef', '#e6dfd3'] };
+    const lum = v => (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(v));
     const rows = beats.map(({ caption, source, figure, unit, ink: inkOf = inkAll, entry = style }) => {
-      const items = [], lines = []; let top = y; const [ink, muted] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted];
+      const items = [], lines = []; let top = y; const [ink, soft] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted], muted = lum(ink) < .18 ? '#' + color(soft).clone().lerp(color(ink), .7).getHexString() : soft;   // a grey source line on a grey floor cannot be read: small dark type stays close to the ink
       const put = (text, opts, style) => { if (!text) return null; opts = { maxWidth, ...opts }; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, ...opts, maxWidth: balanced(String(text), opts, opts.maxWidth) }); S.overlay.add(t); items.push([t, style]); lines.push({ text: String(text), size: opts.size, rows: Math.max(1, Math.round((t.height ?? 0) / (opts.size * (opts.leading ?? 1.15)))), box: [opts.x ?? x, top + (t.height ?? 0) * .08, (opts.x ?? x) + (t.width ?? 0), top + (t.height ?? 0) * .9] }); top += (t.height ?? 0); return t; };
       if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, entry); top += 4;
         put(unit, { font: 'display', color: ink, size: Math.round(size * .62), leading: 1.1 }, entry); top += 18;
@@ -943,7 +944,7 @@ ${LX.BODY}`;
       else put(caption, { font: 'display', color: ink, size, leading: 1.12 }, entry);
       top += 22; put(source, { font: 'text', color: muted, size: 28, x: x + 4, maxWidth: 1000 }, 'fade');
       items.box = [x - 24, y - 24, x + Math.max(0, ...items.map(([t]) => t.width ?? maxWidth)) + 24, top + 8];
-      const lum = v => (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(v)); items.ink = lum(ink); items.lines = lines.map((l, k) => ({ ...l, ink: k === 0 || (figure && unit && k === 1) ? items.ink : lum(muted) })); return items;
+      items.ink = lum(ink); items.lines = lines.map((l, k) => ({ ...l, ink: k === 0 || (figure && unit && k === 1) ? items.ink : lum(muted) })); return items;
     });
     S.captionInk = rows[0]?.ink ?? 1; S.scrim = scrim;
     return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const dur = beats[i].seconds ?? 4, say = clamp((beats[i].say ?? 0) + (beats[i].wait ?? delay) / dur + (i ? 0 : arriving(state) / dur), 0, .9), soft = (beats[i].entry || style) === 'blur' ? 1.35 : 1, t = i === state.beat ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37 * soft, 1 - say))) : 0;
