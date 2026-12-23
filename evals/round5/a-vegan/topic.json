@@ -1,6 +1,325 @@
 {
   "title": "Tomorrow's Lunch",
   "locale": "en",
+  "story": {
+    "thesis": "The lunch on your tray costs far more than the till shows, and the first weeks in a new place are the moment to change it.",
+    "audience": "First-semester students in their first weeks at a new university, no background in nutrition or farming.",
+    "minutes": 6,
+    "action": "Eat thirty vegan lunches in the canteen, starting tomorrow at 12:30.",
+    "arc": {
+      "hook": "tray.2",
+      "shock": "receipt.2",
+      "why": "receipt.3",
+      "escalation": [
+        "land.2",
+        "land.3",
+        "orders.2",
+        "orders.3"
+      ],
+      "turn": "snow.2",
+      "act": "lunch.2"
+    },
+    "callback": {
+      "detail": "the empty lunch tray",
+      "plant": "tray.1",
+      "first": "an unfinished slide that turns out to be a tray someone else fills",
+      "last": "an empty tray that each listener fills tomorrow",
+      "return": "lunch.3"
+    }
+  },
+  "board": {
+    "running": "the hen",
+    "tray": {
+      "claim": "You will carry lunch tomorrow, and nobody has thought about it yet.",
+      "asks": "What is there to think about? It is lunch.",
+      "hero": {
+        "what": "an empty lunch tray",
+        "model": "tray",
+        "why": "a tray is an empty slide you fill every day without deciding anything"
+      },
+      "world": "a university canteen just before opening, green tiles, low sun through tall windows",
+      "medium": "rendered room",
+      "light": "low sun through window bars",
+      "scale": "hand",
+      "render": {
+        "how": "scanned",
+        "why": "everyone has held this tray, so only a real one with real food on it makes the joke land",
+        "effect": "one window decides where sun falls on the tray, the wall, the dust and the shafts"
+      },
+      "beats": [
+        {
+          "frame": "A blank white slide with a time in the corner and nothing else",
+          "change": "nothing happens, the slide stays empty"
+        },
+        {
+          "frame": "The white slide is the inside of an empty lunch tray on a canteen counter next to an old till",
+          "change": "the lamps flicker on and the slide becomes the bottom of the tray"
+        },
+        {
+          "frame": "A burger and an apple sit on the tray in a stripe of sun beside the till",
+          "change": "a burger drops onto the tray, then an apple"
+        }
+      ],
+      "onlyHere": "The empty slide has the size and the round corners of a lunch tray, because it is one.",
+      "surprise": "The unfinished slide was an object all along."
+    },
+    "receipt": {
+      "claim": "The till leaves out most of what a beef lunch costs.",
+      "asks": "Where does so much come from, if it is not the transport?",
+      "hero": {
+        "what": "a till receipt that prints kilograms of CO₂e",
+        "made": "paper",
+        "why": "a receipt is where a cost is supposed to be written down, and it runs off the counter because the real cost does"
+      },
+      "world": "the same canteen counter from the front, a till beside the tray, terrazzo floor",
+      "medium": "paper in a rendered room",
+      "light": "side sun with long bar shadows",
+      "scale": "counter",
+      "render": {
+        "how": "simulated",
+        "why": "the audience has to watch the paper come, fall and run out across the floor to feel its length",
+        "effect": "thermal paper with curl, light through it and darker overlaps"
+      },
+      "link": {
+        "word": "but",
+        "carries": "the tray with the burger beside the till",
+        "line": "You carry the tray to the till, but the till leaves something off the bill."
+      },
+      "beats": [
+        {
+          "frame": "A slip the length of a finger lies beside the till, the tray and a pea pod",
+          "change": "the till rings and prints one short slip",
+          "fact": "peas-protein"
+        },
+        {
+          "frame": "A white receipt runs from the till over the counter edge and in a long loop across the terrazzo floor",
+          "change": "the paper keeps coming, falls to the floor and crosses it",
+          "fact": "beef-vs-peas"
+        },
+        {
+          "frame": "A hen stands on the floor with a finger-wide red strip of the receipt in her beak, the rest of it still lies behind her",
+          "change": "the hen walks in, pecks and tears the red strip off the end",
+          "fact": "beef-transport"
+        }
+      ],
+      "onlyHere": "The beef receipt is 113 times as long as the one for the peas, at five centimetres of paper for 0.4 kg.",
+      "fact": "beef-vs-peas",
+      "surprise": "A hen walks into the canteen and edits the bill."
+    },
+    "land": {
+      "claim": "Most of the farmland on Earth feeds animals and gives little food back.",
+      "asks": "And how many animals are we talking about?",
+      "hero": {
+        "what": "all the farmland on Earth as a hundred plots on one tray",
+        "made": "terrain",
+        "why": "a tray is what one person can carry, so everything on it can be counted at a glance"
+      },
+      "world": "a tray that holds a landscape, a wooden table like a plain around it",
+      "medium": "miniature landscape",
+      "light": "late sun over a table edge",
+      "scale": "country",
+      "render": {
+        "how": "landscape",
+        "why": "a share of land is felt when every plot can be counted from above",
+        "effect": "shade and hollows baked into the fields, grass and grain with wind in them"
+      },
+      "link": {
+        "word": "because",
+        "carries": "the hen",
+        "line": "The rest of the receipt stays, because most of it is land, and the hen knows where that is."
+      },
+      "beats": [
+        {
+          "frame": "A hundred green and golden plots lie inside the rim of a white tray",
+          "change": "the plots grow across the tray from left to right"
+        },
+        {
+          "frame": "Fences and black and white cows cover eighty of the hundred plots",
+          "change": "fences run along the plots and cows drop onto them",
+          "fact": "livestock-land"
+        },
+        {
+          "frame": "A giant hen bends over the tray with one bread roll in her beak, rolls lie between the cows",
+          "change": "a hundred bread rolls fall and the hen takes one of the seventeen",
+          "fact": "animal-calories"
+        }
+      ],
+      "onlyHere": "Eighty of a hundred plots carry cows, seventeen of a hundred bread rolls lie between them.",
+      "fact": "livestock-land",
+      "surprise": "The hen from the canteen is suddenly as tall as a hill."
+    },
+    "orders": {
+      "claim": "The number of animals is far beyond anything we picture when we order one lunch.",
+      "asks": "Did I really decide that? Nobody asked me.",
+      "hero": {
+        "what": "order slips on the line above a kitchen pass",
+        "made": "paper",
+        "why": "every slip is one order somebody gave, so the hall behind them is made of nothing but our orders"
+      },
+      "world": "a kitchen hall at night, one steel pass running into the dark, slips on lines on both sides",
+      "medium": "night hall of paper",
+      "light": "pools of light under hanging lamps",
+      "scale": "hall",
+      "render": {
+        "how": "crowd",
+        "why": "eighty-five thousand slips hang there and each of them can still be read when the lamp above it is on",
+        "effect": "lamp light that falls with the square of the distance through thousands of thin moving slips and the haze between their rows"
+      },
+      "peak": true,
+      "unfilmable": "One heat lamp shows ten slips and a tray, then lamp after lamp comes on and the rows run back until the light is too far away to read by.",
+      "link": {
+        "word": "but",
+        "carries": "the tray and the hen",
+        "line": "Those were the cows, but the animal you order most often has been on your tray the whole time."
+      },
+      "beats": [
+        {
+          "frame": "Ten order slips glow under one heat lamp above an empty tray on a steel pass, behind them hangs something in the dark",
+          "change": "ten slips are clipped to the line one after the other",
+          "fact": "animals-per-person"
+        },
+        {
+          "frame": "A hall of slips under rows of lamps to the horizon, the first ten and the tray are tiny at the front",
+          "change": "the lamps come on row by row and uncover the slips that hung there all along",
+          "fact": "animals-2023"
+        },
+        {
+          "frame": "Nine red slips and one white one hang above the hen beside the tray, the hall behind them has turned red",
+          "change": "the hen walks up the pass and the slips turn over, first the ten, then the hall",
+          "fact": "chicken-share"
+        }
+      ],
+      "onlyHere": "One slip hangs in the hall for every million land animals slaughtered in 2023, 85 thousand slips in all.",
+      "fact": "animals-2023",
+      "surprise": "The dark behind the ten slips was never empty."
+    },
+    "snow": {
+      "claim": "Nobody decided this. It is a trail that one lunch after another has trodden.",
+      "asks": "And what if everybody took the new trail?",
+      "hero": {
+        "what": "a trail trodden into deep snow",
+        "made": "terrain",
+        "why": "a trail is made by walking it and then tells you where to walk, which is what a habit does"
+      },
+      "world": "a snowy slope at first light, a dark forest edge, one house with a warm window",
+      "medium": "winter landscape",
+      "light": "low winter sun, blue shade",
+      "scale": "valley",
+      "render": {
+        "how": "simulated",
+        "why": "the trail has to disappear under falling snow in front of the audience, slowly and for good",
+        "effect": "snow that settles in the trail grain by grain and glitters against the low sun"
+      },
+      "link": {
+        "word": "but",
+        "carries": "the hen",
+        "line": "Ten orders a year, but nobody in this room ever sat down and chose the hen."
+      },
+      "beats": [
+        {
+          "frame": "A deep trail runs through untouched snow from our feet to a house at the forest edge",
+          "change": "a few flakes drift over the trail and nobody comes",
+          "fact": "habit-cues"
+        },
+        {
+          "frame": "The slope is white and smooth, the trail is gone, the house window still glows",
+          "change": "heavy snow falls and fills the trail up to the brim",
+          "fact": "habit-window"
+        },
+        {
+          "frame": "The hen walks off across the fresh snow and leaves the first tracks of a new trail",
+          "change": "the hen sets one track after another in a new direction"
+        }
+      ],
+      "onlyHere": "The snow falls for three months, the time in which a push towards greener habits worked better after a move.",
+      "fact": "habit-window",
+      "surprise": "The thing that was in the way for the whole talk now leads the way."
+    },
+    "forest": {
+      "claim": "If everyone took the new trail, most of the farmland could rest.",
+      "asks": "So what do I do tomorrow?",
+      "hero": {
+        "what": "a forest that comes up along the hen’s trail",
+        "model": "oak",
+        "why": "what nobody has to farm any more does not stay empty, it grows back from the trail outwards"
+      },
+      "world": "the landscape on the tray again, seen from the height of a cow, morning mist over the pasture",
+      "medium": "living miniature",
+      "light": "morning light from behind the leaves",
+      "scale": "meadow to continent",
+      "render": {
+        "how": "landscape",
+        "why": "the freed plots must be countable from above after the audience has stood between the trunks",
+        "effect": "leaves lit from behind, mist between the trunks and trees that grow in stages"
+      },
+      "link": {
+        "word": "so",
+        "carries": "the hen on her new trail",
+        "line": "One trail is one lunch, so let us follow the hen and picture everyone behind her."
+      },
+      "beats": [
+        {
+          "frame": "The hen walks a narrow trail between cows and fences on the tray",
+          "change": "the hen lays a trail through the pasture"
+        },
+        {
+          "frame": "Forest covers seventy-five of the hundred plots, young trees stand along the trail",
+          "change": "fences fall, cows leave and trees come up from the trail outwards",
+          "fact": "plant-land-cut"
+        },
+        {
+          "frame": "The whole tray stands on the table and carries a forest with a small strip of fields",
+          "change": "the mist lifts off the forest and the rim of the tray appears",
+          "fact": "land-compare"
+        }
+      ],
+      "onlyHere": "Exactly seventy-five of the hundred plots turn into forest, twenty-five stay fields.",
+      "fact": "plant-land-cut",
+      "returns": "The same tray with the same hundred plots, so the audience can compare it with the first time."
+    },
+    "lunch": {
+      "claim": "It starts with one tray, tomorrow at half past twelve.",
+      "asks": "",
+      "hero": {
+        "what": "the same tray with a different lunch",
+        "model": "tray",
+        "why": "the tray returns to the counter and this time the audience knows what stands on it"
+      },
+      "world": "the canteen on the next day, brighter, chairs pulled out, the till quiet",
+      "medium": "bright rendered room and a blank page",
+      "light": "high morning sun",
+      "scale": "hand",
+      "render": {
+        "how": "scanned",
+        "why": "the proposal must look like a lunch one would actually eat, not like a symbol",
+        "effect": "the window light of the first scene from a higher sun, and a white page with real hen tracks"
+      },
+      "link": {
+        "word": "so",
+        "carries": "the tray",
+        "line": "So the tray goes back to the counter, tomorrow at half past twelve."
+      },
+      "beats": [
+        {
+          "frame": "Falafel, peas and the apple stand on the same tray in full sun",
+          "change": "falafel, apple and peas land on the tray"
+        },
+        {
+          "frame": "A slip beside the tray says day 1 of 30, the hen waits at the edge of the counter",
+          "change": "the till prints a slip for the first day",
+          "fact": "trial-days"
+        },
+        {
+          "frame": "An empty white slide with a hen that has walked across it and left her tracks",
+          "change": "the food vanishes, the slide is empty again and the hen crosses it"
+        }
+      ],
+      "onlyHere": "The last slide is the first one again, empty, but now with the tracks of the hen on it.",
+      "fact": "trial-days",
+      "surprise": "The empty slide comes back and is a question now.",
+      "returns": "The talk ends where it began, so the empty slide can mean something else."
+    }
+  },
   "sequence": [
     "tray",
     "receipt",
@@ -184,6 +503,8 @@
         "hen": "models/hen.glb",
         "peg": "models/peg.glb",
         "pendant": "models/pendant.glb",
+        "pass": "models/pass.glb",
+        "tray": "models/tray.glb",
         "tiles": "models/tiles.jpg"
       },
       "beats": [
@@ -206,10 +527,10 @@
           "say": 0.4,
           "seconds": 11,
           "hold": 4,
-          "notes": "(Press next and let the lights go on.)\nThese are the orders of everybody. If I hung up one slip for every animal, this would not be a hall. Behind the first ten, one slip stands for a million."
+          "notes": "(Press next and let the lamps come on, all the way to the back.)\nThese are the orders of everybody. If I hung up one slip for every animal, this would not be a hall. Behind the first ten, one slip stands for a million."
         },
         {
-          "caption": "Nine of your ten are her.",
+          "caption": "Nine of your ten\nare her.",
           "source": "Chickens: 91 % of the animals slaughtered in 2023 · UN FAO",
           "fact": "chicken-share",
           "say": 0.62,
@@ -243,7 +564,10 @@
         {
           "figure": "3 months",
           "unit": "the window after a move",
-          "fact": "habit-window",
+          "facts": [
+            "habit-window",
+            "habit-sample"
+          ],
           "say": 0.5,
           "seconds": 11,
           "hold": 4,
@@ -435,17 +759,6 @@
       "quote": "Meat, dairy, and farmed fish provide just 17% of the world's calories and 38% of its protein."
     },
     {
-      "id": "animal-protein",
-      "claim": "Share of the world's protein supplied by meat, dairy and farmed fish",
-      "value": 38,
-      "unit": "%",
-      "source": "Ritchie & Roser, Our World in Data, based on Poore & Nemecek 2018",
-      "year": 2019,
-      "url": "https://ourworldindata.org/global-land-for-agriculture",
-      "checked": "2026-11-29",
-      "quote": "Meat, dairy, and farmed fish provide just 17% of the world's calories and 38% of its protein."
-    },
-    {
       "id": "animals-2023",
       "claim": "Land animals slaughtered for meat worldwide in 2023: sum of the seven species in the FAO series (cattle, goats, chickens, turkeys, pigs, sheep, ducks)",
       "value": 84737199720,
@@ -476,7 +789,7 @@
     {
       "id": "animals-per-person",
       "claim": "Land animals slaughtered for meat per person on Earth in 2023",
-      "value": 10.5,
+      "value": 10.47,
       "unit": "animals per person per year",
       "derivedFrom": [
         "animals-2023",
@@ -542,28 +855,6 @@
       "url": "https://pure.ulster.ac.uk/ws/files/112035328/1_s2.0_S0272494415300487_main.pdf",
       "checked": "2026-11-29",
       "quote": "A field experiment was conducted among 800 participants"
-    },
-    {
-      "id": "land-now",
-      "claim": "Global agricultural land use today, in the plant-based diet model",
-      "value": 4.1,
-      "unit": "billion hectares",
-      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
-      "year": 2021,
-      "url": "https://ourworldindata.org/land-use-diets",
-      "checked": "2026-11-29",
-      "quote": "our total agricultural land use would shrink from 4.1 billion hectares to 1 billion hectares."
-    },
-    {
-      "id": "land-plant",
-      "claim": "Global agricultural land use if the world adopted a plant-based diet (model)",
-      "value": 1,
-      "unit": "billion hectares",
-      "source": "Ritchie, Our World in Data, based on Poore & Nemecek 2018",
-      "year": 2021,
-      "url": "https://ourworldindata.org/land-use-diets",
-      "checked": "2026-11-29",
-      "quote": "our total agricultural land use would shrink from 4.1 billion hectares to 1 billion hectares."
     },
     {
       "id": "plant-land-cut",

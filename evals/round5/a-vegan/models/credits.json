@@ -144,5 +144,13 @@
     "licence": "CC0",
     "url": "https://polyhaven.com/a/hanging_industrial_lamp",
     "source": "Poly Haven"
+  },
+  "pass": {
+    "id": "60f8c279c7b64fce8241220178e543ec",
+    "name": "Metal Table",
+    "author": "Ridwan",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/60f8c279c7b64fce8241220178e543ec",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
   }
 }
