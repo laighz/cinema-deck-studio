@@ -62,26 +62,43 @@ export function cinemaLibrary(ctx, K) {
   const POSE = `uniform vec4 gait; uniform vec3 body;
     vec3 bowed(vec3 p, vec3 q, float dir){ float w=gait.x*smoothstep(body.x-.12,body.x+.22,q.y), c=cos(w), s=sin(w), a=dot(p.xz,gait.zw), y=p.y-body.x*dir; vec2 side=p.xz-gait.zw*a; return vec3(side+gait.zw*(a*c+y*s),y*c-a*s+body.x*dir).xzy; }
     vec3 posed(vec3 q){ if(abs(gait.x)+abs(gait.y)<1e-4) return q; float legs=1.-smoothstep(0.,body.y,q.y), sd=sign(dot(q.xz,vec2(gait.w,-gait.z)))*(body.z>.5?sign(dot(q.xz,gait.zw)):1.); vec3 p=bowed(q,q,1.); p.xz+=gait.zw*sd*gait.y*legs; p.y+=max(sd*gait.y,0.)*legs*.25; return p; }`;
+  // way of the light through the crown (an ellipsoid) down to a point, and how far inside it the point lies
+  const CROWN = `uniform vec3 crownAt, crownR; uniform float crownK; void crown(vec3 p, vec3 l, out float way, out float heart){ vec3 q=(p-crownAt)/crownR, d=normalize(l/crownR); float b=dot(q,d), c=dot(q,q), s=sqrt(max(b*b-c+1.,0.)); way=crownK*(max(s-b,0.)-max(-b-s,0.)); heart=crownK*(1.-sqrt(min(c,1.))); }`;
   const VERT = `precision highp float; in vec3 position, normal; in vec2 uv; in vec3 aColor;
     #ifdef MANY
       in mat4 instanceMatrix; in vec3 aTint; in float aGlow;
     #endif
-    uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway; out vec3 wp, wn, vc, tint, puff; out vec2 suv; out float glowAmt, up, vary, deep, inner; out vec3 kP, kN; flat out vec3 kX, kY, kZ; uniform vec3 keyDir, crownAt, crownR; uniform float crownK;
-    ${POSE}
+    uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway; out vec3 wp, wn, vc, tint, puff; out vec2 suv; out float glowAmt, up, vary, deep, inner; out vec3 kP, kN; flat out vec3 kX, kY, kZ; uniform vec3 keyDir;
+    ${POSE} ${CROWN}
     void main(){ vec3 P=posed(position), Nn=abs(gait.x)>1e-4?bowed(normal,position,0.):normal;
       mat4 m=modelMatrix; tint=vec3(-1.); glowAmt=0.; vary=1.; up=clamp(position.y,0.,1.);
     #ifdef MANY
       m=modelMatrix*instanceMatrix; tint=aTint; glowAmt=aGlow; vary=.8+.4*fract(sin(dot(m[3].xz,vec2(12.9898,78.233)))*43758.5453);
     #endif
       vec3 sc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-5); kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; kP=position*sc; kN=normal; vec4 w=m*vec4(P,1.);
-      vec3 cq=(position-crownAt)/crownR, cl=normalize(vec3(dot(kX,keyDir)/sc.x,dot(kY,keyDir)/sc.y,dot(kZ,keyDir)/sc.z)/crownR); float cb=dot(cq,cl), cc=dot(cq,cq), cs=sqrt(max(cb*cb-cc+1.,0.)); deep=crownK*(max(cs-cb,0.)-max(-cb-cs,0.)); inner=crownK*(1.-sqrt(min(cc,1.)));   // way of the light through the crown, and how far inside it the point lies
+      crown(position,vec3(dot(kX,keyDir),dot(kY,keyDir),dot(kZ,keyDir))/sc,deep,inner);
       float ph=m[3].x*.37+m[3].z*.21, h=max(position.y,0.); w.xz+=(vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))+.35*vec2(sin(seconds*3.1+ph*3.+position.x*4.),cos(seconds*2.7+ph*2.+position.z*4.)))*sway*h*h*sc.y;
       wp=w.xyz; wn=normalize(mat3(m)*(Nn/(sc*sc))); puff=normalize(mat3(m)*(position-vec3(0.,.45,0.))+vec3(0.,sc.y*.12,0.)); suv=uv; vc=aColor; gl_Position=projectionMatrix*viewMatrix*w; }`;
-  const FRAG = `in vec3 wp, wn, vc, tint, puff; in vec2 suv; in float glowAmt, up, vary, deep, inner; out vec4 o; uniform float mLeaf; uniform sampler2D mBase, mNor, mArm, mEmi; uniform vec4 mCol; uniform vec3 mEmiC, mTint; uniform float mCut, mRough, mMetal, mNk, mOcc, mMix, mSat, mLift, mGlow, mTex, mShow, mSoft, mCoat; uniform vec3 mSoftC; uniform sampler2D mDet; uniform vec4 mDetR;
-    void main(){ if(mShow<.999&&hash(gl_FragCoord.xy+3.)>mShow) discard;
+  // the sheet of pictures of a distant plant: 12 sides x 3 heights on 6 x 6 tiles. Axes of a picture in the plant's own space, and its place on the sheet.
+  const SHEET = `uniform float cR; void cardAxes(float az, float row, out vec3 r, out vec3 u, out vec3 f){ float a=az/12.*6.2831853, e=(row<.5?8.:row<1.5?34.:70.)/57.29578; r=vec3(cos(a),0.,-sin(a)); f=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e)); u=cross(f,r); }
+    vec2 cardTile(vec2 q, float az, float row){ float k=row*12.+az; return (vec2(mod(k,6.),floor(k/6.+.01))+clamp(q*.5+.5,.003,.997))/6.; }`;
+  const FRAG = `in vec3 wp, wn, vc, tint, puff; in vec2 suv; in float glowAmt, up, vary, deep, inner; out vec4 o; uniform float mLeaf; uniform sampler2D mBase, mNor, mArm, mEmi; uniform vec4 mCol; uniform vec3 mEmiC, mTint; uniform float mCut, mRough, mMetal, mNk, mOcc, mMix, mSat, mLift, mGlow, mTex, mShow, mSoft, mCoat, mThin; uniform vec3 mSoftC; uniform sampler2D mDet; uniform vec4 mDetR;
     #ifdef CARD
-      vec4 t=texture(mBase,suv); vec2 px=suv*vec2(textureSize(mBase,0)); float lv=.5*log2(max(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))),1e-8)); float a=(t.a*(1.+max(0.,lv)*.12)-.42)/max(fwidth(t.a),.08)+.5; if(a<.1) discard; a=min(a,1.);
-      vec4 q=texture(mNor,suv); vec3 qn=q.xyz/max(q.a,.02)*2.-1., v=normalize(camPos-wp), n=normalize(kX*qn.x+kY*qn.y+kZ*qn.z); float leaf=1., rough=.95, metal=0., ao=1., way=max(-dot(n,keyDir),0.)*1.7, heart=.12; vec3 base=t.rgb/max(t.a,.02);
+      flat in vec3 cMid, cSc; ${CROWN} ${SHEET}
+      // one picture, looked through along the ray: the depth in the picture puts each leaf where the ray really meets it. t: colour, m: normal, d: place (all times coverage), gap: how far a leaf lies behind its neighbours
+      void look(float az, float row, float w, vec3 ro, vec3 rd, vec2 gx, vec2 gy, inout vec4 t, inout vec3 m, inout vec3 d, inout float gap){ if(w<.01) return; vec3 r, u, f; cardAxes(mod(az,12.),row,r,u,f); az=mod(az,12.); float fr=min(dot(rd,f),-.05), fo=dot(ro,f); vec3 at=ro-rd*(fo/fr); vec4 q=textureGrad(mNor,cardTile(vec2(dot(at,r),dot(at,u))/cR,az,row),gx,gy);
+        if(q.a>.2) at=ro+rd*(((q.b/q.a*2.-1.)*cR-fo)/fr); vec2 c=vec2(dot(at,r),dot(at,u))/cR; if(max(abs(c.x),abs(c.y))>1.) return; vec2 s=cardTile(c,az,row); q=textureGrad(mNor,s,gx,gy); t+=textureGrad(mBase,s,gx,gy)*w; w*=q.a; q.xyz=q.xyz/max(q.a,.02)*2.-1.; vec4 b=textureGrad(mNor,s,gx*7.+vec2(.0016,0.),gy*7.+vec2(0.,.0016)); gap+=clamp(((b.b/max(b.a,.02))*2.-1.-q.z)*7.,-.25,1.)*w;
+        m+=(r*q.x+u*q.y+f*sqrt(max(1.-dot(q.xy,q.xy),0.)))*w; d+=(r*c.x+u*c.y+f*q.z)*cR*w; }
+    #endif
+    void main(){ if(mShow<.999&&hash(gl_FragCoord.xy+3.)>mShow) discard; vec3 P=wp; float tall=up;
+    #ifdef CARD
+      // the ray through this pixel in the plant's own space; halfway between two pictures one fades into the other
+      vec3 ro=camPos-cMid, rd=wp-camPos; ro=vec3(dot(ro,kX),dot(ro,kY),dot(ro,kZ))/cSc; rd=normalize(vec3(dot(rd,kX),dot(rd,kY),dot(rd,kZ))/cSc);
+      vec3 d0=normalize(ro), qn=vec3(0.), pm=vec3(0.); float gap=0., A=fract(atan(d0.x,d0.z)/6.2831853)*12., az=floor(A), el=asin(clamp(d0.y,-1.,1.))*57.29578, ka=smoothstep(.3,.7,A-az), row=el<34.?0.:1., ke=el<34.?smoothstep(14.,28.,el):smoothstep(44.,60.,el); vec2 gx=dFdx(suv)/12., gy=dFdy(suv)/12., px=vec2(textureSize(mBase,0)); vec4 t=vec4(0.);
+      for(int i=0;i<4;i++){ float s=float(i&1), h=float(i>>1); look(az+s,row+h,mix(1.-ka,ka,s)*mix(1.-ke,ke,h),ro,rd,gx,gy,t,qn,pm,gap); }
+      float lv=.5*log2(max(max(dot(gx*px,gx*px),dot(gy*px,gy*px)),1e-8)), a=(t.a*(1.+max(0.,lv)*.12)-.42)/max(fwidth(t.a),.08)+.5; if(a<.1) discard; a=min(a,1.); pm/=max(t.a,.02);
+      vec3 v=normalize(camPos-wp), n=normalize(kX*qn.x+kY*qn.y+kZ*qn.z+1e-5); float leaf=1., rough=.95, metal=0., ao=1., way, heart; vec3 base=t.rgb/max(t.a,.02);
+      P=cMid+kX*(pm.x*cSc.x)+kY*(pm.y*cSc.y)+kZ*(pm.z*cSc.z); tall=clamp(pm.y+.5,0.,1.); crown(pm+vec3(0.,.5,0.),vec3(dot(kX,keyDir),dot(kY,keyDir),dot(kZ,keyDir))/cSc,way,heart); gap/=max(t.a,.02); way=max(way+gap*1.1,0.); heart=clamp(heart+gap*.6,0.,1.);
     #else
       vec4 t=texture(mBase,suv)*mCol; vec2 px=suv*vec2(textureSize(mBase,0)); float lv=.5*log2(max(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))),1e-8)); float a=1.;
       if(mCut>0.){ a=(t.a*(1.+max(0.,lv)*.3)-mCut)/max(fwidth(t.a),1e-3)+.5; if(a<.1) discard; a=min(a,1.); }
@@ -91,21 +108,22 @@ export function cinemaLibrary(ctx, K) {
       n=normalize(mix(n,puff,leaf*.55)); vec3 arm=texture(mArm,suv).rgb; float rough=clamp(mRough*arm.g,.04,1.), metal=mMetal*arm.b; float ao=mix(1.,arm.r,mOcc);
       vec3 base=t.rgb*vc;
     #endif
-      base*=mix(1.,vary*(.5+.5*smoothstep(0.,.7,up)),leaf); rimK=1.-.9*leaf;   // foliage: darker inside and below, every plant a little different
+      base*=mix(1.,vary*(.5+.5*smoothstep(0.,.7,tall)),leaf); rimK=1.-.9*leaf;   // foliage: darker inside and below, every plant a little different
       float l=dot(base,vec3(.2126,.7152,.0722)); base=mix(vec3(l),base,mSat); vec3 tn=tint.x<0.?mTint:tint; base=mix(base,tn*(l/.22),tint.x<0.?mMix:max(mMix,.55))*mLift; base=mix(base,vec3(.86,.89,.95),snowAll*smoothstep(.35,.9,n.y)*.8);
       micro=mTex>.5?clamp(-lv*.3,0.,.5):.5; if(micro>0.){ Grain gs=grain(mDet,mDetR.xy); base*=1.+micro*(mDetR.z*gs.h+.24*gs.b); n=bump(n,gs.g,micro*mDetR.w); rough=clamp(rough-micro*mDetR.w*gs.h,.04,1.); }   // where the photo runs out of pixels, drawn grain takes over
-      occl=mix(1.,ao,.35)*exp(-way*(shadowOn>.5?1.1:1.7)); cavity=ao*(1.-.75*heart)*(1.-.3*min(way,1.)); soft=mSoft; softC=mSoftC; coat=mCoat; skin=gl_FrontFacing?normalize(wn):-normalize(wn); thin=leaf;
-      vec3 c=surf(base,rough,metal,n,wp,max(glowAmt,mGlow)); if(leaf>.5) c+=base*vec3(1.05,1.1,.6)*keyC*(.3*max(dot(-n,keyDir),0.)+.4*pow(max(dot(-v,keyDir),0.),4.))*kSh*(.35+.65*up);   // light through the leaves
-      c+=texture(mEmi,suv).rgb*mEmiC*(1.+2.*light); o=vec4(fogged(c,wp),a); }`;
+      occl=mix(1.,ao,.35)*exp(-way*(shadowOn>.5?1.1:1.7)); cavity=ao*(1.-.75*heart)*(1.-.3*min(way,1.)); soft=mSoft; softC=mSoftC; coat=mCoat; skin=gl_FrontFacing?normalize(wn):-normalize(wn); thin=mix(mThin,.42*(.35+.65*tall),leaf); if(leaf>.5) thinC=vec3(1.05,1.1,.6);
+      vec3 c=surf(base,rough,metal,n,P,max(glowAmt,mGlow));
+      c+=texture(mEmi,suv).rgb*mEmiC*(1.+2.*light); o=vec4(fogged(c,P),a); }`;
   // One material per material of the file. kind or a full tint can replace the look; by default the object keeps its own textures.
   const FACE = { x: [1, 0], '-x': [-1, 0], z: [0, 1], '-z': [0, -1] };
   // soft (0-1): light sinks in and comes out again reddish or in softTint: fruit, bread, cheese, skin, wax, snow. coat (0-1): varnish, glaze, a wet film.
+  // thin (0-1): light that comes through when it is lit from behind: a paper bag .3, a sail .25, a lampshade .4 (leaves do it by themselves).
   // detail: what takes over in a close-up when the file's photo runs out of pixels: 'wood' | 'metal' | 'fibre' | 'weave' | 'turf' | 'mineral' (default: metal on metal, else mineral).
   const DETAIL = { mineral: ['dMineral', .03, .7, .3, .14], wood: ['dWood', .2, 1.6, 1.3, .5], metal: ['dMetal', .1, 1, .5, .25], fibre: ['dFibre', .05, 1.2, .4, .3], weave: ['dWeave', .1, .5, .9, .7], turf: ['dTurf', .3, 6, 1.1, .7] };
-  function dress(S, M, { life = {}, tint, mix, sat = 1, lift = 1, glow = 0, sway = 0, rough, metal, soft = 0, softTint = '#ff8a5c', coat = 0, detail, plant, crown } = {}, many = false) {
+  function dress(S, M, { life = {}, tint, mix, sat = 1, lift = 1, glow = 0, sway = 0, rough, metal, soft = 0, softTint = '#ff8a5c', coat = 0, thin = 0, detail, plant, crown } = {}, many = false) {
     const [det, ...detR] = DETAIL[detail] || DETAIL[(metal ?? M.metal) > .5 && !M.arm ? 'metal' : 'mineral'];
     const white = solid(255, 255, 255, 255, true), u = { mBase: { value: M.base || white }, mCol: { value: new THREE.Vector4(...M.col) }, mArm: { value: M.arm || solid(255, 255, 255) }, mNor: { value: M.nor || solid(128, 128, 255) }, mEmi: { value: M.emi || white }, mEmiC: { value: V(...M.glow) },
-      mLeaf: { value: plant ?? isLeaf(M) ? 1 : 0 }, crownK: { value: crown ? 1 : 0 }, crownAt: { value: crown ? crown.at : V() }, crownR: { value: crown ? crown.r : V(1, 1, 1) }, mTint: { value: color(tint || '#ffffff') }, mCut: { value: M.cut }, mRough: { value: rough ?? M.rough }, mMetal: { value: metal ?? M.metal }, mNk: { value: M.nor ? M.nk : 0 }, mOcc: { value: M.occ }, mMix: { value: mix ?? (tint ? 1 : 0) }, mSat: { value: sat }, mLift: { value: lift }, mGlow: { value: glow }, mSoft: { value: soft }, mSoftC: { value: color(softTint) }, mCoat: { value: coat }, mDet: S.shared[det], mDetR: { value: new THREE.Vector4(...detR) }, mTex: { value: M.base ? 1 : 0 }, mShow: { value: 1 }, sway: { value: sway }, gait: { value: new THREE.Vector4(0, 0, ...FACE[life.face || 'x']) }, body: { value: V(life.hinge ?? .35, life.legs ?? .3, life.four ? 1 : 0) } };
+      mLeaf: { value: plant ?? isLeaf(M) ? 1 : 0 }, crownK: { value: crown ? 1 : 0 }, crownAt: { value: crown ? crown.at : V() }, crownR: { value: crown ? crown.r : V(1, 1, 1) }, mTint: { value: color(tint || '#ffffff') }, mCut: { value: M.cut }, mRough: { value: rough ?? M.rough }, mMetal: { value: metal ?? M.metal }, mNk: { value: M.nor ? M.nk : 0 }, mOcc: { value: M.occ }, mMix: { value: mix ?? (tint ? 1 : 0) }, mSat: { value: sat }, mLift: { value: lift }, mGlow: { value: glow }, mSoft: { value: soft }, mSoftC: { value: color(softTint) }, mCoat: { value: coat }, mThin: { value: thin }, mDet: S.shared[det], mDetR: { value: new THREE.Vector4(...detR) }, mTex: { value: M.base ? 1 : 0 }, mShow: { value: 1 }, sway: { value: sway }, gait: { value: new THREE.Vector4(0, 0, ...FACE[life.face || 'x']) }, body: { value: V(life.hinge ?? .35, life.legs ?? .3, life.four ? 1 : 0) } };
     const mat = raw(S, FRAG, u, { side: THREE.DoubleSide, ...(many ? { defines: { MANY: 1 } } : {}), ...(M.cut ? { alphaToCoverage: true } : {}), ...(M.glass ? { transparent: true, depthWrite: false } : {}) }, VERT);
     if (M.glass) mat.fragmentShader = mat.fragmentShader.replace('o=vec4(fogged(c,wp),a);', 'o=vec4(fogged(c,wp),clamp(t.a+(.04+.96*pow(1.-max(dot(n,v),0.),5.))*1.5,0.,1.));');
     for (const t of [M.base, M.arm, M.nor, M.emi]) if (t) assets.pending.push(t.cinemaReady);
@@ -151,7 +169,7 @@ export function cinemaLibrary(ctx, K) {
     for (const p of B.parts) { const M = R.materials[p.mat] || R.materials[0], geo = new THREE.BufferGeometry(); for (const k in p.geo.attributes) geo.setAttribute(k, p.geo.attributes[k]); geo.setIndex(p.geo.index); geo.setAttribute('aTint', aT); geo.setAttribute('aGlow', aG);
       const mesh = new THREE.InstancedMesh(geo, dress(S, M, { ...opts, crown: B.crown, mix: opts.mix ?? (opts.tint ? 1 : 0) }, true), n); mesh.frustumCulled = false; mesh.userData.library = name; if (M.glass) mesh.userData.noCast = true; if (shared) mesh.instanceMatrix = shared; else shared = mesh.instanceMatrix; g.add(mesh); meshes.push(mesh); }
     S.world.add(g); const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), L = new THREE.Quaternion(), P = V(), Sc = V(), Y = V(0, 1, 0), X = V(1, 0, 0), cols = new Map(), rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-    const far = opts.far === undefined ? (n > 120 && !size ? unit * 7 : 0) : opts.far, D = far ? distance(S, name, part, meshes, [shared, aT, aG], n, far, opts) : null; if (D) g.add(D.cards);
+    const far = size ? 0 : opts.far === undefined ? (n > 120 ? unit * 7 : 0) : opts.far, D = far ? distance(S, name, part, meshes, [shared, aT, aG], n, far, { ...opts, height: unit, crown: B.crown }) : null; if (D) g.add(D.cards);
     const apply = fn => { for (let i = 0; i < n; i++) { const r = fn ? fn(i) || {} : {}, p = r.at || places[i], s = (r.s ?? 1) * (places[i][4] ?? 1) * unit * (1 + (rnd(i) - .5) * 2 * vary);
         Q.setFromAxisAngle(Y, r.rotY ?? places[i][3] ?? (vary > 0 ? rnd(i + .5) * 6.283 : 0)); if (r.lean) Q.multiply(L.setFromAxisAngle(X, r.lean)); P.set(p[0], p[1] + (r.y ?? 0), p[2]); Sc.set(s, Math.max(1e-5, s * (r.h ?? 1)), s); if (s < 1e-5) Sc.setScalar(1e-5); M4.compose(P, Q, Sc); meshes[0].setMatrixAt(i, M4);
         if (r.tint) { let c = cols.get(r.tint); if (!c) cols.set(r.tint, c = color(r.tint)); tints[i * 3] = c.r; tints[i * 3 + 1] = c.g; tints[i * 3 + 2] = c.b; } else tints[i * 3] = -1; glows[i] = r.glow ?? 0; }
@@ -159,32 +177,36 @@ export function cinemaLibrary(ctx, K) {
     apply(); return { mesh: g, apply, count: n, box: B.size.clone().multiplyScalar(unit), set: o => [...meshes, ...(D ? [D.cards] : [])].forEach(m => { const u = m.material.uniforms; if (o.mix !== undefined) u.mMix.value = o.mix; if (o.show !== undefined) u.mShow.value = o.show; if (o.sway !== undefined) u.sway.value = o.sway; if (u.gait && o.bow !== undefined) u.gait.value.x = o.bow; if (u.gait && o.stride !== undefined) u.gait.value.y = o.stride; }) };
   }
 
-  // Far away, a plant is a picture of itself: the model is photographed once from 12 sides and 3 heights (colour and normals), and
-  // every distant copy shows the picture that fits the view. A forest of ten thousand trees costs two triangles each.
-  const CARD_VERT = `precision highp float; in vec3 position; in vec2 uv; in mat4 instanceMatrix; in vec3 aTint; in float aGlow; uniform mat4 viewMatrix, projectionMatrix; uniform vec3 camPos; uniform float seconds, cR;
-    out vec3 wp, wn, vc, tint, puff; out vec2 suv; out float glowAmt, up, vary, deep, inner; out vec3 kP, kN; flat out vec3 kX, kY, kZ;
-    void main(){ deep=inner=0.; mat4 m=instanceMatrix; vec3 sc=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)); kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; vec3 mid=(m*vec4(0.,.5,0.,1.)).xyz, d=normalize(camPos-mid), o=vec3(dot(d,kX),dot(d,kY),dot(d,kZ));
-      float az=mod(floor(atan(o.x,o.z)/6.28318*12.+.5),12.), el=asin(clamp(o.y,-1.,1.))*57.3, row=el<21.?0.:el<52.?1.:2., a=az/12.*6.28318, e=(row<.5?8.:row<1.5?34.:70.)/57.3;
-      vec3 r=vec3(cos(a),0.,-sin(a)), f=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e)), u=cross(f,r); vec3 p=(r*position.x+u*position.y)*cR; p.y*=sc.y/sc.x; wp=mid+(kX*p.x+kY*p.y+kZ*p.z)*sc.x;
-      up=clamp(.5+p.y,0.,1.); wn=d; puff=d; vc=vec3(1.); tint=aTint; glowAmt=aGlow; vary=.8+.4*fract(sin(dot(m[3].xz,vec2(12.9898,78.233)))*43758.5453); kP=wp; kN=vec3(0.,1.,0.); suv=(vec2(az,row)+uv)/vec2(12.,3.); gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`;
-  function photograph(name, part) {
-    const R = read(name), B = build(name, { part }), T = 192, s = B.size, r = Math.hypot(Math.max(s.x, s.z) / 2, s.y / 2) * 1.02, key = 'card:' + [assets.assetKey ? assets.assetKey(name) : name, part];
-    return once(key, () => { const mk = () => { const t = gfx.target({ w: T * 12, h: T * 3, depth: true, mips: true, type: THREE.UnsignedByteType }); t.texture.anisotropy = 2; return t; }, col = mk(), nor = mk(), shoot = () => {
-        const cam = new THREE.OrthographicCamera(-r, r, r, -r, .01, r * 4 + 2), scene = new THREE.Scene(), one = (M, normals) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { t: { value: M.base || solid(255, 255, 255, 255, true) }, c: { value: new THREE.Vector4(...M.col) }, cut: { value: M.cut }, w: { value: normals ? 1 : 0 } },
-          vertexShader: 'precision highp float; in vec3 position,normal,aColor; in vec2 uv; uniform mat4 modelMatrix,viewMatrix,projectionMatrix; out vec3 n,k,q; out vec2 u; void main(){ n=normal; k=aColor; u=uv; q=normalize(position-vec3(0.,.45,0.)+vec3(0.,.12,0.)); gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }',
-          fragmentShader: 'precision highp float; in vec3 n,k,q; in vec2 u; out vec4 o; uniform sampler2D t; uniform vec4 c; uniform float cut,w; void main(){ vec4 a=texture(t,u)*c; if(cut>0.&&a.a<cut) discard; vec3 m=normalize(n); if(!gl_FrontFacing) m=-m; m=normalize(mix(m,q,cut>0.?.6:0.)); o=w>.5?vec4(m*.5+.5,1.):vec4(a.rgb*k,1.); }' });
+  // Far away, a plant is a picture of itself: the model is photographed once from 12 sides and 3 heights (colour, normals and depth), and
+  // every distant copy looks through the picture that fits the view. The depth puts each leaf back in its place, so crowns stay round, shade
+  // themselves and glide past each other. A forest of ten thousand trees costs two triangles each.
+  const CARD_AT = `precision highp float; in vec3 position; in mat4 instanceMatrix; uniform mat4 viewMatrix, projectionMatrix;`;
+  const CARD_VERT = CARD_AT + `in vec3 aTint; in float aGlow; uniform vec3 camPos; uniform float cR; out vec3 wp, wn, vc, tint, puff; out vec2 suv; out float glowAmt, up, vary, deep, inner; out vec3 kP, kN; flat out vec3 kX, kY, kZ, cMid, cSc;
+    void main(){ mat4 m=instanceMatrix; cSc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-6); kX=m[0].xyz/cSc.x; kY=m[1].xyz/cSc.y; kZ=m[2].xyz/cSc.z; cMid=(m*vec4(0.,.5,0.,1.)).xyz;
+      vec3 d=camPos-cMid; float D=max(length(d),1e-4), R=cR*max(cSc.x,cSc.y); d/=D; vec3 r=cross(vec3(0.,1.,0.),d); r=dot(r,r)>1e-8?normalize(r):vec3(1.,0.,0.); float wide=1./sqrt(max(1.-R*R/(D*D),.2)); wp=cMid+(r*position.x+cross(d,r)*position.y)*R*wide;
+      suv=position.xy*wide; deep=inner=0.; up=.5; wn=puff=d; vc=vec3(1.); tint=aTint; glowAmt=aGlow; vary=.8+.4*fract(sin(dot(m[3].xz,vec2(12.9898,78.233)))*43758.5453); kP=wp; kN=vec3(0.,1.,0.); gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`;
+  // what the sun sees of it: the picture that looks towards the light
+  const CARD_SHADE = CARD_AT + `uniform vec3 keyDir; ${SHEET} out vec2 suv; void main(){ mat4 m=instanceMatrix; vec3 sc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-6), o=normalize(vec3(dot(m[0].xyz,keyDir)/sc.x,dot(m[1].xyz,keyDir)/sc.y,dot(m[2].xyz,keyDir)/sc.z)), r, u, f; float az=mod(floor(atan(o.x,o.z)/6.2831853*12.+.5),12.), el=asin(clamp(o.y,-1.,1.))*57.29578, row=el<21.?0.:el<52.?1.:2.;
+      cardAxes(az,row,r,u,f); suv=cardTile(position.xy,az,row); gl_Position=projectionMatrix*viewMatrix*m*vec4((r*position.x+u*position.y)*cR+vec3(0.,.5,0.),1.); }`;
+  // near: at how many heights of distance the picture takes over; the closer that is, the finer it has to be
+  function photograph(name, part, turn, near) {
+    const R = read(name), B = build(name, { part, turn }), s = B.size, r = Math.hypot(Math.max(s.x, s.z) / 2, .5) * 1.02, T = Math.min(384, Math.max(192, Math.ceil(1080 * 2 * r / (near * .57) / 64) * 64)), key = 'card:' + [assets.assetKey ? assets.assetKey(name) : name, part, turn, T];
+    return once(key, () => { const mk = () => { const t = gfx.target({ w: T * 6, h: T * 6, depth: true, mips: true, type: THREE.UnsignedByteType }); t.texture.anisotropy = 2; return t; }, col = mk(), nor = mk(), shoot = () => {
+        const cam = new THREE.OrthographicCamera(-r, r, r, -r, .01, r * 4 + 2), scene = new THREE.Scene(), front = V(), one = (M, normals) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { t: { value: M.base || solid(255, 255, 255, 255, true) }, c: { value: new THREE.Vector4(...M.col) }, cut: { value: M.cut }, leaf: { value: isLeaf(M) ? .55 : 0 }, w: { value: normals ? 1 : 0 }, F: { value: front }, R: { value: r } },
+          vertexShader: 'precision highp float; in vec3 position,normal,aColor; in vec2 uv; uniform mat4 modelMatrix,viewMatrix,projectionMatrix; uniform vec3 F; uniform float R; out vec3 n,k,q; out vec2 u; out float d; void main(){ n=normal; k=aColor; u=uv; d=dot(position-vec3(0.,.5,0.),F)/R; q=normalize(position-vec3(0.,.45,0.)+vec3(0.,.12,0.)); gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }',
+          fragmentShader: 'precision highp float; in vec3 n,k,q; in vec2 u; in float d; out vec4 o; uniform sampler2D t; uniform vec4 c; uniform mat4 viewMatrix; uniform float cut,w,leaf; void main(){ vec4 a=texture(t,u)*c; if(cut>0.&&a.a<cut) discard; vec3 m=normalize(n); if(!gl_FrontFacing) m=-m; m=mat3(viewMatrix)*normalize(mix(m,q,leaf)); m.xy/=max(length(vec3(m.xy,max(m.z,0.))),1e-4); o=w>.5?vec4(vec3(m.xy,d)*.5+.5,1.):vec4(a.rgb*k,1.); }' });
         const list = B.parts.map(p => { const M = R.materials[p.mat] || R.materials[0], mesh = new THREE.Mesh(p.geo, one(M, false)); mesh.userData.pair = [mesh.material, one(M, true)]; scene.add(mesh); return mesh; });
-        [col, nor].forEach((t, pass) => { list.forEach(m => { m.material = m.userData.pair[pass]; }); t.viewport.set(0, 0, T * 12, T * 3); t.scissorTest = false; gfx.r.setRenderTarget(t); gfx.r.setClearColor(0, 0); gfx.r.clear(); t.scissorTest = true;
-          for (let row = 0; row < 3; row++) for (let a = 0; a < 12; a++) { const az = a / 12 * Math.PI * 2, e = [8, 34, 70][row] / 57.3; cam.position.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).multiplyScalar(r * 2 + 1).add(V(0, .5, 0)); cam.lookAt(0, .5, 0); cam.updateMatrixWorld();
-            t.viewport.set(a * T, row * T, T, T); t.scissor.set(a * T, row * T, T, T); gfx.r.setRenderTarget(t); gfx.r.render(scene, cam); }
-          t.viewport.set(0, 0, T * 12, T * 3); t.scissorTest = false; });
+        [col, nor].forEach((t, pass) => { list.forEach(m => { m.material = m.userData.pair[pass]; }); t.viewport.set(0, 0, T * 6, T * 6); t.scissorTest = false; gfx.r.setRenderTarget(t); gfx.r.setClearColor(0, 0); gfx.r.clear(); t.scissorTest = true; const pics = t.texture.generateMipmaps;
+          for (let k = 0; k < 36; k++) { const az = k % 12 / 12 * Math.PI * 2, e = [8, 34, 70][Math.floor(k / 12)] / 57.29578; front.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)); cam.position.copy(front).multiplyScalar(r * 2 + 1).add(V(0, .5, 0)); cam.lookAt(0, .5, 0); cam.updateMatrixWorld();
+            const x = k % 6 * T, y = Math.floor(k / 6) * T; t.texture.generateMipmaps = pics && k === 35; t.viewport.set(x, y, T, T); t.scissor.set(x, y, T, T); gfx.r.setRenderTarget(t); gfx.r.render(scene, cam); }
+          t.viewport.set(0, 0, T * 6, T * 6); t.scissorTest = false; });
         gfx.r.setRenderTarget(null); list.forEach(m => m.userData.pair.forEach(x => x.dispose())); };
       return { col, nor, r, shoot, done: false }; });
   }
   // Shows copies nearer than `far` as models and the others as pictures. Runs once per frame from kit.tick.
   function distance(S, name, part, meshes, attrs, n, far, opts) {
-    const P = photograph(name, part), quad = new THREE.PlaneGeometry(2, 2), iM = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), iT = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), iG = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); quad.setAttribute('aTint', iT); quad.setAttribute('aGlow', iG);
-    const M = dress(S, { base: null, col: [1, 1, 1, 1], arm: null, rough: 1, metal: 0, occ: 0, nor: null, nk: 0, emi: null, glow: [0, 0, 0], cut: .4, glass: false }, opts, true); M.defines = { MANY: 1, CARD: 1 }; M.vertexShader = CARD_VERT; M.uniforms.mBase.value = P.col.texture; M.uniforms.mNor.value = P.nor.texture; M.uniforms.cR = { value: P.r }; M.uniforms.mLeaf.value = 1; M.userData.cutout = null; M.userData.card = { vertex: CARD_VERT, uniforms: M.uniforms }; M.side = THREE.DoubleSide;
+    const P = photograph(name, part, opts.turn, far / (opts.height || 1)), quad = new THREE.PlaneGeometry(2, 2), iM = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), iT = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), iG = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); quad.setAttribute('aTint', iT); quad.setAttribute('aGlow', iG);
+    const M = dress(S, { base: null, col: [1, 1, 1, 1], arm: null, rough: 1, metal: 0, occ: 0, nor: null, nk: 0, emi: null, glow: [0, 0, 0], cut: .4, glass: false }, opts, true); M.defines = { MANY: 1, CARD: 1 }; M.vertexShader = CARD_VERT; M.uniforms.mBase.value = P.col.texture; M.uniforms.mNor.value = P.nor.texture; M.uniforms.cR = { value: P.r }; M.uniforms.mLeaf.value = 1; M.userData.cutout = null; M.uniforms.mTex.value = 1; M.userData.card = { vertex: CARD_SHADE, uniforms: M.uniforms }; M.side = THREE.DoubleSide;
     const cards = new THREE.InstancedMesh(quad, M, n); cards.instanceMatrix = iM; cards.frustumCulled = false; cards.userData.library = name;
     if (!P.queued) { P.queued = true; assets.after.push(P.shoot); }
     const all = attrs.map(a => a.array.slice()), at = V(), was = V(1e9, 0, 0); let stale = true;

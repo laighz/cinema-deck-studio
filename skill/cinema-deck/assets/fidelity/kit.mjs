@@ -14,21 +14,22 @@ export function cinemaKit(ctx) {
   // Value structure: dark or bright ground, one warm key, one cool fill, one accent. Text colours included.
   // far: the haze colour away from the sun (distance turns blue-violet), sky[2]: the horizon toward the sun (warm).
   // post: ACES tone curve with a palette contrast, so blacks stay black and only real highlights bloom.
+  // cool: how blue the light in the shade may be (blue : red on a white thing). keyI, fillI, bounce: strength of the key, of the light from the sky, of the light the ground sends back.
   const PALETTES = {
     night: { sky: ['#02050b', '#0a1424', '#1d3049'], far: '#101c30', sun: '#ffd7a1', key: '#ffcf8a', fill: '#4f6f96', ground: '#0a0f15', fog: '#14243a', bg: 0x04070c,
-      ink: '#eef2f4', muted: '#a9b6be', accent: '#e8b06a', post: { tone: 'aces', exposure: 1.1, bloom: .55, threshold: .9, radius: 1, vignette: .4, grain: .028, halation: .35, contrast: 1.08, saturation: 1.05, lift: [-.004, .0, .008] } },
+      ink: '#eef2f4', muted: '#a9b6be', accent: '#e8b06a', cool: 1.35, bounce: 1.4, post: { tone: 'aces', exposure: 1.1, bloom: .55, threshold: .9, radius: 1, vignette: .4, grain: .028, halation: .35, contrast: 1.08, saturation: 1.05, lift: [-.002, .0, .004] } },
     dusk: { sky: ['#0d1430', '#463b63', '#f08f5f'], far: '#5b5a86', sun: '#ffd29a', key: '#ffb27a', fill: '#6c76b4', ground: '#141119', fog: '#c77a68', bg: 0x0d1430,
-      ink: '#fff6ec', muted: '#e9d6c7', accent: '#ffcf8a', post: { tone: 'aces', exposure: 1.05, bloom: .5, threshold: .95, radius: 1.1, vignette: .34, grain: .03, halation: .35, contrast: 1.1, saturation: 1.08 } },
+      ink: '#fff6ec', muted: '#e9d6c7', accent: '#ffcf8a', cool: 1.35, bounce: 1.4, post: { tone: 'aces', exposure: 1.05, bloom: .5, threshold: .95, radius: 1.1, vignette: .34, grain: .03, halation: .35, contrast: 1.1, saturation: 1.08 } },
     dawn: { sky: ['#2c4b7c', '#9fb3cf', '#f6d2a8'], far: '#93a6c8', sun: '#fff1d6', key: '#ffe3b8', fill: '#9db7d6', ground: '#6f746f', fog: '#e7d9c6', bg: 0x9fb3cf,
-      ink: '#10182a', muted: '#3a4456', accent: '#d4331a', post: { tone: 'aces', exposure: 1.05, bloom: .3, threshold: 1.1, radius: .9, vignette: .2, grain: .02, halation: .2, contrast: 1.06, saturation: 1.05 } },
+      ink: '#10182a', muted: '#3a4456', accent: '#d4331a', cool: 1.18, post: { tone: 'aces', exposure: 1.05, bloom: .3, threshold: 1.1, radius: .9, vignette: .2, grain: .02, halation: .2, contrast: 1.06, saturation: 1.05 } },
     sunset: { sky: ['#0b1430', '#4a4470', '#ff9a52'], far: '#5d6596', sun: '#fff0cc', key: '#ffb46e', fill: '#4e5f94', ground: '#1a1420', fog: '#b97a72', bg: 0x101a36,
-      ink: '#fff7ee', muted: '#f1dccb', accent: '#ffc778', water: ['#030b16', '#1f5964'], post: { tone: 'aces', exposure: 1.08, bloom: .42, threshold: 1.15, radius: 1.1, vignette: .36, grain: .03, halation: .45, contrast: 1.14, saturation: 1.12, lift: [-.006, -.002, .006] } },
+      ink: '#fff7ee', muted: '#f1dccb', accent: '#ffc778', water: ['#030b16', '#1f5964'], cool: 1.35, fillI: 1.4, bounce: 1.5, post: { tone: 'aces', exposure: 1.08, bloom: .42, threshold: 1.15, radius: 1.1, vignette: .36, grain: .03, halation: .45, contrast: 1.14, saturation: 1.12, lift: [-.004, -.001, .003] } },
     gold: { sky: ['#1f4f92', '#7fa6d6', '#f7d6a4'], far: '#7d93c4', sun: '#fff3d8', key: '#ffd9a0', fill: '#7d9ccc', ground: '#46523a', fog: '#a9b8d2', bg: 0x86acd8,
-      ink: '#ffffff', muted: '#f4f1ea', accent: '#ffb347', water: ['#082234', '#357f8a'], post: { tone: 'aces', exposure: 1.02, bloom: .38, threshold: 1.15, radius: 1, vignette: .3, grain: .025, halation: .35, contrast: 1.12, saturation: 1.12, lift: [-.004, -.002, .004] } },
-    hall: { sky: ['#3b3530', '#8c7a66', '#f2cf9e'], far: '#6d6a72', sun: '#fff0d6', key: '#ffd6a0', keyI: 2.6, fill: '#6f7c98', ground: '#4a3a2c', fog: '#2b231d', bg: 0x1a1512,
-      ink: '#fbf4ea', muted: '#e6d9c8', accent: '#f0a64e', post: { tone: 'aces', exposure: .95, bloom: .4, threshold: 1.1, radius: 1, vignette: .34, grain: .028, halation: .45, contrast: 1.1, saturation: 1.06, lift: [-.004, -.002, .002] } },
+      ink: '#ffffff', muted: '#f4f1ea', accent: '#ffb347', water: ['#082234', '#357f8a'], cool: 1.12, fillI: 1.1, post: { tone: 'aces', exposure: 1.02, bloom: .38, threshold: 1.15, radius: 1, vignette: .3, grain: .025, halation: .35, contrast: 1.12, saturation: 1.12, lift: [-.003, -.001, .002] } },
+    hall: { sky: ['#3b3530', '#8c7a66', '#f2cf9e'], far: '#6d6a72', sun: '#fff0d6', key: '#ffdcae', keyI: 2.6, fill: '#7088b4', ground: '#4a3a2c', fog: '#2b231d', bg: 0x1a1512,
+      ink: '#fbf4ea', muted: '#e6d9c8', accent: '#f0a64e', cool: 1.2, fillI: 1.5, bounce: .7, post: { tone: 'aces', exposure: .88, bloom: .4, threshold: 1.1, radius: 1, vignette: .34, grain: .028, halation: .28, contrast: 1.1, saturation: 1.06, lift: [-.004, -.002, .002] } },
     studio: { sky: ['#e9e4da', '#e9e4da', '#e9e4da'], far: '#e9e4da', sun: '#fff8ee', key: '#fff4e6', fill: '#c9d3dc', ground: '#ddd7cb', fog: '#e9e4da', bg: 0xe9e4da,
-      ink: '#15181d', muted: '#5d6670', accent: '#d4331a', post: { tone: 'aces', exposure: 1.1, bloom: .15, threshold: 1.2, radius: .9, vignette: .18, grain: .02, halation: .1, contrast: 1.04 } },
+      ink: '#15181d', muted: '#5d6670', accent: '#d4331a', cool: 1.06, post: { tone: 'aces', exposure: 1.1, bloom: .15, threshold: 1.2, radius: .9, vignette: .18, grain: .02, halation: .1, contrast: 1.04 } },
   };
 
   const VERT = `precision highp float; in vec3 position, normal; in vec2 uv;
@@ -70,9 +71,7 @@ ${LX.HEAD}
     vec3 bump(vec3 n, vec3 g, float k){ vec3 G=kX*g.x+kY*g.y+kZ*g.z; return normalize(n-(G-n*dot(n,G))*k); }
     // A line of half width w at distance d, as sharp as the pixels allow and never thinner than they can show. fw: fwidth of the coordinate.
     float seam(float d, float w, float fw){ float e=max(fw,1e-5)*.75; return (1.-smoothstep(max(w,e)-e,max(w,e)+e,abs(d)))*min(1.,w/e); }
-    float hash(vec2 p){ return fract(sin(dot(p,vec2(91.13,67.73)))*43758.5453); }
-    float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
-    float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p*=2.03; a*=.5; } return s; }
+    ${LX.NOISE}
     // Horizon colour: warm toward the sun, blue-violet away from it. Haze takes this colour, so distance reads as air, not as beige.
     vec3 horizonC(vec3 d){ if(skyOn>.5) return skyT(vec3(d.x,length(d.xz)*.035,d.z)); vec2 a=normalize(d.xz+1e-5), b=normalize(sunDir.xz+1e-5); float t=.5+.5*dot(a,b); return mix(farC,sky2,pow(t,2.2)); }
     vec3 skyBase(vec3 d){ float h=d.y; vec3 c; if(skyOn>.5) c=skyT(vec3(d.x,max(h,.003),d.z)); else { c=mix(horizonC(d),sky1,smoothstep(0.,.24,h)); c=mix(c,sky0,smoothstep(.22,.8,h));
@@ -99,14 +98,14 @@ ${LX.HEAD}
       return c; }
     // Caustics: the bright net that waves focus onto the ground under shallow water.
     float caustic(vec2 p){ vec2 q=p*.55; float t=seconds*.55, c=0.; for(int i=0;i<3;i++){ q+=vec2(sin(q.y*1.3+t),cos(q.x*1.1-t*.8))*.45; c+=.06/max(abs(sin(q.x)*sin(q.y)),.02); } return clamp(c-.25,0.,2.); }
-    float cloudDensity(vec2 x){ vec2 q=x*cScale+cWind*seconds*.006; float w=fbm(q*.45+3.1); float n=fbm(q+vec2(w*1.8,w*1.2)); return smoothstep(1.-cCover,1.-cCover+.3,n); }
-    float cloudShadow(vec3 p){ if(cloudOn<.5||p.y>cH) return 1.; vec2 q=p.xz+sunDir.xz/max(sunDir.y,.1)*(cH-p.y); return 1.-.7*cloudDensity(q); }
+    ${LX.CLOUD}
 ${LX.BODY}`;
 
   // fogFall: how fast the haze thins with height (0 = even fog, use .01-.05 outdoors); haze: 'sky' takes the sky colour, 'flat' the palette fog.
   // probe: { at: [x, y, z], near } where shiny things look from (default: just above the hero), box: [[x, y, z], [x, y, z]] the walls of the room (two corners),
   // so tables and floors mirror the right spot; window: false when the room has a real one.
-  function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4, probe, window } = {}) {
+  // pattern: what the sun has to pass on its way: { kind: 'window', at, facing, size, bars }, { kind: 'leaves', height, scale, density } or your own GLSL (light.mjs).
+  function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4, probe, window, pattern } = {}) {
     // palette: a name, or your own mood on top of one: { base: 'hall', key: '#dfe8ff', keyI: 1.8, fill: …, sky: [top, middle, horizon], post: { exposure: .8 } }
     const own = typeof palette === 'object' ? palette : null, root = PALETTES[own ? own.base : palette] || PALETTES.night, pal = own ? { ...root, ...own, post: { ...root.post, ...own.post } } : root;
     const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
@@ -120,7 +119,9 @@ ${LX.BODY}`;
       fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
       snowAll: { value: 0 }, lod: { value: 1 }, waterOn: { value: 0 }, waterLvl: { value: -1e5 }, waterC: { value: new THREE.Color('#1f5964') }, waterClear: { value: 14 }, waterSplit: { value: -2 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
       ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
-    Object.assign(LX.env(S), probe, { window: window ?? null }); return S;
+    S.shared.coolMax.value = pal.cool ?? 1.3; S.shared.skyI.value = pal.fillI ?? 1; S.shared.groundI.value = pal.bounce ?? 1; S.pattern = { ...LX.pattern(pattern), on: !!pattern }; Object.assign(S.shared, S.pattern.uniforms);
+    Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S);   // test tools turn the light live
+    return S;
   }
   // The baked detail maps: strokes drawn on a canvas (fibres, brushed lines, wood grain, blades) or noise (stone, weave), then
   // one pass turns them into height, slope x, slope y and soft blotches. Made once per deck and shared by all scenes.
@@ -183,7 +184,7 @@ ${LX.BODY}`;
   const share = f => f.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void kMain()') + '\nvoid main(){ kMain(); ' + (/out\s+vec4\s+(\w+)\s*;/.exec(f)?.[1] || 'o') + '.a=shareOn>.5?1.-kDir:shareOn<-.5?1./gl_FragCoord.w:1.; }';
   const raw = (S, fragment, uniforms = {}, extra = {}, vertex = VERT) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3,
     vertexShader: /\bkP\b/.test(vertex) ? vertex : vertex.replace(/void\s+main\s*\(\s*\)\s*\{/, 'out vec3 kP, kN; flat out vec3 kX, kY, kZ; void main(){ kP=vec3(0.); kN=vec3(0.,1.,0.); kX=vec3(1.,0.,0.); kY=vec3(0.,1.,0.); kZ=vec3(0.,0.,1.);'),   // own vertex shaders carry no surface coordinates
-    fragmentShader: 'precision highp float;\n' + LIGHT + '\n' + (extra.transparent || extra.alphaToCoverage ? fragment : share(fragment)), uniforms: { ...S.shared, ...uniforms }, ...extra });
+    fragmentShader: 'precision highp float;\n' + LIGHT + '\n' + (S.pattern?.code || 'float pattern(vec3 p){ return 1.; }\n') + (extra.transparent || extra.alphaToCoverage ? fragment : share(fragment)), uniforms: { ...S.shared, ...uniforms }, ...extra });
   const add = (S, geometry, material, at) => { const m = new THREE.Mesh(geometry, material); if (at) m.position.set(...at); S.world.add(m); return m; };
 
   // A lit solid. kind: matte (painted, soft grain) | paper (fibres, light through it) | plaster | stone | concrete | metal (brushed,
@@ -191,7 +192,7 @@ ${LX.BODY}`;
   // ceramic (glazed). glow lights it in its own colour as `light` rises. Every kind carries baked detail at all distances.
   const KINDS = {
     matte: `micro=0.; Grain s=grain(dMineral,vec2(.03,.7)); vec3 c=fogged(surf(base*(1.+.15*s.h+.12*s.b),.6-.25*s.h,0.,bump(n,s.g,.08),wp,glow),wp);`,
-    paper: `micro=0.; thin=1.; Grain s=grain(dFibre,vec2(.05,1.2)); vec3 c=surf(base*(1.+.17*s.h+.07*s.b),.9,0.,bump(n,s.g,.26),wp,glow); c+=keyC*base*max(dot(-n,keyDir),0.)*kSh*.32*(1.+.6*s.h); c=fogged(c,wp);`,
+    paper: `micro=0.; thin=.32; Grain s=grain(dFibre,vec2(.05,1.2)); vec3 c=surf(base*(1.+.17*s.h+.07*s.b),.9,0.,bump(n,s.g,.26),wp,glow); c=fogged(c,wp);`,
     plaster: `micro=0.; Grain s=grain(dMineral,vec2(.05,1.2)), f=grain(dFibre,vec2(.8,3.)); vec3 c=fogged(surf(base*(1.+.18*s.h+.26*s.b+.1*f.h),.94,0.,bump(n,s.g+f.g*.7,.16),wp,glow),wp);`,
     stone: `micro=0.; Grain s=grain(dMineral,vec2(.04,8.)); float vein=smoothstep(.42,.5,fbm(kP.xy*1.7+kP.z*1.3)+s.h*.12)*smoothstep(.58,.5,fbm(kP.xy*1.7+kP.z*1.3)-s.h*.12);
       vec3 c=fogged(surf(base*(.94+.75*s.h+.42*s.b)*(1.-.22*vein),.78-.3*s.h,0.,bump(n,s.g,.6),wp,glow),wp);`,
@@ -202,7 +203,7 @@ ${LX.BODY}`;
     wet: `micro=0.; coat=1.; skin=n; Grain s=grain(dMineral,vec2(.05,2.)); vec3 c=fogged(surf(base*(.55+.2*s.h),.38,0.,bump(n,s.g,.1),wp,glow),wp);`,
     metal: `micro=0.; Grain s=grain(dMetal,vec2(.1,1.)); vec3 c=fogged(surf(base*(1.+.24*s.h+.1*s.b),clamp(.3-.35*s.h+.12*s.b,.12,.6),1.,bump(n,s.g,.2),wp,glow),wp);`,
     glass: `micro=0.; Grain s=grain(dFibre,vec2(.4,20.)); vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.04+.96*pow(1.-abs(dot(n,v)),5.), sh=shadowAt(wp,n);
-      vec3 c=mix(base*(.08+.1*max(dot(n,keyDir),0.))+fillC*.03,envR(r,.03),fr)+keyC*glint(vec3(.04),.08,n,v)*sh+keyC*.018*max(s.h,0.); c=fogged(c,wp); alpha=mix(.22,1.,fr);`,
+      vec3 c=mix(base*(.08+.1*max(dot(n,keyDir),0.))+fillC*.03,envR(r,.03),fr)+keyC*glint(vec3(.04),.08,n,v,keyDir)*sh+keyC*.018*max(s.h,0.); c=fogged(c,wp); alpha=mix(.22,1.,fr);`,
   };
   function material(S, { tint = '#8a949a', glow = 0, kind = 'matte' } = {}) {
     const body = KINDS[kind] || KINDS.matte;
@@ -641,11 +642,11 @@ ${LX.BODY}`;
     const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296);
     for (let i = 0; i < count; i++) { pts.set([lerp(area[0], area[1], rnd()), lerp(area[2], area[3], rnd()), lerp(area[4], area[5], rnd())], i * 3); seeds[i] = rnd(); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1));
-    const u = { seconds: S.shared.seconds, px: { value: 900 }, tint: { value: color(tint) } };
+    const u = { ...LX.sunSet(S), px: { value: 900 }, tint: { value: color(tint) } };
     const p = new THREE.Points(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 modelViewMatrix, projectionMatrix; uniform float seconds, px; out float k;
+      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float px; out float k; ${LX.sunCode(S)}
         void main(){ vec3 p=position+vec3(cos(seconds*.17+seed*40.)*.09,sin(seconds*.11+seed*31.)*.13,sin(seconds*.2+seed*9.)*.07);
-          vec4 e=modelViewMatrix*vec4(p,1.); k=(.06+.14*seed)*smoothstep(80.,2.,-e.z); gl_PointSize=clamp(px*(.008+seed*.02)/max(1.,-e.z),.8,3.6); gl_Position=projectionMatrix*e; }`,
+          vec4 w=modelMatrix*vec4(p,1.), e=viewMatrix*w; k=(.06+.14*seed)*smoothstep(80.,2.,-e.z)*mix(.22,1.5,sunShade(w.xyz)); gl_PointSize=clamp(px*(.008+seed*.02)/max(1.,-e.z),.8,3.6); gl_Position=projectionMatrix*e; }`,
       fragmentShader: `precision highp float; in float k; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint,max(0.,1.-d)*k); }` }));
     p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); S.dust = u; return p;
   }
@@ -653,12 +654,12 @@ ${LX.BODY}`;
   // Falling flakes, rain or petals in a box around the camera's view: set(k) 0..1 turns it up. fall: units per second.
   function flakes(S, { count = 2500, area = [-40, 40, 0, 30, -40, 40], tint = '#ffffff', size = .09, fall = 3, drift = .8, seed = 5 } = {}) {
     const pts = new Float32Array(count * 3), seeds = new Float32Array(count); for (let i = 0; i < count; i++) { const r = k => { const s = Math.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453; return s - Math.floor(s); }; pts.set([r(1), r(2), r(3)], i * 3); seeds[i] = r(4); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1)); const u = { seconds: S.shared.seconds, px: S.pixels ||= { value: 1000 }, amount: { value: 1 }, tint: { value: color(tint) }, lo: { value: V(area[0], area[2], area[4]) }, ext: { value: V(area[1] - area[0], area[3] - area[2], area[5] - area[4]) }, k: { value: new THREE.Vector3(size, fall, drift) } };
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1)); const u = { ...LX.sunSet(S), keyC: S.shared.keyC, fillC: S.shared.fillC, px: S.pixels ||= { value: 1000 }, amount: { value: 1 }, tint: { value: color(tint) }, lo: { value: V(area[0], area[2], area[4]) }, ext: { value: V(area[1] - area[0], area[3] - area[2], area[5] - area[4]) }, k: { value: new THREE.Vector3(size, fall, drift) } };
     const p = new THREE.Points(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false,
-      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 viewMatrix, projectionMatrix; uniform float seconds, px, amount; uniform vec3 lo, ext, k; out float a;
-        void main(){ vec3 q=position; q.y=fract(q.y-seconds*k.y*(.7+.6*seed)/ext.y); vec3 w=lo+q*ext+vec3(sin(seconds*.7+seed*40.),0.,cos(seconds*.6+seed*30.))*k.z; vec4 e=viewMatrix*vec4(w,1.); float s=px*k.x*(.6+.8*seed)/max(.5,-e.z);
+      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 viewMatrix, projectionMatrix; uniform float px, amount; uniform vec3 lo, ext, k, keyC, fillC; out float a; out vec3 lc; ${LX.sunCode(S)}
+        void main(){ vec3 q=position; q.y=fract(q.y-seconds*k.y*(.7+.6*seed)/ext.y); vec3 w=lo+q*ext+vec3(sin(seconds*.7+seed*40.),0.,cos(seconds*.6+seed*30.))*k.z; vec4 e=viewMatrix*vec4(w,1.); float s=px*k.x*(.6+.8*seed)/max(.5,-e.z); lc=min(fillC*.55+keyC*.6*sunShade(w)+.12,vec3(1.3));
           a=(1.-smoothstep(60.,160.,s))*smoothstep(0.,.08,q.y)*smoothstep(1.,.9,q.y)*step(seed,amount)*min(1.,s*.8); gl_PointSize=clamp(s,1.2,60.); gl_Position=projectionMatrix*e; }`,
-      fragmentShader: `precision highp float; in float a; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint,(1.-smoothstep(.45,1.,d))*a*.9); }` }));
+      fragmentShader: `precision highp float; in float a; in vec3 lc; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint*lc,(1.-smoothstep(.45,1.,d))*a*.9); }` }));
     p.frustumCulled = false; p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); return { mesh: p, set: k => { u.amount.value = clamp(k); p.visible = k > .001; } };
   }
 
@@ -721,7 +722,7 @@ ${LX.BODY}`;
     const paint = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#17181a'; g.textBaseline = 'alphabetic'; draw(g, c.width, c.height, printFont); t.needsUpdate = true; };
     paint(); return { t, paint };
   }
-  const PRINTED = `micro=0.; thin=1.; Grain s=grain(dFibre,vec2(.05,1.2)*grainK); vec3 c=surf(base*ink*(1.+.13*s.h+.06*s.b),.86,0.,bump(n,s.g,.2),wp,glow); c+=keyC*base*mix(vec3(1.),ink,.5)*max(dot(-n,keyDir),0.)*kSh*.3; c=fogged(c,wp);`;
+  const PRINTED = `micro=0.; thin=.3; thinC=mix(vec3(1.),ink,.5)/max(ink,.04); Grain s=grain(dFibre,vec2(.05,1.2)*grainK); vec3 c=surf(base*ink*(1.+.13*s.h+.06*s.b),.86,0.,bump(n,s.g,.2),wp,glow); c=fogged(c,wp);`;
   // size: [width, height] in world units; at, rotY, tilt (degrees backward); front print only, the back stays blank.
   function print(S, { size = [1, 1.4], px = 1024, tint = '#f3efe6', glow = 0, grain: grainK = Math.max(...size), at = [0, 0, 0], rotY = 0, tilt = 0, segments = 1, bend = 0 } = {}, draw = () => {}) {
     const [w, h] = size, map = canvasMap(px, px * h / w, draw);
@@ -845,7 +846,7 @@ ${LX.BODY}`;
     const pose = c => cuts.get(c) || cuts.set(c, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { gait: c.gait, body: c.body }, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }',
       vertexShader: c.glsl + 'void main(){ vec3 transformed=posed(position);\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' })).get(c);
     // Distant plants are pictures of themselves: towards the light they turn too, so a far forest has depth.
-    const card = c => cuts.get(c) || cuts.set(c, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { ...c.uniforms, camPos: { value: cam.position } }, vertexShader: c.vertex, fragmentShader: 'precision highp float; in vec2 suv; uniform sampler2D mBase; out vec4 o; void main(){ if(texture(mBase,suv).a<.4) discard; o=vec4(1.); }' })).get(c);
+    const card = c => cuts.get(c) || cuts.set(c, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: c.uniforms, vertexShader: c.vertex, fragmentShader: 'precision highp float; in vec2 suv; uniform sampler2D mBase; out vec4 o; void main(){ if(texture(mBase,suv).a<.4) discard; o=vec4(1.); }' })).get(c);
     S.shadow = { t, cam, mat, cut, pose, card, center: V(...center), radius };
     S.shared.shadowMap.value = t.depthTexture; S.shared.shadowOn.value = 1; S.shared.shadowSoft.value = soft; S.shared.sunSize.value = sun;
     return S.shadow;
@@ -949,8 +950,9 @@ ${LX.BODY}`;
     if (W) { W.u.reflMap.value = M.t.texture; W.u.reflOn.value = 1; } else { const t = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2); q.mirMap.value = M.t.texture; q.mirLens.value.set(t * cam.aspect, t); q.mirY.value = level; q.mirOn.value = 1; }
   }
   // Contact shadows where things meet the ground and in creases: kit.ao(S, { radius, strength }). Light shafts in dusty or misty air
-  // (needs kit.shadows): kit.beams(S, { density, low, reach }). Both in light.mjs.
-  const { ao, beams } = LX;
+  // (needs kit.shadows): kit.beams(S, { density, low, reach }). Real lamps with cones in the air: kit.lamps(S, [{ at, to, power, reach, angle }], { air }).
+  // All in light.mjs.
+  const { ao, beams, lamps } = LX;
   // The hero: the one object the frame is about. Name it, and the camera focuses on it (unless a key sets focus) and the
   // review checks every beat's end frame: is it on screen, big enough, clear of the caption? target: a mesh or group,
   // or a function returning a THREE.Box3 (e.g. for one instance of a field), evaluated every frame.
@@ -1153,5 +1155,5 @@ ${LX.BODY}`;
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   const shader = (S, fragment, uniforms = {}, extra = {}) => raw(S, fragment, uniforms, extra);
-  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, mirror, hero, flat, POSTER, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, flat, POSTER, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }
