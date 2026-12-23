@@ -44,13 +44,15 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 | Fins at cell borders | Neighbouring cell ignored | Minimum of own cell and border distance plus a margin |
 | Washed-out water or room | Screen-space shafts on top of light in the volume | `shafts: 0` |
 | Waterline jumps | Camera sway at a boundary | Lower `sway` |
+| Caption hidden by things that fly past | Camera at eye level between tall objects | Fly just above their upper edge: they stay below the horizon |
+| Sound check passes, build fails | A test handed the code over in the wrong form and never looked at it | Let a check fail once on purpose before you trust it |
 | Blank cards in `recap` during tests | `test.seek` creates no snapshots | Visit scenes with `__deck.test.trans(id, .01)` first |
 
 ## 5. Open questions, most important first
 
 1. **Does a fresh agent find strong shots alone? [open]** Rules, templates and checks exist. No agent without context has been tested on the new version. Test this before you build more worlds.
 2. **Does it run fast enough? [open]** Everything was rendered in software. No frame rate on a real graphics card is known. Suspects: `snowball`, `valleys`, `coins`.
-3. **Will the agent copy worlds instead of adapting them? [open]** The board warns when one world repeats inside a deck or when traced scenes are the majority. It cannot see that a motif was copied unchanged. Idea: compare the scene file with the template and warn when they are nearly identical.
+3. **Will the agent copy worlds instead of adapting them? [open, but now checked]** `copied.mjs` compares every scene with the templates, without numbers, colours and labels, and the build warns. Thresholds were set on the scenes of rounds 1 to 5 [measured]: scenes with a new motif keep 10 to 55 % of a template, scenes that only moved values 74 to 92 %. In rounds 1 and 2 four of 32 scenes were such copies, and nobody had noticed.
 4. **Motion, cuts and sound [open]** were not compared with the reference. Stills are close to it [judged].
 
 ## 6. How to use this

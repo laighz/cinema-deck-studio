@@ -50,8 +50,9 @@
   W.sun(o.sun?.[0] ?? -7, o.sun?.[1] ?? 7);
   const cue = kit.cues(), pos = new THREE.Vector3(), look = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
   const labels = (o.labels || []).slice(0, N).map(t => kit.label(S, t, { size: 24, tint: '#fff0dc' }));
-  // in front of picture s (a real number: between two pictures the camera passes through the gap)
-  const stand = (s, P, L) => { const i = Math.min(N - 1, Math.floor(s)), k = Math.min(N - 1, i + 1), f = kit.smooth(s - i), A = at(i), B = at(k), x = A[0] + (B[0] - A[0]) * f; P.set(x * .10 - .55 * (1 - Math.sin(Math.PI * f)), 1.32 + .25 * Math.sin(Math.PI * f), -s * GAP + 4.7); L.set(x * .80 - .55, 1.10, -s * GAP - 1.2 * Math.sin(Math.PI * f)); };
+  // in front of picture s (a real number: between two pictures the camera passes through the gap). It flies just above the upper edges, so that a picture
+  // passing on the left stays below the horizon and never stands behind the caption; it comes down again in front of the last one
+  const stand = (s, P, L) => { const i = Math.min(N - 1, Math.floor(s)), k = Math.min(N - 1, i + 1), f = kit.smooth(s - i), A = at(i), B = at(k), x = A[0] + (B[0] - A[0]) * f; P.set(x * .10 - .55 * (1 - Math.sin(Math.PI * f)), 1.32 + .95 * kit.smooth(s / .55) - .5 * kit.smooth((s - N + 1.7) / .7) * (N > 1 ? 1 : 0), -s * GAP + 4.7); L.set(x * .80 - .55, 1.10, -s * GAP - 1.2 * Math.sin(Math.PI * f)); };
   return { enter() { cue.reset(); paint(); }, resize() { W.reset(); },
     update(state) { paint(); const raw = state.p[1] ?? 0, e = kit.ease(state.p[2] ?? 0), go = raw * raw * (3 - 2 * raw), t = state.t, m = ctx.mouse || {}; stand(go * (N - 1), pos, look);
       const len = (N - 1) * GAP; a.set(-2.6 - len * .02, 2.5 + len * .062, 6.0 + len * .055); b.set(-.35 - len * .008, .55, -len * .34 - 1.2); pos.lerp(a, e); look.lerp(b, e); pos.y += 1.2 * Math.sin(Math.PI * e);

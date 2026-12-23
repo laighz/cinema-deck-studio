@@ -22,6 +22,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
+process.stdout.on('error', e => { if (e.code !== 'EPIPE') throw e; });   // "models.mjs search … | head" closes the pipe early and must not stop the sheet
+
 const HF = 'https://huggingface.co/datasets/allenai/objaverse/resolve/main/', PH = 'https://api.polyhaven.com/';
 const CACHE = join(homedir(), '.cache', 'cinema-deck'), UA = { 'User-Agent': 'cinema-deck/1.0 (presentation scene builder)' };
 const OK = { 'cc0': 'CC0', 'by': 'CC BY 4.0', 'by-sa': 'CC BY-SA 4.0' };

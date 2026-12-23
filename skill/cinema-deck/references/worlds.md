@@ -29,11 +29,13 @@ Start from the claim, never from the list. Say the claim in one sentence, find t
 | now it is your turn | `page` | the question printed on a sheet, its corner lifts, the last picture lies below |
 | it is a mechanism or a share, said flatly | `poster` ([kit](custom-scenes.md#flat-2d-posters)) | four printed sheets nested in each other |
 
-At most two or three worlds of this kind per deck. Next to them put scanned objects, paper, print and type, so that every scene looks like its own place.
+At most two or three worlds of this kind per deck; from the fourth on the build warns. Next to them put scanned objects, paper, print and type, so that every scene looks like its own place.
 
 ## Use it as it is, or change the motif
 
 Copy a world unchanged only when its motif **is** the claim: a sum of money as coins, a comparison of weights as scales. Otherwise keep the technique and change the thing. The distance function `map` holds the shape, `world` holds the light, and you rarely need to touch both.
+
+The build compares your file with the templates, without numbers, colours and labels, and warns when little else has changed. If the template's thing really is your claim, write the reason into the board: `"render": { "unchanged": "the claim is a debt, and coins are the debt" }`. `word`, `recap` and `page` take their motif from your text and your slides and are never reported. `node assets/fidelity/copied.mjs scenes/*.js` prints how much of a template is left.
 
 | World | Same technique, other motif |
 |---|---|
@@ -109,4 +111,4 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 
 ## Speed
 
-Only measured in software rendering so far, never on a real graphics card. Open `deck.html?bench` on the machine that will present. If a world is slow, set `quality` in `kit.world` to .4, then lower the step count of `march`, then the volume steps. `snowball`, `valleys` and `coins` cost the most.
+Only measured in software rendering so far, never on a real graphics card. Open `deck.html?bench` on the machine that will present, or build with `--bench` for a file that starts the run by itself. If a world is slow, set `quality` in `kit.world` to .4, then lower the step count of `march`, then the volume steps. `snowball`, `valleys` and `coins` cost the most.
