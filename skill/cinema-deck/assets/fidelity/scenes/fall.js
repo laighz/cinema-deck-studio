@@ -17,9 +17,10 @@
   kit.scatter(S, { heightAt: x => x < FOOT ? (FOOT - x) * Math.tan(TILT) : 0 }, { count: 70, area: [-120, 60, -190, -34], shape: 'pine', size: [5, 11, 5], seed: 4 });
 
   // the first stone is number 0; the others follow four seconds later. Two clocks, one for each beat
-  const LATER = 4.4, heap = kit.tumble(S, 'boulder', { count: N, height: 1.75, vary: .34, seconds: 13, friction: .5, bounce: .16, seed: 5,
+  const LATER = 4.4, heap = kit.tumble(S, 'boulder', { count: N, height: 1.75, vary: .34, seconds: 14, friction: .52, bounce: .16, seed: 5,
     solids: [{ plane: [Math.sin(TILT), Math.cos(TILT), 0, Math.sin(TILT) * FOOT] }, { box: [[6, wall.y * .36, 0], [wall.x * .46, wall.y * .36, wall.z * .46]], rotY: -.35 }],
-    start: (i, rnd) => { const d = i ? 24 + i * .17 + rnd(0, 8) : 13, z = i ? rnd(-7, 3.5) : 3.2; return { at: [FOOT - Math.cos(TILT) * d, Math.sin(TILT) * d + 1.6, z], v: [i ? 12 : 1.5, i ? -7 : -1, i ? -z * .12 : 0], when: i ? LATER + i * .018 : 0, s: 1 }; } });
+    start: (i, rnd) => { const k = i - 1, d = i ? 23 + Math.floor(k / 10) * 2.3 + rnd(-.4, .4) : 13, z = i ? (k % 5) * 2.3 - 6.6 + rnd(-.4, .4) : 3.2, up = i && k % 10 > 4 ? 3.6 : 1.3;   // two layers, five abreast, all set loose at once
+      return { at: [FOOT - Math.cos(TILT) * d, Math.sin(TILT) * d + up, z], v: [i ? 8 : 1.5, i ? -5 : -1, 0], when: i ? LATER : 0, s: 1 }; } });
 
   const box = new THREE.Box3().setFromObject(home), all = box.clone().union(heap.box()); all.min.x = Math.max(all.min.x, -8); all.max.x = Math.min(all.max.x, 14); let wide = false;
   kit.hero(S, () => wide ? all : box);

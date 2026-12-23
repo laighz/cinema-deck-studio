@@ -239,6 +239,10 @@ test('things that fall come to rest, do not sink into each other and fall the sa
   for (let i = 0; i < 40; i++) { const [, y] = a.at(99, i); assert.ok(y > .115 && y < 2, 'body ' + i + ' lies at ' + y); }
   const balls = Array.from({ length: 60 }, (_, i) => ({ size: [.2, .2, .2], round: true, at: [(rnd() - .5) * .3, 1 + rnd(), (rnd() - .5) * .3], when: i * .05 })), r = cinemaTumble(balls, [], { seconds: 7 });
   for (let i = 0; i < 60; i++) for (let j = 0; j < i; j++) { const p = r.at(99, i), q = r.at(99, j); assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > .19, 'balls ' + i + ' and ' + j + ' overlap'); }
+  // things that start inside each other part gently, things that are poured wait for room
+  const inside = Array.from({ length: 20 }, (_, i) => ({ size: [.7, .5, .25], at: [rnd() * .2, 2 + rnd() * .2, rnd() * .2], quat: turn() })), burst = cinemaTumble(inside, [], { seconds: 3 }), falls = Math.sqrt(2 * 9.81 * 3);
+  for (let t = .1; t < 3; t += 1 / 30) for (let i = 0; i < 20; i++) { const p = burst.at(t - 1 / 30, i), q = burst.at(t, i); assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * 30 < falls, 'body ' + i + ' shoots away at ' + t.toFixed(2)); }
+  const poured = cinemaTumble(Array.from({ length: 12 }, () => ({ size: [.7, .5, .25], at: [0, 1, 0], when: .01 })), [], { seconds: 6 }); assert.ok(poured.entered[11] > poured.entered[1] + .3, 'they come in one after the other');
   const stack = cinemaTumble(Array.from({ length: 6 }, (_, i) => ({ size: [.7, .5, .3], at: [0, .25 + i * .5, 0] })), [], { seconds: 3 }); assert.ok(stack.at(3, 5)[1] > 2.7, 'a stack stands');
 });
 test('every template can be fetched and is described', () => {

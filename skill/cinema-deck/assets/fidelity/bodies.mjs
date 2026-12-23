@@ -6,9 +6,9 @@
 
 // bodies: [{ size: [w, h, d], round, at: [x, y, z] (centre), quat, v, spin, when }]; solids: [{ box: [[cx, cy, cz], [hx, hy, hz]], rotY, belt: [vx, vy, vz],
 // from, until }] or { plane: [nx, ny, nz, distance] }. Returns { frames, fps, count, data (7 numbers per body and frame), hits, at(t, i, out) }
-export function cinemaTumble(bodies, solids = [], { seconds = 8, fps = 30, gravity = 9.81, friction = .5, bounce = .12, roll = .6, substeps = 8, floor = 0 } = {}) {
+export function cinemaTumble(bodies, solids = [], { seconds = 8, fps = 30, gravity = 9.81, friction = .5, bounce = .12, roll = .6, substeps = 8, floor = 0, wait = true } = {}) {
   const n = bodies.length, X = new Float64Array(n * 3), Q = new Float64Array(n * 4), U = new Float64Array(n * 3), W = new Float64Array(n * 3), PX = new Float64Array(n * 3), PQ = new Float64Array(n * 4), IM = new Float64Array(n), II = new Float64Array(n * 3);
-  const R = new Float64Array(n), reach = new Float64Array(n), balls = [], start = new Int32Array(n + 1), still = new Int32Array(n), asleep = new Uint8Array(n), hits = [], landed = new Uint8Array(n), H = new Float64Array(n * 3);   // H: half size of the box inside the rounding
+  const R = new Float64Array(n), reach = new Float64Array(n), balls = [], start = new Int32Array(n + 1), still = new Int32Array(n), asleep = new Uint8Array(n), hits = [], landed = new Uint8Array(n), cap = new Float64Array(n), whirl = new Float64Array(n), H = new Float64Array(n * 3);   // H: half size of the box inside the rounding
   bodies.forEach((b, i) => {
     const [w, h, d] = b.size, m = w * h * d * (b.round ? .52 : 1), r = b.round ? (w + h + d) / 6 : Math.min(w, h, d) / 2, C = b.round ? [[0, 0, 0]] : [];
     if (!b.round) { const axis = q => { const k = q - 2 * r < r * .02 ? 1 : q / r > 5.5 ? 3 : 2; return Array.from({ length: k }, (_, j) => k === 1 ? 0 : (j / (k - 1) - .5) * (q - 2 * r)); }; for (const x of axis(w)) for (const y of axis(h)) for (const z of axis(d)) C.push([x, y, z]); H.set([w / 2 - r, h / 2 - r, d / 2 - r], i * 3); }
@@ -42,7 +42,7 @@ export function cinemaTumble(bodies, solids = [], { seconds = 8, fps = 30, gravi
     // rubbing: how far the two surfaces slid along each other in this step, taken back as far as friction can
     let sx = va[0] - vb[0], sy = va[1] - vb[1], sz = va[2] - vb[2]; const along = sx * nx + sy * ny + sz * nz; sx -= along * nx; sy -= along * ny; sz -= along * nz; const s = Math.sqrt(sx * sx + sy * sy + sz * sz);
     if (s > 1e-9) { sx /= s; sy /= s; sz /= s; const wt = feel(i, ax, ay, az, sx, sy, sz) + feel(j, bx, by, bz, sx, sy, sz); if (wt) { const g = Math.min(s / wt, friction * f); push(i, ax, ay, az, -g * sx, -g * sy, -g * sz); if (j >= 0) push(j, bx, by, bz, g * sx, g * sy, g * sz); } }
-    done.push([i, j, nx, ny, nz, ax, ay, az, bx, by, bz, before]);
+    done.push([i, j, nx, ny, nz, ax, ay, az, bx, by, bz, before, belt ? Math.hypot(...belt) : 0]);
   };
   // the feelers of body i against the rounded box of body j
   const meet = (i, j) => { const rr = R[i] + R[j], hx = H[j * 3], hy = H[j * 3 + 1], hz = H[j * 3 + 2]; let any = false;
@@ -52,7 +52,9 @@ export function cinemaTumble(bodies, solids = [], { seconds = 8, fps = 30, gravi
       spinOf(Q, j * 4, nx, ny, nz, t3); nx = t3[0]; ny = t3[1]; nz = t3[2]; const e = R[i] - (rr - d) * .5; contact(i, j, x - nx * e, y - ny * e, z - nz * e, nx, ny, nz, rr - d); any = true; }
     if (any) { if (!asleep[i]) place(i); if (!asleep[j]) place(j); } };
   const N = Math.round(seconds * fps), data = new Float32Array((N + 1) * n * 7), keep = f => { for (let i = 0; i < n; i++) { const o = (f * n + i) * 7; for (let k = 0; k < 3; k++) data[o + k] = X[i * 3 + k]; for (let k = 0; k < 4; k++) data[o + 3 + k] = Q[i * 4 + k]; } };
-  const size = R.reduce((a, b) => a + b, 0) / Math.max(1, n), slow = .16 * Math.sqrt(gravity * size), calm = 1.1 * Math.sqrt(gravity * size), on = i => time >= (bodies[i].when || 0); keep(0);
+  const size = R.reduce((a, b) => a + b, 0) / Math.max(1, n), slow = .16 * Math.sqrt(gravity * size), calm = 1.1 * Math.sqrt(gravity * size), entered = new Float64Array(n).fill(Infinity);
+  // a body comes in at its `when`; if its place is still taken it waits until there is room, like things that are poured
+  const on = i => { if (entered[i] <= time) return true; const w = bodies[i].when || 0; if (time < w) return false; if (wait && w > 0) for (let j = 0; j < n; j++) if (entered[j] <= time && Math.hypot(X[i * 3] - X[j * 3], X[i * 3 + 1] - X[j * 3 + 1], X[i * 3 + 2] - X[j * 3 + 2]) < (reach[i] + reach[j]) * .8) return false; entered[i] = time; return true; }; keep(0);
   for (let i = 0; i < n; i++) place(i); let frame = 0;
   for (let tick = 0; frame < N; tick++) {
     // who can meet whom in this tick
@@ -60,7 +62,7 @@ export function cinemaTumble(bodies, solids = [], { seconds = 8, fps = 30, gravi
     for (let a = 0; a < act.length; a++) { const i = act[a]; for (let b = a + 1; b < act.length; b++) { const j = act[b]; if (asleep[i] && asleep[j]) continue; const dx = X[i * 3] - X[j * 3], dy = X[i * 3 + 1] - X[j * 3 + 1], dz = X[i * 3 + 2] - X[j * 3 + 2], m = reach[i] + reach[j] + size * .25 + (Math.hypot(U[i * 3], U[i * 3 + 1], U[i * 3 + 2]) + Math.hypot(U[j * 3], U[j * 3 + 1], U[j * 3 + 2])) * step * 1.3; if (dx * dx + dy * dy + dz * dz < m * m) near.push(i, j); } }
     for (let u = 0; u < substeps; u++) {
       time += h; done.length = 0;
-      for (const i of act) if (!asleep[i]) { U[i * 3 + 1] -= gravity * h; for (let k = 0; k < 3; k++) { PX[i * 3 + k] = X[i * 3 + k]; X[i * 3 + k] += U[i * 3 + k] * h; } for (let k = 0; k < 4; k++) PQ[i * 4 + k] = Q[i * 4 + k]; turn(i, W[i * 3] * h, W[i * 3 + 1] * h, W[i * 3 + 2] * h); place(i); }
+      for (const i of act) if (!asleep[i]) { U[i * 3 + 1] -= gravity * h; cap[i] = Math.hypot(U[i * 3], U[i * 3 + 1], U[i * 3 + 2]); whirl[i] = Math.hypot(W[i * 3], W[i * 3 + 1], W[i * 3 + 2]) * reach[i]; for (let k = 0; k < 3; k++) { PX[i * 3 + k] = X[i * 3 + k]; X[i * 3 + k] += U[i * 3 + k] * h; } for (let k = 0; k < 4; k++) PQ[i * 4 + k] = Q[i * 4 + k]; turn(i, W[i * 3] * h, W[i * 3 + 1] * h, W[i * 3 + 2] * h); place(i); }
       for (let p = 0; p < near.length; p += 2) { const i = near[p], j = near[p + 1], dx = X[i * 3] - X[j * 3], dy = X[i * 3 + 1] - X[j * 3 + 1], dz = X[i * 3 + 2] - X[j * 3 + 2]; if (dx * dx + dy * dy + dz * dz >= (reach[i] + reach[j]) ** 2 || (asleep[i] && asleep[j])) continue; meet(i, j); if (!bodies[i].round || !bodies[j].round) meet(j, i); }
       for (const i of act) { if (asleep[i]) continue; for (const s of S) { if (time < (s.from || 0) || time > (s.until ?? 1e9)) continue; let hit = false;
         for (let k = start[i]; k < start[i + 1]; k++) { if (hit) fresh(i, k); const x = B[k * 3], y = B[k * 3 + 1], z = B[k * 3 + 2], r = R[i];
@@ -70,18 +72,21 @@ export function cinemaTumble(bodies, solids = [], { seconds = 8, fps = 30, gravi
           { const gx = nx * s.c + nz * s.s, gz = -nx * s.s + nz * s.c; contact(i, -1, x - gx * d, y - ny * d, z - gz * d, gx, ny, gz, r - d, s.belt); } hit = true; } if (hit) place(i); } }
       for (const i of act) { if (asleep[i]) continue; for (let k = 0; k < 3; k++) U[i * 3 + k] = (X[i * 3 + k] - PX[i * 3 + k]) / h;
         const k = i * 4, a = -PQ[k], b = -PQ[k + 1], c = -PQ[k + 2], w = PQ[k + 3], p = Q[k], q = Q[k + 1], r = Q[k + 2], s = Q[k + 3], sg = (s * w - p * a - q * b - r * c) < 0 ? -2 / h : 2 / h; W[i * 3] = (s * a + p * w + q * c - r * b) * sg; W[i * 3 + 1] = (s * b - p * c + q * w + r * a) * sg; W[i * 3 + 2] = (s * c + p * b - q * a + r * w) * sg; }
+      // nobody leaves a hit faster than the faster of the two came in: things that start inside each other part gently
+      for (const c of done) { const i = c[0], j = c[1], top = Math.max(asleep[i] ? 0 : cap[i], j < 0 ? c[12] : asleep[j] ? 0 : cap[j]); if (!asleep[i]) cap[i] = Math.max(cap[i], top); if (j >= 0 && !asleep[j]) cap[j] = Math.max(cap[j], top); }
       // speed after the hit: no popping apart, a little bounce for hard ones
       for (const [i, j, nx, ny, nz, ax, ay, az, bx, by, bz, before] of done) { at3(i, ax, ay, az, va); at3(j, bx, by, bz, vb); const now = (va[0] - vb[0]) * nx + (va[1] - vb[1]) * ny + (va[2] - vb[2]) * nz, want = before < -4 * gravity * h ? -bounce * before : 0, w = feel(i, ax, ay, az, nx, ny, nz) + feel(j, bx, by, bz, nx, ny, nz);
         if (w && now !== want) { const f = (want - now) / w; if (now > want || now < 0) { kick(i, ax, ay, az, f * nx, f * ny, f * nz); if (j >= 0) kick(j, bx, by, bz, -f * nx, -f * ny, -f * nz); } }
         const drag = Math.exp(-roll * h * 4); for (const q of [i, j]) if (free(q)) { W[q * 3] *= drag; W[q * 3 + 1] *= drag; W[q * 3 + 2] *= drag; }
         if (before < -slow) { for (const q of [i, j]) if (q >= 0 && !landed[q]) { landed[q] = 1; hits.push({ t: time, i: q, v: -before }); } }
         if (before < -slow * .8 && j >= 0) { for (const q of [i, j]) if (asleep[q]) { asleep[q] = 0; still[q] = 0; } } }
+      for (const c of done) for (let e = 0; e < 2; e++) { const i = c[e]; if (i < 0 || asleep[i]) continue; const v = Math.hypot(U[i * 3], U[i * 3 + 1], U[i * 3 + 2]), a = cap[i] + calm * .02, w = Math.hypot(W[i * 3], W[i * 3 + 1], W[i * 3 + 2]) * reach[i], b = Math.max(whirl[i], a * 1.4); if (v > a) for (let k = 0; k < 3; k++) U[i * 3 + k] *= a / v; if (w > b) for (let k = 0; k < 3; k++) W[i * 3 + k] *= b / w; }
     }
     for (const i of act) { if (asleep[i]) continue; const v = Math.hypot(U[i * 3], U[i * 3 + 1], U[i * 3 + 2]) + Math.hypot(W[i * 3], W[i * 3 + 1], W[i * 3 + 2]) * reach[i] * .6; still[i] = v < slow * .5 ? still[i] + 1 : 0; if (v < slow * .5) for (let k = 0; k < 3; k++) { U[i * 3 + k] *= .9; W[i * 3 + k] *= .9; } if (still[i] > 24 && !S.some(s => s.belt)) { asleep[i] = 1; U.fill(0, i * 3, i * 3 + 3); W.fill(0, i * 3, i * 3 + 3); } }
     while (frame < N && (tick + 1) * step >= (frame + 1) / fps - 1e-9) keep(++frame);
   }
   const at = (t, i, out = []) => { const f = Math.max(0, Math.min(N, t * fps)), a = Math.min(N - 1, Math.floor(f)), u = f - a, p = (a * n + i) * 7, q = p + n * 7; let dot = 0; for (let k = 3; k < 7; k++) dot += data[p + k] * data[q + k]; const g = dot < 0 ? -1 : 1; for (let k = 0; k < 7; k++) out[k] = data[p + k] * (1 - u) + data[q + k] * (k < 3 ? 1 : g) * u; const l = Math.hypot(out[3], out[4], out[5], out[6]) || 1; for (let k = 3; k < 7; k++) out[k] /= l; return out; };
-  return { frames: N + 1, fps, count: n, data, hits, seconds: N / fps, at, resting: asleep.reduce((a, b) => a + b, 0) };
+  return { frames: N + 1, fps, count: n, data, hits, entered, seconds: N / fps, at, resting: asleep.reduce((a, b) => a + b, 0) };
 }
 
 // kit.tumble(S, name | [names], opts): objects of the library that fall and pile up. See "Things that fall" in references/custom-scenes.md.
@@ -94,13 +99,13 @@ export function cinemaBodies(ctx, { THREE, models, clamp }) {
     const E = new THREE.Euler(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), scale = [];
     const bodies = who.map(([k], i) => { const b = start ? start(i, rnd) : { at: [rnd(-1, 1), 4 + i * .05, rnd(-1, 1)], when: i * .05 }, s = (b.s ?? 1) * (1 + (rnd() - .5) * 2 * vary), box = sets[k].box; scale.push(s);
       return { size: [box.x, box.y, box.z].map(v => Math.max(1e-3, v * s * snug)), round: Array.isArray(round) ? round.includes(names[k]) : round, at: b.at, quat: b.turn ? Q.setFromEuler(E.set(...b.turn)).toArray() : stand ? [0, 0, 0, 1] : anyTurn(), v: b.v, spin: b.spin, when: b.when || 0 }; });
-    const run = __cinemaTumble(bodies, solids, { seconds, gravity, floor, ...(friction === undefined ? {} : { friction }), ...(bounce === undefined ? {} : { bounce }), ...(roll === undefined ? {} : { roll }) }), o = []; let shown = -1;
+    const run = __cinemaTumble(bodies, solids, { seconds, gravity, floor, wait: !stand, ...(friction === undefined ? {} : { friction }), ...(bounce === undefined ? {} : { bounce }), ...(roll === undefined ? {} : { roll }) }), o = []; let shown = -1;
     const api = { count, seconds: run.seconds, hits: run.hits, mesh: sets.map(s => s.mesh),
       // everything as it is t seconds after the start; the motion ends by itself, later times show the finished heap
-      at(t) { t = clamp(t, 0, run.seconds); if (t === shown) return; shown = t; sets.forEach((set, k) => set.apply(n => { const i = kinds[k][n], b = bodies[i]; if (!stand && t < b.when) return { s: 0 }; run.at(t, i, o); P.set(0, -set.box.y * scale[i] * .5, 0).applyQuaternion(Q.set(o[3], o[4], o[5], o[6])); return { at: [o[0] + P.x, o[1] + P.y, o[2] + P.z], quat: [o[3], o[4], o[5], o[6]], s: scale[i] }; })); },
+      at(t) { t = clamp(t, 0, run.seconds); if (t === shown) return; shown = t; sets.forEach((set, k) => set.apply(n => { const i = kinds[k][n]; if (!stand && t < run.entered[i]) return { s: 0 }; run.at(t, i, o); P.set(0, -set.box.y * scale[i] * .5, 0).applyQuaternion(Q.set(o[3], o[4], o[5], o[6])); return { at: [o[0] + P.x, o[1] + P.y, o[2] + P.z], quat: [o[3], o[4], o[5], o[6]], s: scale[i] }; })); },
       landed: t => { let n = 0; for (const h of run.hits) if (h.t <= t) n++; return n; },   // for sounds: [heap.landed(t) >= 1, 'thud']
       where: (i, t) => { run.at(clamp(t, 0, run.seconds), i, o); return new THREE.Vector3(o[0], o[1], o[2]); },
-      box(t = run.seconds) { const b = new THREE.Box3(); bodies.forEach((q, i) => { if (t < q.when && !stand) return; run.at(clamp(t, 0, run.seconds), i, o); const r = Math.max(...q.size) / 2; b.expandByPoint(P.set(o[0] - r, o[1] - r, o[2] - r)); b.expandByPoint(P.set(o[0] + r, o[1] + r, o[2] + r)); }); return b; },
+      box(t = run.seconds) { const b = new THREE.Box3(); bodies.forEach((q, i) => { if (t < run.entered[i] && !stand) return; run.at(clamp(t, 0, run.seconds), i, o); const r = Math.max(...q.size) / 2; b.expandByPoint(P.set(o[0] - r, o[1] - r, o[2] - r)); b.expandByPoint(P.set(o[0] + r, o[1] + r, o[2] + r)); }); return b; },
       set: v => sets.forEach(s => s.set(v)) };
     api.at(0); return api;
   }
