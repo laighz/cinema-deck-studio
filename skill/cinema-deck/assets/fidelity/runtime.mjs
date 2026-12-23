@@ -20,6 +20,11 @@ export const beatCounts = Object.freeze({
 export const transitions = ['fade', 'portal-in', 'portal-out', 'fold', 'wash', 'flaps',
   'slam', 'daybreak', 'line', 'tear'];
 
+const FOCUS = `uniform sampler2D tA,tB; uniform float p;
+  vec4 lens(sampler2D t, float r, float turn, float zoom){ vec2 px=1./vec2(textureSize(t,0)), at=(vUv-.5)*zoom+.5; r*=float(textureSize(t,0).y)/1080.; vec4 s=vec4(0.); float w=0.;
+    for(int i=0;i<26;i++){ float q=sqrt((float(i)+.5)/26.), g=float(i)*2.399963+turn; vec4 c=texture(t,at+vec2(cos(g),sin(g))*q*r*px); float k=1.+1.6*max(max(c.r,c.g),c.b); s+=c*k; w+=k; } return s/w; }
+  void main(){ float turn=6.28318*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), m=smoothstep(.35,.65,p);
+    vec4 a=m<1.?(p<.02?texture(tA,vUv):lens(tA,64.*smoothstep(0.,.6,p),turn,1.-.03*p)):vec4(0.), b=m>0.?(p>.98?texture(tB,vUv):lens(tB,64.*smoothstep(1.,.4,p),turn,1.+.02*(p-1.))):vec4(0.); o=mix(a,b,m); }`;
 export function occurrence(source, old, replace, location) {
   const at = source.indexOf(old);
   if (at < 0 || source.indexOf(old, at + old.length) >= 0) {
@@ -156,6 +161,9 @@ function patchCustomHooks(source) {
     'try{nt(g)}catch{}if(!z)h.cinemaIncoming[t[W].id]=t[g].id;b={from:g,to:W', 'custom live incoming frame');
   html = occurrence(html, 'g=z-1;try{nt(g)}catch{}let gt=t[z].enterWith',
     'g=z-1;try{nt(g)}catch{}h.cinemaIncoming[t[z].id]=t[g].id;let gt=t[z].enterWith', 'custom test incoming frame');
+  // The plain cut is a pull of focus: the old picture goes soft while the new one comes into focus. A cross dissolve would lay two readable pictures on each other.
+  html = occurrence(html, 'P3={dur:.7,create(i){let t=i.gfx.pass("uniform sampler2D tA,tB; uniform float p; void main(){ o=mix(texture(tA,vUv),texture(tB,vUv),smoothstep(0.,1.,p)); }"',
+    'P3={dur:.85,create(i){let t=i.gfx.pass(' + JSON.stringify(FOCUS.replace(/\s*\n\s*/g, ' ')) , 'plain cut');
   return occurrence(html, 'O3(M,y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)',
     'O3(M,__cinemaSoundBeds.get(y)??y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)', 'custom audio bed');
 }
