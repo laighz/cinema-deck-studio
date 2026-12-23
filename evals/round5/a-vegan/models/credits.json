@@ -1,0 +1,148 @@
+{
+  "chair": {
+    "id": "SchoolChair_01",
+    "name": "School Chair 01",
+    "author": "Ethan Place",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/SchoolChair_01",
+    "source": "Poly Haven"
+  },
+  "lamp": {
+    "id": "modern_ceiling_lamp_01",
+    "name": "Modern Ceiling Lamp 01",
+    "author": "James Ray Cock",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+    "source": "Poly Haven"
+  },
+  "table": {
+    "id": "WoodenTable_01",
+    "name": "Wooden Table 01",
+    "author": "Ethan Place",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/WoodenTable_01",
+    "source": "Poly Haven"
+  },
+  "peas": {
+    "id": "25d4b7e3392444ce9fdadb2e22b4f7e9",
+    "name": "Peas",
+    "author": "aashwini381",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/25d4b7e3392444ce9fdadb2e22b4f7e9",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "tray": {
+    "id": "e9b536258ae4499abec7b31ebd231daf",
+    "name": "Plastic Tray",
+    "author": "Aullwen",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/e9b536258ae4499abec7b31ebd231daf",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "counter": {
+    "id": "47e1be52888640f89ab6dd8eeb008b35",
+    "name": "Counter",
+    "author": "gorzi",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/47e1be52888640f89ab6dd8eeb008b35",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "cow": {
+    "id": "dfa314a5b6bb4ec6b3fdbdc2ab59cbad",
+    "name": "cow",
+    "author": "rocket95",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/dfa314a5b6bb4ec6b3fdbdc2ab59cbad",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "hen": {
+    "id": "98830a78e8c54354a7fbe5ca8346fbf9",
+    "name": "Chicken",
+    "author": "pooiloui2",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/98830a78e8c54354a7fbe5ca8346fbf9",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "roll": {
+    "id": "3aa235f727a6456b8170e06a2138798c",
+    "name": "Bread Roll (Game Ready / 2K PBR)",
+    "author": "Meerschaum Digital",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/3aa235f727a6456b8170e06a2138798c",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "register": {
+    "id": "CashRegister_01",
+    "name": "Cash Register 01",
+    "author": "Joe Seabuhr",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/CashRegister_01",
+    "source": "Poly Haven"
+  },
+  "fence": {
+    "id": "e9329e619f4f4deab3c110d3eef08877",
+    "name": "Fence",
+    "author": "adam127",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/e9329e619f4f4deab3c110d3eef08877",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "terrazzo": {
+    "id": "terrazzo_tiles",
+    "name": "Terrazzo Tiles",
+    "author": "Amal Kumar",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/terrazzo_tiles",
+    "source": "Poly Haven",
+    "size": 2
+  },
+  "tiles": {
+    "id": "interior_tiles",
+    "name": "Interior Tiles",
+    "author": "Charlotte Baglioni",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/interior_tiles",
+    "source": "Poly Haven",
+    "size": 1.8999998569488525
+  },
+  "burger": {
+    "id": "b4cc15417d58445ebb698229d6161e61",
+    "name": "HAMBURGER",
+    "author": "gelmi.com.br",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/b4cc15417d58445ebb698229d6161e61",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "falafel": {
+    "id": "c9a5377c36f54ef2921cd1781f65a648",
+    "name": "Falafel",
+    "author": "Zoltanfood",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/c9a5377c36f54ef2921cd1781f65a648",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "apple": {
+    "id": "food_apple_01",
+    "name": "Food Apple 01",
+    "author": "Oliver Harries",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/food_apple_01",
+    "source": "Poly Haven"
+  },
+  "peg": {
+    "id": "4b213aac56bb4484b57cdedfa4c146fc",
+    "name": "Clothespin",
+    "author": "furkanduzgun",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/4b213aac56bb4484b57cdedfa4c146fc",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "pendant": {
+    "id": "hanging_industrial_lamp",
+    "name": "Hanging Industrial Lamp",
+    "author": "Kuutti Siitonen",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/hanging_industrial_lamp",
+    "source": "Poly Haven"
+  }
+}

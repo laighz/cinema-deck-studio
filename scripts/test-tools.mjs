@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { numbersIn, matches, checkFacts, applyFacts } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
+import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
 import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { judge } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
@@ -57,6 +58,22 @@ test('facts: @references resolve in options', () => {
   assert.deepEqual(applyFacts(d).scenes.a.options.values, [12.3, 0.123]);
   d.scenes.a.options.values.push('@nope');
   assert.match(checkFacts(applyFacts(d)).errors.join('\n'), /unknown fact "nope"/);
+});
+
+test('storyboard: own picture, real link, library models', () => {
+  const beat = (frame, change) => ({ frame, change });
+  const d = () => ({ sequence: ['a', 'b'], facts: [{ id: 'ratio' }], scenes: { a: { module: 'a.js', beats: [{}] }, b: { module: 'b.js', beats: [{}] } }, board: {
+    a: { claim: 'Lunch looks cheap.', asks: 'What is missing?', hero: { what: 'a canteen tray', model: 'tray', why: 'everybody carries one and nobody looks at the cost on it' }, world: 'a canteen before opening', medium: 'room', light: 'cold strip light', scale: 'hand', beats: [beat('A dented tray lies on the steel rail in cold light', 'the tray slides to the till')], onlyHere: 'The tray is the one from the canteen where the talk is held', fact: 'ratio' },
+    b: { claim: 'The receipt is long.', hero: { what: 'a till receipt in kilograms', made: 'paper', why: 'a receipt is where a cost should be written and it runs off the counter' }, world: 'the tiled floor below the till', medium: 'paper close-up', light: 'window light', scale: 'room', link: { word: 'but', carries: 'the tray', line: 'The tray looks harmless, but someone kept the receipt.' }, beats: [beat('The receipt coils on the tiles beside the tray', 'the paper keeps falling to the floor')], onlyHere: 'The receipt is 113 times the length of its neighbour', fact: 'ratio' } } });
+  const models = new Map([['a', ['tray']], ['b', []]]);
+  assert.deepEqual(checkBoard(d(), { models }), { errors: [], warnings: [] });
+  const bad = (change, pattern, where = 'errors') => { const x = d(); change(x.board); const r = checkBoard(x, { models }); assert.ok(r[where].some(e => pattern.test(e)), where + ' should mention ' + pattern + ': ' + JSON.stringify(r)); };
+  bad(b => delete b.b, /board\.b: missing/); bad(b => { b.b.link.word = 'next'; }, /and then/); bad(b => { b.b.link.carries = 'a red balloon'; }, /does not appear/);
+  bad(b => { b.b.hero.made = 'cow'; }, /3D library/); bad(b => { b.a.hero.model = 'cup'; }, /does not load/); bad(b => { b.b.fact = 'nope'; }, /ledger/);
+  bad(b => { b.b.beats[0].change = 'the camera orbits around the receipt'; }, /only moves the camera/, 'warnings'); bad(b => { b.b.beats[0].frame = 'Three glowing columns beside the tray on a plinth'; }, /world of presentations/, 'warnings');
+  bad(b => { b.b.medium = 'room'; b.b.light = 'cold strip light'; }, /look alike/, 'warnings');
+  assert.ok(checkBoard({ sequence: ['a'], scenes: { a: { module: 'a.js', beats: [] } } }).errors.length);
+  assert.equal(handMade('a', 'const g = new THREE.BoxGeometry(1,1,1);\nkit.lathe([1]);').length, 1); assert.equal(handMade('a', 'new THREE.PlaneGeometry(1,1);\nnew THREE.BoxGeometry(1,1,1); // kit-made: a slab of floor').length, 0);
 });
 
 test('story: required fields and callback order', () => {

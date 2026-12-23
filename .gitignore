@@ -14,3 +14,6 @@ evals/**/review/*.png
 !evals/**/review/contact.png
 evals/**/review/*.html
 evals/**/*.bak
+
+# single-scene build files while working on a topic
+evals/**/dev.json

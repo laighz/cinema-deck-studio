@@ -1,0 +1,89 @@
+// Storyboard check: every slide needs its own picture and a reason why it follows the one before.
+// The method and the format of the "board" block are in references/storyboard.md.
+
+const LINKS = ['but', 'so', 'therefore', 'because'];
+const MADE = ['paper', 'terrain', 'water', 'sky', 'light', 'type', 'print', 'line', 'crowd'];
+const STOP = new Set(('a an the of on in at to and or with from by for into onto over under out up down off it its is are was be that this these those one two three four same other next then as he she they their his her which who what ' +
+  'than no not has have all only still more most very between through against along around behind beside near left right small large big long short new old first last where while when until each every').split(' '));
+// Words that belong to presentations and stock pictures, not to a topic
+const GENERIC = /\b(bars?|bar chart|columns?|pie chart|charts?|graphs?|infographics?|diagrams?|cubes?|spheres?|plinths?|pedestals?|podiums?|icons?|networks?|nodes?|particles?|data points?|hologra\w*|futuristic|abstract|digital world|glowing (?:lines|orbs?|globe|nodes?)|floating (?:shapes|objects|text)|light ?bulbs?|puzzle pieces?|gears? turning|rocket|handshake)\b/gi;
+const CAMERA = /^(the )?(camera|shot|view|we)\b|\b(camera (?:moves|pans|orbits|pushes|pulls|flies|circles|zooms))\b/i;
+
+const text = v => typeof v === 'string' ? v.trim() : '';
+const stem = w => w.toLowerCase().replace(/(?:ies)$/, 'y').replace(/(?:ing|ed|es|s)$/, '');
+const bag = s => new Set((text(s).toLowerCase().match(/[a-z0-9äöüß]+/gi) || []).filter(w => w.length > 2 && !STOP.has(w)).map(stem));
+const share = (a, b) => { const A = bag(a), B = bag(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); };
+const pictures = b => [text(b?.hero?.what), text(b?.world), ...(b?.beats || []).flatMap(x => [text(x.frame), text(x.change)])].join(' ');
+
+/** assets: scene id -> model names the scene really loads (null when unknown). Scenes without a module (original reference scenes) only warn. */
+export function checkBoard(content, { models = null } = {}) {
+  const errors = [], warnings = [], board = content.board || {}, seq = content.sequence, custom = id => !!content.scenes[id]?.module;
+  if (!content.board) { if (seq.some(custom)) errors.push('board: missing. Write the storyboard first: one entry per scene with claim, hero, world, link and beats (references/storyboard.md).'); return { errors, warnings }; }
+  for (const id of Object.keys(board)) if (!seq.includes(id)) warnings.push('board.' + id + ': there is no scene with this id in the sequence.');
+  const facts = new Set((content.facts || []).map(f => f.id));
+
+  seq.forEach((id, i) => {
+    const b = board[id], at = 'board.' + id, say = custom(id) ? errors : warnings, need = (key, why) => { if (!text(b[key])) say.push(at + '.' + key + ': missing. ' + why); };
+    if (!b) { say.push(at + ': missing. Every slide needs its own idea before it gets code.'); return; }
+    need('claim', 'One sentence this slide proves.'); need('world', 'Where are we, at what time, in what light?');
+    if (i < seq.length - 1) need('asks', 'What does the audience want to know after this slide? The next one has to answer it.');
+    const hero = b.hero || {};
+    if (!text(hero.what)) say.push(at + '.hero.what: missing. Which one thing does the slide show?');
+    if (bag(hero.why).size < 4) say.push(at + '.hero.why: say why this thing behaves like the claim. "It illustrates the topic" is not a reason.');
+    if (!text(hero.model) && !text(hero.made)) say.push(at + '.hero: name the library model ("model") or what the kit makes ("made": ' + MADE.join(', ') + ').');
+    if (hero.made && !MADE.includes(hero.made)) say.push(at + '.hero.made: "' + hero.made + '" is an object. Objects come from the 3D library (models.mjs search). The kit only makes ' + MADE.join(', ') + '.');
+    if (hero.model && models && custom(id) && !(models.get(id) || []).includes(hero.model)) say.push(at + '.hero.model: the scene does not load a model named "' + hero.model + '".');
+    // beats
+    const beats = content.scenes[id]?.beats || [], own = Array.isArray(b.beats) ? b.beats : [];
+    if (own.length !== beats.length) say.push(at + '.beats: ' + own.length + ' in the storyboard, ' + beats.length + ' in the deck. One entry per beat.');
+    own.forEach((x, k) => { const w = at + '.beats[' + (k + 1) + ']';
+      if (bag(x?.frame).size < 4) say.push(w + '.frame: describe the end frame as a picture somebody could paint.');
+      if (bag(x?.change).size < 2) say.push(w + '.change: say what happens in the world during this beat, as subject and verb.');
+      else if (CAMERA.test(text(x.change))) warnings.push(w + '.change: "' + text(x.change).slice(0, 60) + '" only moves the camera. What changes in the world?');
+      if (x?.fact && facts.size && !facts.has(x.fact)) say.push(w + '.fact: "' + x.fact + '" is not in the ledger.'); });
+    // only this slide
+    if (bag(b.onlyHere).size < 4) say.push(at + '.onlyHere: name the detail that would be wrong in any other talk.');
+    else if (facts.size && !b.fact && !own.some(x => x?.fact)) warnings.push(at + '.fact: tie the detail in onlyHere to a ledger fact, or say in the notes that it is an illustration.');
+    if (b.fact && facts.size && !facts.has(b.fact)) say.push(at + '.fact: "' + b.fact + '" is not in the ledger.');
+    const stock = [...new Set((pictures(b).match(GENERIC) || []).map(w => w.toLowerCase()))];
+    if (stock.length && !text(b.chartBecause)) warnings.push(at + ': "' + stock.join('", "') + '" comes from the world of presentations. Which real thing behaves like this claim? (If a chart is the event itself, say so in "chartBecause".)');
+    // link to the slide before
+    if (i > 0) { const before = board[seq[i - 1]], l = b.link || {};
+      if (!LINKS.includes(text(l.word).toLowerCase())) say.push(at + '.link.word: one of ' + LINKS.join(', ') + '. If only "and then" fits, the two slides are a list.');
+      if (bag(l.line).size < 3) say.push(at + '.link.line: one sentence that leads from the slide before to this one.');
+      if (!text(l.carries)) say.push(at + '.link.carries: missing. Which object, shape or light is in the last frame before the cut and in the first one after it?');
+      else for (const [side, from] of [['the slide before (' + seq[i - 1] + ')', before], ['this slide', b]]) if (from && share(l.carries, pictures(from)) < .5) say.push(at + '.link.carries: "' + l.carries + '" does not appear in the frames of ' + side + '. Put it into the picture or carry something else.');
+      if (before) { const sameKind = ['medium', 'light', 'scale'].filter(k => text(b[k]) && text(b[k]).toLowerCase() === text(before[k]).toLowerCase());
+        if (sameKind.length > 1) warnings.push(at + ': same ' + sameKind.join(' and ') + ' as the slide before. Neighbours should not look alike.'); }
+      if (i > 2 && [i - 1, i - 2].every(j => board[seq[j]]?.link && text(board[seq[j]].link.word).toLowerCase() === text(l.word).toLowerCase())) warnings.push(at + '.link.word: "' + l.word + '" three times in a row. Where does the argument turn?');
+    }
+    for (const k of ['medium', 'light', 'scale']) if (!text(b[k])) warnings.push(at + '.' + k + ': missing, so neighbours cannot be compared.');
+    for (let j = 0; j < i; j++) { const o = board[seq[j]]; if (o && share(b.world, o.world) > .6 && !text(b.returns)) warnings.push(at + '.world: reads like ' + seq[j] + '. If the talk returns there on purpose, say why in "returns".'); }
+  });
+
+  const told = seq.map(id => board[id]).filter(Boolean);
+  if (seq.length > 4 && told.filter(b => text(b.surprise)).length < 2) warnings.push('board: fewer than two surprises. Where does the audience see something it did not expect?');
+  if (seq.length > 4) { const run = text(content.board.running) || text(content.story?.callback?.detail); const seen = seq.filter(id => board[id] && run && share(run, pictures(board[id])) >= .34).length;
+    if (run && seen < 3) warnings.push('board: the running thing ("' + run.slice(0, 60) + '") is visible in ' + seen + ' scene' + (seen === 1 ? '' : 's') + '. Let it work in at least three.'); }
+  return { errors, warnings };
+}
+
+/** Objects built by hand in a scene module. Surfaces (planes, paper, terrain) are fine; things come from the library. */
+export function handMade(id, source) {
+  const found = {}; for (const line of String(source).split('\n')) { if (/kit-made:/.test(line)) continue;
+    for (const [, a, b] of line.matchAll(/new\s+(?:\w+\.)*THREE\.(Box|Sphere|Cylinder|Cone|Torus|TorusKnot|Capsule|Lathe|Extrude|Tube|Icosahedron|Dodecahedron|Octahedron|Tetrahedron|Polyhedron)Geometry|kit\.(roundedBox|lathe|extrude)\(/g)) { const n = a ? a + 'Geometry' : 'kit.' + b; found[n] = (found[n] || 0) + 1; }
+    if (/shape:\s*['"]box['"]/.test(line)) found["shape: 'box'"] = (found["shape: 'box'"] || 0) + 1; }
+  const list = Object.entries(found).map(([k, n]) => k + (n > 1 ? ' ×' + n : ''));
+  return list.length ? ['scene ' + id + ': builds objects by hand (' + list.join(', ') + '). Take things from the 3D library: models.mjs search "<thing>" --sheet, then kit.model(S, name). For a surface that is no object, put "// kit-made: <why>" on the line.'] : [];
+}
+
+/** The storyboard as Markdown, for storyboard.md and for reading aloud. */
+export function boardText(content) {
+  const b = content.board || {}, out = ['# Storyboard: ' + content.title, ''];
+  if (content.story?.thesis) out.push('**Thesis:** ' + content.story.thesis, '');
+  content.sequence.forEach((id, i) => { const s = b[id]; if (!s) return; if (s.link) out.push('> **' + s.link.word + '** … ' + s.link.line + ' *(carried over: ' + s.link.carries + ')*', '');
+    out.push('## ' + (i + 1) + '. ' + (content.scenes[id].title || id), '', '**Claim.** ' + s.claim, '', '**Picture.** ' + s.hero?.what + ': ' + s.hero?.why, '', '**World.** ' + s.world + [s.medium, s.light, s.scale].filter(Boolean).map(x => ' · ' + x).join(''), '',
+      '| Beat | End frame | What changes | Caption |', '|---|---|---|---|', ...(s.beats || []).map((x, k) => '| ' + id + '.' + (k + 1) + ' | ' + x.frame + ' | ' + x.change + ' | ' + String(content.scenes[id].beats[k]?.caption || content.scenes[id].beats[k]?.figure?.value || '').replace(/\n/g, ' ') + ' |'), '',
+      '**Only here.** ' + s.onlyHere, ...(s.surprise ? ['', '**Surprise.** ' + s.surprise] : []), ...(s.asks ? ['', '**Now they ask:** ' + s.asks] : []), ''); });
+  return out.join('\n');
+}

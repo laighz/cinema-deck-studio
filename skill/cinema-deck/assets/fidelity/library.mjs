@@ -111,13 +111,16 @@ export function cinemaLibrary(ctx, K) {
   // height. turn: [x, y, z] turns the file first (objects that lie down). part: only the nodes whose name matches. split: true
   // keeps every node as its own object, `m.part('door')` returns it (positions as in the file). tint recolours it, mix (0-1) how far.
   function model(S, name, opts = {}) {
-    const { height, size, at = [0, 0, 0], rotY = 0, part, turn, split = false } = opts, R = read(name), B = build(name, { part, turn, by: size ? 'size' : 'height', together: !split });
+    const { height, size, at = [0, 0, 0], rotY = 0, part, turn, split = false, life = {} } = opts, R = read(name), B = build(name, { part, turn, by: size ? 'size' : 'height', together: !split });
     const g = new THREE.Group(), mats = []; for (const p of B.parts) { const M = R.materials[p.mat] || R.materials[0], mat = dress(S, M, opts); mats.push(mat); const mesh = new THREE.Mesh(p.geo, mat); mesh.name = p.node; mesh.userData.library = name; if (M.glass) mesh.userData.noCast = true; g.add(mesh); }
     g.scale.setScalar(size || height || 1); g.position.set(...at); g.rotation.y = rotY; S.world.add(g);
     g.part = re => { const found = g.children.filter(c => new RegExp(re, 'i').test(c.name)); if (!found.length) throw new Error('No part "' + re + '" in ' + name + ': ' + [...new Set(g.children.map(c => c.name))].join(', ')); if (found.length === 1) return found[0]; const h = new THREE.Group(); g.add(h); found.forEach(f => h.add(f)); return h; };
     g.set = o => { for (const m of mats) { const u = m.uniforms; if (o.show !== undefined) u.mShow.value = clamp(o.show); if (o.glow !== undefined) u.mGlow.value = o.glow; if (o.mix !== undefined) u.mMix.value = o.mix; if (o.tint) u.mTint.value.copy(color(o.tint)); if (o.lift !== undefined) u.mLift.value = o.lift; if (o.sat !== undefined) u.mSat.value = o.sat; } };
     // Animals and people: life: { face: 'x' | '-x' | 'z' | '-z' (where the file looks), hinge, legs (heights as shares), four }. pose({ bow: radians, stride: -.2 … .2 }) lets them peck, graze, nod and walk.
     g.pose = ({ bow, stride }) => { for (const m of mats) { const v = m.uniforms.gait.value; if (bow !== undefined) v.x = bow; if (stride !== undefined) v.y = stride; } };
+    // The tip of the beak, muzzle or outstretched hand as a world point, wherever the pose has moved it: something held there follows.
+    const lead = () => once('tip:' + [name, part, turn, size ? 's' : 'h', life.face], () => { const f = FACE[life.face || 'x'], top = V(-1e9, 0, 0); let far = -1e9; for (const p of B.parts) { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) if (a.getY(i) > (life.hinge ?? .35)) { const d = a.getX(i) * f[0] + a.getZ(i) * f[1]; if (d > far) { far = d; top.set(a.getX(i), a.getY(i), a.getZ(i)); } } } return top; });
+    g.mouth = () => { const q = lead(), k = mats[0].uniforms.gait.value, h = life.hinge ?? .35, t = clamp((q.y - h + .12) / .34), w = k.x * t * t * (3 - 2 * t), c = Math.cos(w), s = Math.sin(w), a = q.x * k.z + q.z * k.w, y = q.y - h, f = a * c + y * s - a; g.updateMatrixWorld(); return g.localToWorld(V(q.x + k.z * f, y * c - a * s + h, q.z + k.w * f)); };
     g.box = B.size.clone().multiplyScalar(size || height || 1); g.names = R.names; return g;
   }
 

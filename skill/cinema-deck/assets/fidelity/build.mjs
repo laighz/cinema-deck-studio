@@ -16,6 +16,7 @@ import { patchSharp } from './sharp.mjs';
 import { lintCaptions, placeholders } from './lint.mjs';
 import { applyFacts, checkFacts } from './facts.mjs';
 import { checkStory, deckSeconds } from './story.mjs';
+import { checkBoard, handMade, boardText } from './board.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
 const fingerprint = 'c0219937cce2590e6fbbb54894c54e8bcb89b4a9c564c3b61b9ae1328d53fb96';
@@ -109,11 +110,12 @@ function normalized(value) {
   return { ...value, sequence, scenes };
 }
 
-/** Facts ledger and storyline checks. Errors stop the build unless draft is set (then they print as warnings). */
-export function checkContent(content, { draft = false, research = null } = {}) {
-  const facts = checkFacts(applyFacts(content), research), story = checkStory(content);
-  const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors];
-  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings];
+/** Facts ledger, storyline and storyboard checks. Errors stop the build unless draft is set (then they print as warnings). */
+export function checkContent(content, { draft = false, research = null, customFiles = null } = {}) {
+  const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
+  const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models });
+  const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors];
+  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => handMade(id, c.expression))];
   if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
   return { errors, warnings };
 }
@@ -126,9 +128,9 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   const counted = countPages(base, input);
   const left = placeholders(counted);
   if (left.length) throw new Error('Replace the placeholders before building:\n  ' + left.join('\n  '));
-  const checked = checkContent(counted, { draft, research });
+  const checked = checkContent(counted, { draft, research, customFiles });
   for (const warning of checked.warnings) console.warn('Cinema Deck: ' + warning);
-  if (checked.errors.length) throw new Error('Fix the facts and storyline first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
+  if (checked.errors.length) throw new Error('Fix the facts, storyline and storyboard first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
   const content = applyFacts(counted);
   const custom = new Set(content.sequence.filter(id => !Object.hasOwn(beatCounts, id)));
   for (const warning of lintCaptions(content, custom)) console.warn('Cinema Deck: caption ' + warning);
@@ -181,7 +183,8 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result);
-    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts and storyline not enforced' : '') + ')');
+    if (content.board && process.argv.includes('--board')) await writeFile(resolve(dirname(input), 'storyboard.md'), boardText(applyFacts(content)));
+    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts, storyline and storyboard not enforced' : '') + ')');
   } catch (error) {
     console.error('Cinema Deck: ' + error.message);
     process.exitCode = 1;
