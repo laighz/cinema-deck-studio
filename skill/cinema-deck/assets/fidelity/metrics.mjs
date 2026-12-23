@@ -31,12 +31,14 @@ export const RULES = [
     why: 'exposure: mean luminance outside 0.03-0.85' },
   { key: 'soft', test: m => m.crisp !== undefined && m.crisp < .7,
     why: 'soft: no part of the picture is sharp (fine to coarse detail below 0.70; 46 of 47 reference frames are above); put the focus on the hero, lower the aperture, give the surface near the camera finer detail or a bigger texture' },
+  { key: 'same', test: m => m.changed !== undefined && m.changed < (m.hero?.flat ? .02 : .07),
+    why: 'same picture as at the end of the beat before, only the words are new (reference beats change 0.18 on average, this one less than 0.07): let one thing move, switch, fall or fill that shows this claim, or join the two beats' },
 ];
 
 const PAGE_SCRIPT = async (sources) => {
-  const out = [];
+  const out = [], small = [];   // small: blurred thumbnails, to see what changed since the beat before
   for (const item of sources) {
-    const src = typeof item === 'string' ? item : item.src, box = typeof item === 'string' ? null : item.box;
+    const { src, box } = item;
     const img = new Image();
     img.src = src;
     await img.decode();
@@ -71,8 +73,15 @@ const PAGE_SCRIPT = async (sources) => {
     for (let y = 24; y + T < H - 16; y += T) for (let x = 16; x + T < W - 16; x += T) { if (y > H * .9 && x > W * .9) continue; if (box && x + T > box[0] * W && x < box[2] * W && y + T > box[1] * H && y < box[3] * H) continue;
       let a = 0, b = 0; for (let v = y; v < y + T; v++) for (let u = x; u < x + T; u++) { const i = v * W + u; a += (s0[i] - s1[i]) ** 2; b += (s2[i] - s5[i]) ** 2; } b = Math.sqrt(b / T / T); if (b > .012) ratio.push(Math.sqrt(a / T / T) / b); }
     ratio.sort((a, b) => a - b); const crisp = ratio.length > 5 ? +ratio[Math.floor(.95 * (ratio.length - 1))].toFixed(3) : undefined;
+    const t = new OffscreenCanvas(320, 180).getContext('2d', { willReadFrequently: true }); t.filter = 'blur(1.5px)'; t.drawImage(img, 0, 0, 320, 180); small.push(t.getImageData(0, 0, 320, 180).data);
+    let changed; if (item.before !== undefined) { const p = small[item.before], q = small.at(-1), bx = box || [0, 0, 0, 0]; let e = 0, k = 0;
+      for (let y = 4; y < 170; y++) for (let x = 4; x < 316; x++) { if (x < Math.max(bx[2], .55) * 320 && y < Math.max(bx[3] + .03, .3) * 180) continue; const i = (y * 320 + x) * 4; e += Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2])); k++; } changed = +(e / k / 255).toFixed(3); }
+    // small labels in the picture: contrast ratio of their colour with the middle of what lies behind them, as in WCAG (3 is the least for large type)
+    const tags = (item.labels || []).map(l => { const k = new OffscreenCanvas(960, 540).getContext('2d', { willReadFrequently: true }); k.drawImage(img, 0, 0, 960, 540); const [x0, y0, x1, y1] = l.box.map(v => Math.round(v / 2)), a = Math.max(0, x0), b = Math.max(0, y0), w = Math.min(960, x1) - a, hh = Math.min(540, y1) - b;
+      if (w < 2 || hh < 2) return { text: l.text, out: true }; const q = k.getImageData(a, b, w, hh).data, ls = []; for (let i = 0; i < q.length; i += 4) ls.push(.2126 * lin(q[i]) + .7152 * lin(q[i + 1]) + .0722 * lin(q[i + 2])); ls.sort((x, y) => x - y); const B = ls[Math.floor(ls.length * .5)];
+      return { text: l.text, contrast: +((Math.max(B, l.ink) + .05) / (Math.min(B, l.ink) + .05)).toFixed(2) }; });
     out.push({
-      ...(crisp === undefined ? {} : { crisp }), mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
+      ...(tags.length ? { tags } : {}), ...(changed === undefined ? {} : { changed }), ...(crisp === undefined ? {} : { crisp }), mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
       contrast: +(pct(.98) - pct(.02)).toFixed(3), black: +(black / n).toFixed(3), clip: +(clip / n).toFixed(3),
       haze: +(haze / n).toFixed(3), saturation: +(sat / n).toFixed(3), warmth: +(warm / n).toFixed(3),
       ...(box ? (() => {   // the caption block: luminance quartiles of the picture behind the text (box in 0-1 frame fractions)
@@ -88,7 +97,7 @@ const PAGE_SCRIPT = async (sources) => {
 const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
 /** Measure image files with an existing Playwright page, or launch a browser when none is given. */
-export async function measure(files, page, boxes = []) {
+export async function measure(files, page, boxes = [], before = [], labels = []) {   // before[i]: index of the frame that frame i is compared with; labels[i]: [{ text, box in 1920 x 1080, ink }]
   let browser;
   if (!page) {
     const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -97,13 +106,13 @@ export async function measure(files, page, boxes = []) {
     await page.setContent('<!DOCTYPE html><title>metrics</title>');
   }
   try {
-    const sources = await Promise.all(files.map(async (f, i) => { const src = 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64'); return boxes[i] ? { src, box: boxes[i] } : src; }));
+    const sources = await Promise.all(files.map(async (f, i) => { const src = 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64'); return { src, ...(boxes[i] ? { box: boxes[i] } : {}), ...(before[i] === undefined ? {} : { before: before[i] }), ...(labels[i]?.length ? { labels: labels[i] } : {}) }; }));
     return await page.evaluate(PAGE_SCRIPT, sources);
   } finally { await browser?.close(); }
 }
 
-// A beat can declare its intended look ("look": "dark" | "bright" | "even") so the rules that a deliberate choice breaks are skipped.
-const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
+// A beat can declare its intended look ("look": "dark" | "bright" | "even" | "still") so the rules that a deliberate choice breaks are skipped.
+const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
 export function judge(m, look) {
   const skip = new Set(INTENT[look || (m.hero?.flat ? 'flat' : m.hero?.underwater ? 'even' : '')] || []);   // posters choose their own values; the caption and hero checks still apply
@@ -119,6 +128,7 @@ export function judge(m, look) {
         const ha = Math.max(1, (a1 - a0) * (b1 - b0)); if (ov / ha > .3) misses.push({ key: 'hero-caption', why: Math.round(ov / ha * 100) + ' % of the hero sits under the caption block; move it right or down' }); }
     }
   }
+  for (const l of m.tags || []) if (l.out || l.contrast < 3) misses.push({ key: 'label', why: l.out ? 'the label "' + l.text + '" is outside the frame' : 'the label "' + l.text + '" hardly stands out from what is behind it (contrast ' + l.contrast + ' : 1, large type needs 3 : 1): move it onto a calm dark part, away from the lamp, or change its tint' });
   // Caption readability: the text pixels are part of the box, so the background shows in the middle quantiles.
   if (m.ink !== undefined && m.capP50 !== undefined) {
     const light = m.ink > .5, bad = light ? m.capP50 > .55 || (m.capP10 > .42) : m.capP50 < .4;

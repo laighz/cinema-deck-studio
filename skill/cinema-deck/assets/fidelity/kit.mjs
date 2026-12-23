@@ -896,10 +896,11 @@ ${LX.BODY}`;
   function label(S, text, { size = 28, tint, font = 'textMed' } = {}) {
     if (typeof text !== 'string' || !text.trim()) return { place() {} };
     const t = ctx.text(text, { font, size, color: tint || S.pal.muted, align: 'center', valign: 'middle' }); S.overlay.add(t); const p = V();
+    const c = color(tint || S.pal.muted), ink = .2126 * c.r + .7152 * c.g + .0722 * c.b;   // linear light, for the contrast check of the review
     return { text: t, place(at, show) {
       p.set(...at).project(S.camera); let [x, y] = view.fromClip(p.x, p.y); const b = S.captionBox, w = (t.width ?? 200) / 2, h = (t.height ?? size) / 2;
       if (b && x + w > b[0] && x - w < b[2] && y + h > b[1] && y - h < b[3]) y = b[3] + h + 14;
-      t.x = x; t.y = y; t.show(p.z < 1 ? show : 0, { style: 'fade' }); } };
+      t.x = x; t.y = y; t.show(p.z < 1 ? show : 0, { style: 'fade' }); (globalThis.__cinemaLabels ||= {})[text] = p.z < 1 && show > .6 ? { box: [x - w, y - h, x + w, y + h], ink } : null; } };
   }
 
   // Sound cues that only fire while the deck plays forward (not when seeking or stepping back).
