@@ -14,12 +14,12 @@
         "column.3"
       ],
       "turn": "column.3",
-      "act": "questions.3"
+      "act": "close.1"
     },
     "callback": {
       "detail": "the lantern",
       "plant": "column.1",
-      "return": "questions.3",
+      "return": "close.1",
       "first": "a small light that shows a few layers",
       "last": "the attention each listener can carry to a rock"
     }
@@ -108,47 +108,48 @@
       "fact": "our-layer",
       "surprise": "The rock was there in the dark from the first second."
     },
-    "questions": {
+    "close": {
       "claim": "You can carry the light.",
-      "world": "a plain white slide, no light but its own",
+      "world": "a white sheet on the last picture, sun through leaves",
       "hero": {
-        "what": "the last question",
-        "made": "type",
-        "why": "the slide is empty because the next lantern belongs to the listener"
+        "what": "a sheet of paper with the last question",
+        "made": "paper",
+        "why": "the rock stays underneath, so the question lies on the layers it asks about"
       },
       "render": {
-        "how": "type",
-        "why": "after the canyon only one plain sentence should remain"
+        "how": "paper",
+        "world": "page",
+        "why": "after the canyon one printed sentence should remain, and the canyon must not be gone"
       },
-      "medium": "plain slide",
-      "light": "flat white",
-      "scale": "slide",
+      "medium": "printed sheet",
+      "light": "sun through leaves",
+      "scale": "desk",
       "fact": "our-layer",
       "link": {
         "word": "so",
         "carries": "the lantern",
         "line": "So the lantern goes to the listener."
       },
-      "onlyHere": "The question asks for the lantern of the first beat, not for a summary",
+      "onlyHere": "The question asks for the lantern of the first beat, and the rock lies under the paper it is printed on",
       "beats": [
         {
-          "frame": "A plain slide with one short title in black",
-          "change": "the canyon folds into a plain slide"
+          "frame": "One white sheet, the question about the lantern in large type, leaf shadows moving over it",
+          "change": "the canyon goes under a sheet of paper"
         },
         {
-          "frame": "A cursor blinks under the title and types a line",
-          "change": "a line types itself"
+          "frame": "The lower corner is rolled up and the rock tower shows underneath",
+          "change": "the corner lifts"
         },
         {
-          "frame": "The question about the lantern stands alone on the slide",
-          "change": "the question grows until it fills the slide"
+          "frame": "The corner rests lower, a strip of rock stays visible under the question",
+          "change": "the sheet settles"
         }
       ]
     }
   },
   "sequence": [
     "column",
-    "questions"
+    "close"
   ],
   "scenes": {
     "column": {
@@ -196,20 +197,30 @@
         }
       ]
     },
-    "questions": {
-      "title": "Questions",
-      "transition": "line",
+    "close": {
+      "title": "Your lantern",
+      "module": "./scenes/worlds/page.js",
+      "transition": "fade",
+      "options": {},
+      "sound": {
+        "scheme": "open",
+        "place": "field"
+      },
       "beats": [
         {
-          "notes": "Back to a plain slide. Let it stand."
-        },
-        {
-          "caption": "One more.",
-          "notes": "Wait for the typing."
-        },
-        {
           "caption": "Where will you hold your lantern?",
-          "notes": "Ask it and stop. The next road cut or cliff will do."
+          "seconds": 8,
+          "notes": "Read the question once, then stop talking. The rock from the last picture still lies under this sheet."
+        },
+        {
+          "caption": "The next road cut or cliff will do.",
+          "seconds": 7,
+          "notes": "The corner lifts and shows the tower again. Say it as an invitation: pick one layer and ask how long it took."
+        },
+        {
+          "caption": "Thank you.",
+          "seconds": 8,
+          "notes": "Leave the sheet up while people ask."
         }
       ]
     }

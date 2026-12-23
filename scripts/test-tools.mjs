@@ -9,6 +9,8 @@ import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity
 import { judge } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
+import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
+import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
@@ -171,6 +173,18 @@ test('copies: a template with other values is found, a new motif is not', () => 
   assert.equal(copied('pile', moved, { render: { unchanged: 'looks nice' } }).length, 1);
   const map = coins.match(/map\s*:\s*`([\s\S]*?)`/)[1], other = coins.replace(map, worldCode.get('scales').match(/map\s*:\s*`([\s\S]*?)`/)[1]);
   assert.deepEqual(copied('pile', other), [], 'same light, other thing'); assert.deepEqual(copied('end', worldCode.get('page')), [], 'the page prints the topic\'s own question');
+});
+
+const reference = await readFile(dir + 'source.html', 'utf8');
+const demo = JSON.parse(await readFile(dir + 'example-qualitative.json', 'utf8'));
+test('scenes of the reference talk stay out of finished decks', () => {
+  assert.throws(() => makeReferenceDeck(reference, { ...demo, rendererDemo: undefined }, new Map(), { draft: true }), /scene of the reference talk/);
+});
+
+test('a closing question needs no number, the scenes before it do', () => {
+  const beats = [{ caption: 'Where do you look first?', notes: 'n' }, { caption: 'Your turn.', notes: 'n' }];
+  const w = lintCaptions({ sequence: ['walk', 'close'], scenes: { walk: { beats }, close: { beats } } }, new Set(['walk', 'close']));
+  assert.deepEqual(w.filter(x => /no beat has a number/.test(x)).map(x => x.split(':')[0]), ['walk']);
 });
 
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {

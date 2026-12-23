@@ -34,6 +34,7 @@
       "claim": "Fictional community garden log: every number in this example deck is invented to show the reference scenes."
     }
   ],
+  "rendererDemo": true,
   "sequence": [
     "office",
     "tower",

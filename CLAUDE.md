@@ -23,6 +23,7 @@ Read `HANDOFF.md` first. It has the goal, the current state, known gaps and the 
 - `skill/cinema-deck/assets/starter/`: a simpler standalone engine. Low priority.
 - `reference/`: frames from the screen recording of the reference deck every 4 s (`frames/tNNN.jpg`, t = 4·NNN − 4 seconds), `overview.jpg` (one frame per 10 s), `cuts.txt` (raw scene-change times in seconds; includes montage flashes, cluster before use). Put the recording itself at `reference/recording.mp4` (not in git, see `.gitignore`).
 - `docs/findings.md`: what works and what fails, each marked as measured, judged or open. Read it before you change a scene, the kit or a rule in the skill.
+- `docs/original-scenes.md`: what the thirteen scenes inside the renderer show and how they are bound. They stay out of finished decks (the build stops); only `example.json` and `example-qualitative.json` use them, to test the renderer.
 - `docs/reference-anatomy.md`: notes on how each reference scene is built (shaders, passes, camera, beats, sound).
 - `scripts/`: helper scripts.
 

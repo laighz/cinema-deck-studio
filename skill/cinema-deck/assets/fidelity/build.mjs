@@ -56,6 +56,10 @@ function normalized(value) {
     }
     if (typeof src.title !== 'string' || !src.title.trim()) throw new Error('Add a title in scenes.' + id + '.');
     if (original && src.module !== undefined) throw new Error('Choose a new ID for your custom scene: ' + id);
+    if (original && value.rendererDemo !== true) {
+      throw new Error('"' + id + '" is a scene of the reference talk and stays out of finished decks. Build your own: node new-scene.mjs <id> <folder> <template>; '
+        + 'to close a talk, start from the template "page". (Only the renderer\'s own test decks set "rendererDemo": true.)');
+    }
     if (!original && (typeof src.module !== 'string' || !src.module.trim())) {
       throw new Error('Specify a local scene module for ' + id + '.');
     }

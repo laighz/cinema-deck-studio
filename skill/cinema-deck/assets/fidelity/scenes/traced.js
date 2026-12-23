@@ -121,7 +121,7 @@
     for (const [a, b] of [['pRo', 'uRo'], ['pX', 'uX'], ['pY', 'uY'], ['pZ', 'uZ']]) prev[a].value.copy(cam[b].value);
   };
   const cams = [ // position, look, fov
-    [[.4, 1.25, 13.4], [.75, 1.72, 9], 46], [[1.2, 2.3, 23], [-1.6, 8.2, -6], 60], [[1.5, 23.4, 9.5], [3.0, 21.6, -3], 54]];
+    [[.4, 1.25, 13.4], [.75, 1.72, 9], 46], [[1.2, 2.3, 23], [-1.6, 8.2, -6], 60], [[4.2,23.4,9.5],[2.45,21.6,-3],54]];
   const caps = kit.captions(S, spec.beats), ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), sunV = new THREE.Vector3();
 

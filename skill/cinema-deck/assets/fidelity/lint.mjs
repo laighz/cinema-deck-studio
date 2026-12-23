@@ -38,7 +38,7 @@ export function lintCaptions(content, customIds = new Set()) {
       if (!Array.isArray(content.facts) && hasNumber(text) && !anySource && !/illustrat|example|beispiel|annahme|assum/i.test(text + notes)) warnings.push(where + ': a number without a source line in this scene. Add "source", or mark it as an illustration.');
       if (!notes && caption) warnings.push(where + ': no speaker notes. Write what the presenter says while the beat plays.');
     });
-    if (!fixed && beats.length > 1 && !anyFact) warnings.push(id + ': no beat has a number or a source line. Which concrete fact does this scene show? Put it in a caption or "figure".');
+    if (!fixed && beats.length > 1 && !anyFact && id !== content.sequence.at(-1)) warnings.push(id + ': no beat has a number or a source line. Which concrete fact does this scene show? Put it in a caption or "figure".');   // the last scene may simply ask
   }
   return warnings;
 }
