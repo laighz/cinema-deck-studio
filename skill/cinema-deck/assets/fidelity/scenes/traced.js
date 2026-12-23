@@ -149,8 +149,7 @@
       const h = hist[cur], s = U.uSun.value, zc = s.dot(cam.uZ.value), sx = s.dot(cam.uX.value) / cam.uX.value.lengthSq() / Math.max(zc, .01), sy = s.dot(cam.uY.value) / cam.uY.value.lengthSq() / Math.max(zc, .01), d = U.uDay.value;
       shafts.u.tA.value = h.texture; shafts.u.uS.value.set(sx * .5 + .5, sy * .5 + .5); shafts.render(ray);
       join.u.tA.value = h.texture; join.u.tR.value = ray.texture; join.u.uPx.value.set(1 / ray.width, 1 / ray.height); join.u.uK.value = .22 * d * (zc > 0 ? 1 : 0); join.render(out);
-      gfx.post(out, target, { tone: 'aces', exposure: 1.0 - .22 * d, bloom: .7 - .3 * d, threshold: .6 + .6 * d, radius: .9, contrast: 1.06 + .16 * d, saturation: 1.12, vignette: .32, grain: .026, halation: .5, time: state.t });
-      S.overlay.render(target);
+      S.present(out, target, { tone: 'aces', exposure: 1.0 - .22 * d, bloom: .7 - .3 * d, threshold: .6 + .6 * d, radius: .9, contrast: 1.06 + .16 * d, saturation: 1.12, vignette: .32, grain: .026, halation: .5, time: state.t });
     },
   };
 }

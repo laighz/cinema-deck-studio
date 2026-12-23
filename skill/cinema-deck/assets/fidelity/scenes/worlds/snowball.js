@@ -9,7 +9,7 @@
 // where the ball passes them. Checked from 0.03 to 0.15, 0.4 to 2 and 3 to 12; above that the hut sinks behind a drift),
 // sun [azimuth, elevation], flakes (0..1)
 (ctx, spec) => {
-  const { kit } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats), R = (o.radius || [.04, 1, 9]).map(Number), A = .27, f = v => v.toFixed(5);
+  const { kit } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats, { ink: 'dark' }), R = (o.radius || [.04, 1, 9]).map(Number), A = .27, f = v => v.toFixed(5);
   // where the ball is at the end of a beat: 22 radii down the hill (L). The cone lies beside it, the fence 4.8 radii behind it, the hut to its
   // left and never closer than 24 m to the last camera, so that a small ball does not end behind a wall
   const PINE = [-R[0] - .058, .021, 22 * R[0] + .025], GATE = [1.4 * R[1] + .35, 17.2 * R[1]], far = Math.max(2.785 * R[2], 24), HUT = [Math.min(-3.5 * R[2] + .18 * far, -R[2] - 5.5), 0, 26.3 * R[2] - .984 * far];

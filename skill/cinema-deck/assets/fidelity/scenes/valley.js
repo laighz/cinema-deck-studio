@@ -6,7 +6,7 @@
 (ctx, spec) => {
   const { kit } = ctx;
   const o = spec.options || {};
-  const S = kit.stage({ palette: o.palette || 'gold', fov: 40, near: .5, far: 2600, fog: .0005, fogFall: .012, haze: 'sky', sun: [104, 24], key: [104, 27] });   // sun right of the view: mountains throw shadows across the valley
+  const S = kit.stage({ palette: o.palette || { base: 'gold', keyI: 3.4, post: { exposure: 1.22, contrast: 1.16 } }, fov: 40, near: .5, far: 2600, fog: .0005, fogFall: .012, haze: 'sky', sun: [104, 24], key: [104, 27] });   // sun right of the view: mountains throw shadows across the valley
   kit.sky(S, { real: !o.palette || o.palette === 'gold', cirrus: .5 });
   const land = kit.terrain(S, { valley: 150, height: 110, seed: o.seed ?? 2, fieldSize: 8, lake: [70, -60, 34],
     farms: o.farms ?? true, snow: o.snow ?? 0, share: o.share ?? .6, rise: o.rise ?? .2, shareTint: o.shareTint || '#c9783a', riseTint: o.riseTint || '#ffd27a' });

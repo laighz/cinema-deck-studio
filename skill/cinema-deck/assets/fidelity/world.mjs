@@ -91,7 +91,7 @@ export function cinemaWorld(ctx) {
         const s = W.project(U.uSun.value.clone().multiplyScalar(1e4).add(cam.uRo.value)), k = s ? shafts : 0;
         if (k > 0) { shaft.u.tA.value = h.texture; shaft.u.uS.value.set(s[0] * .5 + .5, s[1] * .5 + .5); shaft.render(ray); }
         join.u.tA.value = h.texture; join.u.tR.value = ray.texture; join.u.uPx.value.set(1 / ray.width, 1 / ray.height); join.u.uK.value = k; join.render(out);
-        gfx.post(out, target, { tone: 'aces', exposure: 1, bloom: .4, threshold: 1, radius: .9, contrast: 1.08, saturation: 1.08, vignette: .26, grain: .024, halation: .4, time: state.t, ...post }); S.overlay.render(target); },
+        S.present(out, target, { tone: 'aces', exposure: 1, bloom: .4, threshold: 1, radius: .9, contrast: 1.08, saturation: 1.08, vignette: .26, grain: .024, halation: .4, time: state.t, ...post }); },
     };
     return W;
   }

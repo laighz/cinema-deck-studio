@@ -5,7 +5,7 @@
 // options: labels [left, right], share (0..1 of the frame for the right world in beat 3, default .72),
 // swap (true: the green valley is the left world, for claims about loss), sun [azimuth, elevation]
 (ctx, spec) => {
-  const { kit } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats);
+  const { kit } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats, { ink: 'dark' });
   const U = { uDiv: { value: 1.2 }, uGrab: { value: 0 }, uSwap: { value: o.swap ? 1 : 0 } };
   const W = kit.world(S, { uniforms: U, glsl: { map: `
     uniform float uDiv,uGrab,uSwap; float gW,gM,gId,gC,gCt;                                                           // gW: which climate this ray lives in, 0 dry, 1 green. gC: share of the pixel a thin twig covers

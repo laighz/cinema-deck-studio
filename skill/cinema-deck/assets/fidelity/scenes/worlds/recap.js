@@ -5,7 +5,7 @@
 // options: scenes [ids in order] (default: every scene before this one, at most 16), sun [azimuth, elevation], mist (0..2),
 // labels [short text per picture] shown in beat 3 over the five nearest (no default). Scenes nobody has visited yet show their title on a plain card.
 (ctx, spec) => {
-  const { kit, THREE, gfx } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats), MAX = 16, GAP = 5.2;
+  const { kit, THREE, gfx } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats, { ink: 'dark' }), MAX = 16, GAP = 5.2;
   const all = ctx.deck?.scenes || [], here = all.findIndex(s => s.id === spec.id), known = Object.fromEntries(all.map(s => [s.id, s.title]));
   let ids = o.scenes || all.slice(0, here < 0 ? all.length : here).map(s => s.id); if (ids.length > MAX) { const n = ids.length; ids = Array.from({ length: MAX }, (_, i) => ids[Math.round(i * (n - 1) / (MAX - 1))]); }
   if (!ids.length) ids = [''];   // nothing to look back on: one blank card instead of a crash

@@ -125,3 +125,4 @@ A session without context made a deck from one sentence and graded itself 12 to 
 - `sources.mjs text <url> <word>` prints the passages of a page as the check reads them. Facts may be `qualitative` or `spoken`.
 - `references/critic.md`: a brief for an independent critic, rules for grading alone, and what critics found most often.
 - Templates `still`, `fall` and `crowd` are set in daylight. Authors copy the mood of an example, and two of the three were dusk.
+- `S.present` is the last step of every frame. The shade behind the caption now also works in the worlds and in `traced`; before, white type stood on bright clouds there. The shade deepens a colour instead of greying it. Bright worlds use dark type (`kit.captions(S, beats, { ink: 'dark' })`).

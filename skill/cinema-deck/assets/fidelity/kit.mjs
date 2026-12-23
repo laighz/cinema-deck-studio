@@ -121,6 +121,7 @@ ${LX.BODY}`;
       ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
     S.shared.coolMax.value = pal.cool ?? 1.3; S.shared.skyI.value = pal.fillI ?? 1; S.shared.groundI.value = pal.bounce ?? 1; S.pattern = { ...LX.pattern(pattern, S.shared.keyDir.value), on: !!pattern }; Object.assign(S.shared, S.pattern.uniforms);
     Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S);   // test tools turn the light live
+    S.present = (img, target, grade) => present(S, img, target, grade);
     return S;
   }
   // The baked detail maps: strokes drawn on a canvas (fibres, brushed lines, wood grain, blades) or noise (stone, weave), then
@@ -879,12 +880,12 @@ ${LX.BODY}`;
   // Caption grammar of the reference: one statement top left in the display face, a source line under it.
   // A beat with `figure` leads with the number itself, very large, then its `unit`, then the caption smaller.
   // scrim (0-1, default 1): bright or busy picture under light type is pulled down locally (dark type: lifted), only as far as needed.
-  function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1, style = 'rise', delay = 0 } = {}) {
+  function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1, style = 'rise', delay = 0, ink: inkAll } = {}) {
     // style: how the headline comes: 'rise' (up out of the line), 'blur' (letter by letter into focus: quiet scenes, night, water), 'track'
     // (closes up), 'fade'. delay: seconds before it starts, so the picture speaks first. Per beat: `entry` and `wait` overrule both,
-    // ink ('dark', 'light' or a colour) for type on a bright or dark picture, say (0-1) starts the caption at that share of the beat.
+    // ink ('dark', 'light' or a colour; also as an option for the whole scene) for type on a bright or dark picture, say (0-1) starts the caption at that share of the beat.
     const INK = { dark: ['#15181d', '#4a525c'], light: ['#fbf7ef', '#e6dfd3'] };
-    const rows = beats.map(({ caption, source, figure, unit, ink: inkOf, entry = style }) => {
+    const rows = beats.map(({ caption, source, figure, unit, ink: inkOf = inkAll, entry = style }) => {
       const items = []; let top = y; const [ink, muted] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted];
       const put = (text, opts, style) => { if (!text) return null; opts = { maxWidth, ...opts }; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, ...opts, maxWidth: balanced(String(text), opts, opts.maxWidth) }); S.overlay.add(t); items.push([t, style]); top += (t.height ?? 0); return t; };
       if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, entry); top += 4;
@@ -1012,24 +1013,29 @@ ${LX.BODY}`;
       const D = S.dof.pass.u; D.tA.value = img.texture; D.tD.value = S.frame.depthTexture; D.uNear.value = S.camera.near; D.uFar.value = S.camera.far;
       const f = S.focus ?? 10, r = S.focusRange; D.uFocus.value.set(Math.min(f * .96, r ? r[0] : f), Math.max(f * 1.04, r ? r[1] : f)); D.uAp.value = ap; S.dof.pass.render(S.dof.t); img = S.dof.t;
     }
+    present(S, img, target, { ...S.pal.post, ...post, time: state.t });
+  }
+  // The last step of every frame: the grade, the shade behind the caption (as far as the picture needs it), then type and labels.
+  // A scene that computes its picture itself ends with S.present(img, target, { exposure, contrast, …, time: state.t }).
+  function present(S, img, target, grade) {
     if (S.captionBox && S.captionVis > 0 && (S.scrim ?? 1) > 0) {
       if (!S.scrimPass) { S.scrimT = gfx.target({}); S.scrimLow = gfx.target({ scale: .25, mips: true });
         S.scrimPre = gfx.pass(`uniform sampler2D tA; void main(){ vec3 c=texture(tA,vUv).rgb; float l=dot(c,vec3(.2126,.7152,.0722)); o=vec4(l,l*l,0.,1.); }`, { tA: null });
         S.scrimPass = gfx.pass(`uniform sampler2D tA, tL; uniform vec4 uBox; uniform float uK, uInk;
-        void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); d*=vec2(.8,1.25); float m=exp(-pow(dot(d,d)/200000.,.8));   // wide and soft like a graduated filter: no visible block
+        void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); d*=vec2(.8,1.25); float m=exp(-pow(dot(d,d)/(uInk>.5?200000.:50000.),.8));   // wide and soft like a graduated filter: no visible block
           if(m<.003){ o=vec4(c,1.); return; }
           // brightness and spread of the neighbourhood from the blurred copy: they only steer how much to dim, the picture itself stays sharp
           vec2 e=vec2(60./1920.,60./1080.); vec2 L=vec2(0.); float W=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x==0?2.:1.)*(y==0?2.:1.); L+=w*textureLod(tL,vUv+vec2(x,y)*e,4.).rg; W+=w; } L/=W;
           float sd=sqrt(max(L.y-L.x*L.x,0.));
-          if(uInk>.5){ float hi=L.x+sd*.9; float k=smoothstep(.3,.6,hi)*(1.-.46/max(hi,.46)); k=max(k,smoothstep(.05,.17,sd)*.28); c*=1.-k*m*uK; }
+          if(uInk>.5){ float hi=L.x+sd*.9; float k=smoothstep(.3,.6,hi)*(1.-.46/max(hi,.46)); k=max(k,smoothstep(.05,.17,sd)*.28); float by=1.-k*m*uK, l=clamp(L.x,.08,.92); c=mix(c*by,pow(c,vec3(1.+log(by)/log(l))),.65); }   // deeper, not greyer
           else { float lo=L.x-sd*.9; float k=smoothstep(.72,.3,lo)*.62; c=mix(c,vec3(1.),k*m*uK); }
           o=vec4(c,1.); }`, { tA: null, tL: null, uBox: new THREE.Vector4(), uK: 1, uInk: 1 }); }
-      gfx.post(img, S.scrimT, { ...S.pal.post, ...post, time: state.t });
+      gfx.post(img, S.scrimT, grade);
       S.scrimPre.u.tA.value = S.scrimT.texture; S.scrimPre.render(S.scrimLow);
       const P = S.scrimPass.u; P.tA.value = S.scrimT.texture; P.tL.value = S.scrimLow.texture; P.uBox.value.set(...S.captionBox); P.uK.value = S.scrim * S.captionVis; P.uInk.value = S.captionInk > .5 ? 1 : 0;
       S.scrimPass.render(target); S.overlay.render(target); return;
     }
-    gfx.post(img, target, { ...S.pal.post, ...post, time: state.t }); S.overlay.render(target);
+    gfx.post(img, target, grade); S.overlay.render(target);
   }
 
   const FONTS = { display: [300, 'Unb'], displayBold: [800, 'Unb'], text: [400, 'Geist'], textMed: [500, 'Geist'], textBold: [650, 'Geist'],

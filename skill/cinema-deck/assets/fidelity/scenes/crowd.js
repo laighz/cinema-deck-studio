@@ -21,7 +21,7 @@
 
   kit.shadows(S, { center: [AT[0], AT[1], 0], radius: 34, size: 4096, sun: .03 }); kit.dof(S, { aperture: 1 }); kit.rays(S, { strength: .1 });
   const tree = new THREE.Box3(new THREE.Vector3(AT[0] - 3.4, AT[1], -3), new THREE.Vector3(AT[0] + 3.4, AT[1] + TALL, 3)), all = new THREE.Box3(new THREE.Vector3(-90, 0, -210), new THREE.Vector3(90, 14, -20)); let wide = false;
-  kit.hero(S, () => wide ? all : tree); const tag = o.label ? kit.label(S, o.label, { size: 34 }) : null;
+  kit.hero(S, () => wide ? all : tree); const tag = o.label ? kit.label(S, o.label, { size: 36, tint: '#171b20' }) : null;
   const eye = (x, y, z) => [x, high(x, z) + y, z], rig = kit.shots(S, [
     { pos: eye(-3, 1.3, 20), look: [2.2, AT[1] + 5.5, 0], fov: 34, aperture: .35 },
     { pos: eye(-7, 15, 34), look: [3, 8, -40], fov: 40, ease: 'glide', start: .06, hold: .2, aperture: .12 },

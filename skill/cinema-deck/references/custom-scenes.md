@@ -189,7 +189,7 @@ const rig = kit.shots(S, [
 
 `kit.hero(S, object | () => THREE.Box3)` names what the scene is about. In a `kit.world` scene give it a `THREE.Box3` around your thing; there it is checked only when you declare it. The camera focuses on it, and the review checks at every beat's end that it is on screen, big enough and clear of the caption. Return another box per beat if the hero changes.
 
-`kit.captions(S, spec.beats)` sets the type and `captions.update(state)` shows it. Beats with `figure` and `unit` lead with a very large number. The picture behind the text is darkened only as far as needed (`scrim`). A beat can set `ink: 'dark' | 'light'` for type on a bright picture and `say: .5` to start the caption in the middle of the beat, after the thing has happened.
+`kit.captions(S, spec.beats)` sets the type and `captions.update(state)` shows it. Beats with `figure` and `unit` lead with a very large number. The picture behind the text is darkened only as far as needed (`scrim`). A bright world wants dark type: `kit.captions(S, spec.beats, { ink: 'dark' })`. White type on a bright sky needs so much shade behind it that the sky turns to mud. A single beat can set `ink: 'dark' | 'light'` for type on a bright picture and `say: .5` to start the caption in the middle of the beat, after the thing has happened.
 
 `kit.label(S, text)` pins a short label to a 3D point: `label.place([x, y, z], show)`. Dimension lines, notes on paper strips and crop marks: [marks](flat.md#marks-in-a-3d-scene).
 
@@ -230,7 +230,7 @@ The module is one synchronous expression, `(ctx, spec) => { … }`. Return `upda
 
 `portal-in` uses the destination's `portal.in(state)`, `portal-out` the source's `portal.out(state)`; `kit.screen` and `kit.card` provide both, and `portal: kit.portal(S, mesh)` turns any flat mesh in the picture into one: a window, a poster, a page, a phone. That is the cheapest strong cut there is: the camera looks at the window, and the next scene grows out of it. For anything else, `ctx.cinema.projectQuad(mesh, camera, width, height)` returns its corners and `ctx.cinema.portalQuad(corners, weight)` interpolates from the full frame to it; return `{ c, a, shade }`. A `fold` can use `anchor(state)` with the place, size and angle of a shared shape. `ctx.cinema.previousFrame()` is the image of the previous scene, or `null` when the scene was opened directly.
 
-Without the kit: `ctx.gfx.draw(scene, camera, frame)`, `ctx.gfx.pass(fragment, uniforms)`, `ctx.gfx.post(frame, target, { exposure, bloom, … })`, `ctx.overlay()`, `ctx.text()`, `ctx.sfx(name, { gain, pitch, pan })`.
+A scene with a stage that computes its picture itself ends with `S.present(img, target, { exposure, contrast, …, time: state.t })`: grade, shade behind the caption, type. `kit.finish` and `kit.world` do this for you. Without the kit: `ctx.gfx.draw(scene, camera, frame)`, `ctx.gfx.pass(fragment, uniforms)`, `ctx.gfx.post(frame, target, { exposure, bloom, … })`, `ctx.overlay()`, `ctx.text()`, `ctx.sfx(name, { gain, pitch, pan })`.
 
 ## Review it like a director
 

@@ -91,7 +91,7 @@ try {
       }
       await page.evaluate(async ([id, i]) => {
         const d = window.__deck, e = d.scenes.find(s => s.id === id).beats[i];
-        globalThis.__cinemaLabels = undefined; globalThis.__cinemaHero = undefined;   // kit scenes set it again while rendering; reference scenes leave it empty
+        globalThis.__cinemaLabels = undefined; globalThis.__cinemaHero = undefined; globalThis.__cinemaCaption = null;   // kit scenes set it again while rendering; reference scenes leave it empty
         await d.test.seek(id, i, (e.delay || 0) + e.dur + .4);
       }, [scene.id, beat]);
       const name = scene.id + '-' + (beat + 1) + '.png';

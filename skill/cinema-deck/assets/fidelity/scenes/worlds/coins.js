@@ -4,7 +4,7 @@
 // options: sun [azimuth, elevation], top (height of the pile in coin radii, 60-110), metal ('gold' | 'silver' | 'copper'),
 // marks [{ at: 0..1 of the height, text }] pinned to the pile
 (ctx, spec) => {
-  const { kit, THREE } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats), top = o.top || 88;
+  const { kit, THREE } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dusk' }), caps = kit.captions(S, spec.beats, { ink: 'dark' }), top = o.top || 88;
   const metal = { gold: [1, .66, .26], silver: [.91, .90, .87], copper: [.95, .50, .32] }[o.metal || 'gold'];
   const W = kit.world(S, { uniforms: { uTop: Math.round(top / .17), uM: new THREE.Vector3(...metal) }, glsl: { map: `
     uniform float uTop; uniform vec3 uM; float gM,gId;
