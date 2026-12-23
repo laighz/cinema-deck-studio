@@ -12,6 +12,7 @@ import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
 import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
+import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
@@ -189,6 +190,27 @@ test('a quote is looked up on its page', () => {
   const table = 'Entity,Year,Cow,Chicken,Duck World,2023,298177696,76951160000,4173312000 and 1,200 people were asked in a survey';
   assert.equal(judgeQuote({ value: 76951160000, quote: 'World 2023 the chicken column of it' }, table), 'number');
   assert.equal(judgeQuote({ value: 200, quote: 'two hundred people were asked there' }, table), 'missing', '200 is not 1,200');
+});
+
+// kit.flat without a browser: everything that draws is a dummy, the geometry is real
+const dummy = () => { const f = function () {}; return new Proxy(f, { get: (o, k) => k === Symbol.toPrimitive ? () => 0 : k === 'children' ? [] : k in o ? o[k] : dummy(), set: (o, k, v) => { o[k] = v; return true; }, construct: () => dummy(), apply: () => dummy() }); };
+const flatKit = () => { globalThis.document = { createElement: () => ({ getContext: () => dummy() }) }; const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), S = { pal: {} };
+  return cinemaFlat({ headless: true }, { THREE: dummy(), gfx: dummy(), view: { x0: 0, y0: 0, w: 1920, h: 1080 }, clamp, smooth: x => x, FONTS: {} }).flat(S); };
+test('the flight through the sheets has no jolt at a sheet', () => {
+  const F = flatKit(); for (const slot of [{ x: 1150, y: 480, w: 640, tilt: -.035 }, { x: 1270, y: 330, w: 520, tilt: .14 }, { x: 60, y: 560, w: 460, tilt: -.2 }, { x: 700, y: 520, w: 520, tilt: .035 }]) F.shader('', { slot }); F.cycle = true;
+  const cmul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]], cdiv = (p, q) => { const n = q[0] ** 2 + q[1] ** 2; return [(p[0] * q[0] + p[1] * q[1]) / n, (p[1] * q[0] - p[0] * q[1]) / n]; };
+  // speed of the picture on the screen at a corner, in units per sheet, measured inside one sheet's frame
+  const speed = (z, base) => { const e = 1e-3, A = F.look(z, base), B = F.look(z + e, base), q = [960, 540], x = cmul(A.a, q), p = [x[0] + A.b[0] - B.b[0], x[1] + A.b[1] - B.b[1]], r = cdiv(p, B.a); return [(r[0] - q[0]) / e, (r[1] - q[1]) / e]; };
+  for (let i = 4; i < 9; i++) { const before = speed(i - 2e-3, i - 1), after = speed(i + 1e-3, i), size = Math.hypot(...after); assert.ok(size > 200, 'the picture moves'); assert.ok(Math.hypot(before[0] - after[0], before[1] - after[1]) < size * .03, 'jolt at sheet ' + i + ': ' + before + ' then ' + after); }
+  for (let i = 4; i < 8; i++) { const end = F.look(i + 1 - 1e-7, i), s = F.levels[i % 4].slot; assert.ok(Math.abs(end.b[0] - (s.x + s.w / 2 - 960)) < .1 && Math.abs(end.b[1] - (s.y + s.h / 2 - 540)) < .1 && Math.abs(Math.hypot(...end.a) - s.w / 1920) < 1e-4, 'the flight ends exactly on the card'); }
+});
+test('wheels placed by F.mesh turn without touching', () => {
+  const F = flatKit(), path = one => { const m = 2 * one.r / one.teeth, at = r => (Math.PI * m / 4 * .91 - (r - one.r) * .364) / r, out = []; for (let i = 0; i < one.teeth; i++) for (const [s, r] of [[-1, one.r - 1.05 * m], [-1, one.r + .8 * m], [1, one.r + .8 * m], [1, one.r - 1.05 * m]]) { const a = one.rot + i / one.teeth * 2 * Math.PI + s * at(r); out.push([one.x + Math.cos(a) * r, one.y + Math.sin(a) * r]); } return out; };
+  const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+  for (const [teeth, second, dir] of [[24, 12, .6], [17, 31, -1.2], [20, 20, 3]]) for (let k = 0; k < 9; k++) { const one = { x: 0, y: 0, r: 200, teeth, rot: k * .031 }, two = F.mesh(one, second, dir), A = path(one), B = path(two), cx = Math.cos(dir) * 200, cy = Math.sin(dir) * 200; let both = 0;
+    assert.ok(Math.abs(two.r / one.r - second / teeth) < 1e-9);
+    for (let x = -45; x <= 45; x += 1) for (let y = -45; y <= 45; y += 1) if (inside(A, cx + x, cy + y) && inside(B, cx + x, cy + y)) both++;
+    assert.ok(both < 4, teeth + ' and ' + second + ' teeth cut into each other: ' + both + ' of 8281 points'); }
 });
 
 const reference = await readFile(dir + 'source.html', 'utf8');

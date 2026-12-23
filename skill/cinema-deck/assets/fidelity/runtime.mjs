@@ -3,6 +3,9 @@ import { cinemaKit } from './kit.mjs';
 import { cinemaLibrary } from './library.mjs';
 import { cinemaLight } from './light.mjs';
 import { cinemaWorld } from './world.mjs';
+import { cinemaFlat } from './flat.mjs';
+import { cinemaType } from './type.mjs';
+import { cinemaMarks } from './marks.mjs';
 import { customScene } from './custom.mjs';
 
 const refs = Object.freeze({
@@ -125,7 +128,7 @@ function customBindings(content, files) {
     sound.push([id, scene.soundBed ?? '__cinema_generic_scene__']);
   });
   const custom = declarations.length
-    ? 'const __cinemaAssets=' + script(shared) + ';\nconst __cinemaLight=' + cinemaLight.toString() + ';\nconst __cinemaWorld=' + cinemaWorld.toString() + ';\nconst __cinemaLibrary=' + cinemaLibrary.toString() + ';\nconst __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
+    ? 'const __cinemaAssets=' + script(shared) + ';\nconst __cinemaLight=' + cinemaLight.toString() + ';\nconst __cinemaWorld=' + cinemaWorld.toString() + ';\nconst __cinemaFlat=' + cinemaFlat.toString() + ';\nconst __cinemaType=' + cinemaType.toString() + ';\nconst __cinemaMarks=' + cinemaMarks.toString() + ';\nconst __cinemaLibrary=' + cinemaLibrary.toString() + ';\nconst __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
       declarations.join('\n') + '\n'
     : '';
   const transitionOverrides = content.sequence.filter(id => Object.hasOwn(refs, id) && content.scenes[id].transition)

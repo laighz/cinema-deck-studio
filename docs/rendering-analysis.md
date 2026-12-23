@@ -49,7 +49,7 @@ This is one real cause of the flat look. It does not close the gap alone.
 4. **Thin things let light through.** Paper, leaves, grass and sails all have a term for light from behind. This is a large part of why they look real.
 5. **Light has a pattern.** Window bars, leaf shadows, cloud shadows, a lantern cage. Large surfaces are rarely lit evenly.
 6. **Detail changes with distance.** Procedural patterns fade out by pixel size, so close views are rich and far views do not flicker.
-7. **Each scene has its own light model and its own grade.** There is no universal material. `calendar` and `pile` skip the film tone curve, `loop` and `aim` use AgX, most others use ACES.
+7. **Each scene has its own light model and its own grade.** There is no universal material. `calendar` and `pile` skip the film tone curve, `loop` skips the whole grade (no tone curve, bloom or vignette), `aim` uses AgX, most others use ACES.
 8. **Expensive effects are spent on the hero.** Most scenes have one costly technique, not all of them.
 
 ## 3. Scene by scene
@@ -74,7 +74,7 @@ The most complex light in the deck.
 - **Chain:** simulated links, not keyframes.
 
 ### loop
-Flat print, no lighting. Every shape is a distance field with exact antialiasing, on paper grain. Quality comes from geometry that really works: meshing gears, a weaving loom, stacked cubes, a Penrose pattern. More 3D light would not help a scene like this.
+Flat print without lighting, and the opposite of a simple slide. See [findings-2d.md](findings-2d.md), section 2, for how it is built and what to learn from it.
 
 ### swarm
 - The pages are the light source. Ground and black slab only receive or reflect their glow.
