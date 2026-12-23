@@ -13,11 +13,19 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v9, water, figures, large steps)
+## Current state (v10, outdoors, plants, cuts)
+
+On top of v9 below:
+
+- **A fourth proof** (`evals/round6/myopia`): large steps work (0.21), the grade stays at 10.6. Outdoors, counted icons and a filmable peak pulled it down; all three have a check and a better way now. Nobody has tried them yet: the next proof with a new topic shows whether they help.
+- **Outdoors in one call:** `kit.outside`, template `place`, plants with outline and real brightness.
+- **The plain cut is a pull of focus** instead of a dissolve.
+
+## State v9, water, figures, large steps
 
 On top of v8 below:
 
-- **Three proofs without context** (`evals/round6`): one sentence in, a finished deck out. Research, storyline, choice of rendering and peak hold. The pictures do not yet reach the reference; the measured reason is the small step from beat to beat (`docs/findings.md`, section 3 item 7 and section 5 item 1).
+- **Three proofs without context, now four** (`evals/round6`): one sentence in, a finished deck out. Research, storyline, choice of rendering and peak hold. The pictures do not yet reach the reference; the measured reason is the small step from beat to beat (`docs/findings.md`, section 3 item 7 and section 5 item 1).
 - **Steps are planned and measured:** `view` per beat in the storyboard, `small-step` and `standing deck` in `review.mjs`.
 - **Water** (`kit.waves`, `kit.ocean` with `shore`, under water) and `lanterns`, `iceberg`, `valley` rebuilt on it.
 - **Objects:** `closeup.mjs` says whether a library object can stand large; `models.mjs get --pose` poses figures from the animation in their file.
