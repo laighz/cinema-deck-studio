@@ -53,7 +53,7 @@ Derived numbers (ratios, sums) still get their own `derivedFrom` entries; illust
 | `value`, `unit` | The number as the source states it. Captions may round it (99.48 → 99.5) or hedge it ("about 100"). Shares in 0–1 also match percent captions. |
 | `source`, `year` | Author or organisation and publication year. Fills an empty `source` line on screen. |
 | `url`, `checked` | The address you opened and the date (YYYY-MM-DD). Required. |
-| `quote` | The passage that states the value, under 25 words. Strongly recommended; the build warns without it. |
+| `quote` | The passage that states the value, under 25 words, with the number in it: "Failed to load 16%", not "Failed to load". The build warns without a quote and when the number is missing in it. |
 | `display` | Optional extra strings that may appear on screen for this fact (e.g. `["1 in 4"]`). |
 | `qualitative` | `true` for a finding without a number ("pupils who slept remembered more"); then `value` and `unit` may be missing. |
 | `spoken` | `true` when only the notes say it, so the build does not ask for it on screen. |

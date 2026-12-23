@@ -1,7 +1,7 @@
 // Unit checks for the authoring tools: facts ledger, storyline, script export/import, frame metrics rules.
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { numbersIn, matches, checkFacts, applyFacts } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
+import { numbersIn, matches, checkFacts, applyFacts, states } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
@@ -137,6 +137,11 @@ test('storyboard and review: daylight, cuts, endings, lamps', () => {
   assert.match(row(['a', 'b', 'c', 'd'].map(s => frame(s, .2, .3))).join(), /dark deck: none of 4/); assert.deepEqual(row(['a', 'b', 'c', 'd'].map((s, i) => frame(s, i < 2 ? .5 : .2, .3))), []);
   assert.match(row([frame('a', .5, .3), frame('b', .5, .3), frame('c', .5, .3), frame('d', .5, .2), frame('d', .5, .04)]).join(), /ending/);
   assert.match(handMade('x', "const m = kit.model(S, 'desk-lamp', {}); kit.lamps(S, [{ at: [0, 1, 0] }]);").join(), /placed by hand/); assert.deepEqual(handMade('x', "const m = kit.model(S, 'desk-lamp', {}); kit.lamps(S, [{ in: m }]);"), []);
+});
+
+test('a quote states its number', () => {
+  for (const [q, v] of [['still costs the industry $6.3 billion annually', 6300000000], ['24 million bags', 24000000], ['one in four adults', 25], ['reduced a three-minute task', 3], ['no earlier than 8:30 am', 8.5], ['Cheese,2010,23.88', 23.88], ['a third of pupils', 1 / 3], ['30,000 steps', 30000], ['0.24 of all cases', 24]]) assert.ok(states(q, v), q);
+  for (const [q, v] of [['Failed to load', 16], ['Tagging error', 4], ['in 2025 it fell again', 18]]) assert.ok(!states(q, v), q);
 });
 
 test('metrics rules', () => {
