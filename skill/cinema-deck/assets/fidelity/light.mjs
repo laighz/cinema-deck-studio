@@ -10,14 +10,20 @@ export function cinemaLight(ctx, K) {
   // grain, soft 0-1 light under the skin (fruit, bread, wax, snow) in the colour softC, coat 0-1 varnish or glaze, thin 0-1: how much light passes through a
   // sheet that is lit from behind (paper .3, leaf .45, cloth .2) in the colour thinC (kSh then counts for the lit side), cavity: baked occlusion.
   // Read after them: kSh share of the key light that reached the point, kDir share of the brightness that contact shadows must leave alone.
-  const HEAD = `uniform samplerCube envMap; uniform sampler2D dfgMap, skyMap; uniform vec3 envAt, envLo, envHi; uniform float envOn, skyOn, skyK, coolMax, skyI, groundI, sunSize, shareOn, jig, lampN; uniform vec4 lampP[16], lampC[16], lampD[16];
+  // A lamp slot can stand for a whole grid of lamps (lampR: steps in x and z, counts in x and z). Every slot looks up the one lamp of the grid that lies on its side of
+  // the point (lampO.xy), so a street or a hall with hundreds of lamps costs as much as four. lampO.z: how far the wave of switching on has come, in rows.
+  const LAMP = `vec3 lampAt(int i, vec3 p, out vec3 l){ vec3 at=lampP[i].xyz; float on=1.; l=vec3(0.,1.,0.);
+      if(lampR[i].z>.5){ vec2 c=floor((p.xz-at.xz)/lampR[i].xy)+lampO[i].xy; if(lampR[i].z<1.5) c.x=0.; if(lampR[i].w<1.5) c.y=0.; if(c.x<0.||c.y<0.||c.x>lampR[i].z-.5||c.y>lampR[i].w-.5) return vec3(0.); at.xz+=c*lampR[i].xy; on=clamp((lampO[i].z-c.y-abs(c.x-.5*(lampR[i].z-1.))*lampO[i].w)*3.,0.,1.); if(on<=0.) return vec3(0.); }
+      vec3 d=at-p; float q=dot(d,d), w=q*lampP[i].w; l=d*inversesqrt(max(q,1e-8)); if(w>=1.) return vec3(0.); w=1.-w*w;
+      vec3 e=on*lampC[i].rgb*w*w/(q+lampC[i].w)*(lampD[i].w<-1.?1.:smoothstep(lampD[i].w,mix(lampD[i].w,1.,.5),-dot(l,lampD[i].xyz))); return max(e.r,max(e.g,e.b))>1e-4?e*lampGap(p,at):vec3(0.); }`;
+  const HEAD = `uniform samplerCube envMap; uniform sampler2D dfgMap, skyMap; uniform vec3 envAt, envLo, envHi; uniform float envOn, skyOn, skyK, coolMax, skyI, groundI, sunSize, shareOn, jig, lampN; uniform vec4 lampP[16], lampC[16], lampD[16], lampR[16], lampO[16];
     const float PI=3.14159265; const vec3 LUM=vec3(.2126,.7152,.0722);
     float occl=1., gloss=0., rimK=1., micro=.5, soft=0., coat=0., thin=0., cavity=1., kSh=1., kDir=1.; vec3 softC=vec3(1.,.45,.25), thinC=vec3(1.), skin=vec3(0.); vec4 seen=vec4(0.);   // skin: normal of the varnish (smooth over a rough body); seen: picture and share of what a mirroring plane shows
-    float pattern(vec3 p); float sunAt(vec3 p);   // the light pattern of the scene: written once per scene, asked by surfaces, dust, flakes, mist and shafts
+    float pattern(vec3 p); float sunAt(vec3 p); float lampGap(vec3 p, vec3 at);   // the light pattern of the scene: written once per scene, asked by surfaces, dust, flakes, mist and shafts
     float ign(vec2 p){ p+=5.588238*jig; return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }   // interleaved gradient noise: even in every small neighbourhood, another pattern each frame (jig), so the eye sees none
     vec2 vogel(int i, float n, float a){ float t=float(i)*2.39996323+a; return sqrt((float(i)+.5)/n)*vec2(cos(t),sin(t)); }
     // Lamp i (kit.lamps): its light on a point and the direction it comes from. Falls with the square of the distance and ends softly at its range.
-    vec3 lampAt(int i, vec3 p, out vec3 l){ vec3 d=lampP[i].xyz-p; float q=dot(d,d), w=q*lampP[i].w; l=d*inversesqrt(max(q,1e-8)); if(w>=1.) return vec3(0.); w=1.-w*w; return lampC[i].rgb*w*w/(q+lampC[i].w)*(lampD[i].w<-1.?1.:smoothstep(lampD[i].w,mix(lampD[i].w,1.,.5),-dot(l,lampD[i].xyz))); }
+    ${LAMP}
     // the real sky of kit.sky({ real: true }): azimuth from the sun and height, finer towards the horizon
     vec3 skyT(vec3 d){ float az=acos(clamp(dot(normalize(d.xz+1e-5),normalize(sunDir.xz+1e-5)),-1.,1.))/PI, el=asin(clamp(d.y,-1.,1.))/(PI*.5); return textureLod(skyMap,vec2(az,.5+.5*sign(el)*sqrt(abs(el))),0.).rgb*skyK; }`;
   const BODY = `
@@ -80,13 +86,15 @@ export function cinemaLight(ctx, K) {
   // kit.stage({ pattern: one or a list of
   //   { kind: 'window', at: [x, y, z] middle of the opening, facing: [x, y, z] into the room, size: [w, h], bars: [columns, rows], bar: thickness, repeat: [count, step] }
   //   { kind: 'leaves', height: of the crown above y = 0, scale: size of the gaps, density: 0-1, sway }   { kind: 'glsl', code: 'float mine(vec3 p){ … }', call: 'mine', uniforms } })
+  // lamps: 'name' in a glsl pattern names a function of the same code that answers the question for kit.lamps(): float name(vec3 p, vec3 lamp), 0-1, how much gets through.
   const NOISE = `float hash(vec2 p){ return fract(sin(dot(p,vec2(91.13,67.73)))*43758.5453); }
     float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
     float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p*=2.03; a*=.5; } return s; }`;
   const CLOUD = `float cloudDensity(vec2 x){ vec2 q=x*cScale+cWind*seconds*.006; float w=fbm(q*.45+3.1); float n=fbm(q+vec2(w*1.8,w*1.2)); return smoothstep(1.-cCover,1.-cCover+.3,n); }
     float cloudShadow(vec3 p){ if(cloudOn<.5||p.y>cH) return 1.; vec2 q=p.xz+sunDir.xz/max(sunDir.y,.1)*(cH-p.y); return 1.-.7*cloudDensity(q); }`;
+  const EVEN = 'float pattern(vec3 p){ return 1.; }\nfloat lampGap(vec3 p, vec3 at){ return 1.; }\n';
   function pattern(spec) {
-    const list = [].concat(spec || []), uniforms = {}, code = [], calls = [];
+    const list = [].concat(spec || []), uniforms = {}, code = [], calls = [], gaps = [];
     list.forEach((o, i) => {
       if (o.kind === 'window') { const n = V(...(o.facing || [1, 0, 0])).normalize(), [w, h] = o.size || [4, 6], [c, r] = o.bars || [2, 3], [count, step] = o.repeat || [1, 1]; uniforms['pwA' + i] = { value: V(...o.at) }; uniforms['pwN' + i] = { value: n }; uniforms['pwS' + i] = { value: new THREE.Vector4(w, h, step, count) }; uniforms['pwB' + i] = { value: V(c, r, o.bar ?? w * .04) };
         code.push(`uniform vec3 pwA${i}, pwN${i}, pwB${i}; uniform vec4 pwS${i};
@@ -95,16 +103,17 @@ export function cinemaLight(ctx, K) {
       vec2 m=1.-smoothstep(-e,e,d), b=1.-(1.-smoothstep(h-e,h+e,g))*min(1.,h/e); return m.x*m.y*b.x*b.y; }`); }
       else if (o.kind === 'leaves') { uniforms['plA' + i] = { value: new THREE.Vector4(o.height ?? 8, o.scale ?? 1, o.density ?? .5, o.sway ?? .06) };
         code.push(`uniform vec4 plA${i}; float pat${i}(vec3 p){ float t=max(plA${i}.x-p.y,0.)/max(keyDir.y,.12), e=clamp(t*sunSize*.6/plA${i}.y,.05,.45), k=.35+.65*smoothstep(0.,plA${i}.x*.3+.01,t); vec2 q=(p+keyDir*t).xz/plA${i}.y; q+=plA${i}.w*vec2(sin(seconds*.7+q.y*.8)+.5*sin(seconds*1.9+q.x*2.1),cos(seconds*.6+q.x*.9)); float n=noise(q)*.55+noise(q*2.17+vec2(3.1,7.7))*.3+noise(q*4.6+1.3)*.15; return 1.-k*(1.-smoothstep(plA${i}.z-e,plA${i}.z+e*.6,n)); }`); }
-      else if (o.kind === 'glsl') { Object.assign(uniforms, o.uniforms || {}); code.push(o.code + `\n    float pat${i}(vec3 p){ return ${o.call}(p); }`); }
+      else if (o.kind === 'glsl') { Object.assign(uniforms, o.uniforms || {}); code.push(o.code); if (o.lamps) gaps.push(`${o.lamps}(p,at)`); if (!o.call) return; code.push(`float pat${i}(vec3 p){ return ${o.call}(p); }`); }
       else throw new Error('Light pattern "' + o.kind + '" does not exist. Use window, leaves or glsl.');
       calls.push(`pat${i}(p)`); });
-    return { uniforms, code: code.join('\n') + `\n    float pattern(vec3 p){ return ${calls.join('*') || '1.'}; }\n` };
+    return { uniforms, lamps: gaps.length > 0, code: code.join('\n') + `\n    float pattern(vec3 p){ return ${calls.join('*') || '1.'}; }\n    float lampGap(vec3 p, vec3 at){ return ${gaps.join('*') || '1.'}; }\n` };
   }
   // The same question for programs that are not surfaces (dust, flakes, shafts): sunAt(p), and sunShade(p) with the shadow map on top.
-  const sunCode = S => `uniform vec3 keyDir, sunDir; uniform float seconds, sunSize, cloudOn, cH, cCover, cScale, shadowOn; uniform vec2 cWind; uniform highp sampler2D shadowMap; uniform mat4 shadowMat; ${NOISE} ${CLOUD} ${S.pattern?.code || 'float pattern(vec3 p){ return 1.; }'}
+  const sunCode = S => `uniform vec3 keyDir, sunDir; uniform float seconds, sunSize, cloudOn, cH, cCover, cScale, shadowOn; uniform vec2 cWind; uniform highp sampler2D shadowMap; uniform mat4 shadowMat; uniform float lampN; uniform vec4 lampP[16], lampC[16], lampD[16], lampR[16], lampO[16]; ${NOISE} ${CLOUD} ${S.pattern?.code || EVEN} ${LAMP}
+    vec3 lampSum(vec3 p){ vec3 s=vec3(0.), l; for(int i=0;i<16;i++){ if(float(i)>=lampN) break; float a=lampR[i].z>.5?1.:lampO[i].x; if(a>0.) s+=lampAt(i,p,l)*a; } return s; }
     float sunAt(vec3 p){ return cloudShadow(p)*pattern(p); }
     float sunShade(vec3 p){ float l=sunAt(p); if(shadowOn>.5){ vec3 s=(shadowMat*vec4(p,1.)).xyz*.5+.5; if(s.x>0.&&s.y>0.&&s.x<1.&&s.y<1.&&s.z<1.) l*=step(s.z-.0015,textureLod(shadowMap,s.xy,0.).r); } return l; }`;
-  const sunSet = S => ({ ...Object.fromEntries(['keyDir', 'sunDir', 'seconds', 'sunSize', 'cloudOn', 'cH', 'cCover', 'cScale', 'cWind', 'shadowOn', 'shadowMap', 'shadowMat'].map(k => [k, S.shared[k]])), ...(S.pattern?.uniforms || {}) });
+  const sunSet = S => ({ ...Object.fromEntries(['keyDir', 'sunDir', 'seconds', 'sunSize', 'cloudOn', 'cH', 'cCover', 'cScale', 'cWind', 'shadowOn', 'shadowMap', 'shadowMat', 'lampN', 'lampP', 'lampC', 'lampD', 'lampR', 'lampO'].map(k => [k, S.shared[k]])), ...(S.pattern?.uniforms || {}) });
 
   // ------------------------------------------------------------------------------------------------ shared pictures
   // How much a surface mirrors at a view angle (x) and roughness (y): exact integral over the highlight, computed once. r: share of its own colour, g: white part.
@@ -115,7 +124,7 @@ export function cinemaLight(ctx, K) {
           if(nl>0.&&vh>0.){ float g=4.*V(a2,nl,nv)*nl*vh/c, f=pow(1.-vh,5.); s+=vec2(1.-f,f)*g; } }
         o=vec4(s/256.,0.,1.); }`); p.render(t); p.dispose(); gfx.r.setRenderTarget(null); return { value: t.texture }; });
   const nothing = () => once('dark', () => { const f = new THREE.WebGLCubeRenderTarget(1, { type: THREE.HalfFloatType, depthBuffer: false }); for (let i = 0; i < 6; i++) { gfx.r.setRenderTarget(f, i); gfx.r.setClearColor(0, 1); gfx.r.clear(); } gfx.r.setRenderTarget(null); return f; });
-  const uniforms = () => ({ envMap: { value: nothing().texture }, dfgMap: table(), skyMap: { value: K.blank() }, envOn: { value: 0 }, skyOn: { value: 0 }, skyK: { value: 1 }, coolMax: { value: 1.3 }, skyI: { value: 1 }, groundI: { value: 1 }, sunSize: { value: .03 }, shareOn: { value: 1 }, jig: { value: 0 }, lampN: { value: 0 }, ...Object.fromEntries(['lampP', 'lampC', 'lampD'].map(k => [k, { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 0, 1)) }])),
+  const uniforms = () => ({ envMap: { value: nothing().texture }, dfgMap: table(), skyMap: { value: K.blank() }, envOn: { value: 0 }, skyOn: { value: 0 }, skyK: { value: 1 }, coolMax: { value: 1.3 }, skyI: { value: 1 }, groundI: { value: 1 }, sunSize: { value: .03 }, shareOn: { value: 1 }, jig: { value: 0 }, lampN: { value: 0 }, ...Object.fromEntries(['lampP', 'lampC', 'lampD', 'lampR', 'lampO'].map(k => [k, { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 0, k === 'lampR' ? 0 : 1)) }])),
     envAt: { value: V() }, envLo: { value: V() }, envHi: { value: V() }, mirMap: { value: K.blank() }, mirMat: { value: new THREE.Matrix4() }, mirLens: { value: new THREE.Vector2(1, 1) }, mirOn: { value: 0 }, mirY: { value: 0 } });
 
   // ------------------------------------------------------------------------------------------------ surroundings
@@ -198,35 +207,44 @@ export function cinemaLight(ctx, K) {
   // density: how much dust or mist hangs in the air (per world unit), reach: how far the march looks, glow: how strongly the air shines towards the sun,
   // low: how fast the mist thins with height (0 = even). lamps: how strongly the cones of kit.lamps() show in it. even: the fog of the scene already holds the
   // average light in the air, so shafts add what is brighter than that and the shade between them loses it (0: a plain veil on top, which greys the picture).
-  function beams(S, { density = .006, reach, steps = 22, glow = .72, tint, low = 0, even = .4, lamps: cones = 0 } = {}) {
+  function beams(S, { density = .006, reach, steps = 22, glow = .72, tint, low = 0, even = .4, lamps: cones = 0, walk = 28 } = {}) {
     S.beams = { half: gfx.target({ scale: .5 }), t: gfx.target({}), density, reach, cones,
-      march: gfx.pass(`${sunCode(S)} uniform highp sampler2D tD; uniform highp sampler3D tN; uniform mat4 uInv; uniform vec3 uEye, uCol; uniform float uDen, uReach, uG, uLow, uT, uCones, uEven, lampN; uniform vec4 lampP[16], lampC[16], lampD[16]; float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
+      march: gfx.pass(`${sunCode(S)} uniform highp sampler2D tD; uniform highp sampler3D tN; uniform mat4 uInv; uniform vec3 uEye, uCol; uniform float uDen, uReach, uFar, uFog, uG, uLow, uT, uCones, uEven, uWalk; float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
         void main(){ float zb=textureLod(tD,vUv,0.).r; vec4 q=uInv*vec4(vUv*2.-1.,zb*2.-1.,1.); vec3 v=q.xyz/q.w-uEye; float L=length(v), far=min(L,uReach); v/=L; float dt=far/${steps}., x=dt*ign(gl_FragCoord.xy), T=1., acc=0.; vec3 cone=vec3(0.);
           if(uDen>0.) for(int i=0;i<${steps};i++){ vec3 p=uEye+v*x; x+=dt; float lit=sunShade(p), d=uDen*exp(-max(p.y,0.)*uLow)*(.45+1.1*textureLod(tN,p/(uReach*.55)+vec3(uT*.004,uT*.0025,0.),0.).g), a=1.-exp(-d*dt); acc+=T*a*(lit-uEven); T*=1.-a; }
+          // lamps with things in their way (pattern: lamps): step by step, more steps near the eye
+          if(uWalk>.5){ float t0=0.; x=0.; for(int i=0;i<${walk};i++){ float f=(float(i)+1.)/${walk}., t1=min(L,uFar)*f*f, m=mix(t0,t1,ign(gl_FragCoord.xy+float(i)*3.1)); vec3 p=uEye+v*m; cone+=lampSum(p)*exp(-uFog*m)*(t1-t0)*(.4+1.2*textureLod(tN,p*.045+vec3(uT*.004,uT*.0025,0.),0.).g); t0=t1; } cone*=.32; }
           // lamps: the piece of the ray inside the cone, and on it the light that the air sends back, solved exactly (no steps, no noise)
-          if(uCones>0.) for(int i=0;i<16;i++){ if(float(i)>=lampN) break; vec3 D=lampD[i].xyz, e=uEye-lampP[i].xyz; float c=lampD[i].w, tm=-dot(e,v), t0=0., t1=min(L,max(tm,0.)+inversesqrt(lampP[i].w)); if(lampC[i].r+lampC[i].g+lampC[i].b<=0.) continue;
+          if(uCones>0.&&uWalk<.5) for(int i=0;i<16;i++){ if(float(i)>=lampN) break; vec3 D=lampD[i].xyz, e=uEye-lampP[i].xyz; float c=lampD[i].w, tm=-dot(e,v), t0=0., t1=min(L,max(tm,0.)+inversesqrt(lampP[i].w)); if((lampC[i].r+lampC[i].g+lampC[i].b)*lampO[i].x<=0.) continue;
             if(c>-1.){ float vd=dot(v,D), od=dot(e,D), a=vd*vd-c*c, b=vd*od+tm*c*c, k=od*od-dot(e,e)*c*c, q=b*b-a*k; if(q<=0.||abs(a)<1e-6) continue; q=sqrt(q); float r0=(-b-q)/a, r1=(-b+q)/a; if(r0>r1){ float s=r0; r0=r1; r1=s; } if(a<0.){ if(od+.5*(r0+r1)*vd<0.) continue; t0=max(t0,r0); t1=min(t1,r1); } else if(vd>0.) t0=max(t0,r1); else t1=min(t1,r0); }
             if(t1<=t0) continue; float H=sqrt(max(dot(e,e)-tm*tm,0.)+lampC[i].w+1e-4); vec3 g=e+v*clamp(tm,t0,t1); float w=max(1.-dot(g,g)*lampP[i].w,0.);
-            cone+=lampC[i].rgb*(atan((t1-tm)/H)-atan((t0-tm)/H))/H*w*(c>-1.?smoothstep(c,mix(c,1.,.7),dot(normalize(g+D*1e-3),D)):1.)*(.5+textureLod(tN,(uEye+v*clamp(tm,t0,t1))*.045+vec3(uT*.004,uT*.0025,0.),0.).g); }
-          float c=dot(v,keyDir), ph=(1.-uG*uG)/pow(1.+uG*uG-2.*uG*c,1.5); o=vec4(uCol*acc*(.35+.65*min(ph,6.))+cone*uCones,min(L,6e4)); }`, { ...sunSet(S), tD: null, tN: K.noise3(), uInv: new THREE.Matrix4(), uEye: S.shared.camPos, uCol: tint ? color(tint) : S.shared.keyC, uDen: density, uReach: 100, uG: glow, uLow: low, uT: 0, uCones: cones, uEven: even, lampN: S.shared.lampN, lampP: S.shared.lampP, lampC: S.shared.lampC, lampD: S.shared.lampD }),
+            cone+=lampO[i].x*lampC[i].rgb*(atan((t1-tm)/H)-atan((t0-tm)/H))/H*w*(c>-1.?smoothstep(c,mix(c,1.,.7),dot(normalize(g+D*1e-3),D)):1.)*(.5+textureLod(tN,(uEye+v*clamp(tm,t0,t1))*.045+vec3(uT*.004,uT*.0025,0.),0.).g); }
+          float c=dot(v,keyDir), ph=(1.-uG*uG)/pow(1.+uG*uG-2.*uG*c,1.5); o=vec4(uCol*acc*(.35+.65*min(ph,6.))+cone*uCones,min(L,6e4)); }`, { ...sunSet(S), tD: null, tN: K.noise3(), uInv: new THREE.Matrix4(), uEye: S.shared.camPos, uCol: tint ? color(tint) : S.shared.keyC, uDen: density, uReach: 100, uFar: 100, uFog: 0, uG: glow, uLow: low, uT: 0, uCones: cones, uEven: even, uWalk: S.pattern?.lamps ? 1 : 0 }),
       add: gfx.pass(`${DEPTH} uniform sampler2D tA, tB; void main(){ vec3 c=texture(tA,vUv).rgb; float z=lin(textureLod(tD,vUv,0.).r)*length(vec3((vUv*2.-1.)*uCam.zw,1.)); vec2 e=1./vec2(textureSize(tB,0)), f=floor(vUv/e-.5)+.5; vec3 s=vec3(0.); float w=0.;
         for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){ vec2 u=(f+vec2(x,y))*e, d=(u-vUv)/e; vec4 b=textureLod(tB,u,0.); float k=exp(-abs(b.a-z)/(z*.06+.01)-dot(d,d)*.2)+1e-5; s+=b.rgb*k; w+=k; } o=vec4(max(c+s/w,c*.55),1.); }`, { tA: null, tB: null, tD: null, uCam: new THREE.Vector4() }) };
     return S.beams;
   }
   function shine(S, img, state) { const B = S.beams, m = B.march.u, a = B.add.u; const sun = (S.shadow || S.pattern?.on) && B.density > 0, cones = B.cones > 0 && S.shared.lampN.value > 0; if (!sun && !cones) return img; lens(S, a.uCam.value); m.uInv.value.multiplyMatrices(S.camera.matrixWorld, S.camera.projectionMatrixInverse); m.tD.value = a.tD.value = S.frame.depthTexture;
-    m.uDen.value = sun ? B.density : 0; m.uCones.value = B.cones; m.uReach.value = B.reach || (S.shadow ? S.shadow.radius * 2.6 : 60); m.uT.value = state.t || 0; B.march.render(B.half); a.tA.value = img.texture; a.tB.value = B.half.texture; B.add.render(B.t); return B.t; }
+    m.uDen.value = sun ? B.density : 0; m.uCones.value = B.cones; m.uReach.value = B.reach || (S.shadow ? S.shadow.radius * 2.6 : 60); m.uFar.value = B.far || m.uReach.value; m.uFog.value = S.shared.fogDensity.value; m.uT.value = state.t || 0; B.march.render(B.half); a.tA.value = img.texture; a.tB.value = B.half.texture; B.add.render(B.t); return B.t; }
 
   // ------------------------------------------------------------------------------------------------ lamps
-  // Real lamps, up to 16: pendant lamps, candles, headlights, a glowing screen. They light every surface, show in mirrors, and with air > 0 their cones stand
-  // in the dust. They cast no shadows of their own; the key light does. One lamp: { at: [x, y, z], to: [x, y, z] (left out: shines all around), color,
-  // power: light on a white wall `reach` away (like keyI), reach, angle: half the opening in degrees, range: where it ends, size: of the bulb }.
-  // Returns set(i, { power, at, to, color }) for switching and swinging.
-  function lamps(S, list, { air = 0 } = {}) {
-    if (list.length > 16) throw new Error('kit.lamps: at most 16 lamps, this scene asks for ' + list.length + '. Light the far ones with `glow` only.');
-    const q = S.shared, all = list.map(o => ({ color: '#ffd6a0', power: 1.5, reach: 5, angle: 45, size: .25, ...o })), put = i => { const o = all[i], c = color(o.color), k = o.power * (o.reach * o.reach + o.size * o.size), r = o.range || o.reach * 5;
-      q.lampP.value[i].set(...o.at, 1 / (r * r)); q.lampC.value[i].set(c.r * k, c.g * k, c.b * k, o.size * o.size); if (o.to) { const d = V(o.to[0] - o.at[0], o.to[1] - o.at[1], o.to[2] - o.at[2]).normalize(); q.lampD.value[i].set(d.x, d.y, d.z, Math.cos(o.angle * Math.PI / 180)); } else q.lampD.value[i].set(0, -1, 0, -2); };
-    all.forEach((_, i) => put(i)); q.lampN.value = all.length; if (air > 0) { if (S.beams) S.beams.cones = air; else beams(S, { density: 0, lamps: air }); }
-    return S.lamps = { count: all.length, sum: () => all.reduce((t, o) => t + o.power, 0), set(i, o) { Object.assign(all[i], o); put(i); } };
+  // Real lamps: pendant lamps, candles, headlights, a glowing screen. They light every surface with the square of the distance, show in mirrors, and with
+  // air > 0 their light stands in the haze. One lamp: { at: [x, y, z], to: [x, y, z] (left out: shines all around), color, power: light on a white wall `reach`
+  // away (like keyI), reach, angle: half the opening in degrees, range: where it ends, size: of the bulb, air: 0-1 how much of it shows in the haze (0 for a lamp outside the frame),
+  // repeat: { x: [count, step], z: [count, step] } turns it into a street or a hall of lamps, spread: how much later the outer columns come on }.
+  // Up to 16 slots; a lamp takes one, a row of lamps two, a grid four. Lamps cast no shadows by themselves: say what stands in their way in the light pattern
+  // (`lamps`, see pattern above). Returns set(i, { power, at, to, color }) for switching and swinging, wave(i, rows) and lit(i, column, row) for a grid that comes on row by row.
+  function lamps(S, list, { air = 0, walk, reach: far } = {}) {
+    const q = S.shared, all = list.map(o => ({ color: '#ffd6a0', power: 1.5, reach: 5, angle: 45, size: .25, air: 1, front: 1e4, spread: 0, ...o })), slots = [];
+    all.forEach((o, i) => { const [nx] = o.repeat?.x || [1], [nz] = o.repeat?.z || [1]; for (let a = 0; a < (nx > 1 ? 2 : 1); a++) for (let b = 0; b < (nz > 1 ? 2 : 1); b++) slots.push([i, a, b]); });
+    if (slots.length > 16) throw new Error('kit.lamps: at most 16 slots, this scene asks for ' + slots.length + '. A row of equal lamps takes two: use repeat.');
+    const put = k => { const [i, ox, oz] = slots[k], o = all[i], c = color(o.color), p = o.power * (o.reach * o.reach + o.size * o.size), r = o.range || o.reach * 5, [nx, dx] = o.repeat?.x || [1, 1e6], [nz, dz] = o.repeat?.z || [1, 1e6];
+      q.lampP.value[k].set(...o.at, 1 / (r * r)); q.lampC.value[k].set(c.r * p, c.g * p, c.b * p, o.size * o.size); q.lampR.value[k].set(dx, dz, o.repeat ? nx : 0, nz); q.lampO.value[k].set(o.repeat ? ox : o.air, oz, o.front, o.spread);
+      if (o.to) { const d = V(o.to[0] - o.at[0], o.to[1] - o.at[1], o.to[2] - o.at[2]).normalize(); q.lampD.value[k].set(d.x, d.y, d.z, Math.cos(o.angle * Math.PI / 180)); } else q.lampD.value[k].set(0, -1, 0, -2); };
+    slots.forEach((_, k) => put(k)); q.lampN.value = slots.length; const march = S.pattern?.lamps || all.some(o => o.repeat);
+    if (air > 0) { if (S.beams) S.beams.cones = air; else beams(S, { density: 0, lamps: air, walk }); S.beams.far = far; S.beams.march.u.uWalk.value = march ? 1 : 0; }
+    const set = (i, o) => { Object.assign(all[i], o); slots.forEach((s, k) => { if (s[0] === i) put(k); }); };
+    return S.lamps = { count: slots.length, sum: () => all.reduce((t, o) => t + o.power, 0), set, wave: (i, rows) => { if (all[i].front !== rows) set(i, { front: rows }); }, lit: (i, cx, cz) => { const o = all[i], x = (o.front - cz - Math.abs(cx - .5 * ((o.repeat?.x?.[0] || 1) - 1)) * o.spread) * 3; return Math.min(1, Math.max(0, x)); } };
   }
 
   // ------------------------------------------------------------------------------------------------ a real sky
@@ -266,5 +284,5 @@ export function cinemaLight(ctx, K) {
     a.move(); return a;
   }
 
-  return { HEAD, BODY, NOISE, CLOUD, pattern, sunCode, sunSet, uniforms, env, capture, ao, occlude, beams, shine, lamps, realSky };
+  return { HEAD, BODY, NOISE, CLOUD, EVEN, pattern, sunCode, sunSet, uniforms, env, capture, ao, occlude, beams, shine, lamps, realSky };
 }

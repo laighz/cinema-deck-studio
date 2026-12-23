@@ -184,7 +184,7 @@ ${LX.BODY}`;
   const share = f => f.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void kMain()') + '\nvoid main(){ kMain(); ' + (/out\s+vec4\s+(\w+)\s*;/.exec(f)?.[1] || 'o') + '.a=shareOn>.5?1.-kDir:shareOn<-.5?1./gl_FragCoord.w:1.; }';
   const raw = (S, fragment, uniforms = {}, extra = {}, vertex = VERT) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3,
     vertexShader: /\bkP\b/.test(vertex) ? vertex : vertex.replace(/void\s+main\s*\(\s*\)\s*\{/, 'out vec3 kP, kN; flat out vec3 kX, kY, kZ; void main(){ kP=vec3(0.); kN=vec3(0.,1.,0.); kX=vec3(1.,0.,0.); kY=vec3(0.,1.,0.); kZ=vec3(0.,0.,1.);'),   // own vertex shaders carry no surface coordinates
-    fragmentShader: 'precision highp float;\n' + LIGHT + '\n' + (S.pattern?.code || 'float pattern(vec3 p){ return 1.; }\n') + (extra.transparent || extra.alphaToCoverage ? fragment : share(fragment)), uniforms: { ...S.shared, ...uniforms }, ...extra });
+    fragmentShader: 'precision highp float;\n' + LIGHT + '\n' + (S.pattern?.code || LX.EVEN) + (extra.transparent || extra.alphaToCoverage ? fragment : share(fragment)), uniforms: { ...S.shared, ...uniforms }, ...extra });
   const add = (S, geometry, material, at) => { const m = new THREE.Mesh(geometry, material); if (at) m.position.set(...at); S.world.add(m); return m; };
 
   // A lit solid. kind: matte (painted, soft grain) | paper (fibres, light through it) | plaster | stone | concrete | metal (brushed,
@@ -644,10 +644,10 @@ ${LX.BODY}`;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1));
     const u = { ...LX.sunSet(S), px: { value: 900 }, tint: { value: color(tint) } };
     const p = new THREE.Points(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float px; out float k; ${LX.sunCode(S)}
+      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float px; uniform vec3 tint; out float k; out vec3 lc; ${LX.sunCode(S)}
         void main(){ vec3 p=position+vec3(cos(seconds*.17+seed*40.)*.09,sin(seconds*.11+seed*31.)*.13,sin(seconds*.2+seed*9.)*.07);
-          vec4 w=modelMatrix*vec4(p,1.), e=viewMatrix*w; k=(.06+.14*seed)*smoothstep(80.,2.,-e.z)*mix(.22,1.5,sunShade(w.xyz)); gl_PointSize=clamp(px*(.008+seed*.02)/max(1.,-e.z),.8,3.6); gl_Position=projectionMatrix*e; }`,
-      fragmentShader: `precision highp float; in float k; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint,max(0.,1.-d)*k); }` }));
+          vec4 w=modelMatrix*vec4(p,1.), e=viewMatrix*w; k=(.06+.14*seed)*smoothstep(80.,2.,-e.z); lc=tint*mix(.22,1.5,sunShade(w.xyz))+min(lampSum(w.xyz)*1.5,vec3(4.)); gl_PointSize=clamp(px*(.008+seed*.02)/max(1.,-e.z),.8,3.6); gl_Position=projectionMatrix*e; }`,
+      fragmentShader: `precision highp float; in float k; in vec3 lc; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(lc,max(0.,1.-d)*k); }` }));
     p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); S.dust = u; return p;
   }
 
@@ -657,7 +657,7 @@ ${LX.BODY}`;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1)); const u = { ...LX.sunSet(S), keyC: S.shared.keyC, fillC: S.shared.fillC, px: S.pixels ||= { value: 1000 }, amount: { value: 1 }, tint: { value: color(tint) }, lo: { value: V(area[0], area[2], area[4]) }, ext: { value: V(area[1] - area[0], area[3] - area[2], area[5] - area[4]) }, k: { value: new THREE.Vector3(size, fall, drift) } };
     const p = new THREE.Points(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false,
       vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 viewMatrix, projectionMatrix; uniform float px, amount; uniform vec3 lo, ext, k, keyC, fillC; out float a; out vec3 lc; ${LX.sunCode(S)}
-        void main(){ vec3 q=position; q.y=fract(q.y-seconds*k.y*(.7+.6*seed)/ext.y); vec3 w=lo+q*ext+vec3(sin(seconds*.7+seed*40.),0.,cos(seconds*.6+seed*30.))*k.z; vec4 e=viewMatrix*vec4(w,1.); float s=px*k.x*(.6+.8*seed)/max(.5,-e.z); lc=min(fillC*.55+keyC*.6*sunShade(w)+.12,vec3(1.3));
+        void main(){ vec3 q=position; q.y=fract(q.y-seconds*k.y*(.7+.6*seed)/ext.y); vec3 w=lo+q*ext+vec3(sin(seconds*.7+seed*40.),0.,cos(seconds*.6+seed*30.))*k.z; vec4 e=viewMatrix*vec4(w,1.); float s=px*k.x*(.6+.8*seed)/max(.5,-e.z); lc=min(fillC*.55+keyC*.6*sunShade(w)+lampSum(w)*.7+.12,vec3(1.6));
           a=(1.-smoothstep(60.,160.,s))*smoothstep(0.,.08,q.y)*smoothstep(1.,.9,q.y)*step(seed,amount)*min(1.,s*.8); gl_PointSize=clamp(s,1.2,60.); gl_Position=projectionMatrix*e; }`,
       fragmentShader: `precision highp float; in float a; in vec3 lc; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint*lc,(1.-smoothstep(.45,1.,d))*a*.9); }` }));
     p.frustumCulled = false; p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); return { mesh: p, set: k => { u.amount.value = clamp(k); p.visible = k > .001; } };
@@ -722,7 +722,8 @@ ${LX.BODY}`;
     const paint = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#17181a'; g.textBaseline = 'alphabetic'; draw(g, c.width, c.height, printFont); t.needsUpdate = true; };
     paint(); return { t, paint };
   }
-  const PRINTED = `micro=0.; thin=.3; thinC=mix(vec3(1.),ink,.5)/max(ink,.04); Grain s=grain(dFibre,vec2(.05,1.2)*grainK); vec3 c=surf(base*ink*(1.+.13*s.h+.06*s.b),.86,0.,bump(n,s.g,.2),wp,glow); c=fogged(c,wp);`;
+  // thinC: light that shines through the sheet passes the ink once, light that comes back from it passes twice, hence the root.
+  const PRINTED = `micro=0.; thin=.3; thinC=inversesqrt(max(ink,vec3(.006))); Grain s=grain(dFibre,vec2(.05,1.2)*grainK); vec3 c=surf(base*ink*(1.+.13*s.h+.06*s.b),.86,0.,bump(n,s.g,.2),wp,glow); c=fogged(c,wp);`;
   // size: [width, height] in world units; at, rotY, tilt (degrees backward); front print only, the back stays blank.
   function print(S, { size = [1, 1.4], px = 1024, tint = '#f3efe6', glow = 0, grain: grainK = Math.max(...size), at = [0, 0, 0], rotY = 0, tilt = 0, segments = 1, bend = 0 } = {}, draw = () => {}) {
     const [w, h] = size, map = canvasMap(px, px * h / w, draw);
@@ -737,17 +738,17 @@ ${LX.BODY}`;
   // drawings there are; draw(g, w, h, font, kind) paints one front, back(g, w, h, font, kind) the other side (blank without it).
   // places: [[x, y, z, rotY?, kind?], ...]; the point is the middle of the top edge. apply(i => ({ at, y, s, rotY, lean, glow, kind })).
   // turn(k): 0..1 turns all sheets over to their back, each one when its turn comes: late(i) 0..1 (default: in the order of places).
-  // shade(i): light on each sheet, 1 is full (default: every sheet a little different).
-  function prints(S, places, { size = [1, 1.4], kinds = 1, px = 512, tint = '#f3efe6', sway = .02, bend = .06, segments = 6, late, shade } = {}, draw = () => {}, back) {
+  // shade(i): light on each sheet, 1 is full (default: every sheet a little different). gust (0-1): draught that wanders through the rows. thin: light that comes through.
+  function prints(S, places, { size = [1, 1.4], kinds = 1, px = 512, tint = '#f3efe6', sway = .02, bend = .06, segments = 6, late, shade, gust = 0, thin = .3 } = {}, draw = () => {}, back) {
     const [w, h] = size, n = places.length, ph = Math.round(px * h / w), map = canvasMap(px * kinds, ph * 2, (g, W, H, font) => { for (let k = 0; k < kinds; k++) for (const [side, fn] of [[0, draw], [1, back]]) if (fn) { g.save(); g.beginPath(); g.rect(k * px, side * ph, px, ph); g.clip(); g.translate(k * px, side * ph); fn(g, px, ph, font, k); g.restore(); } });
     const geo = new THREE.PlaneGeometry(w, h, 1, segments), kind = new Float32Array(n), glow = new Float32Array(n), aK = new THREE.InstancedBufferAttribute(kind, 1), aG = new THREE.InstancedBufferAttribute(glow, 1); geo.translate(0, -h / 2, 0); geo.setAttribute('aKind', aK); geo.setAttribute('aGlow', aG); geo.setAttribute('aLate', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => clamp(late ? late(i) : i / Math.max(1, n - 1))), 1)); geo.setAttribute('aShade', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5; return (shade ? shade(i) : 1) * (.86 + .2 * (v - Math.floor(v))); }), 1));
     const m = raw(S, `in vec3 wp, wn; in vec2 suv; flat in float kd, gl, sh; out vec4 o; uniform vec3 base; uniform float grainK, kinds; uniform sampler2D map;
-        void main(){ vec3 n=normalize(wn); float glow=gl, bk=gl_FrontFacing?0.:1.; vec2 q=vec2(mix(suv.x,1.-suv.x,bk),suv.y); q=clamp(q,.004,.996); q=vec2((kd+q.x)/kinds,(q.y+1.-bk)*.5); vec2 dx=dFdx(suv)*vec2(1./kinds,.5), dy=dFdy(suv)*vec2(1./kinds,.5); vec3 ink=textureGrad(map,q,dx,dy).rgb; ink*=sh; if(bk>.5) n=-n; ${PRINTED} o=vec4(c,1.); }`,
-      { base: { value: color(tint) }, map: { value: map.t }, grainK: { value: Math.max(w, h) }, kinds: { value: kinds }, sway: { value: sway }, turned: { value: 0 }, dim: { value: new THREE.Vector3(w, h, bend) } }, { side: THREE.DoubleSide },
-      `precision highp float; in vec3 position; in vec2 uv; in mat4 instanceMatrix; in float aKind, aGlow, aLate, aShade; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway, turned; uniform vec3 dim; out vec3 wp, wn, kP, kN; out vec2 suv; flat out vec3 kX, kY, kZ; flat out float kd, gl, sh;
-        void main(){ mat4 m=modelMatrix*instanceMatrix; float ph=m[3].x*1.7+m[3].z*1.1+m[3].y, v=-position.y/dim.y, a=sway*(sin(seconds*1.3+ph)+.5*sin(seconds*2.3+ph*2.)), z=dim.z*v*v+a*v; vec3 p=vec3(position.xy,z*dim.y); vec3 n=normalize(vec3(0.,2.*dim.z*v+a,1.)); float tk=smoothstep(aLate*.8,aLate*.8+.2,turned)*3.14159265, tc=cos(tk), ts=sin(tk); p.xz=vec2(p.x*tc+p.z*ts,p.z*tc-p.x*ts); n.xz=vec2(n.x*tc+n.z*ts,n.z*tc-n.x*ts);
+        void main(){ vec3 n=normalize(wn); float glow=gl, bk=gl_FrontFacing?0.:1.; vec2 q=vec2(mix(suv.x,1.-suv.x,bk),suv.y); q=clamp(q,.004,.996); q=vec2((kd+q.x)/kinds,(q.y+1.-bk)*.5); vec2 dx=dFdx(suv)*vec2(1./kinds,.5), dy=dFdy(suv)*vec2(1./kinds,.5); vec3 ink=textureGrad(map,q,dx,dy).rgb; ink*=sh; if(bk>.5) n=-n; ${PRINTED.replace('thin=.3;', 'thin=' + Number(thin).toFixed(3) + ';')} o=vec4(c,1.); }`,
+      { base: { value: color(tint) }, map: { value: map.t }, grainK: { value: Math.max(w, h) }, kinds: { value: kinds }, sway: { value: sway }, gust: { value: gust }, turned: { value: 0 }, dim: { value: new THREE.Vector3(w, h, bend) } }, { side: THREE.DoubleSide },
+      `precision highp float; in vec3 position; in vec2 uv; in mat4 instanceMatrix; in float aKind, aGlow, aLate, aShade; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, sway, gust, turned; uniform vec3 dim; out vec3 wp, wn, kP, kN; out vec2 suv; flat out vec3 kX, kY, kZ; flat out float kd, gl, sh;
+        void main(){ mat4 m=modelMatrix*instanceMatrix; float ph=m[3].x*1.7+m[3].z*1.1+m[3].y, v=-position.y/dim.y, puff=1.+gust*5.*pow(.5+.5*sin(m[3].z*.09+seconds*.7+.9*sin(m[3].x*.06+seconds*.23)),6.), a=sway*puff*(sin(seconds*1.3+ph)+.5*sin(seconds*2.3+ph*2.))+gust*sway*.7*(puff-1.), z=dim.z*v*v+a*v; vec3 p=vec3(position.xy,z*dim.y); vec3 n=normalize(vec3(0.,2.*dim.z*v+a,1.)); float tk=smoothstep(aLate*.8,aLate*.8+.2,turned)*3.14159265, tc=cos(tk), ts=sin(tk); p.xz=vec2(p.x*tc+p.z*ts,p.z*tc-p.x*ts); n.xz=vec2(n.x*tc+n.z*ts,n.z*tc-n.x*ts);
           vec4 w=m*vec4(p,1.); wp=w.xyz; wn=normalize(mat3(m)*n); suv=uv; kd=aKind; gl=aGlow; sh=aShade; kP=p; kN=vec3(0.,0.,1.); kX=normalize(m[0].xyz); kY=normalize(m[1].xyz); kZ=normalize(m[2].xyz); gl_Position=projectionMatrix*viewMatrix*w; }`);
-    const mesh = new THREE.InstancedMesh(geo, m, n); mesh.frustumCulled = false; S.world.add(mesh); const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), L = new THREE.Quaternion(), P = V(), Sc = V(), Y = V(0, 1, 0), X = V(1, 0, 0);
+    m.userData.own = true; const mesh = new THREE.InstancedMesh(geo, m, n); mesh.frustumCulled = false; S.world.add(mesh); const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), L = new THREE.Quaternion(), P = V(), Sc = V(), Y = V(0, 1, 0), X = V(1, 0, 0);
     const apply = fn => { for (let i = 0; i < n; i++) { const r = fn ? fn(i) || {} : {}, p = r.at || places[i], s = Math.max(1e-5, r.s ?? 1); Q.setFromAxisAngle(Y, r.rotY ?? places[i][3] ?? 0); if (r.lean) Q.multiply(L.setFromAxisAngle(X, r.lean)); P.set(p[0], p[1] + (r.y ?? 0), p[2]); M4.compose(P, Q, Sc.setScalar(s)); mesh.setMatrixAt(i, M4); kind[i] = r.kind ?? places[i][4] ?? i % kinds; glow[i] = r.glow ?? 0; }
       mesh.instanceMatrix.needsUpdate = true; aK.needsUpdate = true; aG.needsUpdate = true; };
     apply(); return { mesh, apply, count: n, redraw: map.paint, turn: k => { m.uniforms.turned.value = clamp(k); } };
@@ -847,7 +848,9 @@ ${LX.BODY}`;
       vertexShader: c.glsl + 'void main(){ vec3 transformed=posed(position);\n#ifdef USE_INSTANCING\n transformed=(instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }' })).get(c);
     // Distant plants are pictures of themselves: towards the light they turn too, so a far forest has depth.
     const card = c => cuts.get(c) || cuts.set(c, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: c.uniforms, vertexShader: c.vertex, fragmentShader: 'precision highp float; in vec2 suv; uniform sampler2D mBase; out vec4 o; void main(){ if(texture(mBase,suv).a<.4) discard; o=vec4(1.); }' })).get(c);
-    S.shadow = { t, cam, mat, cut, pose, card, center: V(...center), radius };
+    // Sheets that bend, sway or turn in their own vertex program throw the shadow of that shape, not of the flat sheet (which would shade the bent one).
+    const own = m => cuts.get(m) || cuts.set(m, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: m.uniforms, vertexShader: m.vertexShader, fragmentShader: 'precision highp float; out vec4 o; void main(){ o=vec4(1.); }' })).get(m);
+    S.shadow = { t, cam, mat, cut, pose, card, own, center: V(...center), radius };
     S.shared.shadowMap.value = t.depthTexture; S.shared.shadowOn.value = 1; S.shared.shadowSoft.value = soft; S.shared.sunSize.value = sun;
     return S.shadow;
   }
@@ -924,7 +927,7 @@ ${LX.BODY}`;
   function shadowPass(S) {
     const L = S.shadow; L.cam.position.copy(S.shared.keyDir.value).multiplyScalar(L.radius * 4).add(L.center); L.cam.lookAt(L.center); L.cam.updateMatrixWorld();
     const hidden = []; S.world.traverse(o => { if (o.userData.noCast && o.visible) { o.visible = false; hidden.push(o); } });
-    const worn = []; S.world.traverse(o => { if (!o.isMesh || !o.visible) return; const { cutout: c, posed: q, card } = o.material.userData || {}; worn.push([o, o.material]); o.material = card ? L.card(card) : q ? L.pose(q) : c ? L.cut(c) : L.mat; });
+    const worn = []; S.world.traverse(o => { if (!o.isMesh || !o.visible) return; const { cutout: c, posed: q, card, own } = o.material.userData || {}; worn.push([o, o.material]); o.material = own ? L.own(o.material) : card ? L.card(card) : q ? L.pose(q) : c ? L.cut(c) : L.mat; });
     gfx.draw(S.world, L.cam, L.t, { color: 0 }); worn.forEach(([o, m]) => { o.material = m; }); hidden.forEach(o => { o.visible = true; });
     S.shared.shadowMat.value.multiplyMatrices(L.cam.projectionMatrix, L.cam.matrixWorldInverse);
   }
