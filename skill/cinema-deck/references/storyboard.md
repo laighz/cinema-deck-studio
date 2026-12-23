@@ -61,7 +61,32 @@ Vary four things between neighbouring slides: **medium** (rendered world, flat p
 
 A deck needs at least two moments nobody expects: the page that talks back, a thing at an absurd size, a familiar object returning in the wrong place, a rule the audience believes in that is broken on screen. Mark them in `board.<scene>.surprise`. If all of them are visual effects, look again: the strong ones change what something *means*.
 
-## 7. Take the models from the library
+## 7. Decide how it is rendered, and find the shot nobody could film
+
+Do this when the chain of questions and the objects stand, and before any code. For every scene ask: **"If I could film anything at any scale, in any light, what would make this claim physical?"** Write that shot down first. Then choose the technique that can deliver it. Never start from the technique you used last.
+
+| What the claim does | `render.how` | Why this one |
+|---|---|---|
+| it is older, deeper, larger or longer than a life; it grew, eroded, froze or flows | `traced` | shape, layers and mist are computed per pixel, so the camera can go from a hand to a horizon without a seam |
+| it happens to a thing the audience knows | `scanned` | only a scanned model has the dents and wear people recognise |
+| it is a share of land, sea or sky | `landscape` | plots, forests and water can be counted from the air |
+| something falls, hangs, pours, tears or breaks | `simulated` | the motion is the argument, so it must be physics and not keyframes |
+| it is an amount of the same thing | `crowd` | thousands of instances, each one still readable when the camera is close |
+| it was written, promised, printed or signed | `paper` | folds, light through the sheet and ink carry it |
+| it is a mechanism or a loop | `print` | flat geometry that really works explains better than a render |
+| it is a sentence that should hurt | `type` | nothing else on screen |
+
+Then pick **the peak**: one scene, two at most, usually at the shock or at the turn. It gets `"peak": true`, `unfilmable` (the shot in one sentence) and `render.effect` (one expensive effect written only for this scene). Spend about a third of the build time there. The scenes around it stay quieter, so it can be loud.
+
+Three questions find the peak:
+
+1. Which claim do people nod at but not feel? Usually a quantity of time, size or number.
+2. At which scale does it become visible? Go there: into the grain, or so far out that the start is a dot.
+3. What is hidden at the start and has been there all along? Light it last. Night to sunrise, fog to clear air and near to far are the same move: the world does not change, the audience sees more of it.
+
+If the peak is `traced`, read [traced worlds](traced-worlds.md) and start from `new-scene.mjs <id> <folder> traced`. [example-traced.json](../assets/fidelity/example-traced.json) shows the whole way from claim to shot: Earth's age, a column of rock, and a layer too thin to see.
+
+## 8. Take the models from the library
 
 Objects come from the 3D library, never from boxes and lathe shapes. Search before you commit to an object, because a great model of the second-best object beats a poor one of the best:
 
@@ -85,6 +110,9 @@ One entry per scene, in deck order:
               "why": "a receipt is where a cost is supposed to be written down, and it runs off the counter because the real cost does" },
     "world": "a canteen till before opening, steel counter, strip light, rain on the window",
     "medium": "rendered room", "light": "cold strip light", "scale": "hand",
+    "render": { "how": "simulated", "why": "the audience has to watch the paper fall and pile up to feel the length",
+                "effect": "a paper strip with its own weight, curl and light shining through the overlaps" },
+    "peak": true, "unfilmable": "a till prints one receipt 113 times as long as the last without the paper ever tearing",
     "link": { "word": "but", "carries": "the tray", "line": "The tray looks harmless, but someone kept the receipt." },
     "beats": [
       { "frame": "A white receipt the length of a finger hangs from the printer next to the tray", "change": "the printer prints one short line" },
@@ -100,7 +128,7 @@ One entry per scene, in deck order:
 
 The build prints what the checker finds:
 
-- **Errors:** a scene without an entry, a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, `onlyHere` without a ledger fact in a deck with facts.
+- **Errors:** a scene without an entry, a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts.
 - **Warnings:** words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes.
 
 ## Before you build

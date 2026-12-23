@@ -1,6 +1,6 @@
 # Scene recipes
 
-A recipe is a method for turning one kind of claim into one world. It is not a template to fill: pick the recipe for the claim type, then decide the world, the hero, the change per beat and the camera for *your* claim. Four recipes have a working template (`new-scene.mjs <id> <folder> exhibit|summit|valley|poster`); the others are built from kit calls (see [author a new scene](custom-scenes.md)). Every recipe below names its look target in `targets/` — compare against it with `review.mjs --compare 'scene=<skill>/references/targets/<name>-*.jpg'`.
+A recipe is a method for turning one kind of claim into one world. It is not a template to fill: pick the recipe for the claim type, then decide the world, the hero, the change per beat and the camera for *your* claim. Five recipes have a working template (`new-scene.mjs <id> <folder> exhibit|summit|valley|poster|traced`); the others are built from kit calls (see [author a new scene](custom-scenes.md)). Every recipe below names its look target in `targets/` — compare against it with `review.mjs --compare 'scene=<skill>/references/targets/<name>-*.jpg'`.
 
 General rules for every recipe:
 
@@ -101,6 +101,15 @@ const cold = kit.line(S, [[1.5, .1, 0], [-.4, -.1, .2], [-2, .1, 0]], { tint: '#
 - **Camera:** none; `F.zoom` with `kit.EASE.glide` per beat, holding each sheet before the next flight.
 - **Sound:** `thud` when a block lands, `whoosh` on each flight, `tick` sounds for counters.
 - **Look target:** `loop-*`, `office-3`.
+
+## 10. Deeper than a life: *the traced world*
+
+- **Claim type:** time, depth, age, scale, or knowledge of which we see only a part. Also anything that grew, eroded, froze or flows.
+- **World:** computed per pixel from one distance formula. Choose what the topic itself is made of: rock, ice, a cave, tissue, bread crumb, soil. Template `traced`.
+- **Change per beat:** a small light shows a little → the sun or a clearing mist shows that far more was there all along → the camera goes to the one place where the claim can be measured.
+- **Camera:** starts at arm's length, ends at a horizon or at a grain. One continuous move, no cut.
+- **Build the number in:** a height, a layer thickness, a count of rings. In the example the column is 21 m high and stands for 4.54 billion years.
+- **Method:** [traced worlds](traced-worlds.md). **Worked example:** [example-traced.json](../assets/fidelity/example-traced.json). **Look target:** `lamp-3`, `lamp-4`.
 
 ## Picking a world when none of these fits
 

@@ -2,7 +2,9 @@
 // The method and the format of the "board" block are in references/storyboard.md.
 
 const LINKS = ['but', 'so', 'therefore', 'because'];
-const MADE = ['paper', 'terrain', 'water', 'sky', 'light', 'type', 'print', 'line', 'crowd'];
+const MADE = ['paper', 'terrain', 'water', 'sky', 'light', 'type', 'print', 'line', 'crowd', 'rock', 'ice', 'cloud', 'world'];
+// How a scene is rendered. The choice follows from the claim (references/storyboard.md, step 7).
+const HOW = ['traced', 'scanned', 'landscape', 'simulated', 'crowd', 'paper', 'print', 'type'];
 const STOP = new Set(('a an the of on in at to and or with from by for into onto over under out up down off it its is are was be that this these those one two three four same other next then as he she they their his her which who what ' +
   'than no not has have all only still more most very between through against along around behind beside near left right small large big long short new old first last where while when until each every').split(' '));
 // Words that belong to presentations and stock pictures, not to a topic
@@ -33,6 +35,13 @@ export function checkBoard(content, { models = null } = {}) {
     if (!text(hero.model) && !text(hero.made)) say.push(at + '.hero: name the library model ("model") or what the kit makes ("made": ' + MADE.join(', ') + ').');
     if (hero.made && !MADE.includes(hero.made)) say.push(at + '.hero.made: "' + hero.made + '" is an object. Objects come from the 3D library (models.mjs search). The kit only makes ' + MADE.join(', ') + '.');
     if (hero.model && models && custom(id) && !(models.get(id) || []).includes(hero.model)) say.push(at + '.hero.model: the scene does not load a model named "' + hero.model + '".');
+    // the way it is rendered
+    const r = b.render || {};
+    if (!HOW.includes(r.how)) say.push(at + '.render.how: one of ' + HOW.join(', ') + '. Choose it from what the claim does, not from habit.');
+    if (bag(r.why).size < 4) say.push(at + '.render.why: say what this way of rendering shows that the others cannot.');
+    if (r.how === 'traced' && text(hero.model)) warnings.push(at + '.render: a traced world is for things that grew, eroded or flow. "' + hero.model + '" is a thing: render it as "scanned", or make the world the hero.');
+    if (b.peak) { if (bag(b.unfilmable).size < 5) say.push(at + '.unfilmable: a peak scene shows a shot no camera could take. Describe it in one sentence.');
+      if (bag(r.effect).size < 4) say.push(at + '.render.effect: name the one expensive effect written only for this scene.'); }
     // beats
     const beats = content.scenes[id]?.beats || [], own = Array.isArray(b.beats) ? b.beats : [];
     if (own.length !== beats.length) say.push(at + '.beats: ' + own.length + ' in the storyboard, ' + beats.length + ' in the deck. One entry per beat.');
@@ -62,6 +71,10 @@ export function checkBoard(content, { models = null } = {}) {
   });
 
   const told = seq.map(id => board[id]).filter(Boolean);
+  const own = seq.filter(custom), peaks = own.filter(id => board[id]?.peak);
+  if (own.length > 3 && !peaks.length) errors.push('board: no peak. One scene per deck gets the shot nobody could film ("peak": true, "unfilmable", "render.effect"). It belongs to the shock or the turn.');
+  if (peaks.length > 2) warnings.push('board: ' + peaks.length + ' peaks. If every scene is the peak, none is. Keep one or two.');
+  if (own.length > 3 && new Set(own.map(id => board[id]?.render?.how)).size < 3) warnings.push('board: fewer than three ways of rendering in ' + own.length + ' scenes. The deck will look like one long scene.');
   if (seq.length > 4 && told.filter(b => text(b.surprise)).length < 2) warnings.push('board: fewer than two surprises. Where does the audience see something it did not expect?');
   if (seq.length > 4) { const run = text(content.board.running) || text(content.story?.callback?.detail); const seen = seq.filter(id => board[id] && run && share(run, pictures(board[id])) >= .34).length;
     if (run && seen < 3) warnings.push('board: the running thing ("' + run.slice(0, 60) + '") is visible in ' + seen + ' scene' + (seen === 1 ? '' : 's') + '. Let it work in at least three.'); }
@@ -84,6 +97,6 @@ export function boardText(content) {
   content.sequence.forEach((id, i) => { const s = b[id]; if (!s) return; if (s.link) out.push('> **' + s.link.word + '** … ' + s.link.line + ' *(carried over: ' + s.link.carries + ')*', '');
     out.push('## ' + (i + 1) + '. ' + (content.scenes[id].title || id), '', '**Claim.** ' + s.claim, '', '**Picture.** ' + s.hero?.what + ': ' + s.hero?.why, '', '**World.** ' + s.world + [s.medium, s.light, s.scale].filter(Boolean).map(x => ' · ' + x).join(''), '',
       '| Beat | End frame | What changes | Caption |', '|---|---|---|---|', ...(s.beats || []).map((x, k) => '| ' + id + '.' + (k + 1) + ' | ' + x.frame + ' | ' + x.change + ' | ' + String(content.scenes[id].beats[k]?.caption || content.scenes[id].beats[k]?.figure?.value || '').replace(/\n/g, ' ') + ' |'), '',
-      '**Only here.** ' + s.onlyHere, ...(s.surprise ? ['', '**Surprise.** ' + s.surprise] : []), ...(s.asks ? ['', '**Now they ask:** ' + s.asks] : []), ''); });
+      '**Only here.** ' + s.onlyHere, ...(s.render ? ['', '**Rendered as.** ' + s.render.how + ': ' + s.render.why + (s.render.effect ? ' Effect: ' + s.render.effect : '')] : []), ...(s.peak ? ['', '**Peak.** ' + s.unfilmable] : []), ...(s.surprise ? ['', '**Surprise.** ' + s.surprise] : []), ...(s.asks ? ['', '**Now they ask:** ' + s.asks] : []), ''); });
   return out.join('\n');
 }

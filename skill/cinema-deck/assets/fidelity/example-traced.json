@@ -1,0 +1,216 @@
+{
+  "title": "The Thin Layer",
+  "locale": "en",
+  "story": {
+    "thesis": "All of human history is a layer too thin to see in the age of the Earth.",
+    "audience": "Visitors of a public science evening, no background in geology.",
+    "minutes": 1,
+    "action": "Look at the next road cut or cliff and find one layer.",
+    "arc": {
+      "hook": "column.1",
+      "shock": "column.2",
+      "why": "column.2",
+      "escalation": [
+        "column.3"
+      ],
+      "turn": "column.3",
+      "act": "questions.3"
+    },
+    "callback": {
+      "detail": "the lantern",
+      "plant": "column.1",
+      "return": "questions.3",
+      "first": "a small light that shows a few layers",
+      "last": "the attention each listener can carry to a rock"
+    }
+  },
+  "facts": [
+    {
+      "id": "earth-age",
+      "claim": "Age of the Earth",
+      "value": 4.54,
+      "unit": "billion years",
+      "source": "U.S. Geological Survey",
+      "year": 2019,
+      "url": "https://usgs.gov/news/powell-expedition-geologic-time-then-and-now",
+      "checked": "2026-12-23",
+      "quote": "Earth is 4.54 billion years old"
+    },
+    {
+      "id": "sapiens-age",
+      "claim": "Age of the oldest securely dated fossils of Homo sapiens (Jebel Irhoud)",
+      "value": 300000,
+      "unit": "years",
+      "source": "Max Planck Society",
+      "year": 2017,
+      "url": "https://www.mpg.de/11322481/",
+      "checked": "2026-12-23",
+      "quote": "The finds are dated to about 300 thousand years ago"
+    },
+    {
+      "id": "column",
+      "claim": "Height of the tall tower in the scene",
+      "value": 21,
+      "unit": "m",
+      "illustration": true
+    },
+    {
+      "id": "our-layer",
+      "claim": "Thickness of the layer that stands for Homo sapiens in a 21 m tower of Earth's age",
+      "value": 1.4,
+      "unit": "mm",
+      "derivedFrom": [
+        "earth-age",
+        "sapiens-age",
+        "column"
+      ],
+      "formula": "300000 / 4540000000 * 21000 mm = 1.39 mm"
+    }
+  ],
+  "board": {
+    "column": {
+      "claim": "Our whole species is a layer too thin to see.",
+      "asks": "What do I do with that?",
+      "hero": {
+        "what": "a tall tower of layered rock",
+        "made": "rock",
+        "why": "rock keeps time as layers, so the age of the Earth can stand in front of us and be measured"
+      },
+      "world": "a silt canyon with rock towers, one lantern, night turning into sunrise",
+      "medium": "traced world",
+      "light": "lantern, then low sun through mist",
+      "scale": "valley",
+      "render": {
+        "how": "traced",
+        "why": "the shot goes from one lamp to a whole valley and up to a layer of millimetres without a cut",
+        "effect": "stone layers and mist computed per pixel, revealed by a sunrise"
+      },
+      "peak": true,
+      "unfilmable": "The sun rises over the entire age of the Earth and the camera finds our species as a film of light on top.",
+      "beats": [
+        {
+          "frame": "A lantern on a bent rod lights a patch of silt, the rock behind it is a guess",
+          "change": "the lantern catches and pushes the dark back a few steps"
+        },
+        {
+          "frame": "Layered towers stand in warm mist, the lantern is a small dark shape between them",
+          "change": "the sun rises and uncovers the canyon",
+          "fact": "earth-age"
+        },
+        {
+          "frame": "The top of the tall tower against the sky with a thin film of light on its cap",
+          "change": "the uppermost film of rock starts to glow",
+          "fact": "our-layer"
+        }
+      ],
+      "onlyHere": "The glowing film stands for 1.4 mm on a tower of 21 m, the true ratio of our age to the Earth's",
+      "fact": "our-layer",
+      "surprise": "The rock was there in the dark from the first second."
+    },
+    "questions": {
+      "claim": "You can carry the light.",
+      "world": "a plain white slide, no light but its own",
+      "hero": {
+        "what": "the last question",
+        "made": "type",
+        "why": "the slide is empty because the next lantern belongs to the listener"
+      },
+      "render": {
+        "how": "type",
+        "why": "after the canyon only one plain sentence should remain"
+      },
+      "medium": "plain slide",
+      "light": "flat white",
+      "scale": "slide",
+      "fact": "our-layer",
+      "link": {
+        "word": "so",
+        "carries": "the lantern",
+        "line": "So the lantern goes to the listener."
+      },
+      "onlyHere": "The question asks for the lantern of the first beat, not for a summary",
+      "beats": [
+        {
+          "frame": "A plain slide with one short title in black",
+          "change": "the canyon folds into a plain slide"
+        },
+        {
+          "frame": "A cursor blinks under the title and types a line",
+          "change": "a line types itself"
+        },
+        {
+          "frame": "The question about the lantern stands alone on the slide",
+          "change": "the question grows until it fills the slide"
+        }
+      ]
+    }
+  },
+  "sequence": [
+    "column",
+    "questions"
+  ],
+  "scenes": {
+    "column": {
+      "title": "The Tower",
+      "module": "./scenes/traced.js",
+      "transition": "fade",
+      "soundBed": "lamp",
+      "options": {
+        "sun": [
+          7,
+          10.5
+        ]
+      },
+      "beats": [
+        {
+          "caption": "One lantern lights\na few layers.",
+          "notes": "Hold the first picture. Say that this is how much of time we usually look at: a few days, a few years.",
+          "seconds": 4,
+          "hold": 3
+        },
+        {
+          "figure": "4.54",
+          "unit": "billion years, in one tower of rock",
+          "facts": [
+            "earth-age",
+            "column"
+          ],
+          "source": "U.S. Geological Survey · tower of 21 m: illustration",
+          "notes": "Press next and say nothing until the sun is up. The rock was there the whole time. Then: imagine the tall tower on the right is the age of the Earth, from the floor to the top. We drew it 21 m high.",
+          "seconds": 11,
+          "hold": 5
+        },
+        {
+          "caption": "All of us: the top\n1.4 millimetres.",
+          "source": "300,000 years on a 21 m tower (illustration) · Max Planck Society; USGS",
+          "facts": [
+            "our-layer",
+            "sapiens-age",
+            "column",
+            "earth-age"
+          ],
+          "notes": "The oldest securely dated fossils of our species are about 300,000 years old. On this tower that is 1.4 millimetres. The light shows the place. It is drawn thicker than it is, or nobody would see it.",
+          "seconds": 8,
+          "hold": 6
+        }
+      ]
+    },
+    "questions": {
+      "title": "Questions",
+      "transition": "line",
+      "beats": [
+        {
+          "notes": "Back to a plain slide. Let it stand."
+        },
+        {
+          "caption": "One more.",
+          "notes": "Wait for the typing."
+        },
+        {
+          "caption": "Where will you hold your lantern?",
+          "notes": "Ask it and stop. The next road cut or cliff will do."
+        }
+      ]
+    }
+  }
+}

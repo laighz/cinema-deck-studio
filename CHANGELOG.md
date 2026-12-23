@@ -69,3 +69,8 @@
 ## 3D models from Objaverse
 - `models.mjs search/get/categories`: finds objects in Objaverse 1.0 (Allen Institute for AI, 800k+ Sketchfab models) by LVIS category, keeps CC0 / CC BY / CC BY-SA, ranks by usable detail, refuses Draco-compressed or >4 MB files, records the credit in `models/credits.json`.
 - `kit.model`: a minimal GLB reader (node hierarchy, positions, normals, indices) that gives the shape kit materials, light and shadows; `.glb` scene assets; the build appends model credits to the scene notes and stops on a model without credit.
+
+## Traced worlds and the peak scene
+- The storyboard now decides how every scene is rendered (`render.how`, `render.why`) from what its claim does, and which scene is the peak (`peak`, `unfilmable`, `render.effect`). `board.mjs` stops a deck of four or more own scenes without a peak and warns when fewer than three ways of rendering are used.
+- `references/traced-worlds.md`: how a rock world with volumetric mist is computed per pixel. Template `traced`, recipe "Deeper than a life", example `example-traced.json` (Earth's age as a column of rock, sourced numbers).
+- `docs/rendering-analysis.md`: how the reference lights and renders each scene. Its section 1 describes the kit before the physically based light module.
