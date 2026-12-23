@@ -1,0 +1,61 @@
+# Findings: what makes these decks work
+
+For Claude Code. Save as `docs/findings.md`. Read it before you change a scene, the kit or a rule in the skill.
+Status: 23 Dec 2026, after `worlds.patch`. Per-scene technique is in `docs/rendering-analysis.md`, the catalogue in `references/worlds.md`. This file holds the conclusions.
+
+Each finding is marked: **[measured]** read from code or rendered, **[judged]** an opinion from looking at frames, **[open]** nobody has tested it.
+
+## 1. Why the reference looks expensive
+
+| Finding | Evidence | Do this |
+|---|---|---|
+| Every scene is its own program | About 600 KB of scene code, up to 86 KB for one scene [measured] | Write scene-specific code. Share the engine, never the look |
+| Light carries the picture, not geometry | The hull in `boat` has 14 triangles; the water does the work [measured] | Fix light before you add detail to a model |
+| One light source explains the whole room | In `aim`, floor, wall, dust and shafts use the same window function [measured] | Write one function for the key light and call it everywhere |
+| Air creates scale | Haze and mist separate near from far in `lamp` [measured] | Add depth-coloured air to every large space |
+| Detail fades before it is smaller than a pixel | Pixel size is passed into the shape functions [measured] | Fade every pattern with `px` |
+| One expensive effect per scene, the rest is quiet | Seen in most of the 13 scenes [judged] | Name the effect in `render.effect`, simplify the rest |
+
+## 2. Why early versions of the skill failed
+
+1. **The agent started from the tool.** It had cubes, so it built cubes. The order is claim, then shot, then technique.
+2. **Captions named moods.** Without a fact on screen a good picture still says nothing.
+3. **Advice did not change behaviour.** "Make it cinematic" had no effect. A working example plus a check that stops the build did better.
+4. **A bug in shared code made every scene worse.** `lit()` removed colour from the light. `light.mjs` replaced it. When several scenes look dull in the same way, suspect the kit first.
+5. **Too few looks.** Most weak scenes were never compared with a target after the first render.
+
+## 3. What worked
+
+1. **Claim, then shot, then technique.** Ask: "If I could film anything at any scale, what would make this claim physical?" Only then open `references/worlds.md`.
+2. **One peak per deck, two at most.** It gets about a third of the build time.
+3. **Rounds with your own eyes.** Render four moments, name the single biggest weakness, fix it, repeat. The iceberg went from a smooth block with black holes to one of the strongest scenes in four rounds.
+4. **A shared engine.** With `kit.world`, a new world is a shape and a light. Camera, accumulation, lens and shafts are solved.
+5. **Real sizes next to the hero.** A pine cone, a fence and a hut tell the scale faster than a number.
+6. **Hero right or low.** The caption owns the top left. Four scenes had to be reframed because the hero stood behind the text. Block the caption in from the first render.
+
+## 4. Technical traps
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Black pixels | Negative base in `pow()` or a zero vector in `normalize` | `max(x, 0.)` |
+| Black frame, caption visible | Shader did not compile; often `//` inside a one-line template | Use `/* */`, read the console |
+| Empty or white frame, sometimes without any error | Shader too long, `map` inlined too often | Call `march`, `normal`, `shadow`, `occlusion` once each in the source |
+| Pale discs around an object | Bounding volume returns too small a distance to shadow rays | Add the margin that is really there |
+| Fins at cell borders | Neighbouring cell ignored | Minimum of own cell and border distance plus a margin |
+| Washed-out water or room | Screen-space shafts on top of light in the volume | `shafts: 0` |
+| Waterline jumps | Camera sway at a boundary | Lower `sway` |
+| Blank cards in `recap` during tests | `test.seek` creates no snapshots | Visit scenes with `__deck.test.trans(id, .01)` first |
+
+## 5. Open questions, most important first
+
+1. **Does a fresh agent find strong shots alone? [open]** Rules, templates and checks exist. No agent without context has been tested on the new version. Test this before you build more worlds.
+2. **Does it run fast enough? [open]** Everything was rendered in software. No frame rate on a real graphics card is known. Suspects: `snowball`, `valleys`, `coins`.
+3. **Will the agent copy worlds instead of adapting them? [open]** The board warns when one world repeats inside a deck or when traced scenes are the majority. It cannot see that a motif was copied unchanged. Idea: compare the scene file with the template and warn when they are nearly identical.
+4. **Motion, cuts and sound [open]** were not compared with the reference. Stills are close to it [judged].
+
+## 6. How to use this
+
+- The bottleneck is now the idea per scene, more than the graphics [judged]. Put effort into storyboard, peak and motif.
+- Turn every failure of a fresh agent into a rule with a check, or into a better example. Do not repair the deck by hand and call it done.
+- If a finding here turns out wrong, correct it and write down what showed it.
+- `source.html` stays untouched. Learn from it; take no code, text, numbers or motifs into a deck.

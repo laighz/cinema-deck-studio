@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { numbersIn, matches, checkFacts, applyFacts } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
+import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
 import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { judge } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
@@ -161,6 +162,15 @@ test('worlds: every one is documented, offered and plays known sounds', () => {
     const c = { title: 'T', sequence: [w], scenes: { [w]: { module: w + '.js', beats: [{}, {}, {}] } } }; assert.deepEqual(checkSound(c, new Map([[w, worldCode.get(w)]])).errors, [], w);
     const b = checkBoard({ sequence: [w], scenes: c.scenes, facts: [], board: { [w]: { render: { how: 'traced', world: w } } } }, { models: {} }); assert.ok(!b.errors.some(e => /render\.world/.test(e)), 'board.mjs does not know ' + w);
   }
+});
+
+test('copies: a template with other values is found, a new motif is not', () => {
+  const coins = worldCode.get('coins'), moved = coins.replace(/\d+\.\d+/g, n => (+n * 1.1).toFixed(3)).replace(/'#\w+'/g, "'#123456'");
+  assert.equal(nearest(moved).name, 'coins'); assert.match(copied('pile', moved)[0], /still the template "coins"/);
+  assert.deepEqual(copied('pile', moved, { render: { unchanged: 'the claim is a sum of money and coins are that money' } }), []);
+  assert.equal(copied('pile', moved, { render: { unchanged: 'looks nice' } }).length, 1);
+  const map = coins.match(/map\s*:\s*`([\s\S]*?)`/)[1], other = coins.replace(map, worldCode.get('scales').match(/map\s*:\s*`([\s\S]*?)`/)[1]);
+  assert.deepEqual(copied('pile', other), [], 'same light, other thing'); assert.deepEqual(copied('end', worldCode.get('page')), [], 'the page prints the topic\'s own question');
 });
 
 for (const f of ['example.json', 'example-new.json', 'example-hybrid.json', 'example-qualitative.json']) {

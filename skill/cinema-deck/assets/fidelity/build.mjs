@@ -17,6 +17,7 @@ import { lintCaptions, placeholders } from './lint.mjs';
 import { applyFacts, checkFacts } from './facts.mjs';
 import { checkStory, deckSeconds } from './story.mjs';
 import { checkBoard, handMade, boardText } from './board.mjs';
+import { copied } from './copied.mjs';
 import { checkSound, patchSound, soundConf } from './sounddeck.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
@@ -116,7 +117,7 @@ export function checkContent(content, { draft = false, research = null, customFi
   const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
   const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
   const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
-  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => handMade(id, c.expression))];
+  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => [...handMade(id, c.expression), ...copied(id, c.expression, content.board?.[id])])];
   if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
   return { errors, warnings };
 }
@@ -154,7 +155,7 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   html = patchSound(html, soundConf(content, customFiles));
   html = patchSharp(html);
   html = scrubReference(html);
-  html = patchBench(html);
+  html = patchBench(html, process.argv.includes('--bench'));
   reportTraces(html, input);
 
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];

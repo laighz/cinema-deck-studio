@@ -79,6 +79,7 @@ export function checkBoard(content, { models = null } = {}) {
   const used = own.map(id => board[id]?.render?.world).filter(Boolean), twice = used.find((w, i) => used.indexOf(w) !== i);
   if (twice) warnings.push('board: the world "' + twice + '" stands in two scenes. Give one of them another technique.');
   if (own.length > 3 && own.filter(id => board[id]?.render?.how === 'traced').length > own.length / 2) warnings.push('board: more than half of the scenes are traced worlds. Put scanned objects, paper, print or type between them, or they cancel each other out.');
+  const traced = own.filter(id => board[id]?.render?.how === 'traced'); if (traced.length > 3) warnings.push('board: ' + traced.length + ' traced worlds (' + traced.join(', ') + '). Two or three per deck are enough: the next one no longer surprises. Render the weakest as scanned, paper, print or type.');
   if (peaks.length > 2) warnings.push('board: ' + peaks.length + ' peaks. If every scene is the peak, none is. Keep one or two.');
   if (own.length > 3 && new Set(own.map(id => board[id]?.render?.how)).size < 3) warnings.push('board: fewer than three ways of rendering in ' + own.length + ' scenes. The deck will look like one long scene.');
   if (seq.length > 4 && told.filter(b => text(b.surprise)).length < 2) warnings.push('board: fewer than two surprises. Where does the audience see something it did not expect?');

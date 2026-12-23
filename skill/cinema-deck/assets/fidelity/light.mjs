@@ -193,7 +193,7 @@ export function cinemaLight(ctx, K) {
               h.x=max(h.x,mix(low.x,dot(a,E)/la,clamp(2.-la/uR*1.6,0.,1.))); h.y=max(h.y,mix(low.y,dot(c,E)/lc,clamp(2.-lc/uR*1.6,0.,1.))); }
             float h0=-acos(clamp(h.y,-1.,1.)), h1=acos(clamp(h.x,-1.,1.)), cg=cos(g), sg=sin(g); vis+=len*((cg+2.*h0*sg-cos(2.*h0-g))+(cg+2.*h1*sg-cos(2.*h1-g)))*.25; }
           o=vec4(clamp(vis*.5,0.,1.),-P.z,0.,1.); }`, { tD: null, uCam: new THREE.Vector4(), uR: radius }),
-      // widen, then darken: bright surfaces pass light on into the corner, so their shadows stay coloured (Jimenez et al.)
+      // widen, then darken: bright surfaces pass light on into the corner, so their shadows stay coloured (fit from the paper on ground-truth ambient occlusion, references/shaders.md)
       apply: gfx.pass(`${DEPTH} uniform sampler2D tA, tO; uniform float uK, uShow; void main(){ vec4 c=texture(tA,vUv); float zb=textureLod(tD,vUv,0.).r; if(zb>=1.){ o=vec4(c.rgb,1.); return; } float z=lin(zb); vec2 e=1./vec2(textureSize(tO,0)), f=floor(vUv/e-.5)+.5; float s=0., w=0.;
         for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){ vec2 u=(f+vec2(x,y))*e, v=textureLod(tO,u,0.).rg, d=(u-vUv)/e; float k=exp(-abs(v.y-z)/(z*.012+.002)*2.-dot(d,d)*.16)+1e-5; s+=v.x*k; w+=k; }
         float a=mix(1.,s/w,uK*clamp(c.a,0.,1.)); vec3 al=clamp(c.rgb/max(max(c.r,max(c.g,c.b)),.3),0.,1.)*.75; vec3 b=max(vec3(a),((a*(2.0404*al-.3324)+(-4.7951*al+.6417))*a+(2.7552*al+.6903))*a); o=vec4(uShow>.5?vec3(a):c.rgb*b,1.); }`, { tA: null, tO: null, tD: null, uCam: new THREE.Vector4(), uK: strength, uShow: 0 }) };
