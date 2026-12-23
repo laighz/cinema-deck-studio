@@ -126,6 +126,11 @@ A measured number on such a mark is a number on screen: it needs a ledger fact o
 - **A chart line is data or it says that it is not.** Every point is a ledger value (`"@id"` in the options); otherwise set `illustration: true`.
 - **No app interface.** Rounded boxes with a label left and a value right look like software. Print has a ground, shapes and type.
 - **Nothing pretends to be print over 3D.** No poster filter, no outline shader over a rendered scene.
+- **The waiting card shows a shape, not text.** A word smaller than 20 units on the card is left out until the sheet has landed. Plan the next sheet so that its big shape can be recognised at a quarter of its size.
+- **Icons in rows are a bar chart.** Twelve suitcases in a column next to three in another is a diagram with decoration. Show what the number does: something overflows, jams, does not fit through.
+- **All of them first, then the few.** For a share, fill the sheet with the whole, let it stand for a moment, then take the few away or turn them. Growing only the share leaves nobody a feeling for the whole.
+- **Without a `slot` there is no flight:** the next sheet follows with a hard cut. That is right for a contradiction and wrong for a chain of steps.
+- **Headline ink is chosen for you** (dark or light, whichever reads on the field). `ink` on a beat overrules it.
 - **Own motifs.** No icons with arrows between them, no light bulbs, no gears that drive nothing.
 
 ## Look at it in motion
