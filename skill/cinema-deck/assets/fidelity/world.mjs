@@ -29,7 +29,7 @@ export function cinemaWorld(ctx) {
   float map(vec3 p,float px,bool fine);`;
   const MARCH = `
   float march(vec3 ro,vec3 rd,float t,float far,float px,int n,float k){ for(int i=0;i<n;i++){ float d=map(ro+rd*t,px*t,true); if(d<px*t*.8||t>far) break; t+=d*k; } return t; }
-  vec3 normal(vec3 p,float e){ vec2 k=vec2(1,-1); return normalize(k.xyy*map(p+k.xyy*e,e,true)+k.yyx*map(p+k.yyx*e,e,true)+k.yxy*map(p+k.yxy*e,e,true)+k.xxx*map(p+k.xxx*e,e,true)); }
+  vec3 normal(vec3 p,float e){ vec3 n=vec3(0.); for(int i=0;i<4;i++){ vec3 k=2.*vec3(ivec3((i+3)>>1,i>>1,i)&1)-1.; n+=k*map(p+k*e,e,true); } return normalize(n); }   // a loop, so that map is inlined once and long worlds still compile
   float occlusion(vec3 p,vec3 n,float s){ float a=0.; for(int k=1;k<=4;k++){ float h=s*float(k*k)*.25; a+=sat(map(p+n*h,.02*s,false)/h*1.25); } a*=.25; return a*(.15+.85*a); }
   float shadow(vec3 p,vec3 l,float a,float b,float hard,float j){ float s=1.,t=a*(1.+j); for(int i=0;i<26;i++){ float h=map(p+l*t,.01*t,false); s=min(s,hard*h/t); if(s<.005||t>b) break; t+=clamp(h,a*.6+t*.04,b*.12); } s=sat(s); return s*s*(3.-2.*s); }`;
 

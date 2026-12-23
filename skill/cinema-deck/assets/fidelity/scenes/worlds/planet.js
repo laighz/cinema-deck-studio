@@ -1,0 +1,51 @@
+// World "planet": the whole of something, and how thin the part is that carries it. Technique: an invented planet solved exactly
+// (ray against sphere), its land, sea ice, clouds and cities grown from noise at every distance, and air that scatters the sun
+// along each ray, so dusk, blue rim and red dawn come out of the same few lines. Nothing here is a map of Earth.
+// Fits claims about everyone, everything, the whole world, a thin limit, something that spans the globe.
+// Beat 1 low over the coast in slanting light. Beat 2 over the dark side, the sun comes up through the line of air.
+// Beat 3 the camera falls back until the whole globe hangs there, cities lit, the sun beside it.
+// options: sun [azimuth, elevation] of the last frame's light (default [0, 0]), sea (0..1, 0.5: half the noise is under water; more = more sea),
+// cities (0..2, lights on the night side), cloud (0..1), ink [land hex, sea hex] to recolour the planet, turn (degrees, which side faces us, 100), spin (turns per minute, 0.02)
+(ctx, spec) => {
+  const { kit, THREE } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'night' }), caps = kit.captions(S, spec.beats);
+  const col = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); }, ink = o.ink || ['#5f6b38', '#0b2f52'];
+  const W = kit.world(S, { quality: .6, uniforms: { uTurn: (o.turn ?? 100) * Math.PI / 180, uSea: .30 + .42 * (o.sea ?? .5), uCity: 1.5 * (o.cities ?? 1), uCloud: o.cloud ?? .5, uLand: col(ink[0]), uDeep: col(ink[1]), uSpin: (o.spin ?? .02) * Math.PI * 2 / 60 }, glsl: { map: `
+    uniform float uSea,uCity,uCloud,uSpin,uTurn; uniform vec3 uLand,uDeep;
+    float map(vec3 p,float px,bool fine){ return length(p)-1.; }`,
+  world: `
+    const float H=.0068,TOP=1.045; const vec3 BR=vec3(5.0,11.6,28.)*.80,BO=vec3(2.6,6.2,.35); const float BM=7.; const vec3 SUN=vec3(1.,.96,.90)*9.;
+    vec3 turn(vec3 n){ float a=uT*uSpin; n.xz=rot(a+uTurn)*n.xz; n.yz=rot(.42)*n.yz; return n; }
+    vec2 ball(vec3 o,vec3 d,float r){ float b=dot(o,d),c=b*b-dot(o,o)+r*r; if(c<0.) return vec2(1e9,-1e9); c=sqrt(c); return vec2(-b-c,-b+c); }
+    // height of the land over the sea: warped continents, then ever finer relief down to the size of a pixel
+    float ground(vec3 q,float px){ vec4 w=nz(q*1.7+3.); vec3 u=q+(w.xyz-.5)*.55; float h=nz(u*1.9+11.).x*.58+nz(u*4.1+5.).y*.27+nz(u*9.3).z*.15; float s=0.,a=.085,f=21.; for(int i=0;i<8;i++){ float k=smoothstep(.9,.25,f*px); if(k<=0.) break; vec4 m=nz(q*f+float(i)*7.); s+=a*k*(i<3?m.x-.5:abs(m.y-.5)*-1.4+.35); a*=.56; f*=2.13; q=q.zxy; } return h+s*(.35+1.1*smoothstep(uSea,uSea+.18,h)); }
+    float veil(vec3 q,float px){ vec3 u=q; float sw=nz(q*2.1+20.).x; u.xz=rot((sw-.5)*.45)*u.xz; vec4 w=nz(u*vec3(4.,7.,4.)+uT*.004),v=nz(u*13.+w.xyz*2.); u+=(w.xyz-.5)*.20+(v.xyz-.5)*.035; float big=nz(u*vec3(2.6,4.8,2.6)+7.).x*.42+nz(u*vec3(8.,12.,8.)).y*.30; float d=big+.14,a=.22,f=23.; for(int i=0;i<7;i++){ float k=smoothstep(.9,.25,f*px); if(k<=0.) break; float m=nz(u*f+float(i)*3.).z; d+=a*((i>0&&i<4?1.-abs(m*2.-1.)-.12:m)-.5)*k; a*=.58; f*=2.17; u=u.yzx; } float t=mix(.66,.36,uCloud); return smoothstep(t,t+.20,d); }
+    // towns: points scattered in a grid, few big ones and many small; below a pixel only their mean is left
+    float towns(vec3 q,float f,float cut,float px){ vec3 g=q*f,i=floor(g); float s=0.; vec3 h=vec3(h2(i.xy+i.z*31.7),h1(dot(i,vec3(3.1,57.3,11.9)))); vec3 d=fract(g)-.5-(h-.5)*.5; float b=pow(h1(dot(h,vec3(91.,37.,53.))),5.)*3.+.15; float w=max(.16,px*f*.7); return step(cut,h1(h.x*77.+h.y*13.))*b*exp(-dot(d,d)/(w*w))*.0256/(w*w)*3.; }
+    // light of the sun after its way through the air, for a point at height r with the sun at cosine c. grazing paths bend around the globe
+    vec3 sunAt(vec3 p){ float r=length(p),c=dot(p,uSun)/r,h=max(r-1.,0.); if(c<0.&&r*sqrt(1.-c*c)<1.-.004) return vec3(0.); float k=sqrt(1.5708*1./H); float ch=k/(k*max(c,0.)+1.)*1.0; if(c<0.){ float g=r*sqrt(1.-c*c)-1.; float full=2.*k*exp(-max(g,0.)/H)*(g<0.?exp(-g/H*.35):1.); ch=max(full-k/(k*-c+1.)*exp(-h/H),0.); } else ch*=exp(-h/H); float m=ch*H; return exp(-(BR+BO)*m-BM*m*.45)*smoothstep(-.004,.0015,c<0.?r*sqrt(1.-c*c)-1.:1.); }
+    float stars(vec3 d,float s,float cut){ vec3 g=d*s,i=floor(g); float h=h1(h2(i.xy+i.z*37.3).x*311.7+i.z); vec3 f=fract(g)-.5-(vec3(h2(vec2(h*71.,3.)),h1(h*13.))-.5)*.5; return step(cut,h)*smoothstep(.30,0.,length(f))*(.25+.75*pow(h1(h*917.),3.)); }
+    vec3 space(vec3 d){ float s=dot(d,uSun); vec3 c=vec3(.0006,.0008,.0016); vec3 ax=normalize(vec3(.35,.82,.46)); float b=exp(-pow(dot(d,ax)*3.2,2.)); float n=fbm(d*3.1+4.); c+=vec3(.012,.013,.020)*b*smoothstep(.35,.75,n)*1.6; c+=vec3(.9,.95,1.)*(stars(d,150.,.985)*.9+stars(d.zxy,260.,.975)*.45*(.5+b)); return c+vec3(70.,63.,54.)*smoothstep(.99993,.99997,s)+vec3(1.,.90,.75)*(pow(max(s,0.),6000.)*1.2+pow(max(s,0.),50.)*.035); }
+    vec4 world(vec3 ro,vec3 rd,float px,float j){ vec2 g=ball(ro,rd,1.),a=ball(ro,rd,TOP); bool hit=g.x>0.&&g.x<1e8; vec3 c; float t=1e3; if(hit) t=g.x; float c0=dot(rd,uSun);
+      if(!hit) c=space(rd);
+      else { vec3 n=ro+rd*t; n=normalize(n); vec3 q=turn(n); float pq=px*t/max(dot(-rd,n),.12)*.75; float h=ground(q,pq); float e=max(pq*1.2,.00035); vec3 tx=normalize(cross(n,vec3(.31,.9,.27))),ty=cross(n,tx); float hx=ground(turn(normalize(n+tx*e)),pq)-h,hy=ground(turn(normalize(n+ty*e)),pq)-h; float land=smoothstep(uSea-.0015-pq*.4,uSea+.0015+pq*.4,h),up=max(h-uSea,0.); float rough=.030/(1.+pq*30.); vec3 m=normalize(n-(tx*hx+ty*hy)/e*rough*3.*land); float lat=abs(q.y);
+        vec4 z=nz(q*6.+2.),y=nz(q*37.); float dry=smoothstep(.36,.64,z.x*.7+z.y*.3+.12-abs(lat-.36)*.7); vec3 alb=mix(uLand*.55,vec3(.40,.275,.150),dry); alb=mix(alb,vec3(.23,.19,.15),smoothstep(.07,.17,up)); alb*=.72+.55*y.x; alb=mix(alb,vec3(.46,.38,.25),smoothstep(.007,.0,up)*.6); float ice=smoothstep(.80,.88,lat+(z.z-.5)*.16+up*.5)+smoothstep(.20,.27,up+(y.y-.5)*.05+lat*.05); alb=mix(alb,vec3(.80,.84,.88),sat(ice)); float dep=max(uSea-h,0.); vec3 sea=mix(vec3(.030,.170,.185),uDeep*.42,smoothstep(0.,.035,dep)); sea=mix(sea,vec3(.72,.78,.83),smoothstep(.87,.92,lat+(z.z-.5)*.14)); alb=mix(sea,alb,land);
+        // cloud deck floating over the ground: its shadow falls where the sun puts it
+        float mu=dot(n,uSun); vec3 T=sunAt(n*1.0005); float cs=mu>-.02?veil(turn(normalize(n+uSun*.0045/max(mu,.10))),pq*1.5):0.; float nl=max(dot(m,uSun),0.)*smoothstep(-.02,.06,mu); vec3 amb=vec3(.10,.17,.30)*smoothstep(-.16,.35,mu)*1.6; amb+=vec3(.030,.042,.070); vec3 L=T*SUN*(1.-cs*.82); c=alb*(L*nl/3.14*3.1*.36+amb*.36);
+        vec3 hv=normalize(uSun-rd); float gl=max(dot(normalize(n+(nz(q*180.).xyz-.5)*.05),hv),0.); c+=L*(1.-land)*(pow(gl,260.)*2.2+pow(gl,40.)*.10)*fresnel(max(dot(-rd,hv),0.),.03)*4.*step(0.,mu);
+        // cities: thick near the coast, thin inland, joined by roads
+        float dark=smoothstep(.02,-.10,mu); if(dark>0.&&uCity>0.){ float pop=smoothstep(.50,.78,nz(q*7.+31.).x*.55+nz(q*19.+3.).y*.45+.16*exp(-up*30.))*land*(1.-sat(ice)); float b=towns(q,46.,.70,pq)*2.6+towns(q.zxy+.3,118.,.60,pq)*1.5+towns(q.yzx+.7,310.,.50,pq)*.9; float road=smoothstep(.022,.0,abs(nz(q*41.+9.).w-.5))*smoothstep(1.4,.3,pq*300.)*smoothstep(.35,.7,nz(q*160.).x); c+=mix(vec3(1.,.50,.18),vec3(1.,.74,.44),sat(b*.35))*uCity*dark*pop*(b+road*.10+.012); }
+        { vec2 k=ball(ro,rd,1.0042); float tc=k.x>0.?k.x:t; vec3 nc=normalize(ro+rd*tc); vec3 qc=turn(nc); float d=veil(qc,pq); float ec=max(pq*1.6,.0011); float d2=veil(turn(normalize(nc+uSun*ec*2.2)),pq); float d3=mu>-.1?veil(turn(normalize(nc+uSun*ec*7.)),pq):0.; float mc=dot(nc,uSun); vec3 Tc=sunAt(nc*1.0042); float s=sat(.80+(d-d2)*1.7-d3*.42); s*=s; vec3 cc=Tc*SUN*(max(mc,0.)*.75+.25*smoothstep(-.03,.1,mc))*s*.24+vec3(.16,.22,.34)*smoothstep(-.16,.35,mc)*.26+vec3(.0100,.0140,.0230); float al=d*(.93-.25*dark); c=c*(1.-al)+cc*al+c*al*dark*.12; } }
+      // the air: sunlight scattered into the ray on its way
+      float t0=max(a.x,0.),t1=min(a.y,t); if(t1>t0){ vec3 od=vec3(0.),R=vec3(0.),M=vec3(0.); const int N=18; float dt=(t1-t0)/float(N); for(int i=0;i<N;i++){ vec3 p=ro+rd*(t0+dt*(float(i)+j)); float h=max(length(p)-1.,0.); float dr=exp(-h/H),dm=exp(-h/(H*.32)); vec3 s=(BR+BO*step(h,H*4.))*dr+BM*1.1*dm; vec3 A=exp(-(od+s*dt*.5)); vec3 T=sunAt(p); R+=A*T*dr*dt; M+=A*T*dm*dt; od+=s*dt; R+=A*dr*dt*.010*smoothstep(-.30,.1,dot(normalize(p),uSun)); }
+        float pr=.0597*(1.+c0*c0),gg=.80,pm=.0796*(1.-gg*gg)/pow(max(1.+gg*gg-2.*gg*c0,1e-4),1.5); c=c*exp(-od)+SUN*2.6*(R*BR*pr+M*BM*pm); }
+      return vec4(c,min(t,60.)); }` } });
+  W.sun(o.sun?.[0] ?? 0, o.sun?.[1] ?? 0);
+  const cue = kit.cues(), V = (...a) => new THREE.Vector3(...a), n = (x, y, z, r) => V(x, y, z).normalize().multiplyScalar(r);
+  const keys = [{ p: n(.40, .90, -.30, 1.13), l: V(-.02, .935, -.33), f: 52 }, { p: n(.16, .955, .395, 1.095), l: V(-.02, .955, -.62), f: 52 }, { p: n(.66, .22, .72, 3.7), l: V(.60, .16, -.54), f: 46 }];
+  return { enter() { cue.reset(); }, resize() { W.reset(); },
+    update(state) { let p = keys[0].p.clone(), l = keys[0].l.clone(), f = keys[0].f;
+      for (const i of [1, 2]) { const e = kit.ease(state.p[i] ?? 0); if (!e) continue; const r = Math.exp(Math.log(p.length() - 1) * (1 - e) + Math.log(keys[i].p.length() - 1) * e) + 1; p.normalize().lerp(keys[i].p.clone().normalize(), e).normalize().multiplyScalar(r); l.lerp(keys[i].l, e); f += (keys[i].f - f) * e; }   // the way leads around the globe, never through it
+      p.x += .012 * Math.sin(state.t * .11) * (p.length() - 1 + .2); W.camera(p, l, f); { const r = p.clone().normalize(); W.camera(p, l, f, Math.atan2(r.dot(W.u.uX.value.clone().normalize()), r.dot(W.u.uY.value.clone().normalize())) * (1 - kit.ease(state.p[2] ?? 0))); } caps.update(state);
+      cue.update(state, [[(state.p[1] ?? 0) > .5, 'rise', { gain: .4 }], [(state.p[2] ?? 0) > .2, 'sub', { gain: .5 }]]); if (state.dt > 0) ctx.audio.param('hum', .12 + .25 * (state.p[2] ?? 0)); },
+    render(target, state) { const e = kit.ease(state.p[2] ?? 0); W.render(target, state, { post: { exposure: .72 + .4 * kit.ease(state.p[1] ?? 0) - .18 * e, contrast: 1.12, saturation: 1.08, bloom: .55 - .3 * e, threshold: 1.1, radius: .9 - .35 * e, vignette: .22, halation: .5 } }); } };
+}
