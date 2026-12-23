@@ -34,6 +34,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 4. **A shared engine.** With `kit.world`, a new world is a shape and a light. Camera, accumulation, lens and shafts are solved.
 5. **Real sizes next to the hero.** A pine cone, a fence and a hut tell the scale faster than a number.
 6. **Hero right or low.** The caption owns the top left. Four scenes had to be reframed because the hero stood behind the text. Block the caption in from the first render.
+7. **Large steps [measured].** From beat to beat the composition of the reference changes by 0.25 of the full range (middle value of 34 steps in `reference/targets`, 48 x 27 pixels after a strong blur, caption corner left out); 4 of the 34 steps stay under 0.10. In three decks by fresh authors it was 0.11, 0.12 and 0.13, with 15 of 34 under 0.10. A critic who did not know which deck was which ranked them below the reference and gave this as the reason. The kit can do it (templates: 0.21 and 0.24); it has to be planned in the storyboard (`view`).
 
 ## 4. Technical traps
 
@@ -61,7 +62,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
 ## 5. Open questions, most important first
 
-1. **Does a fresh agent find strong shots alone? [open]** Rules, templates and checks exist. No agent without context has been tested on the new version. Test this before you build more worlds.
+1. **Does a fresh agent find strong shots alone? [tested three times: partly]** Three sessions with the skill folder and one sentence each (`evals/round6`). They chose their peak themselves (a hundred windows at night, 240 suitcases against an airliner, a field of hair cells), picked the way of rendering from the claim, copied no template and invented no number: all quotes were found on their pages. The pictures stay below the reference: a blind critic gave the reference 11.9 of 14 (without its two slides that are boring on purpose) and the decks 10.4, 9.2 and 7.8; 8 of its 12 scenes reached 12 points, 2 of our 17. Repairs between the first and the third deck did not raise the grade.
 2. **Does it run fast enough? [measured once, one part open]** Chrome 159 on an Apple M4, 1854 × 1118, median frames a second for beats 1 / 2 / 3:
 
    | World | fps | World | fps |
@@ -76,7 +77,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
    Software rendering does not predict this: `rock` costs 417 ms there and runs at 60, `planet` costs 144 ms and falls to 31. The three beats at 3 to 4 are one stretch of about 18 seconds across two scenes. In software the same beats cost no more than their neighbours. That points to the preparation of later scenes in the background (compiling shaders, first pictures), not to the scenes. **[open]** The preparation has been rebuilt since; whether that removes the stretch has to be measured again on the same machine.
 3. **Will the agent copy worlds instead of adapting them? [open, but now checked]** `copied.mjs` compares every scene with the templates, without numbers, colours and labels, and the build warns. Thresholds were set on the scenes of rounds 1 to 5 [measured]: scenes with a new motif keep 10 to 55 % of a template, scenes that only moved values 74 to 92 %. In rounds 1 and 2 four of 32 scenes were such copies, and nobody had noticed.
-4. **Motion, cuts and sound [open]** were not compared with the reference. Stills are close to it [judged].
+4. **Motion, cuts and sound [open]** were not compared with the reference beyond the step from beat to beat (section 3, item 7). Single stills come close to it, whole scenes do not yet [judged blind, item 1].
 
 ## 6. How to use this
 

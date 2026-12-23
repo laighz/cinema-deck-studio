@@ -13,7 +13,17 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v8, flat scenes, simulation, crowds)
+## Current state (v9, water, figures, large steps)
+
+On top of v8 below:
+
+- **Three proofs without context** (`evals/round6`): one sentence in, a finished deck out. Research, storyline, choice of rendering and peak hold. The pictures do not yet reach the reference; the measured reason is the small step from beat to beat (`docs/findings.md`, section 3 item 7 and section 5 item 1).
+- **Steps are planned and measured:** `view` per beat in the storyboard, `small-step` and `standing deck` in `review.mjs`.
+- **Water** (`kit.waves`, `kit.ocean` with `shore`, under water) and `lanterns`, `iceberg`, `valley` rebuilt on it.
+- **Objects:** `closeup.mjs` says whether a library object can stand large; `models.mjs get --pose` poses figures from the animation in their file.
+- **Speed:** first run on an Apple M4: 31 of 39 beats of the worlds at 56 to 60 frames a second, five at 30, three at 3 to 4 while later scenes were prepared. That preparation was rebuilt; a second run on the same machine is still missing.
+
+## State v8, flat scenes, simulation, crowds
 
 On top of v6 below:
 
@@ -22,7 +32,7 @@ On top of v6 below:
 - **Flat marks for 3D scenes** (`marks.mjs`): dimension lines, notes on paper strips, crop marks, numbers that land at their thing.
 - **Own scenes only.** The build refuses the scenes of the reference talk; they stay in the renderer for its tests (`docs/original-scenes.md`).
 - **Objects from the 3D library** (`models.mjs`), physically based light (`light.mjs`), a sound book (`soundbook.mjs`, `references/sound.md`).
-- **Open:** frame rates of the worlds on a real graphics card (`out/worlds-bench.html`, or `build.mjs … --bench`). What is measured, judged and open is in `docs/findings.md`.
+- What is measured, judged and open is in `docs/findings.md`.
 
 ## State v6, after M0–M5
 

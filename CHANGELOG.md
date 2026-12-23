@@ -152,3 +152,15 @@ A second session without context made a talk about lost luggage from one sentenc
 - Scenes are prepared in the background one picture at a time, never during a cut, and shaders compile without blocking.
 - A slow world first gets fewer rays; only then the whole picture loses resolution.
 - `?bench` shows the time on the processor and on the graphics card, and what was loaded when.
+
+## What the third author found
+A third session without context, on the skill as repaired after the first two, made a talk about hearing loss from one sentence (`evals/round6/hearing`). The critic gave 7 to 11: no better than before. A blind comparison of the three decks with the reference named the reason, and it could be measured: **our pictures change half as much from click to click** (0.11 to 0.13 of the full range, the reference 0.25).
+- Storyboard: every beat says in `view` from where and how near its end frame is seen. The board warns when a scene keeps one view.
+- `review.mjs` measures the step on the composition alone (`small-step` per beat, `standing deck` for the talk). The old check `same` counted grass that slides past as change.
+- Templates: `mechanism` flies from the machine down to the cloth, where the stitches fill the frame; `breakout` lays page upon page until the line has paper behind it; `crowd` comes back to the ground and stands under the first one that changed. All three had kept one view, and the author copied that.
+- `models.mjs get` poses figures from the animation in their file and offers other moments (`--pose .6`). Before, 51 festival visitors stood with their arms stretched out, the rest pose of 3D software. `closeup.mjs` and the build recognise that pose.
+- `headline-cross` and `headline-busy`: the review looks at every line of the headline, also the source line, and names the shape that runs into it. A figure with a word in it ("2 weeks") is reported before it breaks into two lines.
+- A model that a scene uses but does not list stops the build. Before, the review died in the browser.
+- `sources.mjs` lists calculated facts as calculated; "12h 30 mins" states 12.5 hours and 750 minutes. `hero.many` tells the board that a hero is small on purpose.
+- Small type on bright pictures is darker.
+- Guides: leave the sheet, free paper for the headline, people in a crowd, one that is different among hundreds, the running thing whole and in a colour the light does not have, repair scene by scene and run the full review once.

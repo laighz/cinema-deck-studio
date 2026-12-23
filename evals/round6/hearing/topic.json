@@ -1,0 +1,797 @@
+{
+  "title": "What stays after the encore",
+  "locale": "en",
+  "story": {
+    "thesis": "The ringing after a show fades but some damage can stay, so protect your ears before the music starts.",
+    "audience": "People who go to concerts and festivals, no background in hearing or physics.",
+    "minutes": 6,
+    "action": "Take earplugs to the next show, stand away from the speakers and take quiet breaks.",
+    "arc": {
+      "hook": "morning.2",
+      "shock": "ration.2",
+      "why": "inside.1",
+      "escalation": [
+        "inside.2",
+        "inside.3",
+        "wires.2"
+      ],
+      "turn": "wires.3",
+      "act": "leave.2"
+    },
+    "callback": {
+      "detail": "orange earplugs",
+      "plant": "morning.3",
+      "return": "leave.3",
+      "first": "forgotten at home, the night already happened",
+      "last": "they go out the door with the keys before the next show"
+    }
+  },
+  "facts": [
+    {
+      "id": "billion",
+      "claim": "Young adults worldwide at risk of permanent, avoidable hearing loss from unsafe listening practices, more than this many",
+      "value": 1,
+      "unit": "billion",
+      "source": "World Health Organization",
+      "year": 2026,
+      "url": "https://www.who.int/news-room/fact-sheets/detail/deafness-and-hearing-loss",
+      "checked": "2026-12-23",
+      "quote": "Over 1 billion young adults are at risk of permanent, avoidable hearing loss",
+      "spoken": true
+    },
+    {
+      "id": "concert-level",
+      "claim": "Average level of music through headphones at maximum volume, sporting events and concerts: 94 to 110 dBA",
+      "value": 110,
+      "unit": "dBA",
+      "source": "NIDCD (US National Institutes of Health)",
+      "year": 2026,
+      "url": "https://www.nidcd.nih.gov/health/noise-induced-hearing-loss-0",
+      "checked": "2026-12-23",
+      "quote": "Music through headphones at maximum volume, sporting events, and concerts 94-110 dBA",
+      "display": [
+        "94",
+        "110",
+        "94 to 110",
+        "94–110"
+      ]
+    },
+    {
+      "id": "week-100",
+      "claim": "Safe listening time per 7 days at 100 dB: 20 minutes",
+      "value": 20,
+      "unit": "minutes per week",
+      "source": "World Health Organization, safe listening",
+      "year": 2026,
+      "url": "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening",
+      "checked": "2026-12-23",
+      "quote": "100dB 20 mins",
+      "display": [
+        "100"
+      ]
+    },
+    {
+      "id": "week-85",
+      "claim": "Safe listening time per 7 days at 85 dB: 12 hours 30 minutes",
+      "value": 12,
+      "unit": "hours 30 minutes per week",
+      "source": "World Health Organization, safe listening",
+      "year": 2026,
+      "url": "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening",
+      "checked": "2026-12-23",
+      "quote": "85dB 12h 30 mins",
+      "display": [
+        "85",
+        "12",
+        "30",
+        "12½",
+        "12h 30"
+      ]
+    },
+    {
+      "id": "show-weeks",
+      "claim": "A two-hour show at 100 dB uses this many weekly safe-listening allowances (two hours is an assumed show length)",
+      "value": 6,
+      "unit": "weeks",
+      "derivedFrom": [
+        "week-100"
+      ],
+      "formula": "120 minutes (assumed two-hour show) / 20 minutes per week = 6",
+      "illustration": false,
+      "source": "Calculated from World Health Organization, safe listening",
+      "year": 2026,
+      "display": [
+        "two",
+        "2",
+        "120"
+      ]
+    },
+    {
+      "id": "arm",
+      "claim": "Noise is likely hazardous if you must raise your voice to speak with someone an arm’s length away",
+      "qualitative": true,
+      "source": "CDC NIOSH",
+      "year": 2026,
+      "url": "https://www.cdc.gov/niosh/noise/prevent/understand.html",
+      "checked": "2026-12-23",
+      "quote": "Noise levels are likely hazardous if a person must raise their voice to speak with someone is an arm",
+      "spoken": true
+    },
+    {
+      "id": "study-tinnitus",
+      "claim": "Share reporting tinnitus after the festival: earplug group 12 percent, unprotected 40 percent",
+      "value": 12,
+      "unit": "%",
+      "source": "Ramakers et al., JAMA Otolaryngology (news release)",
+      "year": 2016,
+      "url": "https://www.eurekalert.org/news-releases/745493",
+      "checked": "2026-12-23",
+      "quote": "12 percent vs 40 percent in the unprotected group",
+      "display": [
+        "40"
+      ],
+      "spoken": true
+    },
+    {
+      "id": "show-example",
+      "illustration": true,
+      "claim": "An assumed two-hour show at an average of 100 dB"
+    },
+    {
+      "id": "hair-bundles",
+      "claim": "Loud noise can damage the hair cell bundles; in humans the bundles cannot be repaired",
+      "qualitative": true,
+      "source": "NIDCD (US National Institutes of Health)",
+      "year": 2026,
+      "url": "https://www.nidcd.nih.gov/health/how-does-noise-damage-your-hearing",
+      "checked": "2026-12-23",
+      "quote": "In humans, the hair cell bundles cannot be fixed"
+    },
+    {
+      "id": "hair-gone",
+      "claim": "Human hair cells do not grow back",
+      "qualitative": true,
+      "source": "NIDCD (US National Institutes of Health)",
+      "year": 2026,
+      "url": "https://www.nidcd.nih.gov/health/noise-induced-hearing-loss-0",
+      "checked": "2026-12-23",
+      "quote": "human hair cells don’t grow back. They are gone for good."
+    },
+    {
+      "id": "mouse-shift",
+      "claim": "Mice after 2 hours of noise at 100 dB SPL: hearing thresholds at high frequencies raised by about 40 dB one day later",
+      "value": 40,
+      "unit": "dB",
+      "source": "Kujawa & Liberman, Journal of Neuroscience, mice",
+      "year": 2009,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2812055/",
+      "checked": "2026-12-23",
+      "quote": "this 2 h long, 100 dB SPL noise-band produced a 40 dB elevation of neural response thresholds",
+      "display": [
+        "2",
+        "100",
+        "two"
+      ]
+    },
+    {
+      "id": "mouse-back",
+      "claim": "The same mice: thresholds recovered to normal by 2 weeks after the noise",
+      "value": 2,
+      "unit": "weeks",
+      "source": "Kujawa & Liberman, Journal of Neuroscience, mice",
+      "year": 2009,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2812055/",
+      "checked": "2026-12-23",
+      "quote": "that recovered by 2 weeks to normal preexposure values",
+      "display": [
+        "two"
+      ]
+    },
+    {
+      "id": "mouse-synapses",
+      "claim": "The same mice, 8 weeks after: synaptic ribbons in the worst-hit region of the cochlea decreased by about 50 percent",
+      "value": 50,
+      "unit": "%",
+      "source": "Kujawa & Liberman, Journal of Neuroscience, mice",
+      "year": 2009,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2812055/",
+      "checked": "2026-12-23",
+      "quote": "whereas ribbon counts were decreased by ∼50%"
+    },
+    {
+      "id": "study-people",
+      "claim": "People randomly assigned to earplugs (25) or none (26) at an outdoor music festival in Amsterdam, 4.5 hours",
+      "value": 51,
+      "unit": "people",
+      "source": "Ramakers et al., JAMA Otolaryngology (news release)",
+      "year": 2016,
+      "url": "https://www.eurekalert.org/news-releases/745493",
+      "checked": "2026-12-23",
+      "quote": "randomly assigned 51 individuals attending an outdoor music festival (for 4.5 hours) in Amsterdam to earplugs (n = 25) or no earplugs",
+      "display": [
+        "25",
+        "26",
+        "4.5"
+      ]
+    },
+    {
+      "id": "study-level",
+      "claim": "Time-averaged sound level experienced during that festival",
+      "value": 100,
+      "unit": "dBA",
+      "source": "Ramakers et al., JAMA Otolaryngology (news release)",
+      "year": 2016,
+      "url": "https://www.eurekalert.org/news-releases/745493",
+      "checked": "2026-12-23",
+      "quote": "The time-averaged, sound pressure level experienced was 100 dBA during the festival."
+    },
+    {
+      "id": "study-plugs",
+      "claim": "Share with a temporary threshold shift after the festival, earplug group",
+      "value": 8,
+      "unit": "%",
+      "source": "Ramakers et al., JAMA Otolaryngology (news release)",
+      "year": 2016,
+      "url": "https://www.eurekalert.org/news-releases/745493",
+      "checked": "2026-12-23",
+      "quote": "only 8 percent in the earplug group compared with 42 percent in the unprotected group"
+    },
+    {
+      "id": "study-none",
+      "claim": "Share with a temporary threshold shift after the festival, group without earplugs",
+      "value": 42,
+      "unit": "%",
+      "source": "Ramakers et al., JAMA Otolaryngology (news release)",
+      "year": 2016,
+      "url": "https://www.eurekalert.org/news-releases/745493",
+      "checked": "2026-12-23",
+      "quote": "only 8 percent in the earplug group compared with 42 percent in the unprotected group"
+    },
+    {
+      "id": "study-counts",
+      "claim": "8 percent of 25 is 2 people; 42 percent of 26 is about 11 people",
+      "value": 11,
+      "unit": "people",
+      "derivedFrom": [
+        "study-people",
+        "study-plugs",
+        "study-none"
+      ],
+      "formula": "0.08 × 25 = 2; 0.42 × 26 = 10.9, shown as 11",
+      "source": "Calculated from Ramakers et al., JAMA Otolaryngology",
+      "year": 2016,
+      "display": [
+        "2"
+      ]
+    },
+    {
+      "id": "break",
+      "claim": "WHO advice for concerts: rest your ears in a quiet space for 10 minutes after every hour, and stay away from loudspeakers",
+      "value": 10,
+      "unit": "minutes",
+      "source": "World Health Organization, safe listening",
+      "year": 2026,
+      "url": "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening",
+      "checked": "2026-12-23",
+      "quote": "rest your ears in a quiet space for 10 minutes after every hour"
+    },
+    {
+      "id": "drop-15",
+      "claim": "Difference between 100 dB and 85 dB",
+      "value": 15,
+      "unit": "dB",
+      "derivedFrom": [
+        "week-100",
+        "week-85"
+      ],
+      "formula": "100 − 85 = 15",
+      "source": "Calculated from World Health Organization, safe listening",
+      "year": 2026
+    }
+  ],
+  "board": {
+    "morning": {
+      "claim": "The show is over and the ears keep ringing.",
+      "asks": "How much was that?",
+      "hero": {
+        "what": "an alarm clock on the table that trembles while the room is silent",
+        "model": "clock",
+        "why": "ringing is what an alarm does, and this one has no off switch"
+      },
+      "world": "a kitchen table by the window the morning after, ticket and orange earplugs",
+      "medium": "rendered room",
+      "light": "bright morning window",
+      "scale": "hand",
+      "render": {
+        "how": "scanned",
+        "why": "a table the audience knows, with real objects, puts them in their own morning"
+      },
+      "surprise": "The clock shakes although nothing is set: the ringing is in the head.",
+      "beats": [
+        {
+          "frame": "A concert ticket, a clock and a mug on a sunny table",
+          "change": "the morning light lies across the ticket"
+        },
+        {
+          "frame": "The clock trembles on the table beside the ticket",
+          "change": "the clock starts to shake and keeps shaking"
+        },
+        {
+          "frame": "Two orange earplugs lie unused next to the ticket",
+          "change": "the earplugs roll into the light and stop beside the ticket"
+        }
+      ],
+      "onlyHere": "Two orange earplugs forgotten at home while the ears still ring.",
+      "fact": "billion"
+    },
+    "ration": {
+      "claim": "At 100 dB a whole week of safe listening is 20 minutes.",
+      "asks": "What does that do inside the ear?",
+      "hero": {
+        "what": "a dial as large as the sheet showing a two-hour show cut into 20-minute slices",
+        "made": "print",
+        "why": "time is the thing that runs out, so it is shown as a clock face that fills up"
+      },
+      "world": "flat printed poster in yellow and blue",
+      "medium": "flat print",
+      "light": "flat ink",
+      "scale": "sheet",
+      "render": {
+        "how": "print",
+        "why": "a ratio of six to one is clearest as slices of one dial",
+        "proves": "ratio"
+      },
+      "link": {
+        "word": "so",
+        "carries": "ticket",
+        "line": "So what did that ticket buy your ears?"
+      },
+      "beats": [
+        {
+          "frame": "A ticket stub and an empty dial of two hours",
+          "change": "the empty dial draws itself beside the ticket"
+        },
+        {
+          "frame": "One red slice of twenty minutes fills the dial",
+          "change": "a red slice sweeps over one sixth of the dial"
+        },
+        {
+          "frame": "Six red slices fill the whole dial and a wave leaves it",
+          "change": "five more slices snap in and a wave ring leaves the dial"
+        }
+      ],
+      "onlyHere": "One show is six weeks of a WHO allowance.",
+      "fact": "show-weeks"
+    },
+    "inside": {
+      "claim": "Loud sound bends the hair cells and in humans they do not come back.",
+      "asks": "But the ringing stops, so is it healed?",
+      "hero": {
+        "what": "rows of hair cell bundles inside the inner ear that a sound wave runs through",
+        "made": "light",
+        "why": "the hair cells are the thing that is lost and nobody has seen them"
+      },
+      "world": "inside the cochlea, warm liquid light, rows of bundles to the horizon",
+      "medium": "rendered world",
+      "light": "warm backlight in liquid",
+      "scale": "cell",
+      "render": {
+        "how": "traced",
+        "why": "the camera must go from one bundle to a long row in one move, at a scale no camera reaches",
+        "effect": "stereocilia bundles computed per pixel that a travelling wave bends and leaves broken"
+      },
+      "peak": true,
+      "unfilmable": "standing between hair cells while the bass rolls through and some rows never stand up again",
+      "link": {
+        "word": "because",
+        "carries": "wave",
+        "line": "Because that wave arrives here."
+      },
+      "surprise": "The forest stays flat after the wave has passed.",
+      "beats": [
+        {
+          "frame": "A close row of hair cell bundles stands upright in warm light as a wave arrives",
+          "change": "the bundles sway with a soft wave"
+        },
+        {
+          "frame": "A hard wave bends the bundles and leaves a band of them lying flat",
+          "change": "a wave crushes the bundles as it passes"
+        },
+        {
+          "frame": "A long row of hair cells with grey broken patches that stay down",
+          "change": "the flattened bundles stay down and fade to grey while the others stand"
+        }
+      ],
+      "onlyHere": "Human hair cells do not grow back.",
+      "fact": "hair-gone"
+    },
+    "wires": {
+      "claim": "In mice the hearing test recovered but half the nerve connections did not.",
+      "asks": "So what can I do before the show?",
+      "hero": {
+        "what": "one hair cell wired to the nerve with twenty connections, half of which come off",
+        "made": "print",
+        "why": "the damage is in connections that no hearing test counts"
+      },
+      "world": "flat printed poster of one cell in pink and navy",
+      "medium": "flat print",
+      "light": "flat ink",
+      "scale": "sheet",
+      "render": {
+        "how": "print",
+        "why": "a mechanism: connections and a test that reads them",
+        "proves": "mechanism"
+      },
+      "link": {
+        "word": "but",
+        "carries": "hair cell",
+        "line": "But look at one hair cell that survived."
+      },
+      "beats": [
+        {
+          "frame": "One hair cell with twenty wires and a test line that drops",
+          "change": "the test line drops after the noise"
+        },
+        {
+          "frame": "The test line is back at normal above the hair cell",
+          "change": "the test line climbs back up to normal"
+        },
+        {
+          "frame": "Ten red wires hang cut from the hair cell while the test stays normal",
+          "change": "ten wires pull loose from the hair cell and turn red"
+        }
+      ],
+      "onlyHere": "The test is normal and half of the wires are gone.",
+      "fact": "mouse-synapses"
+    },
+    "field": {
+      "claim": "Earplugs cut the share with temporary hearing loss from 42 to 8 percent.",
+      "asks": "What do I do at the next show?",
+      "hero": {
+        "what": "51 wooden figures in two groups on a festival field, the ones who lost hearing turn red",
+        "model": "doll",
+        "why": "the study had 51 people, so each of them can be counted"
+      },
+      "world": "a sunny festival field with a stage behind",
+      "medium": "rendered landscape",
+      "light": "bright afternoon sun",
+      "scale": "street",
+      "render": {
+        "how": "crowd",
+        "why": "every person in the study is one figure and can be counted"
+      },
+      "link": {
+        "word": "therefore",
+        "carries": "red",
+        "line": "Therefore count the red ones: with earplugs, and without."
+      },
+      "beats": [
+        {
+          "frame": "Two groups of wooden figures on a field, one with orange earplugs on its side, one without",
+          "change": "the figures stand up in two groups"
+        },
+        {
+          "frame": "The stage behind the groups plays and the field shakes",
+          "change": "the music starts and the figures sway"
+        },
+        {
+          "frame": "Two figures red in one group and eleven red in the other, earplugs on their label",
+          "change": "the figures with hearing loss turn red one after another"
+        }
+      ],
+      "onlyHere": "Two figures with earplugs turn red against eleven without them.",
+      "fact": "study-plugs"
+    },
+    "leave": {
+      "claim": "Earplugs, distance and breaks before and during the next show.",
+      "asks": "Will you take them?",
+      "hero": {
+        "what": "the orange earplugs next to the ticket and key on the evening table",
+        "model": "plugs",
+        "why": "the earplugs left behind in the morning are the ones that go out now"
+      },
+      "world": "the same table by the window at golden evening before the next show",
+      "medium": "rendered room",
+      "light": "golden evening",
+      "scale": "hand",
+      "render": {
+        "how": "scanned",
+        "why": "the same table makes the change of habit visible"
+      },
+      "link": {
+        "word": "so",
+        "carries": "earplugs",
+        "line": "So the earplugs leave with you."
+      },
+      "beats": [
+        {
+          "frame": "The orange earplugs stand large on the evening table beside the ticket",
+          "change": "the earplugs hop to the front of the table"
+        },
+        {
+          "frame": "A boombox far back on the table, earplugs in front at a distance",
+          "change": "the boombox slides back and grows small"
+        },
+        {
+          "frame": "The earplugs and the key lie on the ticket, ready to go",
+          "change": "the earplugs and the key move onto the ticket"
+        }
+      ],
+      "onlyHere": "The forgotten orange earplugs from the morning leave with the key and ticket.",
+      "fact": "break"
+    }
+  },
+  "sequence": [
+    "morning",
+    "ration",
+    "inside",
+    "wires",
+    "field",
+    "leave"
+  ],
+  "scenes": {
+    "morning": {
+      "title": "The morning after",
+      "module": "./scenes/table.js",
+      "sound": {
+        "scheme": "figure",
+        "place": "library"
+      },
+      "options": {
+        "part": "morning"
+      },
+      "assets": {
+        "clock": "models/clock.glb",
+        "plugs": "models/plugs.glb",
+        "mug": "models/mug.glb",
+        "books": "models/books.glb",
+        "vase": "models/vase.glb",
+        "key": "models/key.glb",
+        "boombox": "models/boombox.glb"
+      },
+      "beats": [
+        {
+          "caption": "Last night was a great show.",
+          "seconds": 5,
+          "hold": 3,
+          "notes": "(Let the room look at the table.) Last night was great. You had the ticket, the crowd, the song you waited for. Then you went to bed in a quiet room, and it wasn’t quiet."
+        },
+        {
+          "caption": "Still ringing. Over 1 billion young adults are at risk.",
+          "fact": "billion",
+          "seconds": 6,
+          "hold": 3,
+          "notes": "That whistle, or the feeling of cotton in your ears. Hands up if you know it. (Wait.) The World Health Organization says over 1 billion young adults are at risk of permanent hearing loss from unsafe listening."
+        },
+        {
+          "caption": "The earplugs never left home.",
+          "seconds": 6,
+          "hold": 3,
+          "notes": "There are two orange earplugs on the table. You meant to take them. Keep an eye on them, because they come back at the end."
+        }
+      ]
+    },
+    "ration": {
+      "title": "Your week’s ration",
+      "module": "./scenes/ration.js",
+      "transition": "portal-out",
+      "sound": {
+        "scheme": "deadline",
+        "place": "office"
+      },
+      "beats": [
+        {
+          "figure": "94–110",
+          "unit": "decibels: concerts and loud headphones",
+          "caption": "Where a show usually sits.",
+          "facts": [
+            "concert-level"
+          ],
+          "seconds": 6,
+          "hold": 3,
+          "notes": "Loudness is measured in decibels, and a normal conversation sits well below this range. A simple test on the night: if you have to raise your voice to talk to someone an arm’s length away, the level is probably high enough to hurt your hearing."
+        },
+        {
+          "figure": "20",
+          "unit": "minutes a week at 100 dB",
+          "caption": "That is the whole safe allowance.",
+          "fact": "week-100",
+          "say": 0.4,
+          "seconds": 7,
+          "hold": 4,
+          "notes": "The World Health Organization turns loudness into listening time. At 100 decibels your ears have 20 minutes. Twenty minutes for the entire week, not for one evening. (Pause.) Think about the last set you stood through."
+        },
+        {
+          "figure": "6 ×",
+          "unit": "the weekly allowance in one show",
+          "caption": "Illustration: two hours at 100 dB.",
+          "facts": [
+            "show-weeks",
+            "show-example"
+          ],
+          "illustration": true,
+          "say": 0.4,
+          "seconds": 7,
+          "hold": 4,
+          "notes": "Say the show runs two hours at 100 decibels. That is an assumption, but not a wild one. Then one night uses six weeks of your allowance. Nothing on the ticket tells you. And the headliner is rarely the only act. Add the support band and the walk past the stacks to the bar, and it grows. Here is what that does inside your ear."
+        }
+      ]
+    },
+    "inside": {
+      "title": "Inside the ear",
+      "module": "./scenes/inside.js",
+      "transition": "line",
+      "sound": {
+        "scheme": "dread",
+        "place": "underwater"
+      },
+      "beats": [
+        {
+          "caption": "Hair cells turn sound into signals.",
+          "fact": "hair-bundles",
+          "seconds": 7,
+          "hold": 3,
+          "notes": "Deep in your inner ear sit hair cells, each with a small bundle on top. Sound makes the bundles sway, and the cells tell your brain what you hear. This picture is a drawing of them, much larger than life."
+        },
+        {
+          "caption": "Too loud, and their bundles break.",
+          "fact": "hair-bundles",
+          "seconds": 9,
+          "hold": 4,
+          "say": 0.45,
+          "notes": "Now turn it up. (Let the wave pass before you speak.) Loud sound over time can damage these bundles. A damaged cell can no longer send its part of the song. You may not feel anything while it happens. Ringing and muffled hearing afterwards are warnings, so take them seriously."
+        },
+        {
+          "caption": "Human hair cells don’t grow back.",
+          "fact": "hair-gone",
+          "seconds": 9,
+          "hold": 4,
+          "say": 0.45,
+          "notes": "Birds can regrow these cells. We cannot. What you lose stays lost. You rarely notice it after one night. (Watch the rows thin out.) Show after show adds to it. People often notice it when voices get hard to understand."
+        }
+      ]
+    },
+    "wires": {
+      "title": "The test says fine",
+      "module": "./scenes/wires.js",
+      "transition": "slam",
+      "sound": {
+        "scheme": "miss",
+        "place": "lab"
+      },
+      "beats": [
+        {
+          "figure": "40 dB",
+          "unit": "worse hearing the next day",
+          "caption": "Mice, after two hours of noise at 100 dB.",
+          "facts": [
+            "mouse-shift"
+          ],
+          "seconds": 6,
+          "hold": 3,
+          "notes": "But the ringing stops, you say. Researchers tried this on mice: two hours of noise at 100 decibels. The next day the mice needed sounds about 40 decibels louder to react, at the high pitches."
+        },
+        {
+          "figure": "2 weeks",
+          "unit": "and the hearing test was normal again",
+          "caption": "The same mice.",
+          "fact": "mouse-back",
+          "seconds": 6,
+          "hold": 3,
+          "say": 0.4,
+          "notes": "Two weeks later the test was back to normal. (Pause.) Everything sounds fine again, so we book the next show. If you walk into a clinic the following month with a normal chart, nobody will tell you anything is wrong. A standard hearing test looks for the quietest tone you can hear. It does not count nerve connections."
+        },
+        {
+          "figure": "50 %",
+          "unit": "of nerve connections gone, roughly",
+          "caption": "Mice, worst-hit part of the ear.",
+          "fact": "mouse-synapses",
+          "seconds": 8,
+          "hold": 4,
+          "say": 0.45,
+          "notes": "Under the microscope about half of the connections between hair cells and the nerve were gone in the worst-hit part of the ear. These are mice, not people, so hold the number loosely. But a normal test result can’t tell you that nothing happened."
+        }
+      ]
+    },
+    "field": {
+      "title": "The festival test",
+      "module": "./scenes/field.js",
+      "transition": "daybreak",
+      "sound": {
+        "scheme": "gather",
+        "place": "crowd"
+      },
+      "assets": {
+        "doll": "models/doll.glb",
+        "stage": "models/stage.glb",
+        "plugs": "models/plugs.glb"
+      },
+      "beats": [
+        {
+          "caption": "51 festival-goers drew lots: earplugs or none.",
+          "fact": "study-people",
+          "seconds": 6,
+          "hold": 3,
+          "notes": "So what helps? A team in the Netherlands took 51 people to an outdoor festival in Amsterdam. Chance decided who got earplugs: 25 did, 26 did not."
+        },
+        {
+          "figure": "100 dB",
+          "unit": "average level over the day",
+          "caption": "They listened for four and a half hours.",
+          "facts": [
+            "study-level",
+            "study-people"
+          ],
+          "seconds": 7,
+          "hold": 3,
+          "notes": "Same field, same bands, and an average of 100 decibels for four and a half hours. That is the level we just talked about, the one with 20 minutes a week."
+        },
+        {
+          "figure": "8 vs 42",
+          "unit": "percent with temporary hearing loss",
+          "caption": "With earplugs: 2 of 25. Without: 11 of 26.",
+          "facts": [
+            "study-plugs",
+            "study-none",
+            "study-counts",
+            "study-people",
+            "study-tinnitus"
+          ],
+          "seconds": 8,
+          "hold": 5,
+          "say": 0.5,
+          "notes": "(Let the red figures arrive.) With earplugs, about 2 people. Without, about 11. This was temporary hearing loss measured right after the music, not damage years later. That is about five times fewer, from something that fits in your pocket. Ringing showed the same pattern: 12 percent with earplugs reported it, 40 percent without. It is a small study, one festival, one day, so treat the exact figures with care."
+        }
+      ]
+    },
+    "leave": {
+      "title": "Before the next show",
+      "module": "./scenes/table.js",
+      "transition": "fade",
+      "sound": {
+        "scheme": "reveal",
+        "place": "library"
+      },
+      "options": {
+        "part": "leave"
+      },
+      "assets": {
+        "clock": "models/clock.glb",
+        "plugs": "models/plugs.glb",
+        "mug": "models/mug.glb",
+        "books": "models/books.glb",
+        "vase": "models/vase.glb",
+        "key": "models/key.glb",
+        "boombox": "models/boombox.glb"
+      },
+      "beats": [
+        {
+          "figure": "12½ h",
+          "unit": "a week at 85 dB, instead of 20 minutes",
+          "caption": "Earplugs that take off 15 dB buy that time.",
+          "facts": [
+            "week-85",
+            "week-100",
+            "drop-15"
+          ],
+          "seconds": 7,
+          "hold": 4,
+          "notes": "Look at what turning it down does. Take 100 down to 85 and the weekly allowance goes from 20 minutes to twelve and a half hours. Earplugs made for music turn the volume down and you still hear the band. Check what yours are rated to take off. With foam ones, roll them thin, put them in deep enough and hold them until they expand. If you go to shows often, look at a moulded pair."
+        },
+        {
+          "caption": "Step away from speakers. Rest 10 minutes every hour.",
+          "fact": "break",
+          "seconds": 7,
+          "hold": 4,
+          "notes": "Two more things are free. Do not park yourself next to the loudspeakers. And once an hour, go somewhere quiet for 10 minutes. The bar outside counts. Your ears get a break from the loud part. Agree it with your friends before the lights go down, so nobody thinks you left."
+        },
+        {
+          "caption": "Tonight the earplugs leave with your keys.",
+          "seconds": 8,
+          "hold": 6,
+          "notes": "Remember the two on the table? Put them by your keys tonight, or in your jacket, before you need them. You will want to hear this music in twenty years too. Enjoy the show. (Hold on the picture and take questions.)"
+        }
+      ]
+    }
+  }
+}
