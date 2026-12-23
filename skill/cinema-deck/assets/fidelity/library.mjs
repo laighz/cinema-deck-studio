@@ -37,6 +37,7 @@ export function cinemaLibrary(ctx, K) {
     });
   }
 
+  const toneOf = M => Math.max(.2, .2126 * M.col[0] + .7152 * M.col[1] + .0722 * M.col[2]);
   const isLeaf = M => !!M && (M.cut > 0 || (/lea[fv]|needle|foliage|grass|shrub|bush|fern|frond|hedge/i.test(M.name) && !/bark|trunk|branch|stem/i.test(M.name)));
   // Geometry of the chosen parts, one per material, standing on y = 0, centred, scaled so that its height is 1 (`by: 'size'`: longest side 1).
   function build(name, { part, turn = [0, 0, 0], by = 'height', together = true } = {}) {
@@ -82,7 +83,7 @@ export function cinemaLibrary(ctx, K) {
   // the sheet of pictures of a distant plant: 12 sides x 3 heights on 6 x 6 tiles. Axes of a picture in the plant's own space, and its place on the sheet.
   const SHEET = `uniform float cR; void cardAxes(float az, float row, out vec3 r, out vec3 u, out vec3 f){ float a=az/12.*6.2831853, e=(row<.5?8.:row<1.5?34.:70.)/57.29578; r=vec3(cos(a),0.,-sin(a)); f=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e)); u=cross(f,r); }
     vec2 cardTile(vec2 q, float az, float row){ float k=row*12.+az; return (vec2(mod(k,6.),floor(k/6.+.01))+clamp(q*.5+.5,.003,.997))/6.; }`;
-  const FRAG = `uniform float mBark; in vec3 wp, wn, vc, tint, puff; in vec2 suv; in float glowAmt, up, vary, deep, inner; out vec4 o; uniform float mLeaf; uniform sampler2D mBase, mNor, mArm, mEmi; uniform vec4 mCol; uniform vec3 mEmiC, mTint; uniform float mCut, mRough, mMetal, mNk, mOcc, mMix, mSat, mLift, mGlow, mTex, mShow, mSoft, mCoat, mThin; uniform vec3 mSoftC; uniform sampler2D mDet; uniform vec4 mDetR;
+  const FRAG = `uniform float mBark; in vec3 wp, wn, vc, tint, puff; in vec2 suv; in float glowAmt, up, vary, deep, inner; out vec4 o; uniform float mLeaf; uniform sampler2D mBase, mNor, mArm, mEmi; uniform vec4 mCol; uniform vec3 mEmiC, mTint; uniform float mCut, mRough, mMetal, mNk, mOcc, mMix, mSat, mLift, mGlow, mTex, mTone, mShow, mSoft, mCoat, mThin; uniform vec3 mSoftC; uniform sampler2D mDet; uniform vec4 mDetR;
     #ifdef CARD
       flat in vec3 cMid, cSc; ${CROWN} ${SHEET}
       // one picture, looked through along the ray: the depth in the picture puts each leaf where the ray really meets it. t: colour, m: normal, d: place (all times coverage), gap: how far a leaf lies behind its neighbours
@@ -102,16 +103,17 @@ export function cinemaLibrary(ctx, K) {
     #else
       vec4 t=texture(mBase,suv)*mCol; vec2 px=suv*vec2(textureSize(mBase,0)); float lv=.5*log2(max(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))),1e-8)); float a=1.;
       if(mCut>0.){ a=(t.a*(1.+max(0.,lv)*.3)-mCut)/max(fwidth(t.a),1e-3)+.5; if(a<.1) discard; a=min(a,1.); }
-      vec3 n=normalize(wn), v=normalize(camPos-wp); if(!gl_FrontFacing) n=-n; float leaf=mLeaf, way=deep, heart=inner;
+      vec3 n=normalize(wn), v=normalize(camPos-wp); if(!gl_FrontFacing) n=-n; float leaf=mLeaf, way=max(deep,0.), heart=clamp(inner,0.,1.);   // at the edge of a sliver the value is extended past the triangle: below 0 the light grew without end and left white dots
+     
       vec3 q0=dFdx(wp), q1=dFdy(wp); vec2 u0=dFdx(suv), u1=dFdy(suv); vec3 T=cross(q1,n)*u0.x+cross(n,q0)*u1.x, B=cross(q1,n)*u0.y+cross(n,q0)*u1.y; float len=max(dot(T,T),dot(B,B));
       if(mNk>0.&&len>0.){ vec3 nm=texture(mNor,suv).xyz*2.-1.; nm.xy*=mNk; n=normalize(mat3(T/sqrt(len),-B/sqrt(len),n)*vec3(nm.xy,max(nm.z,.15))); }
       n=normalize(mix(n,puff,leaf*.55)); vec3 arm=texture(mArm,suv).rgb; float rough=clamp(mRough*arm.g,.04,1.), metal=mMetal*arm.b; float ao=mix(1.,arm.r,mOcc);
       vec3 base=t.rgb*vc;
     #endif
       base*=mix(1.,vary*(.5+.5*smoothstep(0.,.7,tall)),leaf); rimK=1.-.9*leaf;   // foliage: darker inside and below, every plant a little different
-      float l=dot(base,vec3(.2126,.7152,.0722)); base=mix(vec3(l),base,mSat); vec3 tn=tint.x<0.?mTint:tint; base=mix(base,tn*(l/.22),(tint.x<0.?mMix:max(mMix,.55))*(1.-mBark))*mLift; base=mix(base,vec3(.86,.89,.95),snowAll*smoothstep(.35,.9,n.y)*.8);
+      float l=dot(base,vec3(.2126,.7152,.0722)); base=mix(vec3(l),base,mSat); vec3 tn=tint.x<0.?mTint:tint; base=mix(base,tn*(l/(.22*mTone)),(tint.x<0.?mMix:max(mMix,.55))*(1.-mBark))*mLift; base=mix(base,vec3(.86,.89,.95),snowAll*smoothstep(.35,.9,n.y)*.8);
       micro=mTex>.5?clamp(-lv*.3,0.,.5):.5; if(micro>0.){ Grain gs=grain(mDet,mDetR.xy); base*=1.+micro*(mDetR.z*gs.h+.24*gs.b); n=bump(n,gs.g,micro*mDetR.w); rough=clamp(rough-micro*mDetR.w*gs.h,.04,1.); }   // where the photo runs out of pixels, drawn grain takes over
-      occl=mix(1.,ao,.35)*exp(-way*(shadowOn>.5?1.1:1.7)); cavity=ao*(1.-.75*heart)*(1.-.3*min(way,1.)); soft=mSoft; softC=mSoftC; coat=mCoat; skin=gl_FrontFacing?normalize(wn):-normalize(wn); thin=mix(mThin,.42*(.35+.65*tall),leaf); if(leaf>.5) thinC=vec3(1.05,1.1,.6);
+      occl=mix(1.,ao,.35)*exp(-way*(shadowOn>.5?1.1:1.7)); cavity=ao*(1.-.75*heart)*(1.-.3*min(way,1.)); soft=mSoft; softC=mSoftC; coat=mCoat; skin=gl_FrontFacing?normalize(wn):-normalize(wn); thin=mix(mThin,mix(.62,.42,smoothstep(.3,1.,mTone))*(.35+.65*tall),leaf); if(leaf>.5) thinC=vec3(1.05,1.1,.6);
       vec3 c=surf(base,rough,metal,n,P,max(glowAmt,mGlow));
       c+=texture(mEmi,suv).rgb*mEmiC*(1.+2.*light); o=vec4(fogged(c,P),a); }`;
   // One material per material of the file. kind or a full tint can replace the look; by default the object keeps its own textures.
@@ -123,7 +125,8 @@ export function cinemaLibrary(ctx, K) {
   function dress(S, M, { life = {}, tint, mix, sat = 1, lift = 1, glow = 0, sway = 0, rough, metal, soft = 0, softTint = '#ff8a5c', coat = 0, thin = 0, detail, plant, crown } = {}, many = false) {
     const [det, ...detR] = DETAIL[detail] || DETAIL[(metal ?? M.metal) > .5 && !M.arm ? 'metal' : 'mineral'];
     const white = solid(255, 255, 255, 255, true), u = { mBase: { value: M.base || white }, mCol: { value: new THREE.Vector4(...M.col) }, mArm: { value: M.arm || solid(255, 255, 255) }, mNor: { value: M.nor || solid(128, 128, 255) }, mEmi: { value: M.emi || white }, mEmiC: { value: V(...M.glow) },
-      mLeaf: { value: plant ?? isLeaf(M) ? 1 : 0 }, mBark: { value: crown && !(plant ?? isLeaf(M)) ? 1 : 0 }, crownK: { value: crown ? 1 : 0 }, crownAt: { value: crown ? crown.at : V() }, crownR: { value: crown ? crown.r : V(1, 1, 1) }, mTint: { value: color(tint || '#ffffff') }, mCut: { value: M.cut }, mRough: { value: rough ?? M.rough }, mMetal: { value: metal ?? M.metal }, mNk: { value: M.nor ? M.nk : 0 }, mOcc: { value: M.occ }, mMix: { value: mix ?? (tint ? 1 : 0) }, mSat: { value: sat }, mLift: { value: lift }, mGlow: { value: glow }, mSoft: { value: soft }, mSoftC: { value: color(softTint) }, mCoat: { value: coat }, mThin: { value: thin }, mDet: S.shared[det], mDetR: { value: new THREE.Vector4(...detR) }, mTex: { value: M.base ? 1 : 0 }, mShow: { value: 1 }, sway: { value: sway }, gait: { value: new THREE.Vector4(0, 0, ...FACE[life.face || 'x']) }, body: { value: V(life.hinge ?? .35, life.legs ?? .3, life.four ? 1 : 0) } };
+      mLeaf: { value: plant ?? isLeaf(M) ? 1 : 0 }, mBark: { value: crown && !(plant ?? isLeaf(M)) ? 1 : 0 }, crownK: { value: crown ? 1 : 0 }, crownAt: { value: crown ? crown.at : V() }, crownR: { value: crown ? crown.r : V(1, 1, 1) }, mTint: { value: color(tint || '#ffffff') }, mCut: { value: M.cut }, mRough: { value: rough ?? M.rough }, mMetal: { value: metal ?? M.metal }, mNk: { value: M.nor ? M.nk : 0 }, mOcc: { value: M.occ }, mMix: { value: mix ?? (tint ? 1 : 0) }, mSat: { value: sat }, mLift: { value: lift }, mGlow: { value: glow }, mSoft: { value: soft }, mSoftC: { value: color(softTint) }, mCoat: { value: coat }, mThin: { value: thin }, mDet: S.shared[det], mDetR: { value: new THREE.Vector4(...detR) }, mTex: { value: M.base ? 1 : 0 }, mTone: { value: M.base && isLeaf(M) ? toneOf(M) : 1 },   // a tint keeps its strength on leaves whose picture was darkened when the file was read
+       mShow: { value: 1 }, sway: { value: sway }, gait: { value: new THREE.Vector4(0, 0, ...FACE[life.face || 'x']) }, body: { value: V(life.hinge ?? .35, life.legs ?? .3, life.four ? 1 : 0) } };
     const mat = raw(S, FRAG, u, { side: THREE.DoubleSide, ...(many ? { defines: { MANY: 1 } } : {}), ...(M.cut ? { alphaToCoverage: true } : {}), ...(M.glass ? { transparent: true, depthWrite: false } : {}) }, VERT);
     if (M.glass) { const solid = mat.fragmentShader; mat.fragmentShader = solid.replace('o=vec4(fogged(c,P),a);', 'vec3 toEye=normalize(camPos-P); o=vec4(fogged(c,P),clamp(' + (/glass|window|lens|crystal/i.test(M.name || '') ? '(t.a>.5?.05:t.a)' : 't.a') + '+(.04+.96*pow(1.-abs(dot(n,toEye)),5.))*1.5,0.,1.));'); if (mat.fragmentShader === solid) throw new Error('glass: the line to replace is not in the shader'); }
     for (const t of [M.base, M.arm, M.nor, M.emi]) if (t) assets.pending.push(t.cinemaReady);
@@ -229,7 +232,7 @@ export function cinemaLibrary(ctx, K) {
   // Shows copies nearer than `far` as models and the others as pictures. Runs once per frame from kit.tick.
   function distance(S, name, part, meshes, attrs, n, far, opts) {
     const P = photograph(name, part, opts.turn, far / (opts.height || 1)), quad = new THREE.PlaneGeometry(2, 2), iM = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), iT = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), iG = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); quad.setAttribute('aTint', iT); quad.setAttribute('aGlow', iG);
-    const M = dress(S, { base: null, col: [1, 1, 1, 1], arm: null, rough: 1, metal: 0, occ: 0, nor: null, nk: 0, emi: null, glow: [0, 0, 0], cut: .4, glass: false }, opts, true); M.defines = { MANY: 1, CARD: 1 }; M.vertexShader = CARD_VERT; M.uniforms.mBase.value = P.col.texture; M.uniforms.mNor.value = P.nor.texture; M.uniforms.cR = { value: P.r }; M.uniforms.mLeaf.value = 1; M.userData.cutout = null; M.uniforms.mTex.value = 1; M.userData.card = { vertex: CARD_SHADE, uniforms: M.uniforms }; M.side = THREE.DoubleSide;
+    const M = dress(S, { base: null, col: [1, 1, 1, 1], arm: null, rough: 1, metal: 0, occ: 0, nor: null, nk: 0, emi: null, glow: [0, 0, 0], cut: .4, glass: false }, opts, true); M.defines = { MANY: 1, CARD: 1 }; M.vertexShader = CARD_VERT; M.uniforms.mBase.value = P.col.texture; M.uniforms.mNor.value = P.nor.texture; M.uniforms.cR = { value: P.r }; M.uniforms.mLeaf.value = 1; M.userData.cutout = null; M.uniforms.mTex.value = 1; M.uniforms.mTone.value = Math.min(1, ...read(name).materials.filter(q => q.base && isLeaf(q)).map(toneOf)); M.userData.card = { vertex: CARD_SHADE, uniforms: M.uniforms }; M.side = THREE.DoubleSide;
     const cards = new THREE.InstancedMesh(quad, M, n); cards.instanceMatrix = iM; cards.frustumCulled = false; cards.userData.library = name;
     if (!P.queued) { P.queued = true; assets.after.push(P.shoot); }
     const all = attrs.map(a => a.array.slice()), at = V(), was = V(1e9, 0, 0); let stale = true;

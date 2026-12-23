@@ -51,7 +51,7 @@ export function cinemaLight(ctx, K) {
     vec3 ambient(vec3 n){ vec3 g=bounce(), s=fillC*.36*skyI, a=mix(g,s,.5+.5*n.y); if(envOn>.5){ vec4 e=textureLod(envMap,n,4.); vec3 q=e.rgb*e.a; float la=max(dot(a,LUM),1e-5), lq=max(dot(q,LUM),1e-5); a=mix(a/la,q/lq,.22)*mix(la,lq*dot(mix(g,s,.6),LUM),.75); } return tame(a); }
     // Highlight of the key: GGX with height-correlated masking, as a multiple of the light on a white wall.
     vec3 glint(vec3 F0, float rough, vec3 n, vec3 v, vec3 l){ vec3 h=normalize(v+l); float nl=max(dot(n,l),0.), nv=max(dot(n,v),.02), nh=max(dot(n,h),0.), a=max(rough*rough,.006), a2=a*a, d=(nh*a2-nh)*nh+1.;
-      return (F0+(1.-F0)*pow(1.-max(dot(v,h),0.),5.))*min(a2/(d*d)*.5/mix(2.*nl*nv,nl+nv,a),36.)*nl; }
+      return (F0+(1.-F0)*pow(1.-clamp(dot(v,h),0.,1.),5.))*min(a2/(d*d)*.5/mix(2.*nl*nv,nl+nv,a),36.)*nl; }
     float eonE(float mu, float r){ float m=1.-mu; return (1.+r*m*(.0571085289+m*(.491881867+m*(-.332181442+m*.0714429953))))/(1.+.2877934*r); }
     // One surface: colour, roughness 0-1, metal 0-1, normal, place, glow. Rough diffuse (EON), GGX highlight, mirrored surroundings with the energy that
     // single scattering loses, varnish, light under the skin. Without surroundings (envOn 0) it falls back to the palette.
@@ -68,7 +68,7 @@ export function cinemaLight(ctx, K) {
       if(thin>0.) through=(through+keyC*kSh*(max(-t,0.)+.5*pow(max(dot(-v,keyDir),0.),5.)))*thin*thinC*base*1.12; vec2 ab=texture(dfgMap,vec2(nv,rough)).xy; vec3 Fe=F0*ab.x+ab.y; Fe*=1.+F0*(1./max(ab.x+ab.y,.05)-1.); float hz=min(1.+dot(r,ng),1.);
       vec3 c=rho*L*(1.-dot(Fe,LUM))*1.12+many*1.12+through;   // the light keeps its full colour: warm where the sun lies, cool in the shade
       float so=clamp(pow(nv+cavity,exp2(-16.*rough-1.))-1.+cavity,0.,1.)*hz*hz; vec3 key=keyC*kSh, hot=key*glint(F0,rough,n,v,keyDir)+spark, back=mix(envR(normalize(mix(r,n,rough*rough*.5)),rough,p),seen.rgb,seen.a)*Fe*so*rimK;
-      back*=1.-.85*wet; float rim=(1.-wet)*pow(1.-max(dot(n,v),0.),3.); back+=keyC*rim*rimK*(.02+.26*max(dot(-v,keyDir),0.))*(.4+.6*nl*kSh)*(1.-metal);
+      back*=1.-.85*wet; float rim=(1.-wet)*pow(1.-clamp(dot(n,v),0.,1.),3.); back+=keyC*rim*rimK*(.02+.26*max(dot(-v,keyDir),0.))*(.4+.6*nl*kSh)*(1.-metal);
       if(coat>0.){ vec3 nk=dot(skin,skin)>0.?skin:n; float Fc=coat*(.04+.96*pow(1.-clamp(abs(dot(nk,v)),0.,1.),5.)); c*=1.-Fc; hot=hot*(1.-Fc)+key*glint(vec3(.04),.12,nk,v,keyDir)*coat+varn; back=back*(1.-Fc)+mix(envR(reflect(-v,nk),.16,p),seen.rgb,seen.a)*Fc*hz*hz*cavity; }
       vec3 lamp=mix(accent,base*1.5,.6)*glow*(.45+.55*light)*(.92+.08*sin(seconds*2.)), straight=(rho*(sun*(1.+rough*st)+glow2)*AF*1.12+many+through+hot)+lamp;   // glow in the object's own colour, warmed by the accent
       c+=hot+back+lamp; kDir=clamp(dot(straight,LUM)/max(dot(c,LUM),1e-4),0.,1.); return c; }

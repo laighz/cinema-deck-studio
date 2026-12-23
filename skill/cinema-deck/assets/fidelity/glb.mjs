@@ -39,16 +39,30 @@ export async function reduceModel(input, { faces = 60000, tex = 1024, node, thin
 // Leaves and blades are pictures with holes. Files often forget to say so (black cards) or hide white or black behind the holes, which
 // shows as a pale rim from a distance: mark such materials as cut out and let the leaf colour run on under the holes.
 async function cutouts(root, sharp) {
-  for (const mat of root.listMaterials()) { const t = mat.getBaseColorTexture(); if (!t) continue; const src = sharp(Buffer.from(t.getImage()), { limitInputPixels: false }), m = await src.metadata(); if (!m.hasAlpha) { if (mat.getAlphaMode() === 'MASK') mat.setAlphaMode('OPAQUE'); continue; }
+  for (const mat of root.listMaterials()) { const t = mat.getBaseColorTexture(); if (!t) continue; const src = sharp(Buffer.from(t.getImage()), { limitInputPixels: false }), m = await src.metadata(); let keyed = null; if (!m.hasAlpha) { keyed = await offBlack(mat, src); if (!keyed) { if (mat.getAlphaMode() === 'MASK') mat.setAlphaMode('OPAQUE'); continue; } }
     if (mat.getAlphaMode() === 'BLEND') continue;
-    const { data, info } = await src.ensureAlpha().raw().toBuffer({ resolveWithObject: true }), n = info.width * info.height; let holes = 0; for (let i = 3; i < data.length; i += 4) if (data[i] < 40) holes++;
+    const { data, info } = keyed || await src.ensureAlpha().raw().toBuffer({ resolveWithObject: true }), n = info.width * info.height; let holes = 0; for (let i = 3; i < data.length; i += 4) if (data[i] < 40) holes++;
     if (holes < n * .04) { mat.setAlphaMode('OPAQUE'); continue; }
     mat.setAlphaMode('MASK').setAlphaCutoff(Math.min(.55, Math.max(.2, mat.getAlphaMode() === 'MASK' && mat.getAlphaCutoff() < .9 ? mat.getAlphaCutoff() : .4))).setDoubleSided(true);
+    if (PLANT.test(mat.getName() + ' ' + t.getName())) mat.setBaseColorFactor(leafTone(data, mat.getBaseColorFactor()));
     const pre = Buffer.from(data); for (let i = 0; i < pre.length; i += 4) { const a = pre[i + 3] / 255; pre[i] *= a; pre[i + 1] *= a; pre[i + 2] *= a; }
     const levels = []; for (const s of [256, 64, 16]) { const small = await sharp(await sharp(pre, { raw: info }).resize(s, s, { fit: 'fill', kernel: 'cubic' }).extractChannel(3).raw().toBuffer(), { raw: { width: s, height: s, channels: 1 } }).resize(info.width, info.height, { fit: 'fill' }).raw().toBuffer();
       const rgb = await sharp(await sharp(pre, { raw: info }).removeAlpha().resize(s, s, { fit: 'fill' }).raw().toBuffer(), { raw: { width: s, height: s, channels: 3 } }).resize(info.width, info.height, { fit: 'fill' }).raw().toBuffer(); levels.push([small, rgb]); }
     for (let i = 0; i < n; i++) { const a = data[i * 4 + 3]; if (a < 200) for (const [w, rgb] of levels) if (w[i] > 12) { const k = 255 / w[i], f = 1 - a / 200; for (let c = 0; c < 3; c++) data[i * 4 + c] = Math.min(255, data[i * 4 + c] * (1 - f) + rgb[i * 3 + c] * k * f); break; } data[i * 4 + 3] = Math.max(3, a); }   // never fully clear: WebP would drop the colour
     t.setImage(new Uint8Array(await sharp(data, { raw: info }).png({ compressionLevel: 1 }).toBuffer())).setMimeType('image/png'); }
+}
+// Real leaves send back about a tenth of the light. Leaf pictures are often three times as bright; in the sun such a tree turns pale like paper.
+const LEAF = 0.13, PLANT = /lea[fv]|needle|foliage|grass|shrub|bush|fern|frond|hedge|plant|weed|clover|ivy|moss|reed/i;
+export function leafTone(data, factor = [1, 1, 1, 1]) { const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; let sum = 0, n = 0;
+  for (let i = 0; i < data.length; i += 4 * 7) if (data[i + 3] > 150) { sum += .2126 * lin(data[i]) * factor[0] + .7152 * lin(data[i + 1]) * factor[1] + .0722 * lin(data[i + 2]) * factor[2]; n++; }
+  const k = n && sum / n > LEAF * 1.3 ? LEAF / (sum / n) : 1; return k < 1 ? [factor[0] * k * .84, factor[1] * k * 1.05, factor[2] * k * 1.1, factor[3]] : [...factor]; }   // and a little less yellow: pictures of leaves are taken in warm light
+// Scanned grass and shrubs are often photographed on black, with the outline in a separate file that the model does not mention. Near the lens
+// the mesh hides it; a few metres away the black between the blades runs into the leaf colour and the plant turns black. Take the outline from the black.
+async function offBlack(mat, src) {
+  if (!/lea[fv]|needle|foliage|grass|shrub|bush|fern|frond|hedge|plant|weed|flower|clover|ivy|moss|reed/i.test(mat.getName() + ' ' + mat.getBaseColorTexture().getName() + ' ' + mat.getBaseColorTexture().getURI())) return null;
+  const { data, info } = await src.clone().ensureAlpha().raw().toBuffer({ resolveWithObject: true }), n = info.width * info.height; let black = 0;
+  for (let i = 0; i < n; i++) { const v = Math.max(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]); if (v < 12) black++; data[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (v - 10) / 35))); }
+  return black > n * .2 ? { data, info } : null;
 }
 const names = scene => { const out = []; scene.traverse(n => { if (n.getMesh()) out.push(n.getName() || n.getMesh().getName() || '?'); }); return out; };
 const count = scene => { let n = 0; scene.traverse(k => { for (const p of k.getMesh()?.listPrimitives() || []) n += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3; }); return Math.round(n); };
