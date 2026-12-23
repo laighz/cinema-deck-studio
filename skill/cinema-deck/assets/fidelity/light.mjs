@@ -84,7 +84,8 @@ export function cinemaLight(ctx, K) {
   // Large surfaces are rarely lit evenly: window bars, leaves, blinds, clouds. One function per scene answers "how much of the sun reaches this point?", and
   // surfaces, dust, flakes, mist and shafts all ask it, so they always agree. Edges get softer the farther the light travels, as wide as the sun is (shadows: sun).
   // kit.stage({ pattern: one or a list of
-  //   { kind: 'window', at: [x, y, z] middle of the opening, facing: [x, y, z] into the room, size: [w, h], bars: [columns, rows], bar: thickness, repeat: [count, step] }
+  //   { kind: 'window', at: [x, y, z] middle of the opening, facing: [x, y, z] into the room, size: [w, h], bars: [columns, rows], bar: thickness, repeat: [count, step],
+  //     aim: [x, y, z] a point that has to stand in the light: the opening then sits in the wall (through `at`) exactly where the sun reaches that point }
   //   { kind: 'leaves', height: of the crown above y = 0, scale: size of the gaps, density: 0-1, sway }   { kind: 'glsl', code: 'float mine(vec3 p){ … }', call: 'mine', uniforms } })
   // lamps: 'name' in a glsl pattern names a function of the same code that answers the question for kit.lamps(): float name(vec3 p, vec3 lamp), 0-1, how much gets through.
   const NOISE = `float hash(vec2 p){ return fract(sin(dot(p,vec2(91.13,67.73)))*43758.5453); }
@@ -93,10 +94,10 @@ export function cinemaLight(ctx, K) {
   const CLOUD = `float cloudDensity(vec2 x){ vec2 q=x*cScale+cWind*seconds*.006; float w=fbm(q*.45+3.1); float n=fbm(q+vec2(w*1.8,w*1.2)); return smoothstep(1.-cCover,1.-cCover+.3,n); }
     float cloudShadow(vec3 p){ if(cloudOn<.5||p.y>cH) return 1.; vec2 q=p.xz+sunDir.xz/max(sunDir.y,.1)*(cH-p.y); return 1.-.7*cloudDensity(q); }`;
   const EVEN = 'float pattern(vec3 p){ return 1.; }\nfloat lampGap(vec3 p, vec3 at){ return 1.; }\n';
-  function pattern(spec) {
+  function pattern(spec, sun) {
     const list = [].concat(spec || []), uniforms = {}, code = [], calls = [], gaps = [];
     list.forEach((o, i) => {
-      if (o.kind === 'window') { const n = V(...(o.facing || [1, 0, 0])).normalize(), [w, h] = o.size || [4, 6], [c, r] = o.bars || [2, 3], [count, step] = o.repeat || [1, 1]; uniforms['pwA' + i] = { value: V(...o.at) }; uniforms['pwN' + i] = { value: n }; uniforms['pwS' + i] = { value: new THREE.Vector4(w, h, step, count) }; uniforms['pwB' + i] = { value: V(c, r, o.bar ?? w * .04) };
+      if (o.kind === 'window') { const n = V(...(o.facing || [1, 0, 0])).normalize(), [w, h] = o.size || [4, 6], [c, r] = o.bars || [2, 3], [count, step] = o.repeat || [1, 1], at = V(...(o.at || [0, 0, 0])); if (o.aim) { const a = V(...o.aim), c = sun.dot(n); if (Math.abs(c) < .05) throw new Error('Light pattern: the sun runs along the window wall. Turn the sun or the wall.'); at.copy(a).addScaledVector(sun, at.sub(a).dot(n) / c); } uniforms['pwA' + i] = { value: at }; uniforms['pwN' + i] = { value: n }; uniforms['pwS' + i] = { value: new THREE.Vector4(w, h, step, count) }; uniforms['pwB' + i] = { value: V(c, r, o.bar ?? w * .04) };
         code.push(`uniform vec3 pwA${i}, pwN${i}, pwB${i}; uniform vec4 pwS${i};
     float pat${i}(vec3 p){ float c=dot(keyDir,pwN${i}); if(abs(c)<.02) return 0.; float t=dot(pwA${i}-p,pwN${i})/c; if(t<0.) return 1.; vec3 q=p+keyDir*t-pwA${i}; float x=dot(q,normalize(cross(vec3(0.,1.,0.),pwN${i}))), e=max(t*sunSize*.5,1e-3), h=pwB${i}.z*.5;
       x-=clamp(floor(x/pwS${i}.z+.5+.5*mod(pwS${i}.w+1.,2.)),-floor((pwS${i}.w-1.)*.5),ceil((pwS${i}.w-1.)*.5))*pwS${i}.z-.5*mod(pwS${i}.w+1.,2.)*pwS${i}.z; vec2 a=vec2(x,q.y), s=pwS${i}.xy, d=abs(a)-s*.5, z=s/pwB${i}.xy, g=abs(fract((a/s+.5)*pwB${i}.xy+.5)-.5)*z;

@@ -1,143 +1,246 @@
 # Author a new scene
 
-New scenes are the default. Each claim of the talk gets its own world, built in the reference renderer so it shares the post-processing, typography, cuts and sound of the reference. Begin with what the audience should see change at each advance. Then build that change with the scene kit, look at the frames, and revise until they hold up next to [the reference frames](frames.jpg). Those frames are a look target only: never reuse their words, numbers or subjects.
+New scenes are the default. Each claim gets its own world, built in the reference renderer, so it shares post-processing, type, cuts and sound with every other deck. The [storyboard](storyboard.md) has already decided the hero, the world, the change per beat and how the scene is rendered. This guide turns that into a scene file.
 
-## What makes the reference look expensive
+[frames.jpg](frames.jpg) shows the look target. Never reuse the words, numbers or subjects in it.
 
-Study [frames.jpg](frames.jpg) before you design. Every frame follows the same rules.
+1. [What makes a scene look expensive](#what-makes-a-scene-look-expensive)
+2. [Work in this order](#work-in-this-order)
+3. [Objects come from the 3D library](#objects-come-from-the-3d-library)
+4. [Light](#light)
+5. [Surfaces, print and paper](#surfaces-print-and-paper)
+6. [Worlds](#worlds)
+7. [Many of one thing](#many-of-one-thing)
+8. [Camera, hero, type and sound cues](#camera-hero-type-and-sound-cues)
+9. [Flat 2D posters](#flat-2d-posters)
+10. [The scene in the topic JSON](#the-scene-in-the-topic-json)
+11. [The factory contract and cuts](#the-factory-contract-and-cuts)
+12. [Review it like a director](#review-it-like-a-director)
+13. [Traps](#traps)
 
-1. **A world fills the frame.** Sky, sea, clouds, a lit room, a landscape to the horizon. Never an object floating on flat black or flat colour, and never a grid of boxes on a floor.
-2. **One hero object, big.** A wall, a boat, a calendar, a sphere. It takes a third of the frame or more and sits right of centre or low, because the caption owns the top left.
-3. **Light with a direction.** One warm key (often a low sun), a cool fill, atmospheric haze that lightens distant things, bloom only on real highlights.
-4. **Few colours.** One palette per scene, one accent for the thing that matters. The accent appears when the claim lands.
-5. **The camera moves with intent.** Each beat ends on a composed shot. The move between shots reveals something: scale, a hidden part, a second object.
-6. **Type is large and short.** One statement in the display face, a small source line under it. A key number can be the hero: very large, unit underneath.
-7. **The change is physical.** Things grow, tilt, rise, flood, split or light up. The audience can explain the claim from the motion alone.
+## What makes a scene look expensive
 
-## Avoid what makes scenes look cheap
+1. **One effect, made for this hero.** The reference spends its effort on one thing per scene: light through a wave, thousands of moving points, paper that folds. Pick the one that carries the claim (`render.effect` in the board) and give it most of the scene's time. Everything else stays quiet.
+2. **One light that explains the picture.** One warm key with a direction, a cool sky, colour that comes back from the ground, real darks. A pattern (window bars, leaves, lamps) lies over floor, hero, dust and haze at the same time.
+3. **Real things.** The hero is a scanned or well modelled object with its own textures. Nobody believes a cup turned from a profile.
+4. **A world to the edge of the frame.** Sky, sea, a room, a landscape to the horizon. Never an object floating on flat colour, never boxes on a grid.
+5. **One hero, big.** A third of the frame or more, right of centre or low, because the caption owns the top left.
+6. **One clear action per beat, then stillness.** Something lands, tears, grows, floods or lights up. The camera makes one eased move and stops. The end frame stands for as long as the presenter talks.
+7. **Few colours.** One palette per scene, one accent that arrives with the claim.
 
-- `MeshBasicMaterial` or `MeshNormalMaterial`, default Three.js lights, untextured primitives on black.
-- A static camera, or one that orbits without purpose.
-- Rainbow colours, many accents, saturated pure red/green/blue.
-- Dozens of small objects of equal weight with no hero, or boxes standing in for land, people or money. Use `terrain`, `ocean`, `scatter` and real shapes instead.
-- Heavy fog or bloom that turns the frame into a beige veil. Haze is for depth, not for hiding a weak picture.
-- Text drawn with DOM elements, canvas `fillText` or sprites instead of `ctx.text`.
-- Captions that describe a mood instead of the fact on screen (see [writing](writing.md)).
-- Labels or objects under the caption block in the top left, and bright objects (a glowing radiator, the sun, white paper) behind light type. `review.mjs` flags a caption whose background is too bright (`caption`).
-- A landscape-wide change with nothing to look at: a forest, a city or a field of lights still needs one hero in it (a single tree in a clearing, one lit house, the lake), framed right of centre.
-- Skipping `ctx.gfx.post`: without it, nothing gets bloom, grain, vignette or halation.
+What makes a scene look cheap: bars, cubes, spheres and glowing lines standing in for the subject; a camera that orbits; a beige veil of fog or bloom; the same dark room for every claim; surfaces without grain in close-ups; a caption that names a mood; objects under the caption block.
 
-## Start from a recipe
+## Work in this order
 
-Pick the [scene recipe](recipes.md) for the claim type first. Three recipes come with a template:
+Look at a frame after every step. One step per look, because a wrong light hides behind a good texture.
 
-## Templates
+1. **Find the objects** (`models.mjs search … --sheet`), look at the pictures, download the hero.
+2. **Block the scene.** Stage, ground, hero, camera keys for all beats. Check the size of the hero and where the caption goes. Units: choose what one unit means (1 m, 10 cm) and write it into the first comment of the file.
+3. **Light it.** Key direction, shadows, `ao`, then the pattern, then haze. Judge it on the plain blocking.
+4. **Surfaces.** Ground, walls and print. Then `coat`, `soft`, `thin` where the material needs it.
+5. **The change.** One action per beat, driven by `state.p[i]`.
+6. **Type and sound.** Captions, cues, scheme and place.
+7. **The expensive effect** gets the rest of the time.
 
-Run `node /path/to/assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [exhibit|summit|valley|poster]`. It copies a template to `<topic-folder>/scenes/<scene-id>.js` and prints the JSON entry. All four templates already work in the reference look, with cuts, captions, labels, sound cues and audio parameters.
+Build a topic file that contains only this scene (`dev.json` with one id in `sequence`) with `--draft`. It builds in seconds and `review.mjs deck.html review/ scene-id` renders only its frames.
 
-| Template | World | Built for | Options |
-|---|---|---|---|
-| [`exhibit`](../assets/fidelity/scenes/exhibit.js) | A dark room with a key-light pool, dust, a plinth and a wall screen | One comparison on a linear scale, an accumulation, a single symbolic object | `object` (`bars`, `stack`, `sphere`), `values`, `labels`, `valueLabels`, `highlight`, `palette`, `tilt` |
-| [`summit`](../assets/fidelity/scenes/summit.js) | A sunset sea under a cloud ceiling, paper columns with a ruler line, light shafts | One number that dwarfs the others: the camera rides the tallest column up through the clouds, and above them only that one is left | `values`, `labels`, `valueLabels`, `highlight`, `cloud` (value at the cloud layer), `ground` (`sea`, `land`), `tickEvery`, `palette`, `tint`, `rays` |
-| [`poster`](../assets/fidelity/scenes/poster.js) | Flat print graphics in signal colours: four sheets, each printed as a card in the previous one; the camera zooms from sheet to sheet | Shares (a fan of n blades), mechanisms and ratios (gears), rhythms and counts (dots, a rolling counter), anything iterative | `share`, `blades`, `ratio`, `steps`, `fields`, `labels`, `palette` (`bauhaus`, `swiss`, `editorial`, `night`) |
-| [`valley`](../assets/fidelity/scenes/valley.js) | A mountain valley of patchwork fields at golden hour, a lake, forests in clumps, high clouds | Shares of land, area or resources: a share of all fields changes colour, then a smaller share lights up | `share`, `rise`, `shareTint`, `riseTint`, `labels`, `palette`, `seed` |
+`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|traced|valley|summit|poster|exhibit]` copies a working scene to start from:
 
-A template is a starting point, not the scene. Replace the object, the materials and the camera path with the picture your claim needs. Keep the kit calls that give you the look.
+| Template | What it shows |
+|---|---|
+| [`still`](../assets/fidelity/scenes/still.js) (default) | A real object on a surface beside a window: library model, window pattern, soft shadows, dust, reflections, one action per beat. The shortest complete example of this guide. |
+| [`traced`](../assets/fidelity/scenes/traced.js) | A world computed per pixel for the peak scene, see [traced worlds](traced-worlds.md). |
+| [`valley`](../assets/fidelity/scenes/valley.js) | A mountain valley of fields at golden hour. Shares of land: `share`, `rise`, `shareTint`, `riseTint`, `labels`. |
+| [`summit`](../assets/fidelity/scenes/summit.js) | A ride along the tallest of a few columns from a sunset sea up through the clouds: `values`, `labels`, `valueLabels`, `highlight`, `cloud`. Only when the height itself is the claim. |
+| [`poster`](../assets/fidelity/scenes/poster.js) | Flat print graphics, four sheets nested in each other. |
+| [`exhibit`](../assets/fidelity/scenes/exhibit.js) | Bars or spheres in a dark room. A last resort for a comparison that has no object. |
 
-## The scene kit
+A template teaches the calls. It is not the scene.
 
-Every custom scene receives `ctx.kit`. Compare your frames with the look targets in [targets/](targets/) (`review.mjs --compare`). It wraps the reference's look into a few calls, so a new scene starts at the right quality instead of at black.
+## Objects come from the 3D library
+
+Nothing is modelled by hand. Surfaces, terrain, water, sky, paper, wires and light come from the kit; every thing with a shape comes from the library.
+
+```bash
+node assets/fidelity/models.mjs search old cash register --sheet /tmp/a.png   # candidates with pictures: look at the sheet, then choose
+node assets/fidelity/models.mjs get <id> <topic-folder> register               # models/register.glb + the credit in models/credits.json
+node assets/fidelity/models.mjs surfaces wet asphalt --sheet /tmp/b.png
+node assets/fidelity/models.mjs get-surface <id> <topic-folder> asphalt        # models/asphalt.jpg and asphalt-n.jpg
+```
+
+Poly Haven (scanned, CC0) comes first, then Objaverse. The search works on nouns; try three or four words for the same thing. `node assets/fidelity/models.mjs index` once makes all of Objaverse searchable. `get` takes `--faces 60000`, `--tex 1024`, `--node part` (one object out of a file) and `--thin .3`. List every file in the scene's `assets`; a surface needs only its `.jpg`, the slope picture comes along. Already in the skill, by name and without listing them: the models `oak`, `tree`, `pine`, `shrub`, `grass`, `wheat`, `boulder`, `house` and the surfaces `floor` (wood), `wall`, `concrete`, `soil`, `sand`, `rock`, `meadow`, `pasture`, `crop`, `snow`.
+
+```js
+const till = kit.model(S, 'register', { height: 5.2, at: [4.4, 9, -2.6], rotY: -.12, split: true });
+const drawer = till.part('drawer');            // one node of the file, moves on its own
+```
+
+| `kit.model(S, name, …)` | |
+|---|---|
+| `height` or `size` (longest side), `at`, `rotY`, `turn: [x, y, z]` | Size and place. `turn` first sets a file upright that lies down. |
+| `part: 'regex'`, `split: true` + `.part('regex')` | Only some nodes of the file; or every node movable. `.names` lists them. |
+| `tint`, `mix` 0–1, `sat`, `lift` | Recolour it. Without them it keeps its own textures, which is usually better. |
+| `rough`, `metal`, `coat` 0–1 | Finish. `coat` is varnish, glaze, a wet film. |
+| `soft` 0–1, `softTint` | Light that sinks in and comes out again: bread, fruit, cheese, skin, wax, snow. |
+| `thin` 0–1 | Light that comes through from behind: a paper bag, a sail, a lampshade. Leaves do it by themselves. |
+| `detail` | What takes over in a close-up when the photo runs out of pixels: `wood`, `metal`, `fibre`, `weave`, `turf`, `mineral`. |
+| `life: { face, hinge, legs, four }` → `.pose({ bow, stride })`, `.mouth()` | Animals and people peck, graze, nod and walk. `face` is where the file looks (`x`, `-x`, `z`, `-z`), `hinge` and `legs` are shares of the height, `four` for four legs. `.mouth()` is the tip of beak or muzzle in world space: whatever it holds follows. |
+| `.set({ show, glow, tint, mix, lift, sat })`, `.box` | Change it per frame; its size. |
+
+`kit.models(S, name, places, opts)` draws many copies in one go. `places` are `[x, y, z, rotY?, scale?]`, `vary` spreads size and turn, `variants: true` deals out the versions in one file, `apply(i => ({ s, h, y, at, rotY, lean, tint, glow }))` changes single ones (`s: 0` hides). More than 120 copies turn into pictures of themselves beyond `far` (default 7 heights), so a forest of ten thousand trees costs little. `kit.scatter(S, land, { count, area, where, model: 'pine' })` does the same on a terrain.
+
+A model without a credit stops the build. CC BY credits go into the notes by themselves.
+
+## Light
+
+```js
+const S = kit.stage({ fov: 34, near: .2, far: 260, fog: .0007, sun: [-58, 27],
+  palette: { base: 'hall', key: '#ffe4c0', keyI: 2.7, fill: '#b9c8dc', fillI: .8, bounce: 1, post: { exposure: 1.12 } },
+  pattern: { kind: 'window', at: [-34, 0, 0], facing: [1, 0, 0], aim: [0, 9, 0], size: [11, 17], bars: [2, 2], bar: .5, repeat: [10, 12.4] } });
+kit.shadows(S, { center: [0, 6, -4], radius: 38, size: 4096, sun: .05 });
+kit.ao(S, { radius: 1.6 });
+kit.beams(S, { density: .0008 });
+kit.dust(S, { count: 300, area: [-20, 20, 8, 20, -20, 10] });
+```
+
+**The sun.** `sun: [azimuth, elevation]` in degrees. Azimuth 0 is a sun behind the camera (flat front light), ±90 from the side, 180 from behind the scene. Good pictures sit between 60 and 160: shadows fall towards the viewer or across the frame, thin things glow. `key` is the light on objects if it should differ from the disc in the sky.
+
+**The mood.** Palettes: `night`, `dusk`, `dawn`, `studio`, `hall` (warm interior), `sunset`, `gold` (open worlds). Give every scene its own on top of a base: `{ base, key, keyI, fill, fillI, bounce, cool, sky: [top, middle, horizon], ground, fog, ink, accent, post: { exposure, contrast, saturation, vignette } }`. `keyI` is the strength of the key, `fillI` the light from the sky, `bounce` what the ground sends back, `cool` how blue a white thing may turn in the shade. Check with a white object: it must look white in the shade, cooler than in the sun but not blue. `lightboard.mjs out/ --palette hall` renders a test table for one palette.
+
+**One pattern for everything.** `pattern` answers "how much sun reaches this point?" for surfaces, dust, flakes, mist and shafts at once, so the bars on the floor line up with the bars in the air. Kinds: `window` (`at` is a point on the wall, `aim` the point its light must reach, usually the hero), `leaves` (`height`, `scale`, `density`, `sway`) or your own `glsl` (`code: 'float mine(vec3 p){ … }'`, `call: 'mine'`, `uniforms`). Edges get softer the farther the light travels.
+
+**Shadows.** `kit.shadows(S, { center, radius, size, sun })` over a circle around the hero. They are sharp where a thing touches the ground and widen with distance; `sun` is the width of the light: .01 bare sun, .03 haze, .08 a window, .2 a softbox. Keep `radius` as small as the shot allows. `userData.noCast = true` keeps a mesh out (window walls, backdrops, lamp housings).
+
+**Contact and air.** `kit.ao(S, { radius })` darkens creases, `radius` in units of the hero's small parts. `kit.beams(S, { density, low, steps })` makes light visible in the air, `low` keeps mist near the ground. Interiors need almost no `fog` (.0005–.002); more turns them milky. Outdoors `fog` .001–.004 with `fogFall` .01–.05.
+
+**Lamps.** `kit.lamps(S, [{ at, to, color, power, reach, angle, size, range, air }], { air: .02 })` are real lamps: light falls with the square of the distance, shows in mirrors and stands in the haze as a cone. `power` is the light on a white wall `reach` units away. `repeat: { x: [count, step], z: [count, step] }` makes a street or a hall out of one entry; `wave(i, rows)` switches it on row by row, `lit(i, column, row)` tells the lamp model how bright to glow. Lamps cast no shadows by themselves: say what hangs in between with `lamps: 'name'` in a `glsl` pattern, `float name(vec3 p, vec3 lamp)`.
+
+**Mirrors.** `kit.surface(S, name, { mirror: true, rough: .2 })` is a polished floor that shows the scene, clear at the foot of things. Shiny objects mirror their real surroundings by themselves; in a room pass `probe: { box: [[x0, y0, z0], [x1, y1, z1]] }` and `window: false`, so they mirror your walls.
+
+**A real sky.** `kit.sky(S, { real: true })` computes the air: the height of the sun decides every colour of sky, light and haze.
+
+Formulas and sources: [shaders.md](shaders.md).
+
+## Surfaces, print and paper
 
 | Call | Gives you |
 |---|---|
-| `stage({ palette, fov, fog, fogFall, haze, near, far, sun: [az°, el°], key: [az°, el°], msaa })` | Scene, camera, multisampled render target with depth, overlay and shared light uniforms. Palettes: `night`, `dusk`, `dawn`, `studio`, `hall` (warm interior, sunlight through a window), and for open worlds `sunset` and `gold`; each has an ACES grade with its own contrast. Use `far: 2600` for skies, seas and valleys. `fogFall` (.004–.02 outdoors) thins the haze with height; `haze: 'sky'` (default when `far > 1000`) colours it like the sky in that direction: blue-violet away from the sun, warm toward it. `sun` places the disc, `key` the light on objects. |
-| `room(S, { pool, wall, floor, window })` | Interior: wood plank, stone or concrete floor and a plaster wall, sunlight falling through a window as a patch of panes centred on `pool` [x, z]. |
-| `sky(S, { cirrus })` | A sky dome that follows the camera: palette gradient, sun disc and glow, thin high cirrus. |
-| `clouds(S, { height, coverage, scale, thickness, wind, steps })` | A raymarched cloud slab with self-shadow, silver edges and forward scattering: a ceiling from below, a sea of clouds from above, fog from inside. Its shadows fall on terrain, water and every kit material. |
-| `ocean(S, { level, amp, speed, deep, shallow, reflect, clear })` | Open water with sharp crests, foam, sky reflection, a sun glitter path and light through the waves. `reflect: true` mirrors objects and land in it. Below `level` everything is tinted by the water (visibility `clear`) and gets caustics; from below, the surface is a rippled ceiling with Snell's window. `split(y)` puts the camera half under water with the waterline at clip height y (the reference's split shot); `split(null)` ends it. `level` can rise for a flood. |
-| `terrain(S, { valley, height, seed, fieldSize, lake, farms, snow, snowline, share, rise, shareTint, riseTint })` | A valley floor of patchwork fields (`farms: false` for open meadow, `snow: 1` for winter, eroded ridges by default) with hedgerows and a ragged edge, meadows, rock strata, snowy peaks and soft mountain shadows. `heightAt(x, z)` places things on it; `set('shareMix', k)` and `set('riseMix', k)` colour and light the fields. |
-| `scatter(S, land, { count, area, where, shape, size, tint, sway })` | Instanced forests (`pine`, `tree`), `rock`s or other shapes on a terrain with colour variation and wind; `where(x, z, h)` decides each spot. |
-| `grass(S, land, { center, radius, count, height, tint, dry, wind })` | Tens of thousands of curved blades around a point, denser near it, bending in the wind, glowing when backlit. For low shots and foregrounds. |
-| `rays(S, { strength })` | Light shafts from the sun through gaps between clouds, columns and mountains. |
-| `card(S, { at, size })` | A floating card for `portal-in` and `portal-out` when the scene has no screen. |
-| `horizon(S, { ridges, ridgeHeight })` | A cheaper exterior: flat ridges and a plain ground. Prefer `sky` with `terrain` or `ocean`. |
-| `material(S, { tint, glow, kind })` | A lit solid with shadows, rim and fog. `kind`: `matte`, `paper` (fibres, light through it), `plaster`, `stone`, `metal` (reflects sky or room), `glass` (transparent, fresnel), `wet`. `glow` lights it in its own colour as `light` rises. |
-| `field(S, { layout, shape, size, tint, sway, ao })` | Many instanced objects; shapes `box` (rounded edges), `sphere`, `cylinder`, `cone`, `pine`, `tree`, `oak` (a detailed hero tree with a ragged, leafy crown for close shots), `rock`, `house` (gable roof in the `trunk` colour). `apply(i => ({ h, s, y, tint, glow }))` sets height, scale, lift, colour and glow per instance. `grid(cols, rows, spacing, origin)` makes a layout. `roundedBox(w, h, d, r)` gives a geometry with soft edges for single objects. |
-| `dust(S, { count, area, tint })` | Floating particles that catch the light. |
-| `line(S, points, { tint, width })` | A glowing line; `set(k)` reveals it from 0 to 1. |
-| `screen(S, { at, turn, width, tilt })` | A wall screen that shows the previous slide, with `portal` and `anchor` ready for the cuts. |
-| `shots(S, [{ pos, look, fov, via, ease, log, hold, roll, focus, aperture }, …])` | One camera key per beat. Beat i moves from key i-1 to key i: along a spline through `via` points, with an `ease` (`inOut`, `out`, `in`, `glide`, `expo`, `linear`), on a log distance scale with `log: true`, ending in a held frame (`hold`, default .15 of the beat). `focus` and `aperture` drive `dof`. |
-| `hero(S, object)` | Names the one object the scene is about (a mesh, a group, or a function returning a `THREE.Box3`, e.g. one bar of a `field`). The camera focuses on it unless a key sets `focus`, and the review checks it at every beat's end: on screen, at least about 1 % of the frame (reference heroes fill a tenth to a third), not under the caption. Call it in every scene. |
-| `shadows(S, { center, radius, soft })` | A soft shadow map over a circle around the hero; every kit surface receives it. Use it in every scene with objects on a ground. |
-| `ao(S, { radius, strength })` | Screen-space ambient occlusion: contact darkening where objects stand on the ground and in creases. |
-| `model(S, name, { height, at, rotY, kind, tint })` | A real 3D model as the hero. Find one with `node assets/fidelity/models.mjs search <noun>` (Objaverse 1.0, 800k objects; only CC0, CC BY and CC BY-SA are offered), download it with `models.mjs get <uid> <topic-folder> <name>`, list it in the scene's `assets` (`"boat": "models/boat.glb"`). Only the shape is used; the kit gives it material, light and shadows. The build writes the author credit into the scene's notes and stops if a model has no credit. Pick 5k–80k faces, under 4 MB, and look at the model's Sketchfab page before using it. |
-| `lathe([[r, y], …])`, `extrude([[x, y], …], { depth, bevel })` | Geometry from a profile (cups, bottles, buoys, lamps, columns) or a 2D outline with rounded edges (signs, slabs, arrows, building fronts). Build heroes from these, not from boxes. |
-| `dof(S, { aperture, maxBlur })` | Depth of field with bokeh on highlights; strength per shot via the keys' `aperture`. |
-| `captions(S, spec.beats, { scrim })` | Reference caption grammar. Beats with `figure` and `unit` lead with a very large number. Labels avoid the visible caption block. Behind the text the picture is locally softened and darkened (lifted for dark type) only as far as needed (`scrim` 0–1, default 1). |
-| `label(S, text, { size, tint, font })` | A label pinned to a 3D point; `place(at, show)`. |
-| `cues()` | Sound effects that fire once while playing forward: `update(state, [[condition, 'plate', { gain, pitch, pan }], …])`. 85 names, listed in the [sound guide](sound.md#effects). Schemes, songs and places are set in the topic JSON, not in the scene. |
-| `tick(S, state, light)` and `finish(S, target, state, post)` | Per-frame uniforms, then draw, post-processing with the palette's values, and overlay. |
+| `surface(S, name, { size, tint, mix, lift, rough, relief, turn, coat, mirror, level })` | A scanned ground or wall that stays sharp at every distance and never shows its repeat. `size`: units per tile. |
+| `layers(S, [names], glsl, { glsl, values })` | Several scanned grounds mixed by your own rule, for example grass that wears to soil along a path. |
+| `material(S, { kind, tint, glow })` | A plain solid with grain at every distance: `matte`, `paper`, `plaster`, `stone`, `concrete`, `metal`, `glass`, `wet`, `wood`, `fabric`, `ceramic`. For walls, slabs and backdrops, not for heroes. |
+| `print(S, { size, px, at, rotY, tilt, bend }, (g, w, h, font) => { … })` | A printed sheet: ticket, page, map, receipt, label. You draw with Canvas 2D; `font(name, px)` returns the deck's fonts (`display`, `displayBold`, `text`, `textMed`, `mono`, `monoMed`, `anton`, `serif`). `redraw()` paints again. |
+| `prints(S, places, { size, kinds, sway, bend, gust, thin, late }, draw, back)` | Up to a hundred thousand sheets in one go: tickets, ballots, photos, letters. They sway, let light through, throw their real shadow. `turn(k)` turns them over one after the other, `apply(i => ({ s, at, rotY, lean, glow, kind }))` changes single ones. |
+| `tape(S, path, { width, length, side, px }, draw)` | A printed strip along a path: receipt, measuring tape, film. `set(length, cut)` runs it out or tears a piece off, `at(length)` is a point on it. |
+| `shader(S, fragment, uniforms)` | Your own surface. The fragment gets `wp`, `wn`, `suv`, writes `o` and calls `surf(base, rough, metal, n, wp, glow)` for the full light model, then `fogged(colour, wp)`. Set `coat`, `soft`, `thin`, `occl` before it. `noise`, `fbm`, `shadowAt`, `skyBase` are there. |
 
-`kit.THREE`, `kit.smooth`, `kit.clamp`, `kit.lerp`, `kit.EASE` and `kit.PALETTES` are there too. For a surface of your own, `kit.shader(S, fragment, uniforms)` returns a GLSL 3 material whose fragment receives `wp`, `wn` and `suv`, writes `o`, and can call `shade(base, normal, wp, glow)` (with shadows, cloud shadows and the key light), `fogged(colour, wp)`, `skyBase(dir)`, `envC(dir)` (what a shiny surface reflects), `shadowAt(wp, n)`, `cloudShadow(wp)`, `noise` and `fbm`. Set the globals `gloss` (specular, 0–1) and `occl` (extra key occlusion) before calling `shade`:
+Numbers on real things beat labels in the air: a price on a till roll, a mark on a wall, a digit on a scale.
+
+## Worlds
+
+| Call | Gives you |
+|---|---|
+| `room(S, { pool, wall, floor, window })` | The quick interior: floor, back wall, a patch of window light. For a scene that matters, build the room from `surface` planes and a `window` pattern instead (see `still`). |
+| `sky(S, { cirrus, real })`, `clouds(S, { height, coverage, thickness })` | Dome, sun and cirrus; a layer of cloud with its own shadow, from below, above and inside. |
+| `ocean(S, { level, amp, reflect, clear })` | Open water, half-under-water shots (`split(y)`), floods. |
+| `terrain(S, { valley, height, farms, snow, lake, … })`, `heightAt(x, z)` | A valley with eroded mountains and scanned grounds. |
+| `grass(S, land, { center, radius, count })`, `scatter(…)` | Blades for low shots; trees, rocks and houses on a terrain. |
+| `flakes(S, { count, area, fall, size })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. |
+| `rays(S)`, `line(S, points)`, `screen(S)`, `card(S)` | Sun rays through gaps; a line that draws itself; a wall screen or a card that shows the previous slide for portal cuts. |
+
+Use `far: 2600` for skies, seas and valleys. A landscape needs a hero in it: one tree in a clearing, one lit house, one animal.
+
+## Many of one thing
+
+A crowd shows a quantity only when one of it is readable first. Start on one, or ten, at a size where every detail counts. Then let the same objects continue behind it without a cut, in the same light, until they are too small to count. Say on screen what one of them stands for. Instances (`models`, `prints`) keep it at one draw call. Let single ones differ a little: turn, size, shade, timing.
+
+## Camera, hero, type and sound cues
+
+`kit.shots(S, keys)` takes one key per beat, plus an entry shot in front for scenes that open from elsewhere. Beat i moves from key i−1 to key i.
 
 ```js
-const water = kit.shader(S, `in vec3 wp, wn; in vec2 suv; out vec4 o;
-  void main(){ vec3 n = normalize(wn + vec3(fbm(wp.xz * 2. + seconds * .3) - .5, 0., 0.)); o = vec4(shade(vec3(.05, .12, .16), n, wp, 0.), 1.); }`);
+const rig = kit.shots(S, [
+  { pos: [-1.6, 11.3, 6.4], look: [1, 10.3, -.7], fov: 28 },
+  { pos: [8, 6.2, 41], look: [7.6, 3.6, 5], fov: 34, ease: 'glide', start: .1, hold: .2, via: [[14, 9, 14]], aperture: .3 }]);
 ```
 
-## Flat 2D scenes
+`ease`: `inOut`, `glide`, `out`, `in`, `expo`, `linear`. `start` and `hold` are shares of the beat before and after the move. `log: true` keeps a ride from 1 m to 1 km readable. `via` bends the path around things. `focus` and `aperture` drive `kit.dof(S, { aperture })`. Call `rig.pose(state)` in `update`.
 
-`kit.flat(S, { palette })` replaces the 3D world with posters: `bauhaus` (signal red, ultramarine, chrome yellow, mint, pink on paper), `swiss`, `editorial`, `night`. `F.poster((d, t) => { … })` adds a sheet drawn in a 1920 × 1080 frame; `F.zoom` (0 … sheets − 1, fractional) flies into each sheet's slot on a log scale while the next sheet stays sharp. The print shader adds paper tooth, fibres and a slight misregistration of the red plate. Captions, sound, cuts and the hero check work as in 3D; declare the hero as a rectangle in sheet units, `kit.hero(S, () => ({ x, y, w, h }))`.
+`kit.hero(S, object | () => THREE.Box3)` names what the scene is about. The camera focuses on it, and the review checks at every beat's end that it is on screen, big enough and clear of the caption. Return another box per beat if the hero changes.
+
+`kit.captions(S, spec.beats)` sets the type and `captions.update(state)` shows it. Beats with `figure` and `unit` lead with a very large number. The picture behind the text is darkened only as far as needed (`scrim`). A beat can set `ink: 'dark' | 'light'` for type on a bright picture and `say: .5` to start the caption in the middle of the beat, after the thing has happened.
+
+`kit.label(S, text)` pins a short label to a 3D point: `label.place([x, y, z], show)`.
+
+`const cues = kit.cues(); cues.update(state, [[p1 > .3, 'thud', { gain: .8, pitch: 1.1, pan: -.2 }], …])` fires a sound once while playing forward, at the frame where the thing happens. Names, schemes and places: [sound guide](sound.md).
+
+`kit.tick(S, state, light)` first and `kit.finish(S, target, state)` in `render`.
+
+## Flat 2D posters
+
+`kit.flat(S, { palette })` replaces the 3D world with posters: `bauhaus`, `swiss`, `editorial`, `night`. `F.poster((d, t) => { … })` adds a sheet drawn in a 1920 × 1080 frame; `F.zoom` (0 … sheets − 1) flies into each sheet's slot while the next sheet stays sharp. Declare the hero as a rectangle in sheet units, `kit.hero(S, () => ({ x, y, w, h }))`.
 
 | Drawing call | Draws |
 |---|---|
 | `field(c)` | The sheet's colour. Colours are palette names (`red`, `blue`, `yellow`, `mint`, `pink`, `sky`, `orange`, `green`, `white`, `ink`, `paper`, `grey`) or hex. |
-| `rect(x, y, w, h, c, { r, rot, outline })` (`c: null` draws the outline only), `block(x, y, w, h, c)` | A flat shape; a painted block with dry-brush strokes and ragged edges. |
-| `circle(x, y, r, c, { stroke })`, `ring(x, y, r0, r1, c, { from, to })`, `pie(x, y, r, share, c, { base })` | Discs, rings, shares of a disc from 12 o'clock. |
-| `fan(x, y, r, { n, lit, spread, open })` | n blades, `lit` of them in the accent: a share out of n at a glance. |
-| `gear(x, y, r, c, { teeth, rot, hole, outline })` | A gear; two gears with teeth in a ratio and rotations in the inverse ratio show a mechanism. |
-| `dots(x, y, n, gap, r, { share, phase })`, `weave(…)`, `stripes(…)`, `halftone(…)`, `cards(…)` | Rhythms, patterns, fanned paper cards. |
-| `line(…, { dash })`, `arc(…, { dash })` | Strokes and dashed guides. |
-| `text(str, x, y, { size, font, c, align })`, `counter(value, x, y, { size, prefix, suffix })` (shrinks to stay on the sheet) | Type as an image element (fonts `display`, `displayBold`, `text`, `textMed`, `mono`, `anton`, `serif`); a number whose digits roll like a mechanical counter. |
-| `colorBar(y)` | The printer's colour bar with registration marks. |
-| `slot(x, y, w, h, { tilt })` | Where the next sheet is printed as a card; the zoom flies into it. Keep it 16:9. |
+| `rect(x, y, w, h, c, { r, rot, outline })`, `block(x, y, w, h, c)` | A flat shape; a painted block with dry-brush strokes. |
+| `circle(x, y, r, c, { stroke })`, `ring(x, y, r0, r1, c, { from, to })`, `pie(x, y, r, share, c, { base })` | Discs, rings, shares of a disc. |
+| `fan(x, y, r, { n, lit, spread, open })` | n blades, `lit` of them in the accent. |
+| `gear(x, y, r, c, { teeth, rot, hole, outline })` | A gear. |
+| `dots`, `weave`, `stripes`, `halftone`, `cards` | Rhythms, patterns, fanned paper cards. |
+| `line(…, { dash })`, `arc(…, { dash })` | Strokes and guides. |
+| `text(str, x, y, { size, font, c, align })`, `counter(value, x, y, { size, prefix, suffix })` | Type as an image element; a number whose digits roll. |
+| `colorBar(y)`, `slot(x, y, w, h, { tilt })` | The printer's colour bar; where the next sheet is printed as a card (keep it 16:9). |
 
-Rules that keep posters at reference quality: one field colour per sheet, one hero shape that fills a third of the sheet, two or three palette colours plus ink, outlines on mechanical shapes, the caption on a calm area of the field (a paper band if the picture is busy), the next sheet as a small card on the right.
+One field colour per sheet, one hero shape that fills a third of it, two or three colours plus ink, outlines on mechanical shapes, the caption on a calm area.
 
-## Put it in the sequence
+## The scene in the topic JSON
 
-For a new deck, keep the topic JSON and scene files together in the task workspace. Give the scene a unique lowercase ID with optional internal hyphens, such as `signal-room`, without a digits-only last segment. Add the ID to `sequence` and give it an entry in `scenes`:
+Give the scene a lowercase id without a number at the end, add it to `sequence`, and give it an entry in `scenes`:
 
 ```json
 {
-  "title": "Land for livestock",
-  "module": "./scenes/land.js",
-  "transition": "portal-out",
-  "sound": { "scheme": "climb", "place": "field" },
-  "options": { "count": 100, "share": "@livestock-land/100", "rise": "@animal-calories/100", "labels": ["Livestock: 80 % of farmland", "17 % of calories"] },
+  "title": "The other receipt",
+  "module": "./scenes/receipt.js",
+  "transition": "wash",
+  "sound": { "scheme": "climb", "place": "canteen" },
+  "assets": { "register": "models/register.glb", "tiles": "models/tiles.jpg" },
+  "options": { "beef": "@beef-protein" },
   "beats": [
-    { "caption": "100 plots: all the farmland on Earth.", "notes": "Each plot is one percent.", "seconds": 4.5 },
-    { "figure": "80 %", "unit": "of farmland feeds livestock", "fact": "livestock-land", "notes": "Eighty plots change colour." }
+    { "caption": "…", "fact": "beef-protein", "notes": "…", "seconds": 5, "hold": 4 },
+    { "figure": "113 ×", "unit": "as much", "fact": "beef-vs-peas", "ink": "light", "say": .4, "notes": "…" }
   ]
 }
 ```
 
-Each beat accepts `look` (`dark`, `bright` or `even`: a deliberate exposure the review should not flag), `caption`, `figure`, `unit`, `source`, `fact` or `facts` (ids from the [facts ledger](research.md#the-facts-ledger); an empty `source` is filled from them), `illustration`, `notes`, `seconds` (default `4`), `delay` (default `0`), `hold` (default `3`), `page`, `music` and `room`. `sound` names what the scene sounds like: a scheme or a song, and a place ([sound guide](sound.md)). The older field `soundBed` (a reference scene ID) still works. `assets` maps names to local PNG, JPEG or WebP files; `ctx.cinema.asset(name)` returns the embedded data URL. The [all-new example](../assets/fidelity/example-new.json) runs `summit` and `valley` into the closing questions: the cloud sea of the first scene dissolves into the valley of the second. The [hybrid example](../assets/fidelity/example-hybrid.json) puts a hand-built [prism scene](../assets/fidelity/scenes/refraction-lab.js) between two reference scenes.
+Beat fields: `caption`, `figure`, `unit`, `source` (filled from the facts when empty), `fact` or `facts` ([ledger](research.md#the-facts-ledger)), `illustration`, `notes`, `seconds` (default 4), `delay`, `hold` (default 3), `ink`, `say`, `look` (`dark`, `bright`, `even`: a deliberate exposure the review should not flag), `music`, `room`. `"@id"` in `options` becomes the value of the fact, `"@id/100"` a hundredth of it, so the picture is computed from the ledger. `spec.options` and `spec.beats` arrive in the scene. One file can hold several scenes of the same place: branch on an option such as `part`.
 
-## The factory contract
+Transitions: `fade`, `portal-in`, `portal-out`, `fold`, `wash`, `flaps`, `slam`, `daybreak`, `line`, `tear`. Set it on the scene that comes in, and choose the one that carries what the two scenes share.
 
-Write the module as one synchronous `(ctx, spec) => { … }` factory expression. An `export default` prefix is optional. Define helpers inside the factory and use the bundled `ctx.THREE` (r187). Return `update(state)` and `render(target, state)`, plus any of `resize`, `enter`, `exit`, `dispose`, `portal` and `anchor`. Allocate render targets during factory creation. Derive everything from `state.beat`, `state.p[i]` (progress of beat i, 0 to 1), `state.t`, `state.dt`, `state.dir`, `state.enter` and `state.exit`, so a shot can be reached directly or stepped backward. Gate one-time sounds to forward playback (`kit.cues` does this).
+## The factory contract and cuts
 
-Without the kit, use `ctx.gfx.draw(scene, camera, frame)`, then `ctx.gfx.post(frame, target, { exposure, bloom, threshold, radius, vignette, grain, halation })`, `ctx.overlay()` and `ctx.text()` for type, `ctx.sfx(name, { gain, pitch, pan })` and `ctx.audio.param(name, value)` for sound.
+The module is one synchronous expression, `(ctx, spec) => { … }`. Return `update(state)` and `render(target, state)`, plus any of `resize`, `enter`, `exit`, `dispose`, `portal`, `anchor`. Create everything while the factory runs. Derive every frame only from `state.beat`, `state.p[i]` (progress of beat i, 0 to 1), `state.t`, `state.dt`, `state.dir`, `state.enter` and `state.exit`, so any beat can be opened directly and stepped backward. No randomness without a seed, no memory between frames: a simulation is either computed in the factory for all times or written as a function of `p`.
 
-## Join the shots
+`portal-in` uses the destination's `portal.in(state)`, `portal-out` the source's `portal.out(state)`; `kit.screen` and `kit.card` provide both. For your own surface, `ctx.cinema.projectQuad(mesh, camera, width, height)` returns its corners and `ctx.cinema.portalQuad(corners, weight)` interpolates from the full frame to it; return `{ c, a, shade }`. A `fold` can use `anchor(state)` with the place, size and angle of a shared shape. `ctx.cinema.previousFrame()` is the image of the previous scene, or `null` when the scene was opened directly.
 
-Set the transition on the destination. A `portal-in` uses the destination's `portal.in(state)`, a `portal-out` the source's `portal.out(state)`. `kit.screen` provides both. For your own surface, `ctx.cinema.projectQuad(mesh, camera, width, height)` returns its clip-space corners and `ctx.cinema.portalQuad(corners, weight)` interpolates from full frame to that surface; return `{ c, a, shade }`. A `fold` can use `anchor(state)` with the screen position, size and angle of a shared motif. `ctx.cinema.previousFrame()` returns the previous scene's image for a surface, or `null` on a cold direct link; design a fallback for that case.
+Without the kit: `ctx.gfx.draw(scene, camera, frame)`, `ctx.gfx.pass(fragment, uniforms)`, `ctx.gfx.post(frame, target, { exposure, bloom, … })`, `ctx.overlay()`, `ctx.text()`, `ctx.sfx(name, { gain, pitch, pan })`.
 
 ## Review it like a director
 
-1. Build, then fix every caption warning.
-2. Run `node /path/to/assets/fidelity/review.mjs deck.html review/`. It saves the end frame of every beat, the midpoint of every cut and `review/contact.png`.
-3. Look at `contact.png` next to [frames.jpg](frames.jpg). For each frame ask: does a world fill the frame, is there one hero, does the light have a direction, is the caption free and readable, does the frame say the claim without the caption?
-4. Fix the weakest frame first, rebuild and look again. Two rounds are normal.
-5. Play the deck once in a browser with sound, forward and backward over every cut, and open each new scene directly with `deck.html#scene-id`.
+1. `review.mjs deck.html review/ scene-id` saves the end frame of every beat and the cut. Add `--strips` for a film strip of every beat, four frames each: it shows whether something happens, and whether the picture then stands.
+2. Read each frame without its caption. Does it still say the claim? Is there one hero? Where does the light come from? Is anything milky, flat, grainy or cut off?
+3. Zoom into the hero at 1920 × 1080 (`--size 1920x1080`). Look for soft textures, holes, floating feet, shadows without a caster.
+4. Fix the weakest frame first and look again. Two or three rounds are normal; the peak scene takes more.
+5. Play it with sound, forward and backward, and open each scene directly with `deck.html#scene-id`.
+
+## Traps
+
+- **Milky interior:** `fog` too high for the size of the room. Divide it by ten before touching anything else.
+- **Light looks dead:** the sun is in front (azimuth near 0). Turn it to the side or behind.
+- **Nothing casts a shadow or everything does:** the hero is outside `shadows({ center, radius })`, or a backdrop or window wall casts (`noCast`).
+- **A lamp stays dark:** its own housing stands in front of the bulb. Give the housing `noCast` and put `at` below it.
+- **A white object is blue in the shade:** lower `cool` or `fillI`. Grey and lifeless: raise `bounce`.
+- **Grain or stripes across a bent sheet:** the sheet shades itself; use `print`, `prints` or `tape`, which throw the shadow of their real shape.
+- **A close-up looks soft:** the texture ran out. Pick the right `detail`, take a model with larger textures (`--tex 2048`), or move the camera back.
+- **A model stands in the floor, lies on its side or is tiny:** use `turn`, `height`, and check `.box`; look at the credit's page for the real size.
+- **Two objects from different files do not match:** give both the same `rough` and a touch of the same `tint` with `mix: .2`.
+- **GLSL:** the code is GLSL 3. `flat`, `smooth`, `sample`, `filter`, `input` and `output` are reserved. A `//` comment inside a one-line string swallows the rest of the line.
