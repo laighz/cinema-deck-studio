@@ -33,7 +33,7 @@
       if(!wet){ vec3 c=alb*(max(nl,0.)*sh*SUN+ao*(mix(vec3(.10,.17,.24),vec3(.24,.36,.58),n.y*.5+.5)+vec3(.55,.26,.16)*.18*max(dot(n,normalize(vec3(uSun.x,.1,uSun.z))),0.)));
         if(who<.5){ float th=0.; for(int i=1;i<4;i++) th+=sat(-map(p-n*float(i)*.7+uSun*float(i)*.6,.05,false)/float(i)); c+=vec3(.16,.50,.62)*(1.-th*.33)*.26*(.4+pow(max(dot(rd,uSun),0.),2.)*2.2)+SUN*.10*pow(max(dot(reflect(rd,n),uSun),0.),40.)*sh; } return c; }
       float dep=-p.y; vec3 k=exp(-ABS*dep*1.1); return alb*((max(nl,0.)*sh*(.35+1.9*net(p))*vec3(1.5,1.7,1.6)+.10)*k+ao*mix(vec3(.006,.055,.075),vec3(.05,.24,.29),n.y*.5+.5)*exp(-dep*vec3(.05,.028,.024)))+vec3(.02,.16,.19)*ao*exp(-dep*.09)*.7; }
-    float seaHit(vec3 ro,vec3 rd,float far){ float t=ro.y>1.1?(1.1-ro.y)/min(rd.y,-1e-4):0.; if(rd.y>=0.&&ro.y>1.1) return -1.; float pt=t; for(int i=0;i<56;i++){ vec3 p=ro+rd*t; float h=p.y-sea(p.xz); if(h<.001*t){ float a=pt,b=t; for(int k=0;k<5;k++){ float m=(a+b)*.5; vec3 q=ro+rd*m; if(q.y<sea(q.xz)) b=m; else a=m; } return b; } pt=t; t+=max(h*.9/(max(-rd.y,0.)+.30),.03+.012*t); if(t>far||(rd.y>0.&&p.y>1.1)) break; } return rd.y<-1e-4&&t>far*.6?max(-ro.y/rd.y,pt):-1.; }
+    float seaHit(vec3 ro,vec3 rd,float far){ float t=ro.y>1.1?(1.1-ro.y)/min(rd.y,-1e-4):0.; if(rd.y>=0.&&ro.y>1.1) return -1.; float pt=t; for(int i=0;i<56;i++){ vec3 p=ro+rd*t; float h=p.y-sea(p.xz)/(1.+t*t*.0012); if(h<.001*t){ float a=pt,b=t; for(int k=0;k<5;k++){ float m=(a+b)*.5; vec3 q=ro+rd*m; if(q.y<sea(q.xz)/(1.+m*m*.0012)) b=m; else a=m; } return b; } pt=t; t+=max(h*.9/(max(-rd.y,0.)+.30),.03+.012*t); if(t>far||(rd.y>0.&&p.y>1.1)) break; } return rd.y<-1e-4&&t>far*.6?max(-ro.y/rd.y,pt):-1.; }
     vec4 world(vec3 ro,vec3 rd,float px,float j){ gOff=0.; gOff=exp(-pow(ro.y/1.1,2.))*sea(ro.xz); float lens=.35/max(dot(rd,uZ),.2); vec3 lp=ro+rd*lens; float e=lp.y-sea(lp.xz)-(nz(vec3(lp.xz*3.,uT*.6)).x-.5)*.02; bool under=e<0.; vec3 c; float t;
       if(!under){ t=march(ro,rd,.1,150.,px,110,.85); float ts=seaHit(lp,rd,900.); if(ts>=0.) ts+=lens; bool hit=t<150.;
         if(hit&&(ts<0.||t<ts)){ vec3 p=ro+rd*t; vec3 n=normal(p,max(px*t,.01)); map(p,px*t,true); c=iceCol(p,n,rd,px,t,j); c=mix(c,sky(normalize(vec3(rd.x,.03,rd.z))),1.-exp(-t*.0045)); }
@@ -51,7 +51,7 @@
         // specks drifting in the water
         for(int i=0;i<3;i++){ float z=1.2+float(i)*1.7; vec3 p=(lp+rd*z)*3.2+vec3(uT*.05,-uT*.07,0.); vec3 g=floor(p); vec3 f=fract(p)-.5; vec2 h=h2(g.xy+g.z*17.)-.5; float d=length(f.xy-h*.7); c+=vec3(.25,.55,.55)*smoothstep(.045,0.,d)*step(.80,h1(dot(g,vec3(1.,57.,113.))))*exp(lp.y*.05)*.35; } }
       // the waterline on the glass
-      float w=abs(e)/.045; c=mix(c,c*.35+vec3(.01,.05,.06),exp(-pow((e/.045+.5)*1.3,2.))*.7); c+=sky(vec3(rd.x,.15,rd.z))*.35*exp(-pow((e/.045-.15)*4.5,2.)); return vec4(c,t); }` } });
+      float w=abs(e)/.045; c=mix(c,c*.6+vec3(.01,.06,.07),exp(-pow((e/.045+.5)*1.6,2.))*.6); c+=sky(vec3(rd.x,.15,rd.z))*.35*exp(-pow((e/.045-.15)*4.5,2.)); return vec4(c,t); }` } });
   W.sun(o.sun?.[0] ?? -44, o.sun?.[1] ?? 9);
   const cue = kit.cues();
   return { enter() { cue.reset(); }, resize() { W.reset(); },

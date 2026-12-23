@@ -73,7 +73,8 @@ export function cinemaWorld(ctx) {
         const d = pos.distanceTo(look) * sway, t = state.t, m = ctx.mouse || {}; pos.x += d * (.5 * Math.sin(t * .19) + (m.x || 0)); pos.y += d * (.3 * Math.sin(t * .23 + 1) + (m.y || 0) * .4);
         return W.camera(pos, look, fov); },
       camera(p, l, fov, roll = 0) { const f = Math.tan(fov * Math.PI / 360), asp = gfx.W / gfx.H, z = cam.uZ.value.copy(l).sub(p).normalize(); cam.uRo.value.copy(p); cam.uX.value.set(-z.z, 0, z.x).normalize(); if (roll) cam.uX.value.applyAxisAngle(z, roll);
-        cam.uY.value.crossVectors(cam.uX.value, z).normalize().multiplyScalar(f); cam.uX.value.multiplyScalar(f * asp); return W; },
+        cam.uY.value.crossVectors(cam.uX.value, z).normalize().multiplyScalar(f); cam.uX.value.multiplyScalar(f * asp);
+        const c = S.camera; c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(l); if (roll) c.rotateZ(-roll); c.fov = fov; c.aspect = asp; c.near = .01; c.far = 1e5; c.updateProjectionMatrix(); c.updateMatrixWorld(); return W; },   // so kit.label finds its place
       project(p) { const v = V(...(p.toArray ? p.toArray() : p)).sub(cam.uRo.value), z = v.dot(cam.uZ.value); if (z <= 0) return null; return [v.dot(cam.uX.value) / cam.uX.value.lengthSq() / z, v.dot(cam.uY.value) / cam.uY.value.lengthSq() / z, z]; },   // clip x, clip y, depth
       reset() { fresh = true; },
       render(target, state, { shafts = 0, post = {} } = {}) {
