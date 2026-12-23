@@ -120,8 +120,10 @@ ${LX.BODY}`;
       snowAll: { value: 0 }, lod: { value: 1 }, waterOn: { value: 0 }, waterLvl: { value: -1e5 }, waterC: { value: new THREE.Color('#1f5964') }, waterClear: { value: 14 }, waterSplit: { value: -2 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
       ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
     S.shared.coolMax.value = pal.cool ?? 1.3; S.shared.skyI.value = pal.fillI ?? 1; S.shared.groundI.value = pal.bounce ?? 1; S.pattern = { ...LX.pattern(pattern, S.shared.keyDir.value), on: !!pattern }; Object.assign(S.shared, S.pattern.uniforms);
-    Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S);   // test tools turn the light live
+    Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S); else (gfx.fresh ||= []).push({ scene: S.world, camera: S.camera });   // test tools turn the light live
     S.present = (img, target, grade) => present(S, img, target, grade);
+    // library objects inside a computed world (world.mjs): what stands in S.world, with nothing behind it; the world puts it in front of or behind what it traced
+    S.things = state => { if (!S.world.children.length) return null; const c = S.camera; c.near = S.thingsNear ?? .05; c.far = S.thingsFar ?? 400; c.updateProjectionMatrix(); tick(S, state); if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; } LX.capture(S, state); gfx.draw(S.world, c, S.frame, { color: 0, alpha: 0 }); return S.frame; };
     return S;
   }
   // The baked detail maps: strokes drawn on a canvas (fibres, brushed lines, wood grain, blades) or noise (stone, weave), then
@@ -274,20 +276,37 @@ ${LX.BODY}`;
 
   // Open sky that follows the camera: gradient, sun disc and glow, thin high cirrus. Pair it with clouds, ocean or terrain.
   // real: true (or { haze, key, open }) computes the air itself: the height of the sun decides every colour of sky, light and haze.
-  function sky(S, { cirrus = .35, real = false } = {}) {
+  // The whole sky as one function: the gradient of the mood, the sun, high streaks (cirrus) and a ceiling of cloud that stops above the horizon and is
+  // lit from below on the side of the sun. The dome draws it sharp; water mirrors a picture of it, blurred as far as its waves are rough.
+  const SKY = `uniform float cirrus; uniform vec3 deck;
+    float ceilN(vec2 q){ float w=fbm(q*.31+11.); q+=vec2(w*1.5,w*.8); return fbm(q*vec2(.5,1.05)+seconds*.005)*.66+fbm(q*vec2(1.6,3.1)+w*2.)*.34; }
+    vec3 skyFull(vec3 d, float disc){ vec3 c=skyBase(d); float s=max(dot(d,sunDir),0.), k=0.; c+=sunC*(smoothstep(.99955,.9999,s)*10.*disc+pow(s,900.)*2.5);
+      if(d.y>0.&&cirrus>0.){ vec2 q=d.xz/(d.y+.12); float w=fbm(vec2(q.x*1.1,q.y*4.2)+seconds*.004+3.); vec2 cq=vec2(q.x*.55+q.y*.12,q.y*2.1)+w*.35; float fl=.5*textureLod(dMetal,cq*.21,0.).g+.3*textureLod(dMetal,vec2(q.y*.5+w*.2,q.x*.35)*.8,1.).r+.2*textureLod(dMetal,cq*.9,1.).r; k=smoothstep(.5,.86,w*.72+fl*.36)*cirrus*smoothstep(0.,.2,d.y);
+        c=mix(c,mix(sky1*.9,sunC*1.2,.35+.65*pow(s,3.)),k*.55); }
+      if(d.y>0.&&deck.x>0.){ vec2 b=normalize(sunDir.xz+1e-5); float near=pow(.5+.5*dot(normalize(d.xz+1e-5),b),3.); vec2 q=d.xz/(d.y+.055)*deck.z; float n=ceilN(q), m=ceilN(q+b*.4);   // a second look one step towards the sun: the difference is light on the flank
+        float edge=deck.y*(.45+1.1*fbm(vec2(atan(d.x,-d.z)*2.3,d.y*4.+3.))), cover=smoothstep(edge*.4,edge*1.7,d.y)*smoothstep(1.-deck.x,1.30-deck.x,n+.34), lit=clamp(.42+(n-m)*3.4,0.,1.), low=exp(-max(d.y-edge,0.)*6.5);
+        vec3 belly=mix(sky0,sky1,.3); belly=mix(belly,vec3(.92,1.,1.1)*dot(belly,vec3(.3,.55,.15)),.7);   // the underside of a cloud is grey, the colour comes from the horizon
+        vec3 under=belly*(.16+.62*n)*(.55+.6*lit)+mix(sky1*.5,sky2*.8+sunC*.22,near)*low*(.10+lit*lit*.95); c=mix(c,under,cover*.97); }
+      return c; }`;
+  function sky(S, { cirrus = .35, real = false, ceiling = 0 } = {}) {
     if (real) LX.realSky(S, real === true ? {} : real);
-    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float cirrus;
-      void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyBase(d); float s=max(dot(d,sunDir),0.);
-        c+=sunC*(smoothstep(.99955,.9999,s)*10.+pow(s,900.)*2.5);
-        if(d.y>0.){ vec2 q=d.xz/(d.y+.12); float w=fbm(vec2(q.x*1.1,q.y*4.2)+seconds*.004+3.); vec2 cq=vec2(q.x*.55+q.y*.12,q.y*2.1)+w*.35; float fl=.5*textureLod(dMetal,cq*.21,0.).g+.3*textureLod(dMetal,vec2(q.y*.5+w*.2,q.x*.35)*.8,1.).r+.2*textureLod(dMetal,cq*.9,1.).r; float k=smoothstep(.5,.86,w*.72+fl*.36)*cirrus*smoothstep(0.,.2,d.y);
-          c=mix(c,mix(sky1*.9,sunC*1.2,.35+.65*pow(s,3.)),k*.55); }
+    const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, deck: { value: V(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5) } };
+    const m = raw(S, `${SKY} in vec3 wp, wn; in vec2 suv; out vec4 o;
+      void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyFull(d,1.);
         if(waterOn>.5&&(camPos.y<waterLvl||(waterSplit>-1.5&&d.y<0.))) c=waterC*1.5*(.3+.7*smoothstep(-.6,.6,d.y))*(.6+.4*keyC.r);   // from under water the world fades into the water colour
         c+=(hash(gl_FragCoord.xy+fract(seconds))-.5)*.004; o=vec4(c,1.); }`,
-    { cirrus: { value: cirrus } }, { side: THREE.BackSide, depthWrite: false });
+    u, { side: THREE.BackSide, depthWrite: false });
     const dome = add(S, new THREE.SphereGeometry(S.camera.far * .9, 64, 32), m); dome.renderOrder = -10; dome.frustumCulled = false; dome.userData.noCast = true; dome.userData.noReflect = true;
-    S.follow = [...(S.follow || []), { mesh: dome, y: true }];
-    return { dome };
+    S.follow = [...(S.follow || []), { mesh: dome, y: true }]; S.heaven = { u };
+    return { dome, uniforms: u };
   }
+  // The sky as a picture for water: all round, the lines close to the horizon get most of the height. Drawn again when the clouds have moved or the light has changed.
+  function panorama(S) { const H = S.heaven, q = S.shared; if (!H) return null;
+    if (!H.t) { H.t = gfx.target({ w: 1024, h: 512, mips: true, wrap: THREE.RepeatWrapping }); H.t.texture.wrapT = THREE.ClampToEdgeWrapping; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+      const m = raw(S, `${SKY} in vec2 suv; out vec4 o; void main(){ float a=(suv.x-.5)*6.2831853, y=suv.y*suv.y, c=sqrt(max(1.-y*y,0.)); o=vec4(min(skyFull(vec3(sin(a)*c,max(y,.0005),-cos(a)*c),0.),vec3(30.)),1.); }`, H.u, { depthTest: false, depthWrite: false }, 'precision highp float; in vec3 position; out vec2 suv; void main(){ suv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }');
+      const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; H.s = new THREE.Scene(); H.s.add(mesh); H.c = new THREE.Camera(); }
+    const key = [Math.round(q.seconds.value * (ctx.headless ? 1e3 : 2)), q.sunDir.value.y.toFixed(3), q.sunDir.value.x.toFixed(3), q.sky1.value.r.toFixed(3), q.sky2.value.r.toFixed(3), q.sunC.value.r.toFixed(3), H.u.deck.value.x.toFixed(2)].join();
+    if (key !== H.key) { H.key = key; gfx.r.setRenderTarget(H.t); gfx.r.render(H.s, H.c); gfx.r.setRenderTarget(null); } return H.t.texture; }
 
   // A cloud layer: a slab of raymarched cloud between height ± thickness/2, lit by the sun with self-shadow, silver edges and
   // forward scattering. From below it is a ceiling, from above a sea of clouds, from inside fog; objects pierce it.
@@ -333,41 +352,50 @@ ${LX.BODY}`;
   // Open water with sharp crests, sky reflection, a sun glitter path and light through the waves. level can rise.
   // reflect: true mirrors the objects and land above the surface (a half-resolution planar reflection). From below the
   // surface it is a bright, rippled ceiling with Snell's window; everything below the level is tinted by the water and gets caustics.
-  function ocean(S, { level = 0, amp = 1, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14 } = {}) {
-    const W = S.pal.water || ['#06121f', '#2a6470'];
-    const WAVES = `uniform float amp, wspeed;
-      float waveH(vec2 p, out vec2 g){ float h=0.; g=vec2(0); float a=.32*amp, w=.16, ang=.7;
-        for(int i=0;i<10;i++){ vec2 dir=vec2(cos(ang),sin(ang)); float ph=dot(dir,p)*w+seconds*sqrt(9.8*w)*wspeed; float e=exp(sin(ph)-1.);
-          h+=a*e; g+=a*e*cos(ph)*w*dir; a*=.7; w*=1.36; ang+=2.4; } return h; }`;
-    const u = { amp: { value: amp }, wspeed: { value: speed }, deepC: { value: color(deep || W[0]) }, shallowC: { value: color(shallow || W[1]) },
+  function ocean(S, { level = 0, amp = 1, wind = Math.min(1.1, .18 + .77 * amp), grain = 1, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14, shore = null } = {}) {
+    const W = S.pal.water || ['#06121f', '#2a6470'], span = size || S.camera.far * 2, sea = WX.waves({ size: [23 * grain, 5.3 * grain], slope: [.10, .21], dir: .8, spread: .95, fine: .45 });
+    const WAVES = `uniform float amp, wspeed, cell;
+      // swell: ten long waves with steep crests. foot: how much water one pixel (or one step of the mesh) covers; what is shorter fades out and is handed on as roughness v
+      float waveH(vec2 p, float foot, out vec2 g, out float v){ float h=0.; g=vec2(0); v=0.; float a=.32*amp, w=.16, ang=.7;
+        for(int i=0;i<10;i++){ vec2 dir=vec2(cos(ang),sin(ang)); float ph=dot(dir,p)*w+seconds*sqrt(9.8*w)*wspeed; float e=exp(sin(ph)-1.), k=exp(-w*w*foot*foot*.22);
+          h+=a*mix(.47,e,k); g+=a*e*cos(ph)*w*k*dir; v+=(1.-k*k)*a*a*w*w*.13; a*=.7; w*=1.36; ang+=2.4; } return h; }`;
+    const u = { amp: { value: amp }, wspeed: { value: speed }, cell: { value: span / segments }, wind: { value: wind }, deepC: { value: color(deep || W[0]) }, shallowC: { value: color(shallow || W[1]) }, pan: { value: blankDepth }, panOn: { value: 0 }, ...sea.uniforms,
       reflMap: { value: blankDepth }, reflMat: { value: new THREE.Matrix4() }, reflOn: { value: 0 } };
     const sh = S.shared; sh.waterOn.value = 1; sh.waterLvl.value = level; sh.waterC.value.copy(u.shallowC.value); sh.waterClear.value = clear;
+    // shore: { land, at: [x, z], r }: the depth over the land's bed, as a picture of 128 × 128 points round a lake or a stretch of coast
+    u.bed = { value: blankDepth }; u.bedAt = { value: V(0, 0, 0) };
+    if (shore) { const n = 128, R = shore.r * 1.9, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[(j * n + i) * 4] = level - shore.land.heightAt(shore.at[0] + ((i + .5) / n * 2 - 1) * R, shore.at[1] + ((j + .5) / n * 2 - 1) * R);
+      const half = new Uint16Array(d.length); d.forEach((v, i) => { half[i] = THREE.DataUtils.toHalfFloat(clamp(v, -60, 60)); }); const t = new THREE.DataTexture(half, n, n, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; u.bed.value = t; u.bedAt.value.set(shore.at[0], shore.at[1], R); }
     const vertex = `precision highp float; in vec3 position, normal; in vec2 uv; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds;
       ${WAVES} out vec3 wp, wn; out vec2 suv;
-      void main(){ vec4 w=modelMatrix*vec4(position,1.); vec2 g; w.y+=waveH(w.xz,g); wp=w.xyz; wn=vec3(0,1,0); suv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`;
-    const m = raw(S, `${WAVES} in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 deepC, shallowC; uniform sampler2D reflMap; uniform mat4 reflMat; uniform float reflOn; uniform mat4 viewMatrix, projectionMatrix;
-      float men=0.; void main(){ if(waterSplit>-1.5&&camPos.y>waterLvl-.5){ vec4 cp=projectionMatrix*viewMatrix*vec4(wp,1.); float k=cp.y/cp.w-waterSplit; if(k<0.) discard; men=1.-smoothstep(0.,.012,k); }   // split view: below the line the camera looks through the surface
-        vec2 g; float h=waveH(wp.xz,g); vec3 n=normalize(vec3(-g.x,1.,-g.y)); float dist=length(camPos-wp); float det=exp(-dist*.015);
-        vec2 q=wp.xz*1.1+vec2(seconds*.22,seconds*.09); float f0=fbm(q), fx=fbm(q+vec2(.07,0.)), fz=fbm(q+vec2(0.,.07));
-        n=normalize(n+vec3(f0-fx,0.,f0-fz)*5.*det);
-        vec3 v=normalize(camPos-wp);
+      void main(){ vec4 w=modelMatrix*vec4(position,1.); vec2 g; float v; w.y+=waveH(w.xz,cell*1.4,g,v); wp=w.xyz; wn=vec3(0,1,0); suv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`;
+    const m = raw(S, `${WAVES} ${sea.glsl} in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 deepC, shallowC, bedAt; uniform sampler2D reflMap, pan, bed; uniform mat4 reflMat; uniform float reflOn, panOn, wind; uniform mat4 viewMatrix, projectionMatrix;
+      vec3 above(vec3 d, float blur){ return panOn>.5?textureLod(pan,vec2(atan(d.x,-d.z)/6.2831853+.5,sqrt(clamp(d.y,0.,1.))),blur).rgb:skyBase(d); }
+      float men=0.; void main(){ vec2 dx=dFdx(wp.xz), dy=dFdy(wp.xz); if(waterSplit>-1.5&&camPos.y>waterLvl-.5){ vec4 cp=projectionMatrix*viewMatrix*vec4(wp,1.); float k=cp.y/cp.w-waterSplit; if(k<0.) discard; men=1.-smoothstep(0.,.012,k); }   // split view: below the line the camera looks through the surface
+        // swell and ripples, both filtered for this pixel; gusts leave smooth and ruffled water side by side
+        vec2 g; float va, vb, h=waveH(wp.xz,max(length(dx),length(dy)),g,va), gust=mix(.45,1.3,smoothstep(.34,.66,noise(wp.xz*.045/${grain.toFixed(3)}+seconds*.02)*.62+noise(wp.xz*.17/${grain.toFixed(3)}-seconds*.03)*.38)); vec2 s=g+ripple(wp.xz,dx,dy,vb)*wind*gust; va+=vb*wind*wind*gust*gust+.0002;
+        float dist=length(camPos-wp), det=exp(-dist*.015), sg=sqrt(va); vec3 v=normalize(camPos-wp), n=normalize(vec3(-s.x,1.,-s.y));
         if(camPos.y<wp.y){   // seen from below: Snell's window to the sky, total reflection of the water around it
-          float cosT=dot(-v,vec3(0,1,0)); float win=smoothstep(.62,.7,cosT); vec3 rf=refract(-v,-n,1.33);
+          float cosT=dot(-v,vec3(0,1,0)); float win=smoothstep(.62,.7,cosT+(s.x+s.y)*.12); vec3 rf=refract(-v,-n,1.33);
           float rip=noise(wp.xz*1.5+seconds*.3)*.5+noise(wp.xz*4.-seconds*.5)*.5;
           vec3 up=mix(skyBase(normalize(rf+vec3(0,.2,0)))*1.4+sunC*pow(max(dot(normalize(rf),sunDir),0.),40.)*3.,waterC*(1.3+.8*rip),1.-win);
-          o=vec4(mix(up,waterC*.5,1.-exp(-dist/(waterClear*2.))),1.); return; }
-        vec3 r=reflect(-v,n); r.y=abs(r.y); float fres=.02+.98*pow(1.-max(dot(n,v),0.),5.);
-        float cs=cloudShadow(wp); float s=max(dot(r,sunDir),0.); vec3 spec=sunC*(pow(s,1200.)*70.+pow(s,160.)*2.4*(.4+.6*det)+pow(s,14.)*.12)*cs*cs;
+          o=vec4(mix(up,waterC*1.5*(.3+.7*smoothstep(-.6,.6,-v.y))*(.6+.4*keyC.r),1.-exp(-dist/(waterClear*2.))),1.); return; }   // far away it has the colour of the water behind it, so no edge shows
+        float nv=dot(n,v); if(nv<.03){ n=normalize(n+v*(.03-nv)); nv=.03; }
+        vec3 r=reflect(-v,n); r.y=abs(r.y)+.002; float fres=.02+.98*pow(1.-nv,5.*exp(-2.7*sg))/(1.+22.*pow(sg,1.5));   // rough water far away mirrors less than a flat sheet would
+        float cs=cloudShadow(wp); vec3 hh=normalize(v+sunDir); vec2 off=s+hh.xz/hh.y; float sig=va+.0005; vec3 spec=sunC*min(exp(-dot(off,off)/(2.*sig))/(6.2832*sig)*(.02+.98*pow(1.-max(dot(v,hh),0.),5.))*.07/max(nv,.12),2.6)*cs*cs;   // glitter: how many facets inside this pixel throw the sun at the lens
+        float ft=max(length(dx),1e-4)*3., lv=exp2(floor(log2(ft))), gl=noise(wp.xz/lv+vec2(seconds*2.1,-seconds*1.7))*noise(wp.xz/lv*1.7-seconds*1.3); spec*=mix(1.,min(gl*gl*22.,5.),smoothstep(.0006,.006,vb*wind*wind));   // what the pixel cannot resolve still sparkles
         float sss=pow(max(dot(-v,sunDir),0.),3.)*clamp(h/(amp+.001),0.,1.);
-        vec3 body=(deepC*(.55+.45*max(dot(n,keyDir),0.))+shallowC*(sss*.9+clamp(h/(amp*1.4+.001),0.,1.)*.22))*(.55+.45*cs);
+        float face=clamp(-dot(s,normalize(v.xz+1e-5))*2.6,-.25,1.);   // a flank that leans towards the lens lets the light behind it through
+        vec3 body=(deepC*(.55+.45*max(dot(n,keyDir),0.))+shallowC*(face*.34*(1.-.6*fres)+sss*.9+clamp(h/(amp*1.4+.001),0.,1.)*.22+.10*(1.-nv)))*(.55+.45*cs);
+        if(bedAt.z>0.){ vec2 q=(wp.xz-bedAt.xy)/bedAt.z; if(max(abs(q.x),abs(q.y))<1.){ float dp=max(texture(bed,q*.5+.5).r+h,0.)/max(v.y,.25); vec3 pass=exp(-dp*vec3(1.5,.55,.62)*3.2/waterClear*2.4); body=mix(body,vec3(.30,.27,.18)*(keyC*.35*cs+fillC*.35)*(.75+.5*noise(wp.xz*.9)),pass); fres*=mix(1.,.55,pass.b*pass.b); } }   // where it is shallow the ground shows, red goes first
         float foam=smoothstep(.62,.95,h/(amp*1.25+.001)+(fbm(wp.xz*.7+seconds*.1)-.5)*.5)*det; body=mix(body,(keyC*.55+fillC*.35)*(.4+.6*cs),foam*.55);
-        vec3 env=skyBase(r); if(reflOn>.5){ vec4 rq=reflMat*vec4(wp.x,waterLvl,wp.z,1.); vec4 rc=texture(reflMap,rq.xy/rq.w+n.xz*.06*(.3+.7*det)); env=mix(env,rc.rgb,rc.a); }
+        vec3 env=above(normalize(r),log2(1.+sg*300.)); if(reflOn>.5){ vec4 rq=reflMat*vec4(wp.x,waterLvl,wp.z,1.); vec2 vd=normalize(v.xz+1e-5); vec2 ru=rq.xy/rq.w+vec2(dot(s,vec2(-vd.y,vd.x))*.12,dot(s,vd)*.34)*(.3+.7*det); vec4 rc=texture(reflMap,ru); vec2 rim=min(ru,1.-ru); rc*=smoothstep(0.,.03,min(rim.x,rim.y)); rc.rgb/=max(rc.a,1e-3); env=mix(env,rc.rgb,rc.a); spec*=1.-rc.a; }
         vec3 c=mix(body,env,fres)+spec;
         c=mix(c,c*.25+waterC*.3,men*.8);   // the meniscus: a dark line where the surface meets the lens
         vec3 hz=normalize(vec3(-v.x,.001,-v.z)); c=mix(c,skyBase(hz),1.-exp(-dist*fogDensity*.9));
         o=vec4(c,1.); }`, u, { side: THREE.DoubleSide }, vertex);
-    const span = size || S.camera.far * 2, mesh = add(S, new THREE.PlaneGeometry(span, span, segments, segments).rotateX(-Math.PI / 2), m, [0, level, 0]);
-    mesh.frustumCulled = false; mesh.userData.noCast = true; mesh.userData.noReflect = true; S.water = { mesh, u, reflect, level };
+    const mesh = add(S, new THREE.PlaneGeometry(span, span, segments, segments).rotateX(-Math.PI / 2), m, [0, level, 0]);
+    mesh.frustumCulled = false; mesh.userData.noCast = true; mesh.userData.noReflect = true; S.water = { mesh, u, reflect, level, sea };
     if (reflect) S.mirror = { t: gfx.target({ scale: .5, depth: true }), cam: new THREE.PerspectiveCamera(), water: S.water }; S.follow = [...(S.follow || []), { mesh, snap: span / segments }];
     return { mesh, uniforms: u, set level(y) { mesh.position.y = y; sh.waterLvl.value = y; S.water.level = y; }, get level() { return mesh.position.y; },
       // split(y): put the camera half under water, the waterline at clip-space height y (-1 bottom … 1 top); split(null) ends it.
@@ -548,7 +576,7 @@ ${LX.BODY}`;
   }
   // The 3D library: real objects and scanned surfaces (library.mjs). kit.model, kit.models, kit.surface.
   const LIB = typeof __cinemaLibrary === 'function' ? __cinemaLibrary(ctx, { THREE, gfx, raw, V, color, clamp, mirror }) : {};
-  const { model, models, surface, layers } = LIB;
+  const { model, models, surface, ground, layers } = LIB;
   const PLANTS = { tree: { lift: .6, sat: 1.3 }, pine: { lift: .9 }, oak: { lift: 1.2 } };   // the built-in plants, matched to each other
   // Geometry helpers: merge simple geometries (non-indexed), lumpy crowns for trees. aPart marks the trunk (1).
   function merge(list) {
@@ -750,7 +778,7 @@ ${LX.BODY}`;
         void main(){ mat4 m=modelMatrix*instanceMatrix; float ph=m[3].x*1.7+m[3].z*1.1+m[3].y, v=-position.y/dim.y, puff=1.+gust*5.*pow(.5+.5*sin(m[3].z*.09+seconds*.7+.9*sin(m[3].x*.06+seconds*.23)),6.), a=sway*puff*(sin(seconds*1.3+ph)+.5*sin(seconds*2.3+ph*2.))+gust*sway*.7*(puff-1.), z=dim.z*v*v+a*v; vec3 p=vec3(position.xy,z*dim.y); vec3 n=normalize(vec3(0.,2.*dim.z*v+a,1.)); float tk=smoothstep(aLate*.8,aLate*.8+.2,turned)*3.14159265, tc=cos(tk), ts=sin(tk); p.xz=vec2(p.x*tc+p.z*ts,p.z*tc-p.x*ts); n.xz=vec2(n.x*tc+n.z*ts,n.z*tc-n.x*ts);
           vec4 w=m*vec4(p,1.); wp=w.xyz; wn=normalize(mat3(m)*n); suv=uv; kd=aKind; gl=aGlow; sh=aShade; kP=p; kN=vec3(0.,0.,1.); kX=normalize(m[0].xyz); kY=normalize(m[1].xyz); kZ=normalize(m[2].xyz); gl_Position=projectionMatrix*viewMatrix*w; }`);
     m.userData.own = true; const mesh = new THREE.InstancedMesh(geo, m, n); mesh.frustumCulled = false; S.world.add(mesh); const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), L = new THREE.Quaternion(), P = V(), Sc = V(), Y = V(0, 1, 0), X = V(1, 0, 0);
-    const apply = fn => { for (let i = 0; i < n; i++) { const r = fn ? fn(i) || {} : {}, p = r.at || places[i], s = Math.max(1e-5, r.s ?? 1); Q.setFromAxisAngle(Y, r.rotY ?? places[i][3] ?? 0); if (r.lean) Q.multiply(L.setFromAxisAngle(X, r.lean)); P.set(p[0], p[1] + (r.y ?? 0), p[2]); M4.compose(P, Q, Sc.setScalar(s)); mesh.setMatrixAt(i, M4); kind[i] = r.kind ?? places[i][4] ?? i % kinds; glow[i] = r.glow ?? 0; }
+    const apply = fn => { for (let i = 0; i < n; i++) { const r = fn ? fn(i) || {} : {}, p = r.at || places[i], s = Math.max(1e-5, r.s ?? 1); Q.setFromAxisAngle(Y, r.rotY ?? places[i][3] ?? 0); if (r.lean) Q.multiply(L.setFromAxisAngle(X, r.lean)); P.set(p[0], p[1] + (r.y ?? 0), p[2]); M4.compose(P, Q, Sc.setScalar(s)); mesh.setMatrixAt(i, M4); const k = r.kind ?? places[i][4] ?? i % kinds; if (!(k >= 0 && k < kinds)) throw new Error('kit.prints: sheet ' + i + ' asks for kind ' + k + ', but there are ' + kinds + ' (0 to ' + (kinds - 1) + '). A place is [x, y, z, rotY, kind]; the size of one sheet is s in apply().'); kind[i] = k; glow[i] = r.glow ?? 0; }
       mesh.instanceMatrix.needsUpdate = true; aK.needsUpdate = true; aG.needsUpdate = true; };
     apply(); return { mesh, apply, count: n, redraw: map.paint, turn: k => { m.uniforms.turned.value = clamp(k); } };
   }
@@ -897,7 +925,7 @@ ${LX.BODY}`;
       items.ink = (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(ink)); return items;
     });
     S.captionInk = rows[0]?.ink ?? 1; S.scrim = scrim;
-    return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const dur = beats[i].seconds ?? 4, say = clamp((beats[i].say ?? 0) + (beats[i].wait ?? delay) / dur, 0, .9), soft = (beats[i].entry || style) === 'blur' ? 1.35 : 1, t = i === state.beat ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37 * soft, 1 - say))) : 0;
+    return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const dur = beats[i].seconds ?? 4, say = clamp((beats[i].say ?? 0) + (beats[i].wait ?? delay) / dur + (i ? 0 : arriving(state) / dur), 0, .9), soft = (beats[i].entry || style) === 'blur' ? 1.35 : 1, t = i === state.beat ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37 * soft, 1 - say))) : 0;
       if (t > .02 && items.length) { S.captionBox = items.box; S.captionVis = t; S.captionInk = items.ink; }
       if (i === state.beat) globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: items.ink } : null;
       const stays = i === state.beat ? leaving(state) : 1; items.forEach(([text, style], k) => { text.alpha = stays; text.show(stays > .001 ? smooth(Math.min(1, t * 1.4 - k * .12)) : 0, { style }); }); }); } };
@@ -995,6 +1023,7 @@ ${LX.BODY}`;
   function finish(S, target, state, post = {}) {
     heroFrame(S);
     if (S.flat) { S.flat.render(target, state); S.overlay.render(target); return; }   // print keeps its colours: no film look, no scrim
+    if (S.water?.mesh.visible) { const W = S.water, t = panorama(S); W.sea.update(state.t); W.u.panOn.value = t ? 1 : 0; if (t) W.u.pan.value = t; }   // here and not in tick(): a jump into a beat runs through many ticks but draws once
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     LX.capture(S, state); if (S.mirror) mirrorPass(S);
     gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
@@ -1024,8 +1053,8 @@ ${LX.BODY}`;
         S.scrimPass = gfx.pass(`uniform sampler2D tA, tL; uniform vec4 uBox; uniform float uK, uInk;
         void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); d*=vec2(.8,1.25); float m=exp(-pow(dot(d,d)/(uInk>.5?200000.:50000.),.8));   // wide and soft like a graduated filter: no visible block
           if(m<.003){ o=vec4(c,1.); return; }
-          // brightness and spread of the neighbourhood from the blurred copy: they only steer how much to dim, the picture itself stays sharp
-          vec2 e=vec2(60./1920.,60./1080.); vec2 L=vec2(0.); float W=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x==0?2.:1.)*(y==0?2.:1.); L+=w*textureLod(tL,vUv+vec2(x,y)*e,4.).rg; W+=w; } L/=W;
+          // brightness and spread of the neighbourhood from the blurred copy: they only steer how much to dim, the picture itself stays sharp. Wide on purpose: a narrow one draws a bright rim around dark things
+          vec2 e=vec2(190./1920.,150./1080.); vec2 L=vec2(0.); float W=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x==0?2.:1.)*(y==0?2.:1.); L+=w*textureLod(tL,vUv+vec2(x,y)*e,6.).rg; W+=w; } L/=W;
           float sd=sqrt(max(L.y-L.x*L.x,0.));
           if(uInk>.5){ float hi=L.x+sd*.9; float k=smoothstep(.3,.6,hi)*(1.-.46/max(hi,.46)); k=max(k,smoothstep(.05,.17,sd)*.28); float by=1.-k*m*uK, l=clamp(L.x,.08,.92); c=mix(c*by,pow(c,vec3(1.+log(by)/log(l))),.65); }   // deeper, not greyer
           else { float lo=L.x-sd*.9; float k=smoothstep(.72,.3,lo)*.62; c=mix(c,vec3(1.),k*m*uK); }
@@ -1052,12 +1081,14 @@ ${LX.BODY}`;
   // 1 while a scene holds the screen; while it dissolves into the next one (a fade) its words go first, so that two headlines never lie on each other
   const leaving = state => { const cut = ctx.deck?.trans; return cut && cut.name === 'fade' && ctx.deck.R?.[cut.from]?.s === state ? 1 - smooth(clamp(cut.p / .35)) : 1; };
   const WX = __cinemaWorld(ctx);   // world.mjs: scenes computed per pixel
-  const FX = __cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanced, leaving: state => leaving(state) });   // flat.mjs: printed sheets, one inside the next
+  // A cut that moves things across the frame has the stage to itself: the first headline of the new scene waits until it is through. Seconds to wait.
+  const arriving = state => { const cut = ctx.deck?.trans; if (cut && cut.name !== 'fade' && !cut.reverse && cut.p < .85 && ctx.deck.R?.[cut.to]?.s === state) state.held = state.t; else if (state.t < (state.held || 0)) state.held = 0; return state.held || 0; };
+  const FX = __cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanced, leaving: state => leaving(state), arriving: state => arriving(state) });   // flat.mjs: printed sheets, one inside the next
   const TX = __cinemaType(ctx, { THREE, clamp, smooth, color });   // type.mjs: words as the picture
   const MX = __cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw, balanced });   // marks.mjs: flat layers that move with a 3D world
   const BX = __cinemaBodies(ctx, { THREE, models, clamp });   // bodies.mjs: things that fall, computed once
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, ...BX, model, models, surface, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, ...BX, model, models, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }

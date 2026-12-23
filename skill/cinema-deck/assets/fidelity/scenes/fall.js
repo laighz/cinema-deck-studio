@@ -11,7 +11,7 @@
 
   // the ground and the slope: two planes for the eye, and the same two for the stones
   const TILT = .56, FOOT = -9, slab = (w, h, material, at, rx, rz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 1, 1), material); m.rotation.set(rx, 0, 0); const g = new THREE.Group(); g.add(m); g.rotation.z = rz; g.position.set(...at); S.world.add(g); return m; };
-  slab(700, 700, kit.surface(S, 'soil', { size: 7, tint: '#8a7a68', mix: .25, relief: 1.3 }), [340, 0, 0], -Math.PI / 2, 0);
+  kit.ground(S, 'soil', { size: 7, tint: '#8a7a68', mix: .25, relief: 1.3, wet: .4, pool: 9, seed: 4 });   // puddles after the rain: an open ground needs something that happens on it
   slab(260, 700, kit.surface(S, 'rock', { size: 16, relief: 1.4 }), [FOOT - Math.cos(TILT) * 129, Math.sin(TILT) * 129, 0], -Math.PI / 2, -TILT);
   const HOUSE = 6.4, home = kit.model(S, 'house', { height: HOUSE, at: [6, 0, 0], rotY: -.35 }), wall = home.box;
   kit.scatter(S, { heightAt: x => x < FOOT ? (FOOT - x) * Math.tan(TILT) : 0 }, { count: 70, area: [-120, 60, -190, -34], shape: 'pine', size: [5, 11, 5], seed: 4 });

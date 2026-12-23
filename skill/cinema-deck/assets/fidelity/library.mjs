@@ -168,7 +168,8 @@ export function cinemaLibrary(ctx, K) {
         return { c, rim: n < N * .85 && walls.length ? walls[Math.floor(walls.length * .85)] : 0, dir: n && lean > .3 ? free.normalize() : null, angle: Math.max(20, Math.min(80, Math.acos(1 - 2 * n / N) * 180 / Math.PI)), mats: lit.map(p => p.mat) }; });
       g.updateWorldMatrix(true, false); const at = g.localToWorld(q.c.clone()), dir = q.dir && q.dir.clone().transformDirection(g.matrixWorld);
       return { at: at.toArray(), dir: dir && dir.toArray(), angle: q.angle, rim: q.rim * g.scale.y, glow: v => g.children.forEach(m => { if (m.isMesh && q.mats.includes(m.userData.mat)) m.material.uniforms.mGlow.value = v; }) }; };
-    g.box = B.size.clone().multiplyScalar(size || height || 1); g.names = R.names; return g;
+    g.box = B.size.clone().multiplyScalar(size || height || 1);   // width, height, depth; min and max as in a Box3, seen from the foot of the thing
+    g.box.min = V(-g.box.x / 2, 0, -g.box.z / 2); g.box.max = V(g.box.x / 2, g.box.y, g.box.z / 2); g.names = R.names; return g;
   }
 
   // Names that differ only in their material suffix belong to one version ('tree4_bark_0', 'tree4_leaves_0' -> 'tree4').
@@ -276,6 +277,26 @@ export function cinemaLibrary(ctx, K) {
         coat=coatK; skin=normalize(wn); if(!gl_FrontFacing) skin=-skin; cavity=1.-.35*clamp(-s.h*2.,0.,1.); float rg=clamp(roughK*(1.-.35*s.h),.05,1.); ${mirror ? 'if(n.y>.5) seen=mirrored(wp,n,coat>.05?.12:rg);' : ''} vec3 c=surf(b,rg,0.,n,wp,0.); o=vec4(fogged(c,wp),1.); }`,
       { ...scanUniforms(T), sSize: { value: size }, tintC: { value: color(tint || '#888888') }, tintK: { value: tint ? mix || 1 : 0 }, liftK: { value: lift }, roughK: { value: rough }, reliefK: { value: relief }, coatK: { value: varnish }, spin: { value: new THREE.Vector4(co, si, -si, co) } }); m.userData.mirror = mirror; return m;
   }
+  // Open ground that reaches the horizon: asphalt, concrete, soil, sand, a car park, an apron, a market square. One scanned surface, but never one flat
+  // colour: large stains, damp patches, puddles that mirror sky and things, painted lines that are worn. wet: 0 dry, .3 after a shower, .6 after the rain.
+  // pool: size of the puddles. marks: painted lines [x0, z0, x1, z1, width, colour]. Adds the mesh to the scene and returns it.
+  function ground(S, name, { size = 4, tint, mix = 1, lift = 1, rough = .9, relief = 1, stain = 1, wet = 0, pool = 8, seed = 1, marks = [], paint = '#e9e4d6', wear = .5, level = 0, span = 3000 } = {}) {
+    if (typeof name !== 'string') throw new Error('kit.ground: name a scanned surface, for example kit.ground(S, "concrete", { wet: .4 }).');
+    if (wet > 0) K.mirror(S, { level });
+    const T = stack([name]), M = marks.slice(0, 16); assets.pending.push(T.ready);
+    const m = raw(S, SCAN.replace('LAYERS', '1') + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 tintC; uniform float gSize, tintK, liftK, roughK, reliefK, stainK, wetK, poolK, seedK, wearK, markN; uniform vec4 markA[16], markB[16];
+      void main(){ vec2 p=wp.xz, dx=dFdx(p), dy=dFdy(p); float px=max(length(dx),length(dy)); Scan s=scan(0,p,dx,dy,gSize); micro=0.; occl=1.; float far=clamp(px/(poolK*.35),0.,1.);
+        float big=fbm(p/41.+seedK*3.1)*.62+fbm(p/9.7+seedK*7.3)*.38; vec3 b=mix(sMean[0],tintC,tintK)*s.c*liftK*mix(1.,mix(.58,1.34,smoothstep(.3,.68,big)),stainK); vec2 g=s.g*reliefK; float rg=clamp(roughK*(1.-.35*s.h),.08,1.);
+        for(int i=0;i<16;i++){ if(float(i)>=markN) break; vec4 a=markA[i], c=markB[i]; vec2 q=p-a.xy, d=a.zw-a.xy; float L=max(length(d),1e-3); d/=L; vec2 e=vec2(abs(dot(q,d)-L*.5)-L*.5,abs(dot(q,vec2(-d.y,d.x)))-c.x*.5); float on=1.-smoothstep(-px*.5,px*.5,max(e.x,e.y)); if(on<.004) continue;
+          float gone=smoothstep(.62-.5*wearK,.95-.5*wearK,fbm(p*1.7+seedK)*.7+.3*fbm(p*11.)-s.h*.35); b=mix(b,c.yzw*(.8+.2*s.c),on*(1.-gone*.85)); }
+        float w=0., damp=0.; if(wetK>0.){ float lay=fbm(p/poolK+seedK*5.7)*.86+fbm(p/(poolK*.21)+seedK)*.14+s.h*.05, lim=mix(.3,.62,wetK), soft=max(.007,length(vec2(dFdx(lay),dFdy(lay)))*1.1)+far*.1; w=1.-smoothstep(lim-soft,lim+soft,lay); damp=1.-smoothstep(lim,lim+.13,lay); }
+        b*=1.-.5*damp; b=mix(b,b*.3+vec3(.004,.006,.007),w); g*=(1.-w)*(1.-.45*damp); rg=mix(mix(rg,.42,damp),.045,w); if(w>.01){ vec2 r=p*1.6+seconds*vec2(.21,.13); g+=w*(1.-far)*.012*vec2(noise(r)-.5,noise(r+7.)-.5); }
+        vec3 n=normalize(vec3(g.x,1.,g.y)); cavity=1.-.35*clamp(-s.h*2.,0.,1.)*(1.-w); if(damp>.02) { seen=mirrored(wp,n,rg); seen.a*=smoothstep(.02,.4,damp); }
+        o=vec4(fogged(surf(b,rg,0.,n,wp,0.),wp),1.); }`,
+      { ...scanUniforms(T), gSize: { value: size }, tintC: { value: color(tint || '#888888') }, tintK: { value: tint ? mix : 0 }, liftK: { value: lift }, roughK: { value: rough }, reliefK: { value: relief }, stainK: { value: stain }, wetK: { value: wet }, poolK: { value: pool }, seedK: { value: seed }, wearK: { value: wear }, markN: { value: M.length },
+        markA: { value: Array.from({ length: 16 }, (_, i) => new THREE.Vector4(...(M[i] || [0, 0, 0, 0]).slice(0, 4))) }, markB: { value: Array.from({ length: 16 }, (_, i) => { const c = color(M[i]?.[5] || paint); return new THREE.Vector4(M[i]?.[4] ?? .15, c.r, c.g, c.b); }) } });
+    m.userData.mirror = wet > 0; const mesh = new THREE.Mesh(new THREE.PlaneGeometry(span, span), m); mesh.rotation.x = -Math.PI / 2; mesh.position.y = level; mesh.userData.noCast = true; S.world.add(mesh); return mesh;
+  }
   // Several scanned surfaces on one ground, mixed by your own rule. body is GLSL: it reads wp, p (wp.xz), dx, dy, calls
   // scan(layer, p, dx, dy, tileSize) -> { c: colour relative to the mean, g: slope, h: height } with sMean[layer] and sets b (colour), g (slope), rough.
   function layers(S, names, body, uniforms = {}) {
@@ -285,5 +306,5 @@ export function cinemaLibrary(ctx, K) {
         micro=0.; n=normalize(n+vec3(g.x,0.,g.y)); o=vec4(fogged(surf(b,rough,0.,n,wp,glow),wp),1.); }`,
       { ...scanUniforms(T), ...(uniforms.values || {}) });
   }
-  return { model, models, surface, layers, stack, has, SCAN, scanUniforms, readModel: read };
+  return { model, models, surface, ground, layers, stack, has, SCAN, scanUniforms, readModel: read };
 }

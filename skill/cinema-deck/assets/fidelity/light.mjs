@@ -77,7 +77,7 @@ export function cinemaLight(ctx, K) {
     // A polished floor: the scene as the plane mirrors it, sharp at the foot of things and softer the farther the light travels.
     uniform sampler2D mirMap; uniform mat4 mirMat; uniform vec2 mirLens; uniform float mirOn, mirY;
     vec4 mirrored(vec3 p, vec3 n, float rough){ if(mirOn<.5) return vec4(0.); vec4 q=mirMat*vec4(p.x,mirY,p.z,1.); vec2 uv=q.xy/q.w+n.xz*.05, size=vec2(textureSize(mirMap,0)); float d0=q.w, a=ign(gl_FragCoord.xy)*6.2832, d1=0., k=0.;
-      for(int i=0;i<4;i++){ float z=textureLod(mirMap,uv+vogel(i,4.,a)*.02*rough,0.).a; if(z>0.){ d1+=z; k+=1.; } } float way=k>0.?max(d1/k-d0,0.):d0, wide=2.*rough*rough*way/(d0+way)/mirLens.y, lv=max(log2(wide*size.y*.35),0.);
+      for(int i=0;i<4;i++){ float z=textureLod(mirMap,uv+vogel(i,4.,a)*.02*rough,0.).a; if(z>0.){ d1+=z; k+=1.; } } float way=k>0.?max(d1/k-d0,0.):d0, wide=max(2.*rough*rough*way/(d0+way)/mirLens.y,1.6/size.y), lv=max(log2(wide*size.y*.55),0.);
       float nv=max(dot(normalize(camPos-p),n),.05); vec4 s=vec4(0.); for(int i=0;i<12;i++){ vec2 d=vogel(i,12.,a)*wide*vec2(nv*mirLens.y/mirLens.x,1.); vec4 c=textureLod(mirMap,clamp(uv+d,.002,.998),lv); float w=step(1e-3,c.a); s+=vec4(min(c.rgb,vec3(20.)),1.)*w; } return vec4(s.rgb/max(s.a,1.),s.a/12.); }`;
 
   // ------------------------------------------------------------------------------------------------ the pattern of the light

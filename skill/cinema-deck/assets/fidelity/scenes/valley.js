@@ -10,7 +10,7 @@
   kit.sky(S, { real: !o.palette || o.palette === 'gold', cirrus: .5 });
   const land = kit.terrain(S, { valley: 150, height: 110, seed: o.seed ?? 2, fieldSize: 8, lake: [70, -60, 34],
     farms: o.farms ?? true, snow: o.snow ?? 0, share: o.share ?? .6, rise: o.rise ?? .2, shareTint: o.shareTint || '#c9783a', riseTint: o.riseTint || '#ffd27a' });
-  const lake = kit.ocean(S, { level: .2, amp: .06, speed: .4 });
+  const lake = kit.ocean(S, { level: .2, amp: .06, speed: .4, shore: { land, at: [70, -60], r: 34 } });
   // Forests in clumps on the lower slopes, not an even sprinkle.
   const clump = (x, z) => Math.sin(x * .031 + Math.sin(z * .017) * 2) * Math.sin(z * .027 + Math.cos(x * .013) * 2);
   kit.scatter(S, land, { count: 2600, area: [-420, 420, -420, 300], tint: '#2c4224', size: [4.5, 11, 4.5], shape: 'pine',

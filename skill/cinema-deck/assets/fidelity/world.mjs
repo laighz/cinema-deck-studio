@@ -33,12 +33,14 @@ export function cinemaWorld(ctx) {
   float occlusion(vec3 p,vec3 n,float s){ float a=0.; for(int k=1;k<=4;k++){ float h=s*float(k*k)*.25; a+=sat(map(p+n*h,.02*s,false)/h*1.25); } a*=.25; return a*(.15+.85*a); }
   float shadow(vec3 p,vec3 l,float a,float b,float hard,float j){ float s=1.,t=a*(1.+j); for(int i=0;i<26;i++){ float h=map(p+l*t,.01*t,false); s=min(s,hard*h/t); if(s<.005||t>b) break; t+=clamp(h,a*.6+t*.04,b*.12); } s=sat(s); return s*s*(3.-2.*s); }`;
 
-  function world(S, { glsl, uniforms = {}, quality = .5, warm = 14, dof = false, sharp = 1.6 }) {
+  function world(S, { glsl, uniforms = {}, waves: sea, quality = .5, warm = 14, dof = false, sharp = 1.6 }) {
     const cam = { uRo: { value: V() }, uX: { value: V() }, uY: { value: V() }, uZ: { value: V() } };
     const U = { tN: { value: volume() }, uSun: { value: V(0, 1, 0) }, uT: { value: 0 }, uFr: { value: 0 }, uJit: { value: new THREE.Vector2() }, uP: { value: new THREE.Vector4() }, ...cam };   // uP: progress of the first four beats
+    if (sea) Object.assign(U, sea.uniforms);
     for (const k in uniforms) U[k] = uniforms[k] && typeof uniforms[k] === 'object' && 'value' in uniforms[k] ? uniforms[k] : { value: uniforms[k] };
-    const trace = gfx.pass(LIB + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
+    const trace = gfx.pass(LIB + (sea?.glsl || '') + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
     void main(){ vec2 uv=(gl_FragCoord.xy+uJit)/uRes*2.-1.; vec3 rd=normalize(uZ+uX*uv.x+uY*uv.y); vec4 c=world(uRo,rd,length(uY)*2./uRes.y*.8,fract(ign(gl_FragCoord.xy)+uFr*.618034)); if(any(isnan(c))||any(isinf(c))) c=vec4(0.,0.,0.,1e3); o=vec4(clamp(c.rgb,0.,80.),c.a); }`, U);
+    if (!ctx.headless) (gfx.fresh ||= []).push(trace);   // the engine compiles it in the background before the scene is shown
     const prev = { pRo: { value: V() }, pX: { value: V() }, pY: { value: V() }, pZ: { value: V() } };
     const gather = gfx.pass(`uniform sampler2D tC,tH; uniform vec2 uJit,uLow; uniform vec3 uRo,uX,uY,uZ,pRo,pX,pY,pZ; uniform float uFresh;
       vec3 f(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 g(vec3 c){ return c/max(1e-3,1.-max(c.r,max(c.g,c.b))); }
@@ -47,6 +49,10 @@ export function cinemaWorld(ctx) {
         a/=w; m1/=9.; m2/=9.; vec3 sg=sqrt(max(m2-m1*m1,0.)); vec2 n=vUv*2.-1.; vec3 P=uRo+normalize(uZ+uX*n.x+uY*n.y)*t-pRo; float z=dot(P,pZ); vec2 u=vec2(dot(P,pX)/dot(pX,pX),dot(P,pY)/dot(pY,pY))/max(z,1e-4)*.5+.5;
         if(uFresh>.5||z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){ o=vec4(g(a),t); return; }
         vec3 h=clamp(f(texture(tH,u).rgb),m1-sg*1.4,m1+sg*1.4); o=vec4(g(mix(h,a,mix(.03,.17,best))),t); }`, { tC: null, tH: null, uLow: new THREE.Vector2(), uFresh: 1, uJit: U.uJit, ...cam, ...prev });
+    // library objects (grass, stones, a table) that stand in the scene: drawn as meshes, then put in front of or behind what was traced, by distance
+    const join3 = gfx.pass(`uniform sampler2D tA,tB,tD; uniform vec2 uNF; uniform vec3 uX,uY,uZ; float z(vec2 u){ float d=texture(tD,u).r; return d>=1.?1e6:uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
+      void main(){ vec4 c=texture(tA,vUv), b=texture(tB,vUv); if(b.a<.004){ o=c; return; } vec2 e=1./uRes, n=vUv*2.-1.; float d=z(vUv); if(b.a<.996){ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++) d=min(d,z(vUv+vec2(x,y)*e)); if(d>9e5) d=0.; } d*=length(uZ+uX*n.x+uY*n.y);
+        float k=d<c.a+.004*d?1.:0.; o=vec4(mix(c.rgb,b.rgb+c.rgb*(1.-b.a),k),mix(c.a,min(c.a,d),k*step(.5,b.a))); }`, { tA: null, tB: null, tD: null, uNF: new THREE.Vector2(), uX: cam.uX, uY: cam.uY, uZ: cam.uZ }), mixed = gfx.target({ filter: THREE.LinearFilter });
     // depth of field from the traced distance; near things may blur over their edges, far things may not
     const lens = dof ? gfx.pass(`uniform sampler2D tA; uniform float uFocus,uAp,uMax; float coc(float t){ return clamp((1./uFocus-1./max(t,.01))*uAp,-uMax,uMax); }
       void main(){ vec4 c=texture(tA,vUv); float me=coc(c.a),r0=abs(me),near=0.; vec2 asp=vec2(uRes.y/uRes.x,1.); float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283;
@@ -65,6 +71,12 @@ export function cinemaWorld(ctx) {
     const step = () => { frame++; U.uFr.value = frame % 64; U.uJit.value.set(halton(frame % 32 + 1, 2) - .5, halton(frame % 32 + 1, 3) - .5); trace.render(low);
       gather.u.tC.value = low.texture; gather.u.tH.value = hist[cur].texture; gather.u.uLow.value.set(low.width, low.height); gather.u.uFresh.value = fresh ? 1 : 0; cur ^= 1; gather.render(hist[cur]); fresh = false;
       for (const [a, b] of [['pRo', 'uRo'], ['pX', 'uX'], ['pY', 'uY'], ['pZ', 'uZ']]) prev[a].value.copy(cam[b].value); };
+    // keeping pace on a slower computer: a frame that takes too long first costs rays, not sharpness of type and objects. Half a second over the limit takes one
+    // step down, eight smooth seconds one step up again (twice at most, so it cannot swing)
+    const LEAN = [1, .86, .74, .64]; let lean = 0, seen = 0, pace = 15, held = 0, ups = 0;
+    const thin = n => { lean = n; pace = 15; held = 0; low._scale = quality * LEAN[lean]; if (!low._parked) low.setSize(Math.max(1, Math.round(gfx.W * low._scale)), Math.max(1, Math.round(gfx.H * low._scale))); };
+    const keepPace = () => { const now = performance.now(), d = now - seen; seen = now; if (ctx.headless || gfx.still || d > 200) return; pace += (d - pace) * .12; held += d; gfx.trace = low._scale;
+      if (pace > 19.5 && held > 500 && lean < LEAN.length - 1) thin(lean + 1); else if (pace < 17.4 && held > 8000 && lean && ups < 2) { ups++; thin(lean - 1); } };
     const pos = V(), look = V(), a = V(), b = V();
     const W = {
       u: U, lens: { focus: 5, aperture: 0, max: .02 },
@@ -84,10 +96,12 @@ export function cinemaWorld(ctx) {
         const c = S.camera; c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(l); if (roll) c.rotateZ(-roll); c.fov = fov; c.aspect = asp; c.near = .01; c.far = 1e5; c.updateProjectionMatrix(); c.updateMatrixWorld(); return W; },   // so kit.label finds its place
       project(p) { const v = V(...(p.toArray ? p.toArray() : p)).sub(cam.uRo.value), z = v.dot(cam.uZ.value); if (z <= 0) return null; return [v.dot(cam.uX.value) / cam.uX.value.lengthSq() / z, v.dot(cam.uY.value) / cam.uY.value.lengthSq() / z, z]; },   // clip x, clip y, depth
       reset() { fresh = true; },
-      render(target, state, { shafts = 0, post = {} } = {}) { S.watch?.();
-        U.uT.value = state.t; U.uP.value.set(state.p[0] ?? 0, state.p[1] ?? 0, state.p[2] ?? 0, state.p[3] ?? 0); S.shared.seconds.value = state.t;
-        const jump = Math.abs(state.t - last) > .13 || state.t < last || fresh; last = state.t; if (jump) fresh = true; for (let i = 0; i < (jump ? warm : 1); i++) step();
-        let h = hist[cur]; if (lens && W.lens.aperture > 0) { const u = lens.u; u.tA.value = h.texture; u.uFocus.value = W.lens.focus; u.uAp.value = W.lens.aperture; u.uMax.value = W.lens.max; lens.render(soft); h = soft; }
+      render(target, state, { shafts = 0, post = {} } = {}) { S.watch?.(); keepPace();
+        U.uT.value = state.t; U.uP.value.set(state.p[0] ?? 0, state.p[1] ?? 0, state.p[2] ?? 0, state.p[3] ?? 0); S.shared.seconds.value = state.t; sea?.update(state.t);
+        const jump = Math.abs(state.t - last) > .13 || state.t < last || fresh; last = state.t; if (jump) fresh = true; for (let i = 0; i < (!jump ? 1 : ctx.headless ? warm : gfx.still ? 6 : 2); i++) step();   // live, the frames after a cut finish the picture; stills and tests get it at once
+
+        let h = hist[cur]; const things = S.things?.(state); if (things) { const u = join3.u; u.tA.value = h.texture; u.tB.value = things.texture; u.tD.value = things.depthTexture; u.uNF.value.set(S.camera.near, S.camera.far); join3.render(mixed); h = mixed; }
+        if (lens && W.lens.aperture > 0) { const u = lens.u; u.tA.value = h.texture; u.uFocus.value = W.lens.focus; u.uAp.value = W.lens.aperture; u.uMax.value = W.lens.max; lens.render(soft); h = soft; }
         const s = W.project(U.uSun.value.clone().multiplyScalar(1e4).add(cam.uRo.value)), k = s ? shafts : 0;
         if (k > 0) { shaft.u.tA.value = h.texture; shaft.u.uS.value.set(s[0] * .5 + .5, s[1] * .5 + .5); shaft.render(ray); }
         join.u.tA.value = h.texture; join.u.tR.value = ray.texture; join.u.uPx.value.set(1 / ray.width, 1 / ray.height); join.u.uK.value = k; join.render(out);
@@ -95,5 +109,24 @@ export function cinemaWorld(ctx) {
     };
     return W;
   }
-  return { world, ease };
+  // the skin of water: two tiles of moving waves, computed once per frame and read with the graphics card's own filter. So a wave has a clean edge near the lens
+  // and calms down with distance instead of turning into noise; what a pixel can no longer resolve comes back as `v`, the spread of the slopes inside it.
+  // GLSL: vec2 ripple(vec2 p, vec2 dx, vec2 dy, out float v) = slope at p for a pixel that covers dx and dy on the water; float swellH(vec2 p) = height.
+  // size: length of the two tiles in metres; slope: steepness of each; dir: where the wind blows (radians); spread: 0 = all waves one way, 1.5 = a lake with no wind of its own
+  function waves({ size = [17, 3.3], slope = [.06, .09], dir = .7, spread = .8, fine = 1, seed = 7, detail = 512 } = {}) {
+    let r = seed * 7919 + 1; const N = 30, rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296), T = Math.PI * 2;
+    const band = (L, lo, hi, s) => Array.from({ length: N }, (_, i) => { const m = lo * Math.pow(hi / lo, (i + rnd()) / N), a = dir + (rnd() + rnd() + rnd() - 1.5) * 1.4 * spread * (.6 + .8 * i / N); let x = Math.round(Math.cos(a) * m), y = Math.round(Math.sin(a) * m); if (!x && !y) x = 1;
+      const k = T * Math.hypot(x, y) / L; return { x: T * x / L, y: T * y / L, a: s * Math.sqrt(6 / N) / k * (.5 + rnd()) * Math.pow(m / lo, fine - 1), p: rnd() * T, w: Math.sqrt(9.81 * k + 7.4e-5 * k * k * k) }; });
+    const tiles = [band(size[0], 1.5, 26, slope[0]), band(size[1], 2.5, 40, slope[1])].map((list, j) => { const n = j ? detail : detail >> 1, t = gfx.target({ w: n, h: n, mips: true, wrap: THREE.RepeatWrapping }), u = list.map(() => new THREE.Vector4()); t.texture.anisotropy = 8; return { list, t, u }; });
+    const draw = once('waves', () => gfx.pass(`uniform vec4 uW[${N}]; uniform float uL;
+      void main(){ vec2 p=vUv*uL; float h=0.; vec2 g=vec2(0.); for(int i=0;i<${N};i++){ vec4 w=uW[i]; float a=dot(w.xy,p)+w.w, e=exp(sin(a)-1.); vec2 s=w.xy*(w.z*e*cos(a)); h+=w.z*e; g+=s; p-=s*.9/dot(w.xy,w.xy)*length(w.xy); }   // steep crests, long troughs; each wave carries the smaller ones along
+        o=vec4(h,g,dot(g,g)); }`, { uW: { value: tiles[0].u }, uL: 1 }));
+    const f = x => x.toFixed(4), [A, B] = size, C = B * 2.37; let at = null;
+    return { size, uniforms: { tWa: { value: tiles[0].t.texture }, tWb: { value: tiles[1].t.texture } },
+      glsl: `uniform sampler2D tWa,tWb; const mat2 WR=mat2(.8,.6,-.6,.8);
+    vec2 ripple(vec2 p,vec2 dx,vec2 dy,out float v){ vec4 a=textureGrad(tWa,p/${f(A)},dx/${f(A)},dy/${f(A)}),b=textureGrad(tWb,p/${f(B)},dx/${f(B)},dy/${f(B)}),c=textureGrad(tWb,WR*p/${f(C)}+.37,WR*dx/${f(C)},WR*dy/${f(C)}); v=max(a.w-dot(a.yz,a.yz),0.)+max(b.w-dot(b.yz,b.yz),0.)+.5*max(c.w-dot(c.yz,c.yz),0.); return a.yz+b.yz+.7*(c.yz*WR); }
+    float swellH(vec2 p){ return textureLod(tWa,p/${f(A)},1.).x; }`,
+      update(t) { if (t === at) return; at = t; tiles.forEach((k, j) => { k.list.forEach((w, i) => k.u[i].set(w.x, w.y, w.a, (w.p - w.w * t) % T)); draw.u.uW.value = k.u; draw.u.uL.value = size[j]; draw.render(k.t); }); } };
+  }
+  return { world, waves, ease };
 }

@@ -69,6 +69,8 @@ node assets/fidelity/models.mjs surfaces wet asphalt --sheet /tmp/b.png
 node assets/fidelity/models.mjs get-surface <id> <topic-folder> asphalt        # models/asphalt.jpg and asphalt-n.jpg
 ```
 
+**Is it good enough for a hero?** `node assets/fidelity/closeup.mjs models/case.glb --out look.png` shows the model large from both sides and says whether it carries a close-up: a scan needs about a million texture pixels and a slope or roughness map, a built model needs shape (9,000 faces) and several materials. Everything else is good from afar only. `get` prints the same verdict and the build warns when such a model is the hero. Look at three candidates large before you build a scene around one: a soft hero cannot be saved by light.
+
 Poly Haven (scanned, CC0) comes first, then Objaverse. The search works on nouns; try three or four words for the same thing. `node assets/fidelity/models.mjs index` once makes all of Objaverse searchable. `get` takes `--faces 60000`, `--tex 1024`, `--node part` (one object out of a file) and `--thin .3`. List every file in the scene's `assets`; a surface needs only its `.jpg`, the slope picture comes along. Already in the skill, by name and without listing them: the models `oak`, `tree`, `pine`, `shrub`, `grass`, `wheat`, `boulder`, `house` and the surfaces `floor` (wood), `wall`, `concrete`, `soil`, `sand`, `rock`, `meadow`, `pasture`, `crop`, `snow`.
 
 ```js
@@ -80,7 +82,7 @@ const drawer = till.part('drawer');            // one node of the file, moves on
 |---|---|
 | `height` or `size` (longest side), `at`, `rotY`, `turn: [x, y, z]` | Size and place. `turn` first sets a file upright that lies down. |
 | `part: 'regex'`, `split: true` + `.part('regex')` | Only some nodes of the file; or every node movable. `.names` lists them. |
-| `tint`, `mix` 0–1, `sat`, `lift` | Recolour it. Without them it keeps its own textures, which is usually better. |
+| `tint`, `mix` 0–1, `sat`, `lift` | Recolour it. Without them it keeps its own textures, which is usually better. `lift` multiplies the brightness: 1 leaves it alone, 1.4 brightens, .5 is half as bright, .08 is black. |
 | `rough`, `metal`, `coat` 0–1 | Finish. `coat` is varnish, glaze, a wet film. |
 | `soft` 0–1, `softTint` | Light that sinks in and comes out again: bread, fruit, cheese, skin, wax, snow. |
 | `hide: /regex/i` | Leaves out parts whose node or material name matches: a pane, a stand, dust. |
@@ -89,7 +91,7 @@ const drawer = till.part('drawer');            // one node of the file, moves on
 | `thin` 0–1 | Light that comes through from behind: a paper bag, a sail, a lampshade. Leaves do it by themselves. |
 | `detail` | What takes over in a close-up when the photo runs out of pixels: `wood`, `metal`, `fibre`, `weave`, `turf`, `mineral`. |
 | `life: { face, hinge, legs, four }` → `.pose({ bow, stride })`, `.mouth()` | Animals and people peck, graze, nod and walk. `face` is where the file looks (`x`, `-x`, `z`, `-z`), `hinge` and `legs` are shares of the height, `four` for four legs. `.mouth()` is the tip of beak or muzzle in world space: whatever it holds follows. |
-| `.set({ show, glow, tint, mix, lift, sat })`, `.box` | Change it per frame; its size. |
+| `.set({ show, glow, tint, mix, lift, sat })`, `.box` | Change it per frame. `.box` is its size (`.x` width, `.y` height, `.z` depth) with `.min` and `.max` as seen from its foot. |
 
 `kit.models(S, name, places, opts)` draws many copies in one go. `places` are `[x, y, z, rotY?, scale?]`, `vary` spreads size and turn, `variants: true` deals out the versions in one file, `apply(i => ({ s, h, y, at, rotY, lean, tint, glow }))` changes single ones (`s: 0` hides). More than 120 copies turn into pictures of themselves beyond `far` (default 7 heights), so a forest of ten thousand trees costs little. `kit.scatter(S, land, { count, area, where, model: 'pine' })` does the same on a terrain.
 
@@ -115,7 +117,7 @@ kit.dust(S, { count: 300, area: [-20, 20, 8, 20, -20, 10] });
 
 **Shadows.** `kit.shadows(S, { center, radius, size, sun })` over a circle around the hero. They are sharp where a thing touches the ground and widen with distance; `sun` is the width of the light: .01 bare sun, .03 haze, .08 a window, .2 a softbox. Keep `radius` as small as the shot allows. `userData.noCast = true` keeps a mesh out (window walls, backdrops, lamp housings).
 
-**Contact and air.** `kit.ao(S, { radius })` darkens creases, `radius` in units of the hero's small parts. `kit.beams(S, { density, low, steps })` makes light visible in the air, `low` keeps mist near the ground. Interiors need almost no `fog` (.0005–.002); more turns them milky. Outdoors `fog` .001–.004 with `fogFall` .01–.05.
+**Contact and air.** `kit.ao(S, { radius })` darkens creases, `radius` in units of the hero's small parts. `kit.beams(S, { density, low, steps })` makes light visible in the air, `low` keeps mist near the ground. Interiors and everything smaller than about 30 units need almost no `fog` (0–.002): the default .02 is made for open land and lays a grey veil over a table. Outdoors `fog` .001–.004 with `fogFall` .01–.05.
 
 **Lamps.** A lamp you can see lights from its own bulb: `kit.lamps(S, [{ in: lampModel, to: [x, y, z], power, reach }])` finds the bulb and the opening of the shade, turns the model until it faces `to`, and lets the bulb glow (`bulb: 'regex'` if the part has an odd name). `const L = kit.lamps(…)`, then `L.set(0, { power: on * 2.4 })` in `update` switches or dims the first one. A lamp outside the frame, or without a model, gets `at` instead: `kit.lamps(S, [{ at, to, color, power, reach, angle, size, range, air }], { air: .02 })` are real lamps: light falls with the square of the distance, shows in mirrors and stands in the haze as a cone. `power` is the light on a white wall `reach` units away. `repeat: { x: [count, step], z: [count, step] }` makes a street or a hall out of one entry; `wave(i, rows)` switches it on row by row, `lit(i, column, row)` tells the lamp model how bright to glow. Lamps cast no shadows by themselves: say what hangs in between with `lamps: 'name'` in a `glsl` pattern, `float name(vec3 p, vec3 lamp)`.
 
@@ -130,22 +132,27 @@ Formulas and sources: [shaders.md](shaders.md).
 | Call | Gives you |
 |---|---|
 | `surface(S, name, { size, tint, mix, lift, rough, relief, turn, coat, mirror, level })` | A scanned ground or wall that stays sharp at every distance and never shows its repeat. `size`: units per tile. |
+| `ground(S, name, { size, tint, mix, stain, relief, wet, pool, marks, paint, wear })` | A large floor outdoors: scanned surface plus stains, damp patches, puddles that mirror the scene (`wet` 0–1, `pool` = their size) and painted lines (`marks: [[x0, z0, x1, z1, width]]`). |
 | `layers(S, [names], glsl, { glsl, values })` | Several scanned grounds mixed by your own rule, for example grass that wears to soil along a path. |
 | `material(S, { kind, tint, glow })` | A plain solid with grain at every distance: `matte`, `paper`, `plaster`, `stone`, `concrete`, `metal`, `glass`, `wet`, `wood`, `fabric`, `ceramic`. For walls, slabs and backdrops, not for heroes. |
 | `print(S, { size, px, at, rotY, tilt, bend }, (g, w, h, font) => { … })` | A printed sheet: ticket, page, map, receipt, label. You draw with Canvas 2D; `font(name, px)` returns the deck's fonts (`display`, `displayBold`, `text`, `textMed`, `mono`, `monoMed`, `anton`, `serif`). `redraw()` paints again. |
-| `prints(S, places, { size, kinds, sway, bend, gust, thin, late }, draw, back)` | Up to a hundred thousand sheets in one go: tickets, ballots, photos, letters. They sway, let light through, throw their real shadow. `turn(k)` turns them over one after the other, `apply(i => ({ s, at, rotY, lean, glow, kind }))` changes single ones. |
+| `prints(S, places, { size, kinds, sway, bend, gust, thin, late }, draw, back)` | Up to a hundred thousand sheets in one go: tickets, ballots, photos, letters. They sway, let light through, throw their real shadow. A place is `[x, y, z, rotY, kind]`: the fifth number picks one of the `kinds` you draw, it is not a scale. `turn(k)` turns them over one after the other, `apply(i => ({ s, at, rotY, lean, glow, kind }))` changes single ones. |
 | `tape(S, path, { width, length, side, px }, draw)` | A printed strip along a path: receipt, measuring tape, film. `set(length, cut)` runs it out or tears a piece off, `at(length)` is a point on it. |
 | `shader(S, fragment, uniforms)` | Your own surface. The fragment uses `wp`, `wn`, `suv` and writes `o` (all declared for you; your own uniforms you declare yourself) and calls `surf(base, rough, metal, n, wp, glow)` for the full light model, then `fogged(colour, wp)`. Set `coat`, `soft`, `thin`, `occl` before it. `noise`, `fbm`, `shadowAt`, `skyBase` are there. |
 
 Numbers on real things beat labels in the air: a price on a till roll, a mark on a wall, a digit on a scale.
+
+**An open floor is never one flat colour.** The most common fault of a wide shot is an endless, clean, evenly lit ground. It needs three things at different sizes: a scanned surface, stains or damp patches as large as the hero, and something that leads the eye (painted lines, tracks, a kerb, a puddle that mirrors the sky). `ground` does all three.
 
 ## Worlds
 
 | Call | Gives you |
 |---|---|
 | `room(S, { pool, wall, floor, window })` | The quick interior: floor, back wall, a patch of window light. For a scene that matters, build the room from `surface` planes and a `window` pattern instead (see `still`). |
-| `sky(S, { cirrus, real })`, `clouds(S, { height, coverage, thickness })` | Dome, sun and cirrus; a layer of cloud with its own shadow, from below, above and inside. |
-| `ocean(S, { level, amp, reflect, clear })` | Open water, half-under-water shots (`split(y)`), floods. |
+| `sky(S, { cirrus, ceiling: { cover, edge, scale }, real })` | Dome, sun and cirrus. `ceiling` is a closed layer of cloud that ends above the horizon (`edge` .05–.3) and glows from below on the side of the sun: the sky for water, plains and anything serious. |
+| `clouds(S, { height, coverage, thickness })` | A layer of cloud with its own shadow, from below, above and inside. |
+| `ocean(S, { level, amp, wind, reflect, clear, shore: { land, at: [x, z], r } })` | Open water, half-under-water shots (`split(y)`), floods. `shore` reads the depth over the bed of a `kit.terrain`, so a lake turns light where it is shallow. Water shows what is above it: give it a sky with a bright horizon and dark cloud (`kit.sky`), or lamps, otherwise it is a grey sheet. |
+| `waves({ size, slope, dir, spread })` | The skin of water for your own shader or world: `ripple(p, dx, dy, v)` is its slope, filtered for the size of the pixel ([worlds](worlds.md#water)). |
 | `terrain(S, { valley, height, farms, snow, lake, … })`, `heightAt(x, z)` | A valley with eroded mountains and scanned grounds. |
 | `grass(S, land, { center, radius, count })`, `scatter(…)` | Blades for low shots; trees, rocks and houses on a terrain. |
 | `flakes(S, { count, area, fall, size })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. |

@@ -172,8 +172,18 @@ export function patchRuntime(source, content, files = new Map()) {
     'M.innerHTML=`<div class="th"></div><span>${y.title}</span>`,M.querySelector(".th").style.backgroundImage=`url(${i.ctx.asset("thumb-"+y.id+".jpg")})`',
     'M.innerHTML=\'<div class="th"></div><span></span>\',M.querySelector("span").textContent=y.title,M.querySelector(".th").style.backgroundImage="url(\\""+cinemaPreview(i,y.id)+"\\")"',
     'overview labels and images');
+  // Getting the next two scenes ready while somebody is speaking: one scene after the other, one picture at a time, never during a cut, and each picture only when the
+  // graphics card has finished the last one. The shaders are compiled by the browser in the background first. A scene that goes live meanwhile is left alone.
+  next = occurrence(next, 'setTimeout(()=>ft(z),300*D)', 'setTimeout(()=>{cinemaLine=cinemaLine.then(()=>ft(z))},300*D)', 'warm-up queue');
+  next = occurrence(next, 'async function ft(W){if(!(W._warm||R)){W._warm=!0,u.quiet=!0;try{await W.init(),W.park(!1);let D=W.s;for(let pt=0;pt<D.n;pt++)for(let ht of[!0,!1])W.reset(pt,!0),',
+    `let cinemaLine=Promise.resolve();const cinemaLive=W=>g===W.i||b&&(b.from===W.i||b.to===W.i),cinemaFrame=()=>new Promise(k=>requestAnimationFrame(k)),cinemaLog=(k,id)=>{globalThis.__cinemaLog&&__cinemaLog.push([performance.now(),k,id])};
+async function cinemaRest(W){if(n)return!0;const G=a.gl,s=G.fenceSync(G.SYNC_GPU_COMMANDS_COMPLETE,0);G.flush();const t0=performance.now();do await cinemaFrame();while(b||performance.now()-t0<4e3&&G.clientWaitSync(s,0,0)===G.TIMEOUT_EXPIRED);G.deleteSync(s);await cinemaFrame();return!cinemaLive(W)&&!R}
+async function cinemaCompile(){if(n)return;for(const S of(a.fresh||[]).splice(0)){try{let s=S.scene,c=S.camera;if(S.material){s=new a.THREE.Scene;s.add(new a.THREE.Mesh(new a.THREE.PlaneGeometry(1,1),S.material));c=new a.THREE.Camera}await Promise.race([a.r.compileAsync(s,c),new Promise(k=>setTimeout(k,2e4))])}catch{}}}
+async function ft(W){if(!(W._warm||R||!n&&cinemaLive(W))){W._warm=!0,cinemaLog("load",W.def.id);try{u.quiet=!0,await W.init(),u.quiet=!1,await cinemaCompile(),cinemaLog("compiled",W.def.id),W.park(!1);let D=W.s;for(let pt=0;pt<D.n;pt++)for(let ht of[!0,!1]){if(!await cinemaRest(W))return;u.quiet=!0,W.reset(pt,!0),`, 'gentle warm-up');
   next = occurrence(next, 'W.step(1e-4),W.render(p);let z=A(W.def.enterWith||"fade");',
-    'W.step(1e-4),W.render(p);nt(W.i);let z=A(W.def.enterWith||"fade");', 'warm-up thumbnail capture');
+    'W.step(1e-4),W.render(p),u.quiet=!1}if(!await cinemaRest(W))return;nt(W.i);if(!await cinemaRest(W))return;u.quiet=!0;let z=A(W.def.enterWith||"fade");', 'warm-up thumbnail capture');
+  next = occurrence(next, 'catch(D){console.warn("warm",W.def.id,D&&D.message)}W.reset(0),u.quiet=!1}}', 'catch(D){console.warn("warm",W.def.id,D&&D.message)}finally{u.quiet=!1}(n||!cinemaLive(W))&&W.reset(0),cinemaLog("ready",W.def.id)}}', 'warm-up end');
+  next = occurrence(next, 'm[W].render(d),a.copy(d,z)', 'a.still=!0,m[W].render(d),a.still=!1,a.copy(d,z)', 'thumbnail quality');
   next = occurrence(next, 'if(window.__deck=r,!o&&!s.has("quick"))',
     'if(window.__deck=r,!o&&s.has("prewarm")&&!s.has("quick")&&!location.hash)', 'optional full prewarm');
   next = occurrence(next, 'r.start(c,l&&l[2]?+l[2]-1:0)',

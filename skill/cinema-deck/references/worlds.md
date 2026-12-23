@@ -21,7 +21,7 @@ Start from the claim, never from the list. Say the claim in one sentence, find t
 | this weighs more than that | `scales` | one side loaded, the second weight tips the beam, the heavy pan |
 | it starts small and feeds itself | `snowball` | 8 cm beside a pine cone, 2 m through a fence, 18 m above a hut |
 | it is spread unevenly over parts | `stamps` | one stamp, the whole sheet, every stamp swells by its value |
-| one of them is a person, all of them are a number | `lanterns` | one light, hundreds, lights to the horizon; a share goes out |
+| one of them is a person, all of them are a number | `lanterns` | one light at the shore and what it reaches, a few hundred on the lake, lights to the horizon; a share goes out |
 | it concerns everyone, or a thin limit | `planet` | low over a coast, sunrise through the line of air, the whole globe |
 | the same place has two futures | `valleys` | today, a line brings in the other world, the line moves |
 | everything hangs on one word or figure | `word` | plaster, then metal, then ice |
@@ -62,7 +62,7 @@ If the picture shows a quantity, it must be right or say that it is not. The vol
 | `scales` | One function `win(p)` answers "how much window light arrives here?": panes, bars, softer with distance. Walls, brass, beams and dust all ask it. The window's sky and the lit floor are two area lights without shadows. Brass mirrors one real second hit. |
 | `snowball` | The ball keeps its size and the world shrinks around the tip of its track. Snow detail is a set of octaves that hand over to each other, so every scale looks equally fine. Things have real sizes in metres. `radius` takes your three sizes (last one 3 to 12 m); cone, fence and hut find their place by themselves. |
 | `stamps` | The canvas stores tone, not colour, and the shader engraves lines whose width carries the tone. They stay sharp at any distance. Figures stand at the head of a level face, because print on a swollen shoulder cannot be read; keep them to six characters. The perforation is a 2D distance function. |
-| `lanterns` | The ray walks from cell to cell and models a lantern only where it passes one. Rows are shifted at random so no grid shows. Where a lantern is smaller than a pixel, its average light takes over. The water repeats the same walk with the mirrored ray. |
+| `lanterns` | The ray walks from cell to cell and models a lantern only where it passes one. Rows are shifted at random so no grid shows, and a current decides which cells are taken, so the crowd has a shape and stragglers. Where a lantern is smaller than a pixel, its average light takes over. The water repeats the same walk with the mirrored ray. The bank with grass and stones is made of library objects that stand in the traced picture. |
 | `planet` | A sphere is solved exactly. One function gives sunlight after its way through the air. Ground, clouds and an 18-step integral of the air all use it, so the blue rim and the red dawn come from the same lines. |
 | `valleys` | One terrain, and one switch per pixel that says which climate the ray sees. Ridges, trees and bridge therefore line up across the divider. Trees stand in cells; the dry world shows the same trees, dead. |
 | `word` | Canvas text becomes a distance field in JS, is extruded and traced. A noisy front carries one material into the next, and ground, sky and sun go with it. Ice bends the ray on the way in and on the way out. |
@@ -97,6 +97,27 @@ Options are in the first comment of every file.
 - **Sharpness** `quality` is the share of the full resolution, .5 by default. A quiet wall seen from close up gets the warning `soft`: give it finer detail first, then raise `quality` towards .8 and look at the frame rate again.
 - **It does for you** half resolution with a grid shifted every frame, the previous frame reprojected and blended in, depth of field, light shafts, grade and overlay. After a jump it renders `warm` frames at once, so stills are clean.
 
+### Things from the library in a world
+
+Whatever stands in `S.world` (`kit.model`, `kit.models`, `kit.grass`, your own mesh with `kit.surface`) is drawn as well and put in front of or behind what the rays hit, by distance. Use it for the foreground: grass, stones, a railing, a table edge. A traced world without a foreground looks like a model railway. Light the things with `kit.lamps` or the sun of the stage so that both halves agree. Meshes under a traced water surface have to end at the water.
+
+### Water
+
+Water is a mirror with a grain. Three rules, taken from pictures that hold up:
+
+1. **Give it something to mirror.** A bright strip at the horizon under dark cloud, or lamps. Then every wave has a light and a dark flank. Under an even sky the best waves are a grey sheet. In a kit scene: `kit.sky(S, { ceiling: { cover: .86, edge: .15 } })`, and `kit.ocean` mirrors it by itself.
+2. **Never shake the slope with noise per pixel.** That turns every edge into crumbs. `kit.waves` computes two tiles of moving waves once per frame; the graphics card filters them, so edges are clean near the lens and calm far away.
+3. **Show the ground where it is shallow.** Pebbles lit through the surface near the shore, nothing but dark further out. Red goes first with depth.
+
+```js
+const sea = kit.waves({ size: [13, 2.3], slope: [.05, .075], dir: 1.9, spread: 1.1 });   // tiles in metres, steepness, wind direction, how mixed the directions are
+const W = kit.world(S, { waves: sea, glsl: { … } });
+// in world(): e = normalize(rd.xz), fx = px * t is the width of the pixel on the water
+// float v; vec2 s = ripple(p.xz, vec2(-e.y, e.x) * fx, e * fx / max(-rd.y, .015), v); vec3 n = normalize(vec3(-s.x, 1., -s.y));
+```
+
+`v` is the spread of slopes inside one pixel: scatter the mirrored ray by `sqrt(v)`, and far lights stretch into columns the way they do on a real lake. Multiply `s` with a slow, wide noise: smooth and ruffled patches side by side make it a lake and not a pattern.
+
 Build order: silhouette in grey, then light, then material, then air. Look at a still after each step. The order and the reasons are in [traced worlds](traced-worlds.md#build-order-for-a-new-traced-scene).
 
 ## Traps
@@ -112,4 +133,6 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 
 ## Speed
 
-Only measured in software rendering so far, never on a real graphics card. Open `deck.html?bench` on the machine that will present, or build with `--bench` for a file that starts the run by itself. If a world is slow, set `quality` in `kit.world` to .4, then lower the step count of `march`, then the volume steps. `snowball`, `valleys` and `coins` cost the most.
+Measured on an Apple M4 at two megapixels (first run, before the changes named below): `coins`, `stamps`, `lanterns`, `word`, `recap`, `page` and the traced rock ran at 60 frames a second, `valleys` at 56 to 60, `scales`, `snowball` and the middle of `planet` at 30. For about 18 seconds the picture stood almost still at 3 to 4 frames, across two scenes; the likely cause is the background loading of the next scenes, which has been rebuilt since and still has to be measured again. The cost in software rendering says nothing about the graphics card: the slowest world there was fluent on the M4.
+
+When a frame takes too long, the engine first computes the world with fewer rays (down to a third of the resolution) and leaves type and objects sharp; only then the whole picture loses resolution. Open `deck.html?bench` on the machine that will present, or build with `--bench` for a file that starts the run by itself. The table names for every beat the time on the processor (`cpu`), on the graphics card (`gpu`), the resolution (`res`) and the share of rays (`trace`), and under it stands what was loaded when. If a world stays slow, set `quality` in `kit.world` to .4, then lower the step count of `march`, then the volume steps.
