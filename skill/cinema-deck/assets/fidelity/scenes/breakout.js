@@ -1,6 +1,7 @@
 // Template "breakout": a chart that does not fit on its page (references/flat.md). The chart is a printed sheet on a wall. The
 // line is drawn to scale; when a value is higher than the page, the line runs over the edge and up the wall, and the camera has
-// to follow it. The last beat steps back: the page is small at the foot of its own line.
+// to follow it. The last beat steps back: the page is small at the foot of its own line, and sheet after sheet is laid on top of it
+// until the line has paper behind it again: so many pages high.
 // The scale never changes on the way: the marks on the wall count on in the steps of the printed axis.
 // Use it only when the last value is at least three times the axis; below that a plain chart says it better.
 // options: points [[label, value], ...] every value from the ledger ("@id") · axis: value at the top of the printed axis ·
@@ -14,6 +15,8 @@
   const X = i => x0 + 40 + (x1 - x0 - 80) * (real && years.length > 1 ? (years[i] - years[0]) / (years.at(-1) - years[0]) : i / Math.max(1, pts.length - 1)), Y = v => base - v / axis * high, P = pts.map((p, i) => ({ x: X(i), y: Y(p[1]) }));
   const steps = Math.min(40, Math.ceil(top / axis)), say = v => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
   const sheet = F.shader(`vec3 sheet(vec2 p){ vec3 c=FIELD; vec2 m=vec2(${page.x + page.w / 2}.,${page.y + page.h / 2}.), b=vec2(${page.w / 2}.,${page.h / 2}.);
+      // sheets of the same page, one above the other, as many as the line needs
+      { float k=floor((${page.y}.-p.y)/${high}.), f=clamp(uPages-k,0.,1.); if(k>=0.&&f>0.){ vec2 m2=vec2(${page.x + page.w / 2}.,${page.y}.-(k+.5)*${high}.-(1.-f)*160.), h2=vec2(${page.w / 2}.,${high / 2}.-7.); float s=rect(p-m2,h2,0.); put(c,.16*f*(1.-smoothstep(-8.,16.,rect(p-m2-vec2(12.,14.),h2,0.))),INK); put(c,f*ink(s),mix(WHITE,FIELD,.12+.1*mod(k,2.))); } }
       // the marks on the wall go on where the printed axis ends
       float v=(${base}.-p.y)/${high}., k=floor(v+.5); if(k>1.5&&k<=${steps}.5) put(c,line((v-k)*${high}.,max(3.,1.6*U))*.55*dash(p.x,26.*max(1.,U),.55)*step(uFrom,p.x)*step(p.x,${page.x + page.w}.),INK);
       put(c,.22*(1.-smoothstep(-10.,10.,rect(p-m-vec2(14.,18.),b,0.))),INK); float d=rect(p-m,b,0.); put(c,ink(d),WHITE);
@@ -22,7 +25,7 @@
       float w=max(7.,3.4*U), e=1e6; vec2 tip=uP[0].xy; for(int i=1;i<uP.length();i++){ float f=clamp(uTip-float(i-1),0.,1.); if(f<=0.) break; vec2 q=mix(uP[i-1].xy,uP[i].xy,f); e=min(e,seg(p,uP[i-1].xy,q,w)); tip=q; }
       put(c,ink(e),LINE); for(int i=0;i<uP.length();i++) if(uTip>=float(i)-.001) put(c,ink(length(p-uP[i].xy)-w*1.7),LINE);
       put(c,ink(length(p-tip)-w*2.3),LINE); put(c,ink(length(p-tip)-w*1.05),WHITE); return c; }`.replace(/\bFIELD\b/g, (o.field || 'mint').toUpperCase()).replace(/\bLINE\b/g, (o.ink || 'red').toUpperCase()),
-    { uniforms: { uTip: 0, uFrom: 0, uP: P.map(p => new ctx.THREE.Vector2(p.x, p.y)) } });
+    { uniforms: { uTip: 0, uFrom: 0, uPages: 0, uP: P.map(p => new ctx.THREE.Vector2(p.x, p.y)) } });
   if (o.title) F.print(sheet, o.title, { x: page.x + 46, y: page.y + 34, size: 34, font: 'textBold' });
   if (o.illustration) F.print(sheet, 'Illustration', { x: page.x + page.w - 46, y: page.y + 40, size: 28, align: 'right' });
   F.print(sheet, say(axis), { x: x0 - 22, y: base - high, size: 28, align: 'right', valign: 'middle' }); F.print(sheet, '0', { x: x0 - 22, y: base, size: 28, align: 'right', valign: 'middle' });
@@ -42,10 +45,11 @@
   const cue = kit.cues(), frame = kit.card(S); kit.hero(S, () => ({ x: page.x, y: page.y, w: page.w, h: page.h })); let mood = 0;
   return {
     enter() { cue.reset(); },
-    update(state) { const u = tipAt(state, 0); sheet.u.uTip.value = u; flight.update(state); const K = F.pan[0].k; sheet.u.uFrom.value = Math.max(page.x, page.x + page.w - 170 * K); mood = u > P.length - 1.02 ? 1 : 0;
-      tag.scale = Math.max(1, K * .85); tag.x = end.x - 46 * Math.max(1, K); tag.show(kit.ease((u - (P.length - 1.25)) / .25), { style: 'fade' }); const every = K > 3 ? Math.max(1, Math.round(steps / 6)) : 1;
-      marks.forEach(([t, k]) => { t.scale = Math.max(1, K * .8); t.alpha = every === 1 || k % every === 0 ? 1 : Math.max(0, 1 - (K - 1) * 2); if (t.alpha > 0) t.show(1, { style: 'fade' }); });
-      kit.tick(S, state, 0); cue.update(state, [[u > inside - .9, 'whoosh', { gain: .5 }], [mood > .5, 'thud', { gain: .5 }]]); },
+    update(state) { const u = tipAt(state, 0); sheet.u.uTip.value = u; if (spec.beats.length > 2) { const t2 = flight.time(state, 2), n = Math.max(1, Math.round((page.y - end.y) / high)); sheet.u.uPages.value = state.beat >= 2 ? n * kit.clamp((t2 - 2.2) / Math.max(1.2, sec(2) - 3.4)) : 0; } flight.update(state); const K = F.pan[0].k; sheet.u.uFrom.value = Math.max(page.x, page.x + page.w - 170 * K); mood = u > P.length - 1.02 ? 1 : 0;
+      tag.scale = Math.max(1, K * .85); { const beside = kit.ease(sheet.u.uPages.value * 1.2), at = end.x - 46 * Math.max(1, K); tag.x = at + (page.x - 40 * K - at) * beside; }   // the stack of pages pushes the number out to its side
+      tag.show(kit.ease((u - (P.length - 1.25)) / .25), { style: 'fade' }); const every = K > 3 ? Math.max(1, Math.round(steps / 6)) : 1;
+      marks.forEach(([t, k]) => { t.scale = Math.max(1, K * .8); t.x = page.x + page.w + 26 * K; t.alpha = every === 1 || k % every === 0 ? 1 : Math.max(0, 1 - (K - 1) * 2); if (t.alpha > 0) t.show(1, { style: 'fade' }); });
+      kit.tick(S, state, 0); cue.update(state, [[u > inside - .9, 'whoosh', { gain: .5 }], [mood > .5, 'thud', { gain: .5 }], ...[1, 2, 3, 4].map(i => [sheet.u.uPages.value > i, 'rustle', { gain: .4, pitch: .9 + i * .06 }])]); },
     render(target, state) { kit.finish(S, target, state); },
     portal: frame.portal,
   };

@@ -14,7 +14,8 @@ import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
-import { closeUp } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
+import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
+import { unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
@@ -297,6 +298,35 @@ test('a remark in the middle of a shader line is reported', () => {
 test('a number read in a picture says in which one', () => {
   const f = { id: 'a', value: 12, unit: 'percent', claim: 'Share of bags that come late', url: 'https://example.org/report', publisher: 'Example', year: 2024, quote: 'Bags that come late', access: 'figure' }, says = x => checkLedger([x]).errors.filter(e => /read the number in a picture/.test(e)).length;
   assert.equal(says(f), 1); assert.equal(says({ ...f, where: 'figure 3, page 7' }), 0);
+});
+
+test('a model the scene asks for but does not list is found', () => {
+  const code = "(ctx) => { const S = 1; kit.model(S, 'clock', {}); kit.models(S, \"doll\", []); /* kit.model(S, 'old', {}) */ }  // kit.model(S, 'gone')";
+  assert.deepEqual(unlisted(code, { clock: 'x' }), ['doll']); assert.deepEqual(unlisted(code, { clock: 'x', doll: 'y' }), []);
+});
+test('a figure with its arms stretched out is recognised, a standing one is not', () => {
+  const glb = arms => { const P = []; for (let i = 0; i < 400; i++) { const k = i / 400; P.push([.15 * Math.sin(i), k * 1.5, .1 * Math.cos(i)]); }   // legs and body
+    for (let i = 0; i < 200; i++) { const k = (i / 199 - .5) * 2; P.push(arms ? [k * .85, 1.42 + .03 * Math.sin(i), 0] : [Math.sign(k) * (.2 + .1 * Math.abs(k)), 1.42 - .6 * Math.abs(k), .03]); } for (let i = 0; i < 60; i++) P.push([.09 * Math.sin(i), 1.55 + .2 * i / 60, .09 * Math.cos(i)]);
+    const bin = Buffer.from(new Float32Array(P.flat()).buffer); let js = JSON.stringify({ asset: { version: '2.0' }, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }], accessors: [{ bufferView: 0, componentType: 5126, count: P.length, type: 'VEC3' }], bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: bin.length }], buffers: [{ byteLength: bin.length }] }); while (js.length % 4) js += ' ';
+    const head = Buffer.alloc(20), mid = Buffer.alloc(8); head.write('glTF', 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(28 + js.length + bin.length, 8); head.writeUInt32LE(js.length, 12); head.write('JSON', 16); mid.writeUInt32LE(bin.length, 0); mid.write('BIN', 4); return Buffer.concat([head, Buffer.from(js), mid, bin]); };
+  assert.equal(restPose(glb(true)), true); assert.equal(restPose(glb(false)), false);
+});
+test('hours and minutes in a quote state the value in hours', () => {
+  assert.ok(states('the weekly limit is 12h 30 mins at 85 dB', 12.5)); assert.ok(states('12 hours and 30 minutes', 750)); assert.ok(!states('12h 30 mins', 13.5));
+});
+test('a figure that breaks into two lines is reported', () => {
+  const said = figure => lintCaptions({ sequence: ['x'], scenes: { x: { beats: [{ figure, caption: 'until the test is normal', source: 'A 2020', notes: 'n' }] } } }, new Set(['x'])).some(w => /two lines/.test(w));
+  assert.equal(said('2 weeks'), true); assert.equal(said('12½ h'), false);
+});
+test('a beat that the back row does not notice, and a deck full of them', () => {
+  const calm = { mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3 }, keys = m => judge({ ...calm, ...m }).map(x => x.key);
+  assert.ok(keys({ moved: .06, changed: .15 }).includes('small-step')); assert.ok(!keys({ moved: .2, changed: .2 }).includes('small-step')); assert.ok(!judge({ ...calm, moved: .06, changed: .15 }, 'still').length);
+  const deck = moved => row(['a', 'b', 'c', 'd'].flatMap(scene => [{ scene, mean: .5 }, { scene, mean: .5, moved }, { scene, mean: .5, moved }]));
+  assert.ok(deck(.09).some(w => /standing deck/.test(w))); assert.ok(!deck(.25).some(w => /standing deck/.test(w)));
+});
+test('a headline line needs free paper and a calm background', () => {
+  const calm = { mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3 }, keys = tag => judge({ ...calm, tags: [{ text: 'Source 2020', size: 28, line: true, contrast: 9, busy: 0, ...tag }] }).map(x => x.key);
+  assert.deepEqual(keys({}), []); assert.deepEqual(keys({ cross: .1 }), ['headline-cross']); assert.deepEqual(keys({ busy: .3 }), ['headline-busy']); assert.deepEqual(keys({ contrast: 1.8 }), ['headline-busy']);
 });
 
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {

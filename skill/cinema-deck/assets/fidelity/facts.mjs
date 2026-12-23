@@ -76,6 +76,7 @@ export function states(quote, value) {
   const words = (String(quote).toLowerCase().match(/[a-z]+/g) || []).map(w => WORDS[w]).filter(x => x !== undefined); found.push(...words); words.forEach((w, i) => { const next = words[i + 1]; if (next !== undefined) found.push(w * next, w + next, w / next); });
   for (const [x] of String(quote).matchAll(/\d+(?:\.\d+)?/g)) found.push(Number(x));   // rows of a table: 2010,99.48
   for (const [, h, m] of String(quote).matchAll(/\b(\d{1,2}):([0-5]\d)\b/g)) found.push(Number(h) + m / 60);   // 8:30 is 8.5
+  for (const [, h, m] of String(quote).matchAll(/\b(\d+)\s*(?:h|hrs?|hours?|std\.?|stunden?)\b\.?\s*(?:and\s+|und\s+)?(\d{1,2})\s*(?:m|min|mins|minutes?|minuten)\b/gi)) found.push(Number(h) + m / 60, h * 60 + Number(m));   // 12h 30 mins is 12.5 hours or 750 minutes
   const near = (a, b) => Math.abs(a - b) <= Math.max(1e-9, Math.abs(b) * 1e-3), pairs = found.flatMap((x, i) => found.slice(i + 1).filter(y => y).flatMap(y => [x / y, y / (x || 1)]));
   return [...found, ...pairs].some(x => near(x, v) || near(x, v * 100) || near(x, v / 100) || near(x, v * 1e3) || near(x, v / 1e3) || near(x, v * 1e6));
 }

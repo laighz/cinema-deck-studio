@@ -45,13 +45,15 @@ One chart per deck is fine when the chart itself is the event: when it breaks, b
 
 Every click changes the *state of the world*, not only the camera: something opens, drains, is cut off, wakes up, is handed over. Write the change as a sentence with a subject and a verb: "the chain goes taut and pulls the bow under". If the sentence starts with "the camera", there is no change yet. The camera then follows the change.
 
+**And make the step large.** Write for every beat where its end frame is seen from (`view`): "low, a hand away", "from above, the whole field", "a new sheet". Two neighbouring beats with the same view are the most common fault of decks built with this skill. Measured on the pictures in `reference/targets`: from beat to beat the composition changes by 0.25 of the full range (middle value), and only 4 of 34 steps stay under 0.10. In the first three decks written with this skill it was 0.11 to 0.13, with 15 of 34 under 0.10, and a critic who did not know which was which put them below the reference for that reason: "one fixed viewpoint, only the text or a colour changes". Trembling grass, a sway and a slow push do not count. What counts: from wide to close, from above to the ground, to the other side of the thing, into it, out to a landscape, day to night, or a new sheet. `review.mjs` measures it (`small-step`, `standing deck`).
+
 Put the largest reveal inside a beat that runs by itself for 8 to 14 seconds, with no click. Let the picture finish before the caption names it.
 
 ## 4. Carry something across every cut
 
 No scene starts from nothing. Choose what is handed over: an object, a shape, a line of light, a surface, a sound. The last frame of a slide contains the thing, the first frame of the next one uses it for something new. Then choose the transition that this object needs (`fold` for paper, `wash` for water, `portal-in` for a screen, window or plate that becomes the frame, `line` for a horizon, `tear` for a split). A transition picked for its looks is a screen saver.
 
-Besides the carried objects, the deck has **one running thing** that appears in at least three scenes, grows with the argument and means something else at the end. It can be a tool, a tray, a stamp, a hand, a sound. It carries the callback.
+Besides the carried objects, the deck has **one running thing** that appears in at least three scenes, grows with the argument and means something else at the end. It can be a tool, a tray, a stamp, a hand, a sound. It carries the callback. Name it in two or three words in `board.running` ("orange earplugs"; without that field the checker takes `story.callback.detail`) and use the same words in the frames, because the checker compares words. Whenever it is in the picture it is whole and lit: a thing cut by the edge of the frame is not planted. And its colour is no colour of the light: orange earplugs on an orange evening table are gone.
 
 ## 5. Neighbours never look alike
 
@@ -125,14 +127,18 @@ One entry per scene, in deck order:
     "peak": true, "unfilmable": "a till prints one receipt 113 times as long as the last without the paper ever tearing",
     "link": { "word": "but", "carries": "the tray", "line": "The tray looks harmless, but someone kept the receipt." },
     "beats": [
-      { "frame": "A white receipt the length of a finger hangs from the printer next to the tray", "change": "the printer prints one short line" },
-      { "frame": "The receipt hangs over the counter edge and coils on the tiles in loose heaps", "change": "the paper keeps coming and falls to the floor", "fact": "beef-protein" }
+      { "frame": "A white receipt the length of a finger hangs from the printer next to the tray", "view": "eye level, an arm away", "change": "the printer prints one short line" },
+      { "frame": "The receipt hangs over the counter edge and coils on the tiles in loose heaps", "view": "from the floor, looking up at the counter", "change": "the paper keeps coming and falls to the floor", "fact": "beef-protein" }
     ],
     "onlyHere": "The receipt is 113 times as long as the one beside it, because that is the ratio.", "fact": "beef-vs-peas",
     "surprise": "The printer does not stop when the presenter thinks it will."
   }
 }
 ```
+
+`onlyHere` is one sentence with the detail that would be wrong in any other talk, usually the fact seen as a picture ("one show is six weeks of the allowance"). It needs at least four words that carry meaning, and `fact` names the ledger entry behind it.
+
+`hero.many`: the number of them when the scene shows a dozen or more small ones (51 figures on a field); the checker then does not ask for a file that survives a close-up.
 
 `link.carries` must be visible in both scenes; the checker compares words, so name the thing with the same noun in `carries`, in a frame of the previous scene and in a frame of this one. `link.word` is one of *but, so, therefore, because*. The first scene has no link.
 
@@ -141,7 +147,7 @@ One entry per scene, in deck order:
 The build prints what the checker finds:
 
 - **Errors:** a scene without an entry, a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts.
-- **Warnings:** words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, more than three traced worlds, a scene file that is still its template, a flat scene that proves nothing (`render.proves`), more than three deep or two flat scenes in a row, more than a third of the scenes on a table, no scene outside the range from a hand to a house.
+- **Warnings:** beats without a `view` or a scene that keeps one view, words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, more than three traced worlds, a scene file that is still its template, a flat scene that proves nothing (`render.proves`), more than three deep or two flat scenes in a row, more than a third of the scenes on a table, no scene outside the range from a hand to a house.
 
 ## Before you build
 

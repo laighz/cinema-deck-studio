@@ -10,7 +10,7 @@ import { patchLoop } from './loop.mjs';
 import { patchScenes } from './scenes.mjs';
 import { patchSwarm } from './swarm.mjs';
 import { patchTower } from './tower.mjs';
-import { loadCustomFiles } from './custom.mjs';
+import { loadCustomFiles, unlisted } from './custom.mjs';
 import { patchBench } from './bench.mjs';
 import { patchSharp } from './sharp.mjs';
 import { lintCaptions, placeholders } from './lint.mjs';
@@ -18,7 +18,7 @@ import { applyFacts, checkFacts } from './facts.mjs';
 import { checkStory, deckSeconds } from './story.mjs';
 import { checkBoard, handMade, boardText } from './board.mjs';
 import { copied } from './copied.mjs';
-import { closeUp } from './closeup.mjs';
+import { closeUp, restPose } from './closeup.mjs';
 import { checkSound, patchSound, soundConf } from './sounddeck.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
@@ -121,11 +121,13 @@ function normalized(value) {
 export function checkContent(content, { draft = false, research = null, customFiles = null } = {}) {
   const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
   const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
-  const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
+  const missing = [...(customFiles || [])].flatMap(([id, c]) => unlisted(c.expression, c.assets || {}).map(name => 'scenes.' + id + '.assets: the scene asks for "' + name + '", but it is not listed. Add "' + name + '": "models/' + name + '.glb" (or the picture it is); without it the deck stops in this scene.'));
+  const errors = [...missing, ...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
   const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => [...handMade(id, c.expression), ...(content.gallery ? [] : copied(id, c.expression, content.board?.[id]))])];
-  // the thing that carries a scene is seen large
-  for (const [id, c] of customFiles || []) { const name = content.board?.[id]?.hero?.model, data = name && c.assets?.[name]; if (!data || c.files.some(([k, f]) => k === name && f.startsWith('library/'))) continue;
-    const v = closeUp(Buffer.from(data.split(',')[1], 'base64')); if (!v.ok) warnings.push('board.' + id + '.hero.model: "' + name + '" is good only from afar: ' + v.why + '. The hero fills the frame, so take a better file (models.mjs search with another noun, Poly Haven first) and look at it large: closeup.mjs models/' + name + '.glb --out look.png.'); }
+  for (const [id, c] of customFiles || []) for (const [name, data] of Object.entries(c.assets || {})) if (/^data:model/.test(data) && restPose(Buffer.from(data.split(',')[1], 'base64'))) warnings.push('scene ' + id + ': the figure "' + name + '" stands with its arms stretched out, the rest pose of 3D software. A row of them looks like an unfinished placeholder. Fetch it again (models.mjs get takes a pose from the animation of the file, --pose .6 another one), or show people by what they leave behind: shoes, coats, tickets, empty chairs.');
+  // the thing that carries a scene is seen large, unless the storyboard says that there are many small ones ("many": 51)
+  for (const [id, c] of customFiles || []) { if (Number(content.board?.[id]?.hero?.many) >= 12) continue; const name = content.board?.[id]?.hero?.model, data = name && c.assets?.[name]; if (!data || c.files.some(([k, f]) => k === name && f.startsWith('library/'))) continue;
+    const v = closeUp(Buffer.from(data.split(',')[1], 'base64')); if (!v.ok) warnings.push('board.' + id + '.hero.model: "' + name + '" is good only from afar: ' + v.why + '. The hero fills the frame, so take a better file (models.mjs search with another noun, Poly Haven first) and look at it large: closeup.mjs models/' + name + '.glb --out look.png. If the scene shows a dozen or more of them small, write the number into hero.many.'); }
   if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
   return { errors, warnings };
 }

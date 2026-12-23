@@ -31,12 +31,14 @@ export const RULES = [
     why: 'exposure: mean luminance outside 0.03-0.85' },
   { key: 'soft', test: m => m.crisp !== undefined && m.crisp < .7,
     why: 'soft: no part of the picture is sharp (fine to coarse detail below 0.70; 46 of 47 reference frames are above); put the focus on the hero, lower the aperture, give the surface near the camera finer detail or a bigger texture; in a world of kit.world raise `quality` (.5 to .8)' },
+  { key: 'small-step', test: m => m.moved !== undefined && m.moved < .1 && !(m.hero?.flat && m.changed > .05) && !(m.changed !== undefined && m.changed < (m.hero?.flat ? .02 : .07)),
+    why: 'small step: seen from the back row this is still the picture of the beat before (composition changes by less than 0.10; in the reference the middle value is 0.24 and nine beats of ten are above 0.10). Trembling grass or a slow push does not count. Go somewhere: from wide to close, from above to the ground, to the other side, to a new sheet; or let the thing itself turn the picture over' },
   { key: 'same', test: m => m.changed !== undefined && m.changed < (m.hero?.flat ? .02 : .07),
     why: 'same picture as at the end of the beat before, only the words are new (reference beats change 0.18 of the full range on average, this one hardly anything): let one thing move, switch, fall or fill that shows this claim, or join the two beats' },
 ];
 
 const PAGE_SCRIPT = async (sources) => {
-  const out = [], small = [];   // small: blurred thumbnails, to see what changed since the beat before
+  const out = [], small = [], tiny = [];   // small: blurred thumbnails, to see what changed since the beat before
   for (const item of sources) {
     const { src, box } = item;
     const img = new Image();
@@ -74,17 +76,23 @@ const PAGE_SCRIPT = async (sources) => {
       let a = 0, b = 0; for (let v = y; v < y + T; v++) for (let u = x; u < x + T; u++) { const i = v * W + u; a += (s0[i] - s1[i]) ** 2; b += (s2[i] - s5[i]) ** 2; } b = Math.sqrt(b / T / T); if (b > .012) ratio.push(Math.sqrt(a / T / T) / b); }
     ratio.sort((a, b) => a - b); const crisp = ratio.length > 5 ? +ratio[Math.floor(.95 * (ratio.length - 1))].toFixed(3) : undefined;
     const t = new OffscreenCanvas(320, 180).getContext('2d', { willReadFrequently: true }); t.filter = 'blur(1.5px)'; t.drawImage(img, 0, 0, 320, 180); small.push(t.getImageData(0, 0, 320, 180).data);
+    // the same question for the composition alone: 48 x 27 pixels after a strong blur, so only large shapes, light and colour count, not texture that slides
+    const big = new OffscreenCanvas(960, 540).getContext('2d', { willReadFrequently: true }); big.filter = 'blur(14px)'; big.drawImage(img, 0, 0, 960, 540); const coarse = new OffscreenCanvas(48, 27).getContext('2d', { willReadFrequently: true }); coarse.imageSmoothingQuality = 'high'; coarse.drawImage(big.canvas, 0, 0, 48, 27); tiny.push(coarse.getImageData(0, 0, 48, 27).data);
+    let moved; if (item.before !== undefined) { const p = tiny[item.before], q = tiny.at(-1); let e = 0, k = 0; for (let y = 0; y < 27; y++) for (let x = 0; x < 48; x++) { if (x < 26 && y < 9) continue; const i = (y * 48 + x) * 4; e += Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2])); k++; } moved = +(e / k / 255).toFixed(3); }
     let changed; if (item.before !== undefined) { const p = small[item.before], q = small.at(-1), bx = box || [0, 0, 0, 0]; let e = 0, k = 0;
       for (let y = 4; y < 170; y++) for (let x = 4; x < 316; x++) { if (x < Math.max(bx[2], .55) * 320 && y < Math.max(bx[3] + .03, .3) * 180) continue; const i = (y * 320 + x) * 4; e += Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2])); k++; } changed = +(e / k / 255).toFixed(3); }
     // small labels in the picture: contrast ratio of their colour with the middle of what lies behind them, as in WCAG (3 is the least for large type)
     const tags = (item.labels || []).map(l => { const k = new OffscreenCanvas(960, 540).getContext('2d', { willReadFrequently: true }); k.drawImage(img, 0, 0, 960, 540); const [x0, y0, x1, y1] = l.box.map(v => Math.round(v / 2)), a = Math.max(0, x0), b = Math.max(0, y0), w = Math.min(960, x1) - a, hh = Math.min(540, y1) - b;
-      if (w < 2 || hh < 2) return { text: l.text, out: true, size: l.size, ...(l.print ? { print: true } : {}) }; const q = k.getImageData(a, b, w, hh).data, ls = []; for (let i = 0; i < q.length; i += 4) ls.push(.2126 * lin(q[i]) + .7152 * lin(q[i + 1]) + .0722 * lin(q[i + 2])); ls.sort((x, y) => x - y); const B = ls[Math.floor(ls.length * .5)];
+      if (w < 2 || hh < 2) return { text: l.text, out: true, size: l.size, ...(l.line ? { line: true } : {}), ...(l.print ? { print: true } : {}) }; const q = k.getImageData(a, b, w, hh).data, ls = []; for (let i = 0; i < q.length; i += 4) ls.push(.2126 * lin(q[i]) + .7152 * lin(q[i + 1]) + .0722 * lin(q[i + 2])); ls.sort((x, y) => x - y); const B = ls[Math.floor(ls.length * .5)];
       // printed words: the frame around the word should lie on one colour. Where part of it lies on another, a shape runs into the word.
-      let cross; if (l.print) { const P = 5, a2 = Math.max(0, a - P), b2 = Math.max(0, b - P), w2 = Math.min(960, a + w + P) - a2, h2 = Math.min(540, b + hh + P) - b2, r = k.getImageData(a2, b2, w2, h2).data, ring = []; for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) if (y < 2 || x < 2 || y >= h2 - 2 || x >= w2 - 2) { const i = (y * w2 + x) * 4; ring.push([r[i], r[i + 1], r[i + 2]]); }
-        const mid = [0, 1, 2].map(c => ring.map(v => v[c]).sort((x, y) => x - y)[ring.length >> 1]); cross = +(ring.filter(v => Math.hypot(v[0] - mid[0], v[1] - mid[1], v[2] - mid[2]) > 70).length / ring.length).toFixed(3); }
-      return { text: l.text, size: l.size, ...(l.print ? { print: true } : {}), ...(cross === undefined ? {} : { cross }), contrast: +((Math.max(B, l.ink) + .05) / (Math.min(B, l.ink) + .05)).toFixed(2) }; });
+      let cross, busy; if (l.print || l.line) { const P = 5, a2 = Math.max(0, a - P), b2 = Math.max(0, b - P), w2 = Math.min(960, a + w + P) - a2, h2 = Math.min(540, b + hh + P) - b2, r = k.getImageData(a2, b2, w2, h2).data, ring = []; for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) if (y < 2 || x < 2 || y >= h2 - 2 || x >= w2 - 2) { const i = (y * w2 + x) * 4; ring.push([r[i], r[i + 1], r[i + 2]]); }
+        const mid = [0, 1, 2].map(c => ring.map(v => v[c]).sort((x, y) => x - y)[ring.length >> 1]); // in a headline the letters of the line itself may reach into the ring: colours on the way from the paper to the ink are type
+        const g = 255 * (l.ink <= .0031308 ? 12.92 * l.ink : 1.055 * l.ink ** (1 / 2.4) - .055), way = mid.map(v => g - v), len2 = way.reduce((s, v) => s + v * v, 0) || 1, off = v => { if (!l.line) return Math.hypot(v[0] - mid[0], v[1] - mid[1], v[2] - mid[2]); const t = Math.min(1, Math.max(0, way.reduce((s, w, c) => s + w * (v[c] - mid[c]), 0) / len2)); return Math.hypot(...v.map((x, c) => x - mid[c] - t * way[c])); };
+        if (l.print) cross = +(ring.filter(v => off(v) > 70).length / ring.length).toFixed(3);
+        if (l.line) busy = +(ring.filter(v => { const Y = .2126 * lin(v[0]) + .7152 * lin(v[1]) + .0722 * lin(v[2]); return (Math.max(Y, l.ink) + .05) / (Math.min(Y, l.ink) + .05) < 2.2; }).length / ring.length).toFixed(3); }
+      return { text: l.text, size: l.size, ...(l.print ? { print: true } : {}), ...(l.line ? { line: true } : {}), ...(cross === undefined ? {} : { cross }), ...(busy === undefined ? {} : { busy }), contrast: +((Math.max(B, l.ink) + .05) / (Math.min(B, l.ink) + .05)).toFixed(2) }; });
     out.push({
-      ...(tags.length ? { tags } : {}), ...(changed === undefined ? {} : { changed }), ...(crisp === undefined ? {} : { crisp }), mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
+      ...(tags.length ? { tags } : {}), ...(changed === undefined ? {} : { changed, moved }), ...(crisp === undefined ? {} : { crisp }), mean: +(sum / n).toFixed(3), p2: +pct(.02).toFixed(3), p5: +pct(.05).toFixed(3), p95: +pct(.95).toFixed(3), p50: +pct(.5).toFixed(3), p98: +pct(.98).toFixed(3),
       contrast: +(pct(.98) - pct(.02)).toFixed(3), black: +(black / n).toFixed(3), clip: +(clip / n).toFixed(3),
       haze: +(haze / n).toFixed(3), saturation: +(sat / n).toFixed(3), warmth: +(warm / n).toFixed(3),
       ...(box ? (() => {   // the caption block: luminance quartiles of the picture behind the text (box in 0-1 frame fractions)
@@ -105,6 +113,8 @@ export function row(frames) {
   const scenes = new Map(); for (const f of frames) if (!f.cut) (scenes.get(f.scene) || scenes.set(f.scene, []).get(f.scene)).push(f);
   const out = [], light = [...scenes].map(([id, l]) => [id, l.reduce((t, f) => t + f.mean, 0) / l.length]), bright = light.filter(([, v]) => v >= .4);
   if (scenes.size > 3 && bright.length < scenes.size / 3) out.push('dark deck: ' + (bright.length ? 'only ' + bright.length : 'none') + ' of ' + scenes.size + ' scenes is bright (mean of the frame .4 or more; here ' + light.map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ') + '). In the reference ten of thirteen are. The eye stops seeing light when nothing is bright: move a scene into daylight or onto coloured paper.');
+  const steps = frames.map(f => f.moved).filter(v => v !== undefined).sort((a, b) => a - b), mid = steps[steps.length >> 1];
+  if (steps.length > 5 && mid < .16) out.push('standing deck: from click to click the composition changes by ' + mid.toFixed(2) + ' (middle value of ' + steps.length + ' beats). In the reference it is 0.24, and in half of its beats more than that. The deck will feel like a row of stills with changing words: take the scenes with the smallest steps (' + [...scenes].map(([id, l]) => [id, Math.max(0, ...l.map(f => f.moved ?? 0)), l.length]).filter(([, , n]) => n > 1).sort((a, b) => a[1] - b[1]).slice(0, 3).map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ') + ') and give each one beat that turns the picture over.');
   const last = [...scenes.values()].at(-1) || [], end = last.at(-1)?.hero, most = Math.max(0, ...last.map(f => f.hero?.area || 0));
   if (scenes.size > 3 && end?.area && end.area < .08 && end.area < most * .7) out.push('ending: the last picture of the talk shows its hero small (' + (end.area * 100).toFixed(1) + ' % of the frame, before that ' + (most * 100).toFixed(1) + ' %). This frame stays on the wall while people ask: end close.');
   return out;
@@ -125,7 +135,7 @@ export async function measure(files, page, boxes = [], before = [], labels = [])
 }
 
 // A beat can declare its intended look ("look": "dark" | "bright" | "even" | "still") so the rules that a deliberate choice breaks are skipped.
-const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
+const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same', 'small-step'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
 export function judge(m, look) {
   const skip = new Set(INTENT[look || (m.hero?.flat ? 'flat' : m.hero?.underwater ? 'even' : '')] || []);   // posters choose their own values; the caption and hero checks still apply
@@ -141,6 +151,12 @@ export function judge(m, look) {
         const ha = Math.max(1, (a1 - a0) * (b1 - b0)); if (ov / ha > .3) misses.push({ key: 'hero-caption', why: Math.round(ov / ha * 100) + ' % of the hero sits under the caption block; move it right or down' }); }
     }
   }
+  // the headline, line by line: what runs behind it, and whether each line can be read
+  for (const l of m.tags || []) if (l.line) { const t = '"' + l.text.replace(/\s+/g, ' ').slice(0, 44) + '"';
+    if (l.out) misses.push({ key: 'headline-out', why: 'the headline line ' + t + ' leaves the frame' });
+    else if (l.cross > .03) misses.push({ key: 'headline-cross', why: 'a shape runs into the headline line ' + t + ': the headline block needs free paper. Move the shape, or make the block shorter (a number that breaks into two lines pushes everything below it down)' });
+    else if (l.contrast < 2.5 || l.busy > .14) misses.push({ key: 'headline-busy', why: 'the headline line ' + t + ' stands on things of its own brightness (' + Math.round(100 * (l.busy || 0)) + ' % of its surroundings, contrast ' + l.contrast + ' : 1): trees, stands, a horizon or a dark object behind it. Move them out of the top left, or the camera' }); }
+  m = { ...m, tags: (m.tags || []).filter(l => !l.line) };
   for (const l of m.tags || []) if (l.print ? !l.out && l.contrast < 2 : l.out || l.contrast < 3) misses.push({ key: 'label', why: l.out ? 'the label "' + l.text + '" is outside the frame' : 'the label "' + l.text + '" hardly stands out from what is behind it (contrast ' + l.contrast + ' : 1, large type needs 3 : 1): move it onto a calm dark part, away from the lamp, or change its tint' });
   for (const l of m.tags || []) if (l.cross > .06 && l.size <= 90) misses.push({ key: 'label-cross', why: 'a shape runs into the word "' + l.text + '": move the word off the line, the arc or the dot, or put it completely on one colour' });
   for (const l of m.tags || []) if (l.size && l.size < (l.print ? 26 : 28) && !(l.print && l.out)) misses.push({ key: 'label-small', why: 'the label "' + l.text + '" is set at ' + l.size + ' units; nobody in the last row reads it. 28 is the least, 34 is the default: fewer words, larger' });

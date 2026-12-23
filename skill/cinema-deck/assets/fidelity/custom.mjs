@@ -42,6 +42,13 @@ export function builtIns(expression, wanted = new Map()) {
   return out;
 }
 
+/** Things a scene asks for by name that nobody embedded: kit.model(S, 'plugs') without "plugs" in the scene's "assets". assets: the names that are there. */
+export function unlisted(expression, assets) {
+  const code = String(expression).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const asked = [...code.matchAll(/\bkit\.(?:models?|tumble|surface|ground)\s*\(\s*\w+\s*,\s*(['"])([\w-]+)\1|\bcinema\.asset\s*\(\s*(['"])([\w-]+)\3/g)].map(m => m[2] || m[4]);
+  return [...new Set(asked)].filter(name => !Object.hasOwn(assets, name));
+}
+
 export async function loadCustomFiles(input, directory) {
   const entries = (input?.sequence || []).filter(id => input.scenes?.[id]?.module);
   if (!entries.length) return new Map();

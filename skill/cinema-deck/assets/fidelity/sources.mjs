@@ -55,7 +55,8 @@ async function twice(read, url) {
 
 export async function checkSources(facts, read = open) {
   const pages = new Map(), out = [];
-  for (const f of facts.filter(f => f.url)) {
+  for (const f of facts.filter(f => f.url || f.derivedFrom)) {
+    if (f.derivedFrom) { out.push({ id: f.id, url: '', result: 'calculated', why: 'from ' + [].concat(f.derivedFrom).join(', ') + (f.formula ? ': ' + f.formula : '') }); continue; }   // no page states it: its parts are checked instead
     if (!pages.has(f.url)) pages.set(f.url, await twice(read, f.url).then(text => ({ text }), e => ({ error: e.name === 'TimeoutError' ? 'no answer in 40 s' : e.message + (e.cause ? ': ' + (e.cause.code || e.cause.message) : '') })));
     const p = pages.get(f.url);
     if (p.error) out.push({ id: f.id, url: f.url, result: 'could not open', why: p.error });
@@ -73,9 +74,9 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     process.exit(0);
   }
   const topic = JSON.parse(await readFile(process.argv[2], 'utf8')), found = await checkSources(topic.facts || []);
-  const say = { quote: 'quote found', 'most of the quote': 'quote found, not word for word: copy the passage exactly', number: 'only the number is on the page: copy the sentence that states it', missing: 'NOT ON THE PAGE: neither the quote nor the value', 'could not open': 'could not open', 'in a picture': 'only in a picture of the page: look at it yourself' };
+  const say = { quote: 'quote found', 'most of the quote': 'quote found, not word for word: copy the passage exactly', number: 'only the number is on the page: copy the sentence that states it', missing: 'NOT ON THE PAGE: neither the quote nor the value', 'could not open': 'could not open', 'in a picture': 'only in a picture of the page: look at it yourself', calculated: 'calculated' };
   for (const f of found) console.log(f.id.padEnd(22) + ' ' + say[f.result] + (f.why ? ' (' + f.why + ')' : '') + '  ' + f.url);
   const bad = found.filter(f => f.result === 'missing').length;
-  console.log(found.length + ' sourced facts, ' + found.filter(f => f.result === 'quote').length + ' quotes found, ' + found.filter(f => f.result === 'could not open').length + ' pages could not be opened' + (bad ? ', ' + bad + ' NOT ON THE PAGE' : ''));
+  const sourced = found.filter(f => f.result !== 'calculated').length; console.log(sourced + ' sourced facts, ' + (found.length > sourced ? found.length - sourced + ' calculated ones, ' : '') + found.filter(f => f.result === 'quote').length + ' quotes found, ' + found.filter(f => f.result === 'could not open').length + ' pages could not be opened' + (bad ? ', ' + bad + ' NOT ON THE PAGE' : ''));
   if (bad) process.exitCode = 1;
 }

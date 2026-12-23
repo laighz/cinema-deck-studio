@@ -50,7 +50,8 @@ Derived numbers (ratios, sums) still get their own `derivedFrom` entries; illust
 |---|---|
 | `id` | Lowercase with hyphens. Beats point at it with `"fact": "id"` or `"facts": ["a", "b"]`; a scene can list `"facts"` for its labels. |
 | `claim` | What exactly was measured, with scope. Numbers in the claim also count as shown values (e.g. the "1" in "1 kg"). |
-| `value`, `unit` | The number as the source states it. Captions may round it (99.48 → 99.5) or hedge it ("about 100"). Shares in 0–1 also match percent captions. |
+| `derivedFrom`, `formula` | For a number you calculated. No page states it, so it has no `url`, `quote` or `checked`; the source line on screen names the sources of its parts. |
+| `value`, `unit` | The number as the source states it. A time like "12h 30 mins" is `12.5` hours or `750` minutes. For a range ("94 to 110 dB") take the end your claim needs and put the range into `display` (`["94–110"]`). Captions may round it (99.48 → 99.5) or hedge it ("about 100"). Shares in 0–1 also match percent captions. |
 | `source`, `year` | Author or organisation and publication year. Fills an empty `source` line on screen. |
 | `url`, `checked` | The address you opened and the date (YYYY-MM-DD). Required. |
 | `quote` | The passage that states the value, under 25 words, with the number in it: "Failed to load 16%", not "Failed to load". The build warns without a quote and when the number is missing in it. |

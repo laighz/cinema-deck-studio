@@ -5,7 +5,7 @@
 //
 //   node models.mjs search <words> [--max 12] [--from ph|objaverse] [--sheet sheet.png]   candidates; --sheet draws their pictures
 //   node models.mjs surfaces <words> [--max 12] [--sheet sheet.png]                       ground and wall surfaces (Poly Haven)
-//   node models.mjs get <id> <topic-folder> [name] [--faces 60000] [--tex 1024] [--node part] [--thin .3]
+//   node models.mjs get <id> <topic-folder> [name] [--faces 60000] [--tex 1024] [--node part] [--thin .3] [--pose .4 | --pose walk@.4]
 //   node models.mjs get-surface <id> <topic-folder> [name] [--tex 1024]
 //   node models.mjs index            one-time download (about 580 MB, 60 MB kept): search all of Objaverse by name and tag
 //   node models.mjs categories [filter]       the LVIS nouns that work without the index
@@ -124,7 +124,7 @@ async function addCredit(file, name, credit) {
   all[name] = credit; await writeFile(file, JSON.stringify(all, null, 2) + '\n');
 }
 
-import { closeUp } from './closeup.mjs';
+import { closeUp, restPose } from './closeup.mjs';
 export async function get(id, folder, name, opts = {}) {
   const { reduceModel } = await import('./glb.mjs'), dir = join(resolve(folder), 'models'); let input, credit, name0;
   if (/^[0-9a-f]{32}$/.test(id)) {
@@ -140,9 +140,12 @@ export async function get(id, folder, name, opts = {}) {
     input = { gltf: JSON.parse(await grab(res.url)), resources: Object.fromEntries(parts) }; name0 = a.name;
     credit = { id, name: a.name, author: Object.keys(a.authors).join(', '), licence: 'CC0', url: 'https://polyhaven.com/a/' + id, source: 'Poly Haven' };
   }
-  const slug = slugOf(name || name0) || id, out = await reduceModel(input, { ...opts, tool }); await mkdir(dir, { recursive: true });
+  const slug = slugOf(name || name0) || id, first = await reduceModel(input, { ...opts, tool }); let out = first, posed = opts.pose, stiff = restPose(first.glb);
+  // a figure stored with its arms stretched out, but with an animation in the file: take a moment of it
+  if (stiff && opts.pose === undefined && first.info.clips.length) for (const at of ['.3', '.55', '.8', '.1']) { const next = await reduceModel(input, { ...opts, pose: at, tool }).catch(() => null); if (next && !restPose(next.glb)) { out = next; posed = at; stiff = false; break; } }
+  await mkdir(dir, { recursive: true });
   await writeFile(join(dir, slug + '.glb'), out.glb); await writeCredit(folder, slug, credit);
-  return { file: 'models/' + slug + '.glb', name: slug, credit, bytes: out.glb.length, closeUp: closeUp(Buffer.from(out.glb)), ...out.info };
+  return { file: 'models/' + slug + '.glb', name: slug, credit, bytes: out.glb.length, closeUp: closeUp(Buffer.from(out.glb)), posed, stiff, ...out.info };
 }
 
 // A surface as two pictures: colour, and slope x / slope y / height with its roughness folded into the colour's alpha-free file.
@@ -174,9 +177,11 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
       if (r.note) console.log(r.note);
       if (pic && r.hits.length) console.log('Pictures: ' + await sheet(r.hits, resolve(pic)));
     } else if (cmd === 'get' && rest.length >= 2) {
-      const o = clean({ faces: num('--faces'), tex: num('--tex'), node: flag('--node'), thin: num('--thin') }), r = await get(rest[0], rest[1], rest[2], o);
+      const o = clean({ faces: num('--faces'), tex: num('--tex'), node: flag('--node'), thin: num('--thin'), pose: flag('--pose') }), r = await get(rest[0], rest[1], rest[2], o);
       console.log('Saved ' + r.file + ' (' + (r.bytes / 1e6).toFixed(2) + ' MB, ' + r.faces + ' of ' + r.facesBefore + ' faces, ' + r.size.map(v => v.toFixed(2)).join(' x ') + ' units, parts: ' + r.parts.slice(0, 12).join(', ') + ').\nCredit: "' + r.credit.name + '" by ' + r.credit.author + ', ' + r.credit.licence
         + '.\n' + (r.closeUp.ok ? 'Good for a close-up.' : 'ONLY FROM AFAR: ' + r.closeUp.why + '. For the hero of a scene take another file: a Poly Haven scan, or a search with another noun.') + ' See it large before you use it: closeup.mjs ' + r.file + ' --out look.png'
+        + (r.clips.length ? '\nIts animation: ' + r.clips.slice(0, 8).map(c => c.name + ' (' + c.seconds + ' s)').join(', ') + '. ' + (r.posed !== undefined ? 'Posed at ' + r.posed + '. ' : '') + 'Another moment: --pose .6 or --pose ' + r.clips[0].name.split(/\s/)[0] + '@.6; fetch a figure two or three times under different names, so that a group does not stand like one person copied.' : '')
+        + (r.stiff ? '\nSTANDS WITH ITS ARMS STRETCHED OUT, the rest pose of 3D software: it looks like an unfinished placeholder. Take another file, or show people by what they leave behind (shoes, coats, tickets, empty chairs).' : '')
         + '\nIn the topic: "assets": { "' + r.name + '": "' + r.file + '" } on the scene, then kit.model(S, "' + r.name + '", { height, at, rotY }) or kit.models(S, "' + r.name + '", places).');
     } else if (cmd === 'get-surface' && rest.length >= 2) {
       const o = clean({ tex: num('--tex') }), r = await getSurface(rest[0], rest[1], rest[2], o);

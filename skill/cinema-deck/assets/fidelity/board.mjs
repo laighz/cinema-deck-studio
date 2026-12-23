@@ -59,6 +59,10 @@ export function checkBoard(content, { models = null } = {}) {
       if (bag(x?.change).size < 2) say.push(w + '.change: say what happens in the world during this beat, as subject and verb.');
       else if (CAMERA.test(text(x.change))) warnings.push(w + '.change: "' + text(x.change).slice(0, 60) + '" only moves the camera. What changes in the world?');
       if (x?.fact && facts.size && !facts.has(x.fact)) say.push(w + '.fact: "' + x.fact + '" is not in the ledger.'); });
+    // where each picture is seen from: a scene that keeps one view is a still with changing words
+    if (custom(id) && !content.gallery && own.length > 1) { const seen = own.map(x => text(x?.view));
+      if (seen.some(v => !v)) warnings.push(at + '.beats: write into "view" from where and how near each end frame is seen ("low, a hand away", "from above, the whole field", "a new sheet"). Then compare them: at least one click per scene has to go somewhere else.');
+      else if (seen.slice(1).every((v, k) => share(v, seen[k]) > .6)) warnings.push(at + '.beats: every view reads "' + seen[0] + '". The camera stands still for the whole scene. In the reference the picture changes by a quarter of its full range from beat to beat: go close, go up, turn round, or change the sheet.'); }
     // only this slide
     if (bag(b.onlyHere).size < 4) say.push(at + '.onlyHere: name the detail that would be wrong in any other talk, in at least four words that carry meaning.');
     else if (facts.size && !b.fact && !own.some(x => x?.fact)) warnings.push(at + '.fact: tie the detail in onlyHere to a ledger fact, or say in the notes that it is an illustration.');

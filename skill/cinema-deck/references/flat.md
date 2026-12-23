@@ -57,6 +57,14 @@ A sheet is 1920 × 1080 units, y points down. `slot` is where the next sheet wai
 
 **`F.print(sheet, text, { x, y, size, font, c, align })`** lays real type on a sheet. It flies with the sheet and stays sharp. Use it for every word that is not drawn as a shape. It returns the text: `label.show(p, { style: 'fade' })` brings it in with its beat (0 hides it), `label.set('…')` changes it.
 
+## Leave the sheet
+
+A flat scene that keeps one sheet for all its beats is a still with changing words. In the reference every beat of the flat scene fills the frame with another picture (the composition changes by 0.39 to 0.58 of the full range); in the first decks written with this skill it was 0.03 to 0.06, because all beats stood on `sheets: [0, 0, 0]`.
+
+- A machine, a dial or a cell gets **one** beat. The next beat is another sheet: the trace it leaves, seen from close (`mechanism`: machine, then the cloth), the same thing opened, the consequence.
+- Or the sheet is larger than the frame and the camera goes to another part of it (`views`, `camera`; `breakout` follows its line up the wall).
+- Or the shape itself takes the sheet over: the slice grows until the field has its colour and the next headline stands in it.
+
 ## One statement per sheet
 
 A diagram becomes a dashboard when every beat adds an arc and no beat takes one away.
@@ -69,7 +77,7 @@ A diagram becomes a dashboard when every beat adds an arc and no beat takes one 
 ## The flight
 
 ```js
-const flight = F.flight(spec.beats, { sheets: [0, 1, 1, 2], fly: 1.9 });   // which sheet each beat stands on
+const flight = F.flight(spec.beats, { sheets: [0, 1, 2, 3], fly: 1.9 });   // which sheet each beat stands on
 flight.update(state);                       // zoom, clocks and headlines, once per frame
 const t = flight.clock(state, 2);           // seconds since beat 3 landed
 ```
@@ -131,6 +139,7 @@ A measured number on such a mark is a number on screen: it needs a ledger fact o
 - **All of them first, then the few.** For a share, fill the sheet with the whole, let it stand for a moment, then take the few away or turn them. Growing only the share leaves nobody a feeling for the whole.
 - **Without a `slot` there is no flight:** the next sheet follows with a hard cut. That is right for a contradiction and wrong for a chain of steps.
 - **Headline ink is chosen for you** (dark or light, whichever reads on the field). `ink` on a beat overrules it.
+- **Free paper for the headline.** Keep x 80 to 1100, y 80 to 420 clear of shapes; a headline with `figure`, `unit`, caption and source line needs it down to y 560. A `figure` holds about nine characters in one line (seven with `maxWidth: 900`): write "2" and put "weeks" into `unit`, or it breaks and pushes the source line into your drawing. `headline-cross` in `review.mjs` names the line that is hit.
 - **Own motifs.** No icons with arrows between them, no light bulbs, no gears that drive nothing.
 
 ## Look at it in motion

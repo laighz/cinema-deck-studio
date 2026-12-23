@@ -1,6 +1,7 @@
 // Template "crowd": a number you can walk through (render.how "crowd"). 1 unit = 1 m.
 // Beat 1: one of them, large enough to know it. Beat 2: the camera rises and the same thing goes on to the horizon. Beat 3: a share of
-// them changes, starting at the one you know, so the share is seen among the whole and not beside it.
+// them changes, starting at the one you know, so the share is seen among the whole and not beside it; the wave runs out while the camera
+// is still high, then it comes down and stands under the first one: the share has a face again.
 // Use it for "so many", "one in five", "all of us". Make it yours: another object (lit windows, bicycles, chairs, graves, buses), another
 // ground, another change (goes out, turns round, falls over, is gone). Say on screen what one of them stands for.
 // options: share (0..1 of all of them) · count · label (what one stands for) · turned (colour of those that change)
@@ -25,14 +26,14 @@
   const eye = (x, y, z) => [x, high(x, z) + y, z], rig = kit.shots(S, [
     { pos: eye(-3, 1.3, 20), look: [2.2, AT[1] + 5.5, 0], fov: 34, aperture: .35 },
     { pos: eye(-7, 15, 34), look: [3, 8, -40], fov: 40, ease: 'glide', start: .06, hold: .2, aperture: .12 },
-    { pos: eye(-9, 21, 38), look: [2, 5, -42], fov: 42, ease: 'glide', aperture: .1 },
+    { pos: eye(-.5, 1.5, 12.5), look: [3.4, AT[1] + 5.6, -20], fov: 45, ease: 'glide', start: .3, hold: .12, aperture: .2 },
   ].slice(0, Math.max(1, spec.beats.length)));
   const captions = kit.captions(S, spec.beats), cues = kit.cues(); let seen = -1;
 
   return {
     enter() { cues.reset(); },
     update(s) {
-      const p2 = s.p[2] ?? 0, wave = p2 * 1.25; wide = s.beat > 0;
+      const p2 = s.p[2] ?? 0, wave = p2 * 1.7; wide = s.beat === 1 || (s.beat > 1 && p2 < .6);
       if (wave !== seen) { seen = wave; const on = (d, r) => r < share ? smooth(clamp((wave - d / last) / .12)) : 0, paint = (k, i) => k > .02 ? { tint: hues[i % 4], s: 1 - .06 * Math.sin(k * Math.PI) } : {}; one.apply(() => share > 0 ? paint(on(0, 0), 1) : {}); rest.apply(i => paint(on(far[i], rank[i]), i)); }
       rig.pose(s); captions.update(s); tag?.place([AT[0] + .4, AT[1] + TALL + .7, 0], smooth(clamp(((s.p[0] ?? 0) - .55) / .3)) * (1 - smooth(clamp((s.p[1] ?? 0) / .12))));
       cues.update(s, [[(s.p[1] ?? 0) > .1, 'gust', { gain: .5 }], ...[0, 1, 2, 3].map(i => [wave > .05 + i * .22, 'shimmer', { gain: .5 - i * .08, pitch: 1 + i * .12 }])]);

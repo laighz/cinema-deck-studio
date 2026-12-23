@@ -66,6 +66,7 @@ Nothing is modelled by hand. Surfaces, terrain, water, sky, paper, wires and lig
 node assets/fidelity/models.mjs search old cash register --sheet /tmp/a.png   # candidates with pictures: look at the sheet, then choose
 node assets/fidelity/models.mjs get <id> <topic-folder> register               # models/register.glb + the credit in models/credits.json
 node assets/fidelity/models.mjs surfaces wet asphalt --sheet /tmp/b.png
+node assets/fidelity/models.mjs get <id> <topic-folder> dancer-2 --pose .6      # another moment of the animation in the file, for figures and animals
 node assets/fidelity/models.mjs get-surface <id> <topic-folder> asphalt        # models/asphalt.jpg and asphalt-n.jpg
 ```
 

@@ -101,7 +101,7 @@ try {
       if (strips) film.get(scene.id).push({ file: name, label: 'beat ' + (beat + 1) + ' · end' });
       const [cap, look, hero, labels] = await page.evaluate(([id, i]) => { const h = globalThis.__cinemaHero;
         return [globalThis.__cinemaCaption ?? null, window.__deck.scenes.find(s => s.id === id).beats[i].look ?? null, h ?? null, Object.entries(globalThis.__cinemaLabels || {}).filter(([, l]) => l).map(([text, l]) => ({ text, ...l }))]; }, [scene.id, beat]);
-      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap, look, hero, labels });
+      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap && { box: cap.box, ink: cap.ink }, look, hero, labels: [...labels.filter(l => !(cap?.lines || []).some(c => c.text === l.text)), ...(cap?.lines || []).map(l => ({ ...l, line: true }))] });
     }
   }
   const boxes = shots.map(s => s.caption ? [s.caption.box[0] / 1920, s.caption.box[1] / 1080, s.caption.box[2] / 1920, s.caption.box[3] / 1080] : null);

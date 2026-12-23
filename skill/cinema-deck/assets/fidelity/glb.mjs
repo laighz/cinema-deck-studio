@@ -2,7 +2,8 @@
 //   reduceModel({ glb } | { gltf, resources }, { faces, tex, node, thin, tool }) -> { glb, info }
 // faces: target face count (default 60000). node: keep only the part whose name matches. thin: keep this share of loose leaves or
 // blades and grow them to fill the gaps (foliage cannot be simplified the normal way: each leaf is its own scrap of mesh).
-export async function reduceModel(input, { faces = 60000, tex = 1024, node, thin, tool }) {
+// pose: a moment of the file's own animation, as a share of its length (.3) or with the name of the clip ('walk@.3'). Without it things keep the pose they are stored in.
+export async function reduceModel(input, { faces = 60000, tex = 1024, node, thin, pose: moment, tool }) {
   const { NodeIO } = tool('@gltf-transform/core'), { ALL_EXTENSIONS } = tool('@gltf-transform/extensions'), F = tool('@gltf-transform/functions');
   const { MeshoptDecoder, MeshoptSimplifier } = tool('meshoptimizer'), draco = tool('draco3dgltf'), sharp = tool('sharp');
   await MeshoptDecoder.ready; await MeshoptSimplifier.ready;
@@ -11,6 +12,8 @@ export async function reduceModel(input, { faces = 60000, tex = 1024, node, thin
   doc.setLogger({ debug() {}, info() {}, warn() {}, error(m) { throw new Error(m); } });
   const root = doc.getRoot(), scene = root.getDefaultScene() || root.listScenes()[0];
   await doc.transform(F.metalRough());
+  const clips = root.listAnimations().map(a => ({ name: a.getName() || '?', seconds: +Math.max(0, ...a.listSamplers().map(q => { const t = q.getInput()?.getArray(); return t?.length ? t[t.length - 1] : 0; })).toFixed(2) })).filter(c => c.seconds > 0);
+  if (moment !== undefined) hold(root, String(moment));
   pose(root);
   if (node) { const re = new RegExp(node, 'i'), keep = new Set(); scene.traverse(n => { if (re.test(n.getName()) && n.getMesh()) keep.add(n); }); if (!keep.size) throw new Error('No part matches "' + node + '". Parts: ' + names(scene).join(', '));
     scene.traverse(n => { if (n.getMesh() && !keep.has(n)) n.setMesh(null); }); }
@@ -31,7 +34,7 @@ export async function reduceModel(input, { faces = 60000, tex = 1024, node, thin
   const { min, max } = F.getBounds(scene), kept = names(scene);
   await doc.transform(F.dedup(), F.quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeColor: 8 }), F.prune({ keepLeaves: false }));
   root.getAsset().generator = 'cinema-deck'; for (const n of root.listNodes()) n.setExtras({});
-  return { glb: Buffer.from(await io.writeBinary(doc)), info: { faces: count(scene), facesBefore: before, size: max.map((v, i) => v - min[i]), parts: kept } };
+  return { glb: Buffer.from(await io.writeBinary(doc)), info: { faces: count(scene), facesBefore: before, size: max.map((v, i) => v - min[i]), parts: kept, clips } };
 }
 // Leaves and blades are pictures with holes. Files often forget to say so (black cards) or hide white or black behind the holes, which
 // shows as a pale rim from a distance: mark such materials as cut out and let the leaf colour run on under the holes.
@@ -52,6 +55,17 @@ const count = scene => { let n = 0; scene.traverse(k => { for (const p of k.getM
 const bright = m => m.getEmissiveFactor().some(v => v > .05);
 const usesUV1 = m => !!m && [m.getBaseColorTextureInfo(), m.getNormalTextureInfo(), m.getMetallicRoughnessTextureInfo()].some(i => i?.getTexCoord() === 1);
 const isData = (root, t) => root.listMaterials().some(m => m.getNormalTexture() === t) ? 'normal' : root.listMaterials().some(m => m.getBaseColorTexture() === t || m.getEmissiveTexture() === t) ? 'colour' : 'arm';
+
+// Puts the skeleton (and every moving part) where the file's animation has it at one moment.
+function hold(root, moment) {
+  const [, clip, share] = moment.match(/^(?:(.*)@)?([\d.]+)$/) || [, moment, .5], all = root.listAnimations(), a = clip ? all.find(x => x.getName().toLowerCase().includes(clip.toLowerCase())) : all.toSorted((x, y) => y.listChannels().length - x.listChannels().length)[0];
+  if (!a) throw new Error(all.length ? 'No clip "' + clip + '". Clips: ' + all.map(x => x.getName()).join(', ') : 'This file has no animation, so it has only one pose.');
+  const end = Math.max(...a.listSamplers().map(q => { const t = q.getInput()?.getArray(); return t?.length ? t[t.length - 1] : 0; })), at = end * Math.min(1, Math.max(0, Number(share)));
+  for (const c of a.listChannels()) { const n = c.getTargetNode(), q = c.getSampler(), path = c.getTargetPath(), T = q?.getInput()?.getArray(), out = q?.getOutput(); if (!n || !T?.length || !out || path === 'weights') continue;
+    let i = 0; while (i < T.length - 1 && T[i + 1] <= at) i++; const j = Math.min(i + 1, T.length - 1), cubic = q.getInterpolation() === 'CUBICSPLINE', get = k => out.getElement(cubic ? k * 3 + 1 : k, []), u = q.getInterpolation() === 'STEP' || i === j ? 0 : Math.min(1, Math.max(0, (at - T[i]) / (T[j] - T[i] || 1)));
+    const A = get(i), B = get(j); if (path === 'rotation' && A.reduce((s, v, k) => s + v * B[k], 0) < 0) B.forEach((v, k) => { B[k] = -v; }); let v = A.map((x, k) => x + (B[k] - x) * u); if (path === 'rotation') { const l = Math.hypot(...v) || 1; v = v.map(x => x / l); }
+    if (path === 'translation') n.setTranslation(v); else if (path === 'rotation') n.setRotation(v); else if (path === 'scale') n.setScale(v); }
+}
 
 // Skinned objects come posed: the vertices are moved to where their bones hold them, then the skeleton goes.
 function pose(root) {

@@ -127,6 +127,8 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 - **The picture stays empty without any error, or turns white:** the shader is too long for the driver. `map` is copied into every place that calls it. Call `march`, `normal`, `shadow` and `occlusion` once each in the source, choose the ray first, and share the result between branches.
 - **Pale discs or dark halos around an object:** a bounding volume that returns a small distance to shadow rays. Return the distance plus the margin that is really there.
 - **Fins at cell borders:** take the minimum of the own cell and the distance to the cell border plus a small margin.
+- **Tall ghosts behind a field of small things:** a map that shortens every step at the border of its cells can run out of steps near the horizon, and the last point is then shaded as if it were a hit. Start the march at a plane just above the tallest thing, and treat a ray as sky when its distance at the end is still larger than a few pixels.
+- **Hundreds of the same, and nobody to look at:** a field of equal things (cells, stalks, windows) needs one that is different: nearest, lit from the side against a dark part of the picture, and the one that breaks, opens or goes out. The others are its echo.
 - **Swimming detail far away:** something smaller than a pixel. Fade it with `px`.
 - **Beams wash out a picture under water or in a room:** set `shafts` to 0 there and compute the light in the volume.
 - **A camera at a boundary** (waterline, cloud edge): lower `sway`, a hand's breadth decides what is seen.

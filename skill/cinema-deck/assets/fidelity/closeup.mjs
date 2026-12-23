@@ -29,6 +29,30 @@ export function closeUp(glb) {
   return { ok: scanned || built, faces, materials: M.length, picture: base, normal, rough, why: scanned || built ? '' : why.join(', ') };
 }
 
+/** Points of all meshes in place, at most about 6000 of them. */
+function points(glb) {
+  const n = glb.readUInt32LE(12), j = JSON.parse(glb.toString('utf8', 20, 20 + n)), bin = 28 + n, out = [], mul = (a, b) => { const o = Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+  const local = q => { if (q.matrix) return q.matrix; const [x, y, z, w] = q.rotation || [0, 0, 0, 1], [a, b, c] = q.scale || [1, 1, 1], t = q.translation || [0, 0, 0];
+    return [(1 - 2 * (y * y + z * z)) * a, 2 * (x * y + z * w) * a, 2 * (x * z - y * w) * a, 0, 2 * (x * y - z * w) * b, (1 - 2 * (x * x + z * z)) * b, 2 * (y * z + x * w) * b, 0, 2 * (x * z + y * w) * c, 2 * (y * z - x * w) * c, (1 - 2 * (x * x + y * y)) * c, 0, ...t, 1]; };
+  const list = [], walk = (i, up) => { const q = j.nodes[i], m = mul(up, local(q)); if (q.mesh !== undefined) for (const p of j.meshes[q.mesh].primitives) list.push([j.accessors[p.attributes.POSITION], m]); for (const k of q.children || []) walk(k, m); };
+  for (const i of j.scenes?.[j.scene || 0]?.nodes || (j.nodes || []).map((_, i) => i)) walk(i, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const total = list.reduce((s, [a]) => s + (a?.count || 0), 0), step = Math.max(1, Math.floor(total / 6000));
+  for (const [a, m] of list) { const v = j.bufferViews?.[a?.bufferView]; const [bytes, get, full] = { 5126: [4, 'readFloatLE', 1], 5123: [2, 'readUInt16LE', 65535], 5122: [2, 'readInt16LE', 32767], 5121: [1, 'readUInt8', 255], 5120: [1, 'readInt8', 127] }[a?.componentType] || []; if (!v || !get) continue; const at = bin + (v.byteOffset || 0) + (a.byteOffset || 0), s = v.byteStride || bytes * 3, k = a.normalized ? 1 / full : 1;
+    for (let i = 0; i < a.count; i += step) { const o = at + i * s; if (o + bytes * 3 > glb.length) break; const [x, y, z] = [0, 1, 2].map(c => glb[get](o + c * bytes) * k); out.push([0, 1, 2].map(r => m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r])); } }
+  return out;
+}
+
+/** A figure in the rest pose of 3D software: arms straight out to the sides, shoulder high. In a scene it reads as an unfinished placeholder. */
+export function restPose(glb) {
+  let p; try { p = points(glb); } catch { return false; } if (p.length < 200) return false;
+  const ext = c => { let a = Infinity, b = -Infinity; for (const q of p) { a = Math.min(a, q[c]); b = Math.max(b, q[c]); } return [a, b - a]; };
+  const [y0, h] = ext(1), [x0, xw] = ext(0), [z0, zw] = ext(2), [c, w0, w] = xw > zw ? [0, x0, xw] : [2, z0, zw], deep = Math.min(xw, zw);
+  if (!(h > 0) || w < .7 * h || w > 1.4 * h || deep > .45 * w) return false;
+  const side = q => (q[c] - w0) / w, high = q => (q[1] - y0) / h, hands = p.filter(q => side(q) < .2 || side(q) > .8), legs = p.filter(q => high(q) < .4), hy = hands.map(high).sort((a, b) => a - b), lx = legs.map(side);
+  if (hands.length < 10 || legs.length < 10) return false;
+  return hy[Math.floor(hy.length * .05)] > .62 && hy[Math.floor(hy.length * .95)] < .94 && Math.max(...lx) - Math.min(...lx) < .55;
+}
+
 const SCENE = `(ctx, spec) => { const { kit } = ctx, { THREE } = kit, names = spec.options.names, S = kit.stage({ fov: 24, near: .1, far: 200, fog: 0, sun: [-52, 36], window: false, palette: { base: 'hall', key: '#fff1dc', keyI: 3.4, fill: '#b9cde6', fillI: 1.1, bounce: 1, ink: '#fbf7ef', post: { contrast: 1.12 } } });
   kit.shadows(S, { center: [0, 1, 0], radius: 5, size: 2048, sun: .03 }); kit.ao(S, { radius: .3 });
   const plane = (w, h, m, at, rx) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(...at); q.rotation.x = rx; q.userData.noCast = true; S.world.add(q); };
@@ -54,6 +78,6 @@ export async function look(files, out) {
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2), i = args.indexOf('--out'), out = i >= 0 ? args.splice(i, 2)[1] : null;
   if (!args.length) { console.error('Usage: node closeup.mjs models/a.glb [models/b.glb …] [--out look.png]'); process.exit(1); }
-  for (const f of args) { const c = closeUp(await readFile(f)); console.log(basename(f, '.glb').padEnd(20) + (c.ok ? 'good for a close-up' : 'only from afar: ' + c.why) + ' (' + c.faces + ' faces, ' + c.materials + ' materials' + (c.picture ? ', ' + c.picture.join(' × ') : '') + ')'); }
+  for (const f of args) { const data = await readFile(f), c = closeUp(data); console.log(basename(f, '.glb').padEnd(20) + (restPose(data) ? 'STANDS WITH ITS ARMS STRETCHED OUT (rest pose of 3D software, looks like a placeholder); ' : '') + (c.ok ? 'good for a close-up' : 'only from afar: ' + c.why) + ' (' + c.faces + ' faces, ' + c.materials + ' materials' + (c.picture ? ', ' + c.picture.join(' × ') : '') + ')'); }
   if (out) console.log('Look at ' + await look(args.map(f => resolve(f)), resolve(out)) + ' before you give one of them the leading part.');
 }

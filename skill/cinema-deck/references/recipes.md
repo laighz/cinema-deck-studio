@@ -50,6 +50,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 - **Change per beat:** the first ones → the light or the camera shows how far the same thing goes on → some of them change (turn over, go out, are taken away) to show a share.
 - **Effort goes into:** the reveal. The rest hung or stood there in the dark all the time; lamps come on row by row (`kit.lamps` with `repeat` and `wave`), a mist lifts, a door opens. Small differences in turn, size, shade and timing.
 - **On screen:** what one of them stands for.
+- **People:** a row of 3D figures reads as people only when they stand like people. `models.mjs get` takes a pose from the animation inside the file; fetch the same figure two or three times with other moments (`--pose .6`) and mix them. Never use one that holds its arms straight out (the tool and the build say so). Often stronger: what people leave behind, one per person (shoes, coats, tickets, empty chairs). And come back to one of them at the end: the last beat stands close to one that changed, at eye level.
 - **Goes wrong:** identical copies in a perfect grid; a camera so high that they become dots before anybody has seen one.
 - **Look target:** `swarm-1`, `swarm-2`, `lamp-1`, `lamp-2`.
 
