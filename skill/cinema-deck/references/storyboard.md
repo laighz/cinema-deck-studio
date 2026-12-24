@@ -69,7 +69,7 @@ A deck needs at least two moments nobody expects: the page that talks back, a th
 
 ## 7. Decide how it is rendered, and find the shot nobody could film
 
-Do this when the chain of questions and the objects stand, and before any code. For every scene ask: **"If I could film anything at any scale, in any light, what would make this claim physical?"** Write that shot down first. Then choose the technique that can deliver it. Never start from the technique you used last.
+Do this when the chain of questions and the objects stand, and before any code. For every scene ask: **"If I could film anything at any scale, in any light, what would make this claim physical?"** Write that shot down first. Then choose the technique that can deliver it. `how` describes the hero, not the place: a scanned padlock in front of a computed field is `scanned`. Never start from the technique you used last.
 
 | What the claim does | `render.how` | Why this one |
 |---|---|---|

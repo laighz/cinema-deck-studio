@@ -1,4 +1,4 @@
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -121,7 +121,7 @@ function normalized(value) {
 export function checkContent(content, { draft = false, research = null, customFiles = null } = {}) {
   const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
   const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
-  const missing = [...(customFiles || [])].flatMap(([id, c]) => unlisted(c.expression, c.assets || {}).map(name => 'scenes.' + id + '.assets: the scene asks for "' + name + '", but it is not listed. Add "' + name + '": "models/' + name + '.glb" (or the picture it is); without it the deck stops in this scene.'));
+  const missing = [...(customFiles || [])].flatMap(([id, c]) => unlisted(c.expression, c.assets || {}).map(name => 'scenes.' + id + '.assets: the scene asks for "' + name + '", but it is not listed. Add "' + name + '": "' + (Object.values(content.scenes || {}).map(s => s.assets?.[name]).find(f => typeof f === 'string') || 'models/' + name + '.glb') + '" (or the file it is); without it the deck stops in this scene. A module shared by several scenes needs its files in every one of them, also where the options skip that line.'));
   const errors = [...missing, ...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
   const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => [...handMade(id, c.expression), ...(content.gallery ? [] : copied(id, c.expression, content.board?.[id], content.title))])];
   for (const [id, c] of customFiles || []) for (const [name, data] of Object.entries(c.assets || {})) if (/^data:model/.test(data) && restPose(Buffer.from(data.split(',')[1], 'base64'))) warnings.push('scene ' + id + ': the figure "' + name + '" stands with its arms stretched out, the rest pose of 3D software. A row of them looks like an unfinished placeholder. Fetch it again (models.mjs get takes a pose from the animation of the file, --pose .6 another one), or show people by what they leave behind: shoes, coats, tickets, empty chairs.');
@@ -182,6 +182,13 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
   try {
     const conf = JSON.parse(await readFile(input, 'utf8'));
     const content = normalized(conf);
+    // --draft --board before the scenes are written: check facts, storyline and storyboard, write storyboard.md, build no deck
+    const unwritten = content.sequence.filter(id => typeof content.scenes?.[id]?.module === 'string' && !existsSync(resolve(dirname(input), content.scenes[id].module)));
+    if (draft && process.argv.includes('--board') && unwritten.length) {
+      const checked = checkContent(content, { draft }); for (const w of checked.warnings) console.warn('Cinema Deck: ' + w);
+      if (content.board) await writeFile(resolve(dirname(input), 'storyboard.md'), boardText(applyFacts(content)));
+      console.log('Storyboard checked, ' + checked.warnings.length + ' remarks. No deck yet: ' + unwritten.join(', ') + (unwritten.length > 1 ? ' have' : ' has') + ' no scene file.'); process.exit(0);
+    }
     const customFiles = await loadCustomFiles(content, dirname(input));
     // Library objects need their credit: every .glb must be listed in models/credits.json; CC BY credits go into the scene's last notes
     const creditsOf = async file => { try { return JSON.parse(await readFile(file, 'utf8')); } catch { return {}; } };

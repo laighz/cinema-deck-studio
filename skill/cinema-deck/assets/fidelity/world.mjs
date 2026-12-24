@@ -82,7 +82,7 @@ export function cinemaWorld(ctx) {
     const pos = V(), look = V(), a = V(), b = V();
     const W = {
       u: U, lens: { focus: 5, aperture: 0, max: .02 },
-      sun(az, el) { az *= Math.PI / 180; el *= Math.PI / 180; U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); return W; },   // azimuth 0 = straight ahead (-z)
+      sun(az, el) { if (az === undefined) { U.uSun.value.copy(S.shared.sunDir.value); return W; } az *= Math.PI / 180; el *= Math.PI / 180; U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); return W; },   // azimuth 0 = straight ahead (-z), the other way round than the sun of a stage; without arguments: the sun of the stage
       // one camera key per beat: { pos, look, fov, from, to }; the move into key i fills the share from..to (0..1) of beat i. log: distances shrink
       // and grow by a factor, for rides through scales. With one key more than there are beats the first key is the entry shot. Same idea as kit.shots,
       // but ease, start, hold and via belong to kit.shots only.

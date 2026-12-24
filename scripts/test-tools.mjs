@@ -389,6 +389,15 @@ test('storyboard: only rooms, a list as a picture', () => {
   assert.match(deck(rooms), /every scene with depth is a room \(s0, s2, s4\)/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'the pitch under a night sky']), /is a room/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'inside the lock']), /is a room/); assert.match(deck([...rooms.slice(0, 4), 'inside the hall']), /is a room/);
   assert.match(deck(rooms, 'scanned', 'A sheet beside the board lists of four decisions'), /A list is the slide/); assert.doesNotMatch(deck(rooms, 'scanned', 'a guest listens to the enlisted men'), /A list is/);
 });
+test('the storyboard is checked before any scene is written', async () => {
+  const { mkdtemp, rm, writeFile: put, access } = await import('node:fs/promises'), { tmpdir } = await import('node:os'), { execFileSync } = await import('node:child_process'), { join } = await import('node:path');
+  const at = await mkdtemp(join(tmpdir(), 'cinema-')), file = join(at, 'topic.json');
+  try {
+    await put(file, JSON.stringify({ title: 'Keys', sequence: ['one'], scenes: { one: { title: 'One', module: './scenes/one.js', beats: [{ caption: 'A key turns.', notes: 'n' }] } }, board: { one: { claim: 'c', world: 'a street at night', hero: { what: 'a key', model: 'key', why: 'x' }, render: { how: 'scanned', why: 'y' }, beats: [{ frame: 'a key in a lock' }] } } }));
+    const run = execFileSync('sh', ['-c', 'node "$1" "$2" "$3" --draft --board 2>&1', 'sh', new URL('../skill/cinema-deck/assets/fidelity/build.mjs', import.meta.url).pathname, file, join(at, 'x.html')], { encoding: 'utf8' });
+    assert.match(run, /Storyboard checked, \d+ remarks\. No deck yet: one has no scene file/); assert.match(run, /board\.one\.beats[^:]*change/); await access(join(at, 'storyboard.md'));
+  } finally { await rm(at, { recursive: true, force: true }); }
+});
 test('events: quiet scenes, a quiet deck and a peak in which little happens are named', () => {
   const deck = (...v) => v.flatMap(([scene, ...p]) => p.map((peak, i) => ({ scene, beat: i + 1, peak }))), say = (rows, summit) => events(rows, summit).say.map(x => x.split(':')[0]);
   const inflation = deck(['bench', .17, .3], ['slice', .06, .68], ['basket', .2, .48], ['tide', .08, .17], ['race', .15, .55], ['close', .12, .31]);   // measured, evals/round6
