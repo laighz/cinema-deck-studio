@@ -187,6 +187,15 @@ test('script: a deck needs one per scene, the gap test counts, the built scene i
   assert.doesNotMatch(said([...right, part('sea bed', [0, 40, 100, 100], ['#5fc4ae', '#25766a'])]), /sea bed: planned x/); assert.match(said([...right, part('anchor', [10, 74, 22, 100], ['#1d7f6f', '#03564e'])]), /anchor: planned x/);
   assert.equal(readScript(boat.replace('## Beat 1 · 4 s', '## Beat 1 · .5 s')).beats[0].seconds, .5);
 });
+test('script: the example in the guide holds its own rules', async () => {
+  const dir = new URL('../skill/cinema-deck/', import.meta.url), text = f => readFile(new URL(f, dir), 'utf8'), guide = await text('references/script.md'), chain = await text('examples/bridges/script/chain.md');
+  assert.match(guide, /\]\(\.\.\/examples\/bridges\/script\/chain\.md\)/); assert.deepEqual(checkScript('chain', chain, { last: true }).errors, []); assert.deepEqual(openGaps(await text('examples/bridges/script/chain.gaps.md')), []);
+  // a thing that comes with the cut and stands still is measured against plan and lens as well; what is partly hidden may show less, but not elsewhere
+  const said = (from, to) => { assert.ok(chain.includes(from), from); return checkScript('chain', chain.replace(from, to), { last: true }).errors.join('\n'); };
+  assert.match(said('| back chain | 65–100 | 2–31 |', '| back chain | 5–40 | 2–31 |'), /beat 1: First and last frame, "back chain" stands at/); assert.match(said('| joint | 59–78 | 63–87 |', '| joint | 59–78 | 23–47 |'), /"joint" stands at/);
+  // a bridge that runs past the lens begins at the edge of the picture, it is not behind us
+  assert.match(said('| second bridge | 46–100 | 0–58 |', '| second bridge | 5–40 | 0–58 |'), /beat 3: First and last frame, "second bridge" stands at/);
+});
 test('x-ray: what runs from when to when', () => {
   const line = Array.from({ length: 11 }, (_, i) => ({ t: 2 + i * .5, camera: null, state: { 4: { on: true, at: i < 4 ? '0,0,0' : i < 7 ? (i - 3) + ',0,0' : '3,0,0', name: 'boat', n: 1, u: {} } } })), t = timeline(line, 2).find(x => /place/.test(x.what)); assert.match(t.what, /#4 boat place/); assert.deepEqual(t.runs, [[1.5, 3]]); assert.deepEqual([t.first, t.last], ['0, 0, 0', '3, 0, 0']);
 });

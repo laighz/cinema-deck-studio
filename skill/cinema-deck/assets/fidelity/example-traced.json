@@ -157,7 +157,8 @@
       ]
     }
   },
-  "sequence": [
+  "gallery": true,
+ "sequence": [
     "column",
     "close"
   ],

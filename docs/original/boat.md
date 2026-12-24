@@ -11,7 +11,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 | Thing | x, y, z | Size | Note |
 |---|---|---|---|
 | boat | 2.15, 4.0, 0.3 | 3.5 × 2.05 × 1.1 | bow to the left, turned 5° out of the picture plane; its foot is the keel, 15 cm under water |
-| chain | 0.6, 1.7, 0.2 | 0.35 × 2.9 × 0.35 | in beat 1: from the bow down to the ring of the anchor, slack |
+| chain | 0.2, 1.9, 0.2 | 1.1 × 2.9 × 0.35 | in beat 1: from the bow at x 0.6 down to the ring of the anchor at x -0.2, just not taut |
 | anchor | -0.23, -0.3, 0.28 | 1.9 × 2.25 × 0.6 | leaning 25° away from the lens, the arms in the sand |
 | rock group left | -3.9, 0, -1.7 | 2.0 × 1.1 × 1.6 | two rocks, 1.4 m and 1.0 m wide |
 | rock group right | 4.3, 0, -1.6 | 3.2 × 1.4 × 1.8 | two rocks, 2.2 m and 1.3 m wide |
@@ -23,7 +23,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
 | boat | solid, folded from paper | own mesh of flat facets with `kit.material` paper, `thin` .8 so that the sun shines through | 1. Side view: 3.5 m from tip to tip, 2.45 m along the water, the tips 1.0 m above the water, the rim in the middle .67 m, the sail a triangle 1.6 m wide where it leaves the hull, its tip 1.9 m above the water. From above: 1.1 m wide in the middle, pointed at both ends. Straight creases, no curves, faint rows of print shining through | The hero and the only white thing. Paper says: light, made by us, not made for this. The low sun behind it shines through the paper | stays, sails on |
-| chain | solid | library chain or one library link, repeated; rusty iron, a bar across every link | 11 links of 36 cm, set 27 cm apart, 3.0 m in all, from the bow (0.6, 4.6, 0.2; 40 cm below its tip) to the ring of the anchor (-0.2, 1.8, 0.3): 2.9 m, so it sags by 20 cm. Two links are above the water in beat 1 | The hidden cause. The two links at the bow are the plant: small, dark, in plain sight from the first second. Without them beat 2 invents a chain | the lower seven links sink in beat 3, four stay at the bow to the end, two of them above the water |
+| chain | solid | library chain or one library link, repeated; rusty iron, a bar across every link | 11 links of 36 cm, set 27 cm apart, 3.0 m in all, from the bow (0.6, 4.8, 0.2; 35 cm below its tip) to the ring of the anchor (-0.2, 1.95, 0.3): 2.96 m, so it hangs almost straight. Two links are above the water in beat 1 | The hidden cause. The two links at the bow are the plant: small, dark, in plain sight from the first second. Without them beat 2 invents a chain | the lower seven links sink in beat 3, four stay at the bow to the end, two of them above the water |
 | anchor | solid | library anchor, old iron | 1; 2.25 m high | The weight at the other end of the chain. Without it the chain leads nowhere | leaves by camera in beat 3 |
 | sea | solid | `kit.ocean`, amp .3, wind 1.1, grain .25, reflect, clear 14 | one sheet, 5 km wide | Ground and danger. Its glitter is the way from the sun to the boat; its colour below the surface is the second world of the scene | stays |
 | sea bed | solid | `kit.surface` sand, pale, with a moving net of light | 40 × 40 m, soft hollows of 20 cm | Shows how deep it is. Bright, or the water becomes a green fog | leaves by camera in beat 3 |
@@ -47,7 +47,7 @@ A calm evening, a small boat, all is well. Only the two rusty links at the bow s
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
 | boat | 53–88 | 40–78 | #d6cfc6 #968470 | tip of the sail at x 70, waterline at y 74 |
-| chain | 53–56 | 61–74 | #8e8374 #171714 | two links above the water, dark against the bright sea |
+| chain | 53–56 | 61–74 | #8e8374 #171714 | two links above the water, dark against the bright sea; the rest is hidden |
 | sun | 38–43 | 42–50 | #fce9ca | centre x 41, y 46 |
 | horizon | 0–100 | 57 | #beb29c | dead level |
 | glitter | 34–48 | 58–100 | #e7c79f #2a3136 | 9 % wide at the horizon, 16 % at the lower edge, broken into short level dashes |

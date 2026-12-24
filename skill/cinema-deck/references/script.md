@@ -35,6 +35,29 @@ Whoever wrote the script sees the picture in their head and does not notice what
 
 Without other agents: put the script away for an hour, then draw every frame on paper from the text alone, literally, and note where the pencil stops.
 
+## Do the sums
+
+A stranger finds a wrong number faster than a missing word. The first reader of the [example below](#a-complete-example) found 22 gaps, 8 of them large, and most came from sums nobody had done. Do them while you write:
+
+| Question | Sum |
+|---|---|
+| How high is a thing in the picture? | its height ÷ (2 × distance × tan(half the angle)). At 46° a torch of 34 cm is 13 % of the picture high at 3 m and 40 % at 1 m |
+| How wide is the picture there? | 16 ÷ 9 × the height of the picture there |
+| Can two things be told apart? | gap ÷ width of the picture there. Below 1 % they are one thing for the last row |
+| How long does it fall? | √(metres ÷ 4.9) seconds. 21 m take 2.1 s |
+| Does it fit into the beat? | last start + its length + a second of rest, at most the seconds of the beat |
+| Is it in the picture at all, and how large? | `check` compares every resting thing of the plan with the lens and the frame table, `draw` shows all of them |
+
+## A complete example
+
+[`chain.md`](../examples/bridges/script/chain.md) is the script of one scene of the example deck, three beats: a chain bridge at dusk, one bar tears, the road falls, the lens flies to the bridge of today. Read it before you write your first one, it is the measure for how exact is exact enough. Beside it lie [its gaps](../examples/bridges/script/chain.gaps.md), what two strangers still found in it. Three of them, before and after:
+
+| Written first | What the reader said | What stands there now |
+|---|---|---|
+| flashlight, 34 cm, 70 cm from the plate, fills y 52–100 | at that distance it fills 13 % | it is beside our eye, 0.5 to 0.8 m from the lens, only its front half is in the picture |
+| both chains hang at the tower | the legs stand at the same place and hide them | the legs stand 1.5 m farther out, a gap of sky between leg and chain |
+| the road falls from 2.0 s on, first splash at 3.3 s | falling alone takes 2.1 s, the last splash comes after the end of the beat | every piece with its start, its turn and its fall; first splash 4.2 s, last 5.5 s |
+
 ## The head
 
 ```markdown
@@ -80,7 +103,7 @@ Every beat starts with `## Beat 1 · 5 s · "caption"` and has these eleven fiel
 | Field | What it holds |
 |---|---|
 | Says | What is said, and why the picture shows exactly this |
-| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Then one sentence: where does the eye go? |
+| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. The box is the part of the thing that is seen; if something hides the rest or an edge cuts it off, the note says so. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Then one sentence: where does the eye go? |
 | Depth | Table `Layer \| From the lens \| y in the picture \| What stands there`: front, hero, middle, back, horizon, sky. Every layer has things in it |
 | Ground | What stands up from it at the feet of the lens, how it goes over into the distance, what hides its edge |
 | Camera | Table `s \| Lens at \| Looks at \| Angle`, first and last second and every turning point between; the angle is measured from the lower to the upper edge of the picture. Then how it moves and what is sharp |
