@@ -216,3 +216,4 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **Rough mirrors no longer crumble.** Water with one scattered ray per pixel stood in the picture as hard speckle; three critics named it. A world now returns a negative distance where a pixel throws dice, and the engine averages those pixels sideways and over more frames. Used by `lanterns` and the arch bridge; pixel test in `scripts/test-world.mjs`.
 - `lanterns`: single lights up to the horizon. Their mean had looked like a sheet of ice, lilac where two colours mix.
 - The check for code behind a `//` in the middle of a line reads the kit, too, and finds `x*=…` now. It had just cost a black scene.
+- The small source line in dark scenes is brighter. Its grey stood at 2 : 1 on lit wood and pale siding; the eighth fresh author got the warning six times and left it. Now 3.4 to 3.6 : 1 in the same frames.
