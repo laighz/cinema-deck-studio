@@ -1,0 +1,34 @@
+{
+  "torch": {
+    "id": "small_plastic_torch",
+    "name": "Small Plastic Torch",
+    "author": "Abiyyu Panggalih (Abiyyu_xyz)",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/small_plastic_torch",
+    "source": "Poly Haven"
+  },
+  "sedan": {
+    "id": "eea2763894544966b76463b0923266c0",
+    "name": "Generic sedan 1983 - Low poly model",
+    "author": "Daniel Zhabotinsky",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/eea2763894544966b76463b0923266c0",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "pickup": {
+    "id": "8026dc5f17254c9dbaeae2ee6e4f2779",
+    "name": "Pickup Truck",
+    "author": "David_Holiday",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/8026dc5f17254c9dbaeae2ee6e4f2779",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "magnifier": {
+    "id": "magnifying_glass_01",
+    "name": "Magnifying Glass 01",
+    "author": "Nazar Borodavka",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/magnifying_glass_01",
+    "source": "Poly Haven"
+  }
+}
