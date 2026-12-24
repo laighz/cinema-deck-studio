@@ -315,6 +315,8 @@
   "running": "yellow flashlight",
   "fog": {
    "claim": "The bridge we trust because it stands still was built to move.",
+   "shot": "Somebody stands on the walkway of a bridge in thick fog, a red railing runs into nothing. The fog sinks and a road hangs between two towers. Seen from straight above, the whole road slides sideways away from a dashed line and stays there.",
+   "over": "It won against a cross-section of the bridge with an arrow for the wind: an arrow says that it moves, standing on it makes the listener feel it.",
    "asks": "Then how do I know when a movement means something?",
    "hero": {
     "what": "the deck of a suspension bridge above a sea of fog",
@@ -354,6 +356,8 @@
   },
   "crack": {
    "claim": "A crack a tenth of an inch deep, hidden inside a joint, ended a bridge and forty-six lives.",
+   "shot": "A flashlight finds a rusty steel eye in the snow. The light crawls through the slit beside the pin and along bare metal until a black crack crosses it. The two walls move apart like cliffs; far below, small lights stand in dark water.",
+   "over": "It won against a photo of the collapsed bridge: a photo shows the end, nobody has ever seen the place where it began.",
    "asks": "How can so little take so much?",
    "hero": {
     "what": "the crack in a joint of the Silver Bridge",
@@ -402,6 +406,8 @@
   },
   "chain": {
    "claim": "The bridge fell because its chain had no third bar.",
+   "shot": "A chain of steel bars, two to a link, holds a road over a river. A red crack appears at one eye. That bar tears, its partner slips off the pin, both halves swing down and the road drops into the water piece by piece.",
+   "over": "It won against a labelled photo of the joint: a photo cannot show why two bars are one too few, a mechanism that fails can.",
    "asks": "And how do you guard a part that has no spare?",
    "hero": {
     "what": "a chain of steel bars, two to a link",
@@ -449,6 +455,8 @@
   },
   "film": {
    "claim": "The crack was on film for two years and nobody knew.",
+   "shot": "One frame from a drone shows a rusty beam. The film is pulled on, picture after picture. Then hundreds of glowing strips hang from the ceiling of a dark hall with one person in the aisle. All go dark but one, fourteen metres away.",
+   "over": "It won against the found picture shown large: then the audience sees the crack at once and never feels how much there was to look through.",
    "asks": "Then what does it take, if seeing is not enough?",
    "hero": {
     "what": "five hours of drone film cut into single pictures",
@@ -496,6 +504,8 @@
   },
   "call": {
    "claim": "What saved the bridge was one sentence on the phone.",
+   "shot": "A dark yellow field from edge to edge. A beam of light moves along black letters as high as a hand and one sentence becomes readable, word by word. The last word stays alone on red and prints itself twice more, like an echo.",
+   "over": "It won against a phone on a table: the phone is a prop, the sentence is what stopped the traffic.",
    "asks": "And then?",
    "hero": {
     "what": "the sentence from the emergency line",
@@ -536,6 +546,8 @@
   },
   "stopped": {
    "claim": "The lights stopped, and the bridge is still standing.",
+   "shot": "Brake lights go on in front of us and the line grows until it stands on the bridge. We rise over the river at dusk and see the empty road behind it. One night passes, the sun comes up between two arches and the lights move again.",
+   "over": "It won against a news clip of the closed bridge: a clip reports it, one night in a few seconds shows that the bridge outlived it.",
    "asks": "What has that got to do with my ward?",
    "hero": {
     "what": "the bridge at Memphis with its two arches",
@@ -576,6 +588,8 @@
   },
   "charts": {
    "claim": "On a ward the crack is a line in the chart, and it only helps if somebody says it.",
+   "shot": "A flashlight lies between the pages of a chart on a night desk; its light wanders along one line and stays at a note. Around it sixty-four charts light up, ten stay dull. The light leads down to two empty lines and a hand writes a question.",
+   "over": "It won against a list of three rules for the ward: nobody can carry out a list in the next hour, everybody knows two empty lines.",
    "asks": "What do I say tonight?",
    "hero": {
     "what": "a page of observations from a night shift",

@@ -1,0 +1,10 @@
+1. One lit window with a head behind the glass burns alone over a wet street at night. Ninety-nine more windows of the block light up. Then twenty-four go dark one after another, and the clock on the roof reads eleven.
+2. One grey suitcase drops onto the empty concrete in front of an airliner in the evening. Then suitcases pour from the sky and bury the apron. The heap lies still, as high as the airliner behind it.
+3. A grey suitcase rides alone on an arrivals belt through a hall in morning window light and stops. An orange rush tag drops onto its handle and swings. Nobody comes to take it.
+4. A classroom from a seat in the fourth row: the homework on the blackboard is a grey smear behind rows of desks, a ball lies on the floor. Then the chalk snaps into focus, sharp and close: homework and a test.
+5. A printed eye is cut open, rays of light run in and meet at the back, a sharp letter stands beside it. The eye stretches, the letter smears. Glasses move the meeting point, the letter is sharp, the eye stays long.
+6. Rows of hair cells stand upright in warm light inside the ear and sway with a soft wave. A hard wave crushes them as it passes. A band of them stays down and fades to grey while the others stand.
+7. A brass key stands in the lock of the nearest of hundreds of shut lockers in a dark corridor. The doors swing open in a wave to the horizon. One red locker marked email is full of light, more keys hang inside.
+8. Water pours thick into a deep concrete shaft and climbs past painted year lines. The pipe is turned down to a thin stream and the water still climbs. A light goes under and shows the first line drowned far below.
+9. The word DROP falls onto a red sheet and lands at its foot. A slab comes down over the word COVER. The words HOLD ON shake between two nuts, which keep turning until they sit tight.
+10. A drop falls from the spout of one hand pump. Ninety-nine more pumps stand in rows across ploughed soil, seen from above. Twenty-two of them turn orange among the grey ones.

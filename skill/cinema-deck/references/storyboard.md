@@ -16,7 +16,25 @@ The next slide answers exactly that question and causes the next one. Then join 
 
 The doubt or insight that changes the meaning of the facts comes late, around two thirds in, and is a *but* that applies to everything before it.
 
+<a id="ideas-before-tools"></a>
+## 1b. Ideas before tools
+
+Write `claim` and `fact` for every scene into the board, nothing else, and stop. The idea for the picture comes now, before you have looked at a template, a world, a recipe or the library.
+
+**Why this is a step of its own** [measured]. The claims of 24 scenes from seven decks were given to somebody who had never seen this skill: one page, "write the best scene you can think of". Two blind judges compared those shots with the ones the authors had built. For the 14 weakest scenes the author's shot came last in 25 of 28 judgements. For the 10 strongest the stranger still won 13 of 20; the author clearly won only where the deck had its peak, the one place where this guide asks for a shot nobody could film. The author was the same model as the stranger. It had only read what the tools can do, and from then on it built props: posts of water, dots on a school yard, figures in two groups that change colour.
+
+1. **Your own shots first.** Every claim gets one shot in `board.<scene>.shot`: 35 to 45 words, present tense, only what is seen. The first picture, what happens, where it ends. Ask of every scene what the peak is asked: *if I could film anything at any scale, what would make this physical?*
+2. **A stranger's shots.** `node assets/fidelity/ideas.mjs brief topic.json ideas/` writes the claims, the audience and the task on one page. Give the file to an agent without any context (say: read only this file, write `ideas/strangers.md`). One is enough, it takes a minute.
+3. **Two judges who do not know.** `ideas.mjs mix topic.json ideas/` writes two sheets with the same pairs, sides swapped. Each judge reads one sheet and writes its JSON. `ideas.mjs count` says which shot both chose. Where they differ, take the one that needs no explanation.
+4. **Write down the loser.** `over`: which idea lost, and why, in one sentence. A shot without a rival is the first idea.
+
+No other agents? Then write three shots per claim yourself, now, before you open anything else, from three sides: *the force of the claim acts on one familiar thing until something gives way* · *a place no camera reaches: inside it, under it, a year in one breath, the whole real amount in one real place* · *the second in which it happens to somebody like the listener, seen through the thing they touch*. Strike every one whose objects only stand for numbers (columns, dots to count, rows laid out, a list that writes itself), every one that would work for another topic, and every one that is a thing on display. Take the one a stranger could retell tomorrow.
+
+**From here on the shot is fixed and the technique bends.** If the kit cannot do it as written, change the smallest part: a hand instead of a person, a shadow instead of a face, the moment after instead of the moment itself. Do not fall back to the prop. The shot says what the scene has to deliver; `beats[].frame` spells it out, and the checker compares the words.
+
 ## 2. Let the claim choose the object
+
+If you are still looking for a shot, or a judge says "I would not have guessed the claim":
 
 Do not ask "what does this topic look like?". Ask "**which real thing already behaves like this claim?**" Look for the verb in the claim and find something that does that verb physically:
 
@@ -124,6 +142,8 @@ One entry per scene, in deck order:
 "board": {
   "receipt": {
     "claim": "The price on the menu leaves out most of what lunch costs.",
+    "shot": "A till in a dark canteen prints one short line beside a tray. Then it does not stop. The receipt runs over the edge of the counter, falls on the tiles and piles up in loose heaps until the counter stands knee-deep in paper.",
+    "over": "It won against two receipts of different length side by side: a comparison is read, a printer that does not stop is watched.",
     "asks": "If it is so much, why did nobody tell me?",
     "hero": { "what": "a till receipt that prints kilograms", "made": "paper",
               "why": "a receipt is where a cost is supposed to be written down, and it runs off the counter because the real cost does" },
@@ -153,8 +173,8 @@ One entry per scene, in deck order:
 
 The build prints what the checker finds:
 
-- **Errors:** a scene without an entry, a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a `why` (hero or render) with fewer than four words that carry meaning, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts.
-- **Warnings:** beats without a `view` or a scene that keeps one view, words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, more than three traced worlds, a scene file that is still its template, a flat scene that proves nothing (`render.proves`), more than three deep or two flat scenes in a row, more than a third of the scenes on a table, no scene outside the range from a hand to a house.
+- **Errors:** a scene without an entry, a scene without a `shot` of at least twenty words or without the idea it won against (`over`), a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a `why` (hero or render) with fewer than four words that carry meaning, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts.
+- **Warnings:** frames that hardly mention what the shot describes, beats without a `view` or a scene that keeps one view, words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, more than three traced worlds, a scene file that is still its template, a flat scene that proves nothing (`render.proves`), more than three deep or two flat scenes in a row, more than a third of the scenes on a table, no scene outside the range from a hand to a house.
 
 ## Before you build
 

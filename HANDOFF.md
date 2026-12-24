@@ -21,12 +21,14 @@ On top of v12 below:
 - **Nothing jumps at a click**: old captions leave, the shade behind the type stands still, `motion.mjs` measures the moment after the click. The bridges example has no hard cut inside a scene any more.
 - **An eighth fresh author** (`evals/round6/quakes`): 8.1, blind 7.4, the weakest of the eight. Both critics name one thing at one distance; `review.mjs` now counts the distances (`shallow deck`). Nobody has tried the check on a new topic yet.
 - **Outdoors by day and evening**: light and shadow follow a moving sun, there is a blue hour, grass glows against the light, `kit.panes` lights painted windows. New world `homes`: one window, then a town. `place` and `crowd` are rebuilt around it.
+- **Ideas before tools**: `ideas.mjs` and the fields `shot` and `over` in the storyboard. Blind judges preferred the shot of a stranger to the author's in 25 of 28 judgements on weak scenes (`docs/findings.md`, section 5 item 1). The ninth fresh author tests it on the topic of the eighth.
+- **`valley` rebuilt**: the last template with flat noon light.
 - **`motion.mjs --flicker`** finds what crackles on stage and looks fine in stills. It found the horizon of `homes`, the town in bridges, and white edges on the grass of the library, all repaired. Older test decks (`evals/`) are not rebuilt.
 - **`pairs.mjs`**: old and new frames as blind pairs with swapped sides. Two critics agreed on eight of eight, while their grades differ by one to three points. Use it for every question "is this better".
 - **Rough mirrors are averaged**: a world returns a negative distance where a pixel throws dice ([water](skill/cinema-deck/references/worlds.md#water)). `lanterns` and the arch bridge use it.
 - **`whitecaps`** in the water of computed worlds, a check for a number that stands twice in the picture, and the storyboard can be checked before any scene exists (`--draft --board`).
 - **The seventh author after one round of strangers' notes**: grades did not rise (9.2 to 8.8 with targets), the motion reached the reference (.64).
-- **Next, in this order:** a fresh session of a stronger model with one sentence (the user has to allow it: the order says Sonnet for all subagents); the second run of the worlds on the M4 (the file is with the user), now with skins and `homes`; the template `valley`, whose noon is still flat.
+- **Next, in this order:** a fresh session of a stronger model with one sentence (the user has to allow it: the order says Sonnet for all subagents); the second run of the worlds on the M4 (the file is with the user), now with skins and `homes`.
 
 ## State v12, a worked example
 

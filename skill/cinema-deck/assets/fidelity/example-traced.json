@@ -70,6 +70,8 @@
   "board": {
     "column": {
       "claim": "Our whole species is a layer too thin to see.",
+      "shot": "A lantern burns in front of a wall of rock in the dark, only a hand's width of silt is visible. The sun rises and the wall is a tower among towers in warm mist. High above, a film of light glows on its cap, thinner than a leaf.",
+      "over": "It won against a timeline with a thin mark at its end: a line can be any length, a tower beside a lantern cannot.",
       "asks": "What do I do with that?",
       "hero": {
         "what": "a tall tower of layered rock",
@@ -90,16 +92,19 @@
       "unfilmable": "The sun rises over the entire age of the Earth and the camera finds our species as a film of light on top.",
       "beats": [
         {
-          "frame": "A lantern on a bent rod lights a patch of silt, the rock behind it is a guess", "view": "at the lantern, knee high, night",
+          "frame": "A lantern on a bent rod lights a patch of silt, the rock behind it is a guess",
+          "view": "at the lantern, knee high, night",
           "change": "the lantern catches and pushes the dark back a few steps"
         },
         {
-          "frame": "Layered towers stand in warm mist, the lantern is a small dark shape between them", "view": "far back and high, the whole canyon by day",
+          "frame": "Layered towers stand in warm mist, the lantern is a small dark shape between them",
+          "view": "far back and high, the whole canyon by day",
           "change": "the sun rises and uncovers the canyon",
           "fact": "earth-age"
         },
         {
-          "frame": "The top of the tall tower against the sky with a thin film of light on its cap", "view": "close to the top of the tower, against the sky",
+          "frame": "The top of the tall tower against the sky with a thin film of light on its cap",
+          "view": "close to the top of the tower, against the sky",
           "change": "the uppermost film of rock starts to glow",
           "fact": "our-layer"
         }
@@ -110,6 +115,8 @@
     },
     "close": {
       "claim": "You can carry the light.",
+      "shot": "A white sheet with one question in large type slides over the canyon, shadows of leaves move on it. One corner rolls up and the rock tower shows underneath. The corner sinks again and leaves a strip of rock open.",
+      "over": "It won against the lantern alone in the dark: that picture has been used, the question needs a quiet surface with the canyon still under it.",
       "world": "a white sheet on the last picture, sun through leaves",
       "hero": {
         "what": "a sheet of paper with the last question",
@@ -133,15 +140,18 @@
       "onlyHere": "The question asks for the lantern of the first beat, and the rock lies under the paper it is printed on",
       "beats": [
         {
-          "frame": "One white sheet, the question about the lantern in large type, leaf shadows moving over it", "view": "straight in front of the sheet",
+          "frame": "One white sheet, the question about the lantern in large type, leaf shadows moving over it",
+          "view": "straight in front of the sheet",
           "change": "the canyon goes under a sheet of paper"
         },
         {
-          "frame": "The lower corner is rolled up and the rock tower shows underneath", "view": "the same sheet, nearer to its corner",
+          "frame": "The lower corner is rolled up and the rock tower shows underneath",
+          "view": "the same sheet, nearer to its corner",
           "change": "the corner lifts"
         },
         {
-          "frame": "The corner rests lower, a strip of rock stays visible under the question", "view": "the whole sheet again, the rock under it",
+          "frame": "The corner rests lower, a strip of rock stays visible under the question",
+          "view": "the whole sheet again, the rock under it",
           "change": "the sheet settles"
         }
       ]

@@ -49,6 +49,11 @@ export function checkBoard(content, { models = null } = {}) {
     if (!b) { say.push(at + ': missing. Every slide needs its own idea before it gets code.'); return; }
     need('claim', 'One sentence this slide proves.'); need('world', 'Where are we, at what time, in what light?');
     if (i < seq.length - 1) need('asks', 'What does the audience want to know after this slide? The next one has to answer it.');
+    // the idea, written down before any tool was opened (ideas.mjs)
+    if (custom(id) && !content.gallery) { const n = (text(b.shot).match(/\S+/g) || []).length;
+      if (n < 20) errors.push(at + '.shot: ' + (n ? 'only ' + n + ' words. ' : 'missing. ') + 'Describe the scene in 35 to 45 words, only what is seen: the first picture, what happens, where it ends. Do it before you look at templates, worlds or models (references/storyboard.md#ideas-before-tools).');
+      else if (share([...(b.beats || [])].map(x => text(x?.frame) + ' ' + text(x?.change)).join(' '), b.shot) < .3) warnings.push(at + '.beats: the frames hardly mention what the shot describes. The idea got lost on the way to the technique: change the technique, or write the shot you are really building.');
+      if (n >= 20 && bag(b.over).size < 4) errors.push(at + '.over: which idea did this shot win against, and why? One sentence. A shot without a rival is the first idea, and the first idea is everybody\'s.'); }
     const hero = b.hero || {};
     if (!text(hero.what)) say.push(at + '.hero.what: missing. Which one thing does the slide show?');
     if (bag(hero.why).size < 4) say.push(at + '.hero.why: say why this thing behaves like the claim, with at least four words that carry meaning. "It illustrates the topic" is not a reason.');
@@ -172,7 +177,7 @@ export function boardText(content) {
   const peaks = content.sequence.filter(id => b[id]?.peak); for (const id of peaks) out.push('**The peak: ' + (content.scenes[id].title || id) + '.** ' + dot(b[id].unfilmable) + ' It carries the claim people nod at but do not feel: ' + dot(b[id].claim), '');
   if (st.callback) out.push('**What comes back.** ' + up(st.callback.detail) + ': first ' + dot(st.callback.first) + ' Last ' + dot(st.callback.last) + (text(b.running) ? ' Running through the deck: ' + dot(b.running) : ''), '');
   content.sequence.forEach((id, i) => { const s = b[id]; if (!s) return; if (s.link) out.push('> **' + s.link.word + '** … ' + s.link.line + ' *(carried over: ' + s.link.carries + ')*', '');
-    out.push('## ' + (i + 1) + '. ' + (content.scenes[id].title || id) + (s.peak ? ' (the peak)' : ''), '', '**Claim.** ' + dot(s.claim), '', '**Picture.** ' + up(s.hero?.what) + ': ' + dot(s.hero?.why), '', '**World.** ' + up(s.world) + [s.medium, s.light, s.scale].filter(Boolean).map(x => ' · ' + x).join(''), '',
+    out.push('## ' + (i + 1) + '. ' + (content.scenes[id].title || id) + (s.peak ? ' (the peak)' : ''), '', '**Claim.** ' + dot(s.claim), '', ...(text(s.shot) ? ['**The shot.** ' + dot(s.shot) + (text(s.over) ? ' *' + dot(s.over) + '*' : ''), ''] : []), '**Picture.** ' + up(s.hero?.what) + ': ' + dot(s.hero?.why), '', '**World.** ' + up(s.world) + [s.medium, s.light, s.scale].filter(Boolean).map(x => ' · ' + x).join(''), '',
       '| Beat | Role | End frame | What changes | On screen |', '|---|---|---|---|---|', ...(s.beats || []).map((x, k) => '| ' + [id + '.' + (k + 1), (role[id + '.' + (k + 1)] || []).join(', '), x.frame, x.change, shown(content.scenes[id].beats[k])].join(' | ') + ' |'), '',
       '**Only here.** ' + dot(s.onlyHere), ...(s.render ? ['', '**Rendered as ' + s.render.how + '.** ' + up(dot(s.render.why)) + (s.render.effect ? ' Effect: ' + dot(s.render.effect) : '')] : []), ...(s.peak ? ['', '**The shot nobody could film.** ' + dot(s.unfilmable)] : []), ...(s.surprise ? ['', '**Surprise.** ' + dot(s.surprise)] : []), ...(s.asks ? ['', '**Now they ask:** ' + s.asks] : []), ''); });
   return out.join('\n');
