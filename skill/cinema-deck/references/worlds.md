@@ -130,10 +130,13 @@ const W = kit.world(S, { skins: ['timber', 'concrete'], glsl: { map: `…`, worl
 - **Every piece gets its own cut.** Shift the point by something that differs per board, slab or beam (`id*2.7`), and vary the brightness a little (`.85 + .3*h1(id)`). The same stain on every board gives the trick away.
 - **Turn the point, not the picture.** The scan runs along x and y of the point you pass. For a post or a slanted brace swap or rotate `p`, `n` and `rd` together, and turn `s.n` back the same way: `Skin s = skin(0, p.yxz, n.yxz, rd.yxz, …); n = s.n.yxz;`
 - **Another colour of the same stuff:** `s.col / sMean[0]` is the scan without its colour. Multiply it with the paint you want: `vec3(.56,.06,.03) * clamp(s.col/sMean[0], .4, 1.8)`.
-- **Traces of use are the picture:** joints every few metres, a patch in the asphalt, lines worn away where wheels run (`1. - .75*smoothstep(.3, .6, noise - s.h)`), rust that starts at `edge()` and runs down.
+- **You compute the shape, the scan brings the structure.** Where the rust is, where paint has come off: a mask of your own with a hard edge (`smoothstep(.35,.65, m + s.h*.5)`, the height of the scan frays it). Inside it the scan gives colour and grain. The stains of the scan itself, stretched over metres, are soft blots: two critics out of two chose the older picture without them.
+- **Traces of use are the picture:** joints every few metres, lines worn away where wheels run (`1. - .75*smoothstep(.3, .6, noise - s.h)`), rust that starts at `edge()` and runs down. No mended patches with straight edges: both critics took them for a broken texture.
 - **`metal`** (third number of `shine` and `gloss`) is 1 for bare metal: then its colour tints the highlight and there is no matt part, so it lives from what it mirrors. Painted steel is 0.
 - `size` is the real width of the scan, `get-surface` prints it. Half of it is fine for a thin board, ten times is a smeared poster.
 - Rock, ice and ground may take one too (`rock`, `soil`, `snow`, `concrete` lie in the library), mixed with your own large shapes.
+
+Two critics saw eight pairs of frames, before and after, without knowing which was which and with the sides swapped between them. They agreed on every pair: wood, walkway, railing and far shore won, the two that lost became the rules on stains and on patches above. On a contact sheet nobody sees the difference (11.0 against 10.7), so judge material at full size.
 
 The example deck uses it for a road, a railing and a rusted steel eye ([bridges](example-deck.md)).
 
@@ -150,6 +153,14 @@ const sea = kit.waves({ size: [13, 2.3], slope: [.05, .075], dir: 1.9, spread: 1
 const W = kit.world(S, { waves: sea, glsl: { … } });
 // in world(): e = normalize(rd.xz), fx = px * t is the width of the pixel on the water
 // float v; vec2 s = ripple(p.xz, vec2(-e.y, e.x) * fx, e * fx / max(-rd.y, .015), v); vec3 n = normalize(vec3(-s.x, 1., -s.y));
+```
+
+Foam painted from noise becomes paint scraps thirty metres long. With `waves` you also have whitecaps of the right size, with a breaking edge and a veil behind it, for water seen from above:
+
+```glsl
+vec2 fo = whitecaps(p.xz, fx, 1.);                      /* metres, pixel width, wind 0 to 1 */
+c = mix(c, vec3(.055,.235,.235), fo.y*.62);             /* bubbles make the water turquoise */
+c = mix(c, vec3(.80,.86,.86), fo.x*.85);                /* foam is matt: no mirror in it */
 ```
 
 `v` is the spread of slopes inside one pixel: scatter the mirrored ray by `sqrt(v)`, and far lights stretch into columns the way they do on a real lake. Multiply `s` with a slow, wide noise: smooth and ruffled patches side by side make it a lake and not a pattern.

@@ -113,7 +113,7 @@ const m = kit.measure(S, { from: [0, 0, 0], to: () => [0, top(), 0], text: d => 
 
 | Mark | Does |
 |---|---|
-| `kit.measure(S, { from, to, text, offset, ends: 'tick' \| 'arrow' })` | a dimension line that grows between two points; the label takes its angle |
+| `kit.measure(S, { from, to, text, offset, ends: 'tick' \| 'arrow' })` | a dimension line that grows between two points; the label takes its angle. If the headline is the same number, leave the words out (`text: ''`): the arrow is enough |
 | `kit.note(S, text, { at, side, rise, pin })` | a paper strip on a thread, for one remark about one place |
 | `kit.frame(S, object, { text })` | printer's crop marks that close in on a thing: "this one" |
 | `kit.fly(S, text, { from, to, height })` | a number leaves the headline and lands at its thing in the world |

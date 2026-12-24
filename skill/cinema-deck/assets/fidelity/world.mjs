@@ -55,7 +55,7 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
     if (sea) Object.assign(U, sea.uniforms);
     if (skins.length) { if (!stack) throw new Error('kit.world: skins need the library of the kit.'); const T = stack(skins); ctx.cinema.pending.push(T.ready); Object.assign(U, scanUniforms(T)); }
     for (const k in uniforms) U[k] = uniforms[k] && typeof uniforms[k] === 'object' && 'value' in uniforms[k] ? uniforms[k] : { value: uniforms[k] };
-    const trace = gfx.pass(LIB + (sea?.glsl || '') + (skins.length ? SKIN(skins.length) : '') + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
+    const trace = gfx.pass(LIB + (sea ? sea.glsl + CAPS(sea.dir) : '') + (skins.length ? SKIN(skins.length) : '') + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
     void main(){ vec2 uv=(gl_FragCoord.xy+uJit)/uRes*2.-1.; vec3 rd=normalize(uZ+uX*uv.x+uY*uv.y); vec4 c=world(uRo,rd,length(uY)*2./uRes.y*.8,fract(ign(gl_FragCoord.xy)+uFr*.618034)); if(any(isnan(c))||any(isinf(c))) c=vec4(0.,0.,0.,1e3); o=vec4(clamp(c.rgb,0.,80.),c.a); }`, U);
     if (!ctx.headless) (gfx.fresh ||= []).push(trace);   // the engine compiles it in the background before the scene is shown
     const prev = { pRo: { value: V() }, pX: { value: V() }, pY: { value: V() }, pZ: { value: V() } };
@@ -128,6 +128,16 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
     };
     return W;
   }
+  // Whitecaps, for water seen from above: a crest of two to eight metres with a hard edge where the wave breaks, and behind it a veil full of holes that the wind draws out.
+  // GLSL: vec2 whitecaps(vec2 p, float px /* metres per pixel */, float wind /* 0 calm, 1 many */) = x: foam (white), y: water full of bubbles (turquoise)
+  const CAPS = dir => `
+    vec2 whitecaps(vec2 p,float w,float wind){ const vec2 D=vec2(${Math.cos(dir).toFixed(4)},${Math.sin(dir).toFixed(4)}); vec2 q=vec2(dot(p,D),dot(p,vec2(-D.y,D.x))); float gust=smoothstep(.40,.68,nz(vec3(p*vec2(.013,.019)+uT*.004,8.)).y), foam=0., air=0.;
+      vec2 lw=(nz(vec3(q*.55,uT*.12)).xy-.5)*1.5; float lace=smoothstep(.16,.02,abs(nz(vec3((q+lw)*vec2(.75,1.25),3.)).x-.5))*.75+smoothstep(.15,.02,abs(nz(vec3((q+lw)*vec2(2.1,3.1),9.)).y-.5))*.45;
+      for(int k=0;k<2;k++){ float z=k==0?1.:.58; vec2 cell=vec2(17.,12.)*z, g=q/cell+float(k)*vec2(.37,.71), id=floor(g), r=h2(id+float(k)*31.+vec2(3.,11.)), r2=h2(id*1.7+float(k)*13.+vec2(41.,7.)); if(r.x>(.10+.55*gust)*wind) continue;
+        vec2 c=(fract(g)-.5)*cell-vec2(3.,0.)*z-(r2-.5)*vec2(3.,2.5)*z; float len=(1.3+2.8*r.y*r.y)*z, taper=smoothstep(len,len*.25,abs(c.y)); if(taper<=0.) continue;
+        float bend=.055*c.y*c.y/z*(r2.x-.25)*2.+(nz(vec3(c.y*.8+id.y*7.,id.x*5.,1.)).x-.5)*1.5*z+(nz(vec3(c.y*3.1,id.x*9.,4.)).y-.5)*.5*z, a=c.x-bend;
+        float front=smoothstep(w+.05,-w,a)*smoothstep(-(.25+1.15*taper)*z,-.05,a), veil=smoothstep(w+.05,-w-.2,a)*exp(a*(.30+.25*r2.y)/z)*taper; foam=max(foam,max(front*(.72+.28*lace)*smoothstep(0.,.35,taper),veil*lace*1.05)); air=max(air,veil); }
+      return vec2(sat(foam),sat(air)); }`;
   // the skin of water: two tiles of moving waves, computed once per frame and read with the graphics card's own filter. So a wave has a clean edge near the lens
   // and calms down with distance instead of turning into noise; what a pixel can no longer resolve comes back as `v`, the spread of the slopes inside it.
   // GLSL: vec2 ripple(vec2 p, vec2 dx, vec2 dy, out float v) = slope at p for a pixel that covers dx and dy on the water; float swellH(vec2 p) = height.
@@ -141,7 +151,7 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
       void main(){ vec2 p=vUv*uL; float h=0.; vec2 g=vec2(0.); for(int i=0;i<${N};i++){ vec4 w=uW[i]; float a=dot(w.xy,p)+w.w, e=exp(sin(a)-1.); vec2 s=w.xy*(w.z*e*cos(a)); h+=w.z*e; g+=s; p-=s*.9/dot(w.xy,w.xy)*length(w.xy); }   // steep crests, long troughs; each wave carries the smaller ones along
         o=vec4(h,g,dot(g,g)); }`, { uW: { value: tiles[0].u }, uL: 1 }));
     const f = x => x.toFixed(4), [A, B] = size, C = B * 2.37; let at = null;
-    return { size, uniforms: { tWa: { value: tiles[0].t.texture }, tWb: { value: tiles[1].t.texture } },
+    return { size, dir, uniforms: { tWa: { value: tiles[0].t.texture }, tWb: { value: tiles[1].t.texture } },
       glsl: `uniform sampler2D tWa,tWb; const mat2 WR=mat2(.8,.6,-.6,.8);
     vec2 ripple(vec2 p,vec2 dx,vec2 dy,out float v){ vec4 a=textureGrad(tWa,p/${f(A)},dx/${f(A)},dy/${f(A)}),b=textureGrad(tWb,p/${f(B)},dx/${f(B)},dy/${f(B)}),c=textureGrad(tWb,WR*p/${f(C)}+.37,WR*dx/${f(C)},WR*dy/${f(C)}); v=max(a.w-dot(a.yz,a.yz),0.)+max(b.w-dot(b.yz,b.yz),0.)+.5*max(c.w-dot(c.yz,c.yz),0.); return a.yz+b.yz+.7*(c.yz*WR); }
     float swellH(vec2 p){ return textureLod(tWa,p/${f(A)},1.).x; }`,

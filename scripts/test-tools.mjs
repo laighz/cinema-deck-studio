@@ -377,7 +377,7 @@ test('review: a hero darker than its surroundings, words that touch, words cut b
   const calm = { mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3 }, keys = (m, look) => judge({ ...calm, ...m }, look).map(x => x.key), tag = (text, box) => ({ text, size: 40, contrast: 9, box });
   assert.ok(keys({ heroLight: { p50: .12, p90: .3, around: .6 } }).includes('hero-dark')); assert.ok(!keys({ heroLight: { p50: .4, p90: .8, around: .6 } }).includes('hero-dark')); assert.ok(!keys({ heroLight: { p50: .1, p90: .3, around: .15 } }).includes('hero-dark'));
   assert.ok(keys({ tags: [tag('retina', [100, 900, 300, 950]), tag('lens', [280, 905, 420, 955])] }).includes('label-overlap')); assert.ok(!keys({ tags: [tag('retina', [100, 900, 300, 950]), tag('lens', [380, 905, 520, 955])] }).includes('label-overlap'));
-  assert.ok(keys({ tags: [tag('percent', [1500, 1010, 1850, 1050])] }).includes('label-overlap')); assert.ok(keys({ tags: [tag('percent', [-30, 500, 200, 550])] }).includes('label-cut'));
+  assert.ok(keys({ tags: [tag('percent', [1500, 1010, 1850, 1050])] }).includes('label-overlap')); assert.ok(keys({ tags: [tag('percent', [-30, 500, 200, 550])] }).includes('label-cut')); assert.ok(keys({ tags: [{ ...tag('27.7 ft', [500, 500, 640, 550]), twice: true }] }).includes('label-twice')); assert.ok(!keys({ tags: [tag('27.7 ft', [500, 500, 640, 550])] }).includes('label-twice'));
 });
 test('a hero as bright as its surroundings is reported for the deck', () => {
   const deck = (p50, flat) => row(['a', 'b', 'c', 'd'].flatMap(scene => [0, 1].map(() => ({ scene, mean: .5, hero: { flat, area: .2 }, heroLight: { p50, p90: .8, around: .5 } })))).some(w => /lost heroes/.test(w));

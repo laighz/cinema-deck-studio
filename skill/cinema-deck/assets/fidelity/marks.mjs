@@ -56,7 +56,7 @@ export function cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw, ba
     const under = halo > 0 ? ctx.text(text, { ...opts, color: lum(opts.color) < .25 ? '#ffffff' : '#000000' }) : null;
     if (under) { S.overlay.add(under); under.mesh.renderOrder = at + .01; }
     let now = text, key = null;
-    const report = box => { if (key !== null && (globalThis.__cinemaLabels || {})[key]) globalThis.__cinemaLabels[key] = null; key = null; if (box) { key = now; (globalThis.__cinemaLabels ||= {})[key] = { box, ink: lum(opts.color), size: opts.size }; } };
+    const report = box => { if (key !== null && globalThis.__cinemaLabels) delete globalThis.__cinemaLabels[key]; key = null; if (box) { key = now; (globalThis.__cinemaLabels ||= {})[key] = { box, ink: lum(opts.color), size: opts.size }; } };
     const api = {
       main,
       set(t) { if (t === now) return; report(null); now = t; main.set(t); under?.set(t); },
