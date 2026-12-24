@@ -13,7 +13,80 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v6, after M0–M5)
+## Current state (v14, what has to change next)
+
+**Start here:** [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German) holds the user's latest criticism, the causes found so far and the order of work. The pictures beside it show the evidence.
+
+- **The user's verdict on our decks:** things vanish between beats, solid objects are drawn flat and look cheap, the paper boat cut appears without water, lawns are bare. None of this is repaired yet.
+- **New way of working, asked for by the user, not started:** write the reference deck down backwards as a very detailed script, let a fresh agent rebuild a scene from the text alone, change the format until the picture comes out, then make every author write that script first.
+- **New tool `film.mjs`:** a deck in steps of half a second, one sheet per scene. Its list "something happens" also counts snow, wind and water, so read the pictures and not the list.
+- **Repaired and pushed since v13:** black areas on Apple graphics, blocky and crackling water, the iceberg, faults reported by the ninth fresh author. `npm run check` was green before `film.mjs` was added; `film.mjs` has run on two scenes but has no test.
+- **Two fresh earthquake authors:** `evals/round6/quakes2` (the smaller model as before) got 9.7 of 14 from a critic with the targets, no scene passes. `evals/round6/quakes3` (a stronger model) was stopped before its report and has only its own grades, 10.6. The blind comparison of the three earthquake decks was not run, so nobody knows yet whether the stronger model helps.
+- **Open with the user:** the frame rates of `worlds-bench-5.html` on the M4, the only real graphics card in the project.
+
+## State v13, material
+
+On top of v12 below:
+
+- **Computed worlds have material.** `kit.world(S, { skins: ['timber'] })` puts scanned surfaces on computed shapes; `shine`, `gloss` and `edge` light them ([guide](skill/cinema-deck/references/worlds.md#skins-what-people-built-needs-a-scan)). The bridges example wears them. The build warns when a world of boards, doors or roads has none. Their price in frames a second is not measured on a real graphics card.
+- **Nothing jumps at a click**: old captions leave, the shade behind the type stands still, `motion.mjs` measures the moment after the click. The bridges example has no hard cut inside a scene any more.
+- **An eighth fresh author** (`evals/round6/quakes`): 8.1, blind 7.4, the weakest of the eight. Both critics name one thing at one distance; `review.mjs` now counts the distances (`shallow deck`). Nobody has tried the check on a new topic yet.
+- **Outdoors by day and evening**: light and shadow follow a moving sun, there is a blue hour, grass glows against the light, `kit.panes` lights painted windows. New world `homes`: one window, then a town. `place` and `crowd` are rebuilt around it.
+- **Ideas before tools**: `ideas.mjs` and the fields `shot` and `over` in the storyboard. Blind judges preferred the shot of a stranger to the author's in 25 of 28 judgements on weak scenes (`docs/findings.md`, section 5 item 1). The ninth fresh author tests it on the topic of the eighth.
+- **`valley` rebuilt**: the last template with flat noon light.
+- **`motion.mjs --flicker`** finds what crackles on stage and looks fine in stills. It found the horizon of `homes`, the town in bridges, and white edges on the grass of the library, all repaired. Older test decks (`evals/`) are not rebuilt.
+- **`pairs.mjs`**: old and new frames as blind pairs with swapped sides. Two critics agreed on eight of eight, while their grades differ by one to three points. Use it for every question "is this better".
+- **Rough mirrors are averaged**: a world returns a negative distance where a pixel throws dice ([water](skill/cinema-deck/references/worlds.md#water)). `lanterns` and the arch bridge use it.
+- **`whitecaps`** in the water of computed worlds, a check for a number that stands twice in the picture, and the storyboard can be checked before any scene exists (`--draft --board`).
+- **The seventh author after one round of strangers' notes**: grades did not rise (9.2 to 8.8 with targets), the motion reached the reference (.64).
+
+## State v12, a worked example
+
+On top of v11 below:
+
+- **`skill/cinema-deck/examples/bridges`** is a finished deck with the reasons for every picture (`references/example-deck.md`). It got 10.3 to 12.3 of 14 in the last four rounds and was first in the last five blind comparisons. Read `evals/round6/bridges/scores.md` for what that does not show.
+- **A sixth and a seventh fresh author** (`evals/round6/inflation`, 10.3; `evals/round6/passwords`, 9.2 and blind 10.7) were not better than the five before in the grades. The seventh had the rule "one event per scene", and its scenes have larger events (.50 in the middle, the two measured before .21 and .39, the reference .64). Rules, checks and an example take faults out; they do not replace judgement. The open question is whether a stronger author model or more rounds with a critic closes the gap: nobody has separated the two.
+- **`npm test` has a pixel test** (`scripts/test-world.mjs`) for things that stand in a computed world: they were see-through in lamplight until the seventh author reported it.
+- **`motion.mjs`** (in the skill) looks between the end frames. Run it on every deck before handing over.
+
+## State v11, light instead of brightness
+
+On top of v10 below:
+
+- **A fifth proof** (`evals/round6/water`): the checks from the fourth removed their faults, the grade fell to 9.0. Rules take faults out, they do not put an idea in. Do not start a sixth round of the same kind.
+- **Measured over five decks:** the blind grade follows the light (dark scenes with a visible source 11.3, bright ones 8.5; the reference 12.3 and 12.1), not the size of the step. The rule "most scenes are bright" is gone; `lost heroes` is new (`docs/findings.md`, section 5 item 1).
+- **Next, in this order:** daylight scenes that hold beside the reference, as templates and not as rules (`place` is done: a white thing before shade, a tree out of focus in front; `still`, `crowd` and `sheet` are not); one proof with a stronger model as author; the second run of `worlds-bench.html` on the M4.
+
+## State v10, outdoors, plants, cuts
+
+On top of v9 below:
+
+- **A fourth proof** (`evals/round6/myopia`): large steps work (0.21), the grade stays at 10.6. Outdoors, counted icons and a filmable peak pulled it down; all three have a check and a better way now. Nobody has tried them yet: the next proof with a new topic shows whether they help.
+- **Outdoors in one call:** `kit.outside`, template `place`, plants with outline and real brightness.
+- **The plain cut is a pull of focus** instead of a dissolve.
+
+## State v9, water, figures, large steps
+
+On top of v8 below:
+
+- **Three proofs without context, now four** (`evals/round6`): one sentence in, a finished deck out. Research, storyline, choice of rendering and peak hold. The pictures do not yet reach the reference; the measured reason is the small step from beat to beat (`docs/findings.md`, section 3 item 7 and section 5 item 1).
+- **Steps are planned and measured:** `view` per beat in the storyboard, `small-step` and `standing deck` in `review.mjs`.
+- **Water** (`kit.waves`, `kit.ocean` with `shore`, under water) and `lanterns`, `iceberg`, `valley` rebuilt on it. `iceberg` is a kit scene since round 7: a scan painted as ice, no traced rays.
+- **Objects:** `closeup.mjs` says whether a library object can stand large; `models.mjs get --pose` poses figures from the animation in their file.
+- **Speed:** first run on an Apple M4: 31 of 39 beats of the worlds at 56 to 60 frames a second, five at 30, three at 3 to 4 while later scenes were prepared. That preparation was rebuilt; a second run on the same machine is still missing.
+
+## State v8, flat scenes, simulation, crowds
+
+On top of v6 below:
+
+- **Ways of rendering.** The storyboard decides per scene how it is rendered (`render.how`: traced, scanned, landscape, simulated, crowd, paper, print, type) and which scene is the peak, the shot nobody could film. `board.mjs` checks it, and it looks at the deck as a row of pictures: flat and deep take turns, not everything stands on a table, one scene changes the scale.
+- **A template for every way of rendering.** `still` (scanned object), `fall` (rigid bodies, `kit.tumble`), `crowd` (one, thousands, a share), `valley` (landscape), `iceberg` (split view, a scan as another substance), eleven computed worlds in `scenes/worlds/`, and the flat ones `mechanism`, `poster`, `breakout`, `montage`, `sheet` (`references/flat.md`). `copied.mjs` warns about copies.
+- **Flat marks for 3D scenes** (`marks.mjs`): dimension lines, notes on paper strips, crop marks, numbers that land at their thing.
+- **Own scenes only.** The build refuses the scenes of the reference talk; they stay in the renderer for its tests (`docs/original-scenes.md`).
+- **Objects from the 3D library** (`models.mjs`), physically based light (`light.mjs`), a sound book (`soundbook.mjs`, `references/sound.md`).
+- What is measured, judged and open is in `docs/findings.md`.
+
+## State v6, after M0–M5
 
 What works, in addition to v5:
 

@@ -1,0 +1,78 @@
+{
+  "torch": {
+    "id": "small_plastic_torch",
+    "name": "Small Plastic Torch",
+    "author": "Abiyyu Panggalih (Abiyyu_xyz)",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/small_plastic_torch",
+    "source": "Poly Haven"
+  },
+  "sedan": {
+    "id": "eea2763894544966b76463b0923266c0",
+    "name": "Generic sedan 1983 - Low poly model",
+    "author": "Daniel Zhabotinsky",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/eea2763894544966b76463b0923266c0",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "pickup": {
+    "id": "8026dc5f17254c9dbaeae2ee6e4f2779",
+    "name": "Pickup Truck",
+    "author": "David_Holiday",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/8026dc5f17254c9dbaeae2ee6e4f2779",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "magnifier": {
+    "id": "magnifying_glass_01",
+    "name": "Magnifying Glass 01",
+    "author": "Nazar Borodavka",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/magnifying_glass_01",
+    "source": "Poly Haven"
+  },
+  "man": {
+    "id": "b6f6740f883b4749abac47af0045a9dd",
+    "name": "Business Man - Low Polygon game character",
+    "author": "manoeldarochadeoliveira",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/b6f6740f883b4749abac47af0045a9dd",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "flaked": {
+    "id": "rusty_metal_02",
+    "name": "Rusty Metal 02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rusty_metal_02",
+    "source": "Poly Haven",
+    "size": 1
+  },
+  "rust": {
+    "id": "rust_coarse_01",
+    "name": "Rust Coarse 01",
+    "author": "Dimitrios Savva, Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rust_coarse_01",
+    "source": "Poly Haven",
+    "size": 2.1999998092651367
+  },
+  "asphalt": {
+    "id": "asphalt_04",
+    "name": "Asphalt 04",
+    "author": "Jenelle van Heerden, Sergej Majboroda",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/asphalt_04",
+    "source": "Poly Haven",
+    "size": 4.039999961853027
+  },
+  "scaled": {
+    "id": "rusty_metal_04",
+    "name": "Rusty Metal 04",
+    "author": "Amal Kumar",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rusty_metal_04",
+    "source": "Poly Haven",
+    "size": 2
+  }
+}

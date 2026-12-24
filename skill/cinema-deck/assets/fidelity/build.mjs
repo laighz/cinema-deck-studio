@@ -1,4 +1,4 @@
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -10,11 +10,16 @@ import { patchLoop } from './loop.mjs';
 import { patchScenes } from './scenes.mjs';
 import { patchSwarm } from './swarm.mjs';
 import { patchTower } from './tower.mjs';
-import { loadCustomFiles } from './custom.mjs';
+import { loadCustomFiles, unlisted } from './custom.mjs';
 import { patchBench } from './bench.mjs';
+import { patchSharp } from './sharp.mjs';
 import { lintCaptions, placeholders } from './lint.mjs';
 import { applyFacts, checkFacts } from './facts.mjs';
 import { checkStory, deckSeconds } from './story.mjs';
+import { bareSkin, checkBoard, handMade, boardText } from './board.mjs';
+import { copied } from './copied.mjs';
+import { closeUp, restPose } from './closeup.mjs';
+import { checkSound, patchSound, soundConf } from './sounddeck.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
 const fingerprint = 'c0219937cce2590e6fbbb54894c54e8bcb89b4a9c564c3b61b9ae1328d53fb96';
@@ -52,10 +57,14 @@ function normalized(value) {
     }
     if (typeof src.title !== 'string' || !src.title.trim()) throw new Error('Add a title in scenes.' + id + '.');
     if (original && src.module !== undefined) throw new Error('Choose a new ID for your custom scene: ' + id);
+    if (original && value.rendererDemo !== true) {
+      throw new Error('"' + id + '" is a scene of the reference talk and stays out of finished decks. Build your own: node new-scene.mjs <id> <folder> <template>; '
+        + 'to close a talk, start from the template "page". (Only the renderer\'s own test decks set "rendererDemo": true.)');
+    }
     if (!original && (typeof src.module !== 'string' || !src.module.trim())) {
       throw new Error('Specify a local scene module for ' + id + '.');
     }
-    if (src.transition !== undefined && !transitions.includes(src.transition)) throw new Error('Choose a valid transition for ' + id + '.');
+    if (src.transition !== undefined && !transitions.includes(src.transition)) throw new Error('scene ' + id + ': there is no transition "' + src.transition + '". Choose one of: ' + transitions.join(', ') + '.');
     if (!Array.isArray(src.beats) || (original ? src.beats.length !== beatCounts[id] : src.beats.length === 0)) {
       throw new Error(original ? 'Add ' + beatCounts[id] + ' beats to scenes.' + id + '.'
         : 'Give scenes.' + id + ' at least one beat.');
@@ -108,11 +117,17 @@ function normalized(value) {
   return { ...value, sequence, scenes };
 }
 
-/** Facts ledger and storyline checks. Errors stop the build unless draft is set (then they print as warnings). */
-export function checkContent(content, { draft = false, research = null } = {}) {
-  const facts = checkFacts(applyFacts(content), research), story = checkStory(content);
-  const errors = [...facts.errors.map(e => 'fact ' + e), ...story.errors];
-  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings];
+/** Facts ledger, storyline and storyboard checks. Errors stop the build unless draft is set (then they print as warnings). */
+export function checkContent(content, { draft = false, research = null, customFiles = null } = {}) {
+  const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
+  const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
+  const missing = [...(customFiles || [])].flatMap(([id, c]) => unlisted(c.expression, c.assets || {}).map(name => 'scenes.' + id + '.assets: the scene asks for "' + name + '", but it is not listed. Add "' + name + '": "' + (Object.values(content.scenes || {}).map(s => s.assets?.[name]).find(f => typeof f === 'string') || 'models/' + name + '.glb') + '" (or the file it is); without it the deck stops in this scene. A module shared by several scenes needs its files in every one of them, also where the options skip that line.'));
+  const errors = [...missing, ...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
+  const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => [...handMade(id, c.expression), ...(content.gallery ? [] : [...bareSkin(id, c.expression), ...copied(id, c.expression, content.board?.[id], content.title)])])];
+  for (const [id, c] of customFiles || []) for (const [name, data] of Object.entries(c.assets || {})) if (/^data:model/.test(data) && restPose(Buffer.from(data.split(',')[1], 'base64'))) warnings.push('scene ' + id + ': the figure "' + name + '" stands with its arms stretched out, the rest pose of 3D software. A row of them looks like an unfinished placeholder. Fetch it again (models.mjs get takes a pose from the animation of the file, --pose .6 another one), or show people by what they leave behind: shoes, coats, tickets, empty chairs.');
+  // the thing that carries a scene is seen large, unless the storyboard says that there are many small ones ("many": 51)
+  for (const [id, c] of customFiles || []) { if (Number(content.board?.[id]?.hero?.many) >= 12) continue; const name = content.board?.[id]?.hero?.model, data = name && c.assets?.[name]; if (!data || c.files.some(([k, f]) => k === name && f.startsWith('library/'))) continue;
+    const v = closeUp(Buffer.from(data.split(',')[1], 'base64')); if (!v.ok) warnings.push('board.' + id + '.hero.model: "' + name + '" is good only from afar: ' + v.why + '. The hero fills the frame, so take a better file (models.mjs search with another noun, Poly Haven first) and look at it large: closeup.mjs models/' + name + '.glb --out look.png. If the scene shows a dozen or more of them small, write the number into hero.many.'); }
   if (draft) return { errors: [], warnings: [...errors.map(e => 'draft, would fail: ' + e), ...warnings] };
   return { errors, warnings };
 }
@@ -125,9 +140,9 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   const counted = countPages(base, input);
   const left = placeholders(counted);
   if (left.length) throw new Error('Replace the placeholders before building:\n  ' + left.join('\n  '));
-  const checked = checkContent(counted, { draft, research });
+  const checked = checkContent(counted, { draft, research, customFiles });
   for (const warning of checked.warnings) console.warn('Cinema Deck: ' + warning);
-  if (checked.errors.length) throw new Error('Fix the facts and storyline first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
+  if (checked.errors.length) throw new Error('Fix the facts, storyline and storyboard first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
   const content = applyFacts(counted);
   const custom = new Set(content.sequence.filter(id => !Object.hasOwn(beatCounts, id)));
   for (const warning of lintCaptions(content, custom)) console.warn('Cinema Deck: caption ' + warning);
@@ -147,8 +162,10 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   html = patchLocale(html, content);
   html = patchCaptionShadow(html, content);
   html = patchRuntime(html, content, customFiles);
+  html = patchSound(html, soundConf(content, customFiles));
+  html = patchSharp(html);
   html = scrubReference(html);
-  html = patchBench(html);
+  html = patchBench(html, process.argv.includes('--bench'));
   reportTraces(html, input);
 
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
@@ -165,18 +182,33 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
   try {
     const conf = JSON.parse(await readFile(input, 'utf8'));
     const content = normalized(conf);
-    // 3D models need their credit: every .glb asset must be in models/credits.json; the credit goes into the scene's last notes
-    for (const id of conf.sequence || []) { const sc = conf.scenes?.[id]; const glbs = Object.entries(sc?.assets || {}).filter(([, f]) => /\.glb$/i.test(f)); if (!glbs.length) continue;
-      let credits = {}; try { credits = JSON.parse(await readFile(resolve(dirname(input), 'models/credits.json'), 'utf8')); } catch {}
-      const lines = glbs.map(([, f]) => { const c = credits[f.replace(/^.*\/|\.glb$/gi, '')]; if (!c) throw new Error('Model ' + f + ' has no entry in models/credits.json. Download models with models.mjs get, which records the credit.'); return '3D model: "' + c.name + '" by ' + c.author + ', ' + c.licence + ', ' + c.url; });
-      const last = sc.beats[sc.beats.length - 1]; if (!String(last.notes || '').includes(lines[0])) last.notes = (last.notes ? last.notes + '\n\n' : '') + lines.join('\n'); }
+    // --draft --board before the scenes are written: check facts, storyline and storyboard, write storyboard.md, build no deck
+    const unwritten = content.sequence.filter(id => typeof content.scenes?.[id]?.module === 'string' && !existsSync(resolve(dirname(input), content.scenes[id].module)));
+    if (draft && process.argv.includes('--board') && unwritten.length) {
+      const checked = checkContent(content, { draft }); for (const w of checked.warnings) console.warn('Cinema Deck: ' + w);
+      if (content.board) await writeFile(resolve(dirname(input), 'storyboard.md'), boardText(applyFacts(content)));
+      console.log('Storyboard checked, ' + checked.warnings.length + ' remarks. No deck yet: ' + unwritten.join(', ') + (unwritten.length > 1 ? ' have' : ' has') + ' no scene file.'); process.exit(0);
+    }
     const customFiles = await loadCustomFiles(content, dirname(input));
+    // Library objects need their credit: every .glb must be listed in models/credits.json; CC BY credits go into the scene's last notes
+    const creditsOf = async file => { try { return JSON.parse(await readFile(file, 'utf8')); } catch { return {}; } };
+    const own = await creditsOf(resolve(dirname(input), 'models/credits.json')), builtIn = await creditsOf(new URL('../library/credits.json', import.meta.url));
+    const credited = [];
+    for (const [id, { files }] of customFiles) { const lines = [];
+      for (const [, f] of files) { if (!/\.glb$/i.test(f)) continue; const c = (f.startsWith('library/') ? builtIn : own)[f.replace(/^.*\/|\.glb$/gi, '')];
+        if (!c) throw new Error('Model ' + f + ' has no entry in models/credits.json. Download models with models.mjs get, which records the credit.');
+        if (c.licence !== 'CC0') lines.push('3D model: "' + c.name + '" by ' + c.author + ', ' + c.licence + ', ' + c.url); }
+      const last = conf.scenes[id].beats.at(-1); if (lines.length && !String(last.notes || '').includes(lines[0])) last.notes = (last.notes ? last.notes + '\n\n' : '') + lines.join('\n');  if (lines.length) credited.push(...lines.map(l => id + ': ' + l.replace(/^3D model: /, '').replace(/, https.*/, ''))); }
+    if (credited.length) console.log('Credits in the notes of the last beat (they have to stay when the file is passed on): ' + [...new Set(credited)].join('; ') + (credited.some(l => /BY-SA/.test(l)) ? '. BY-SA asks that a changed model is passed on under the same licence: prefer a CC0 or CC BY object where there is one' : ''));
     let research = null;
     if (typeof conf.research === 'string') { try { research = await readFile(resolve(dirname(input), conf.research), 'utf8'); } catch {} }
     const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result);
-    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts and storyline not enforced' : '') + ')');
+    // The step authors skip: other shots than their own first one, written before the tools are opened (measured with blind judges, see references/storyboard.md).
+    if (!content.gallery && content.sequence.filter(id => content.board?.[id]?.shot).length > 3 && !/[\\/]examples[\\/]/.test(resolve(input)) && !['own.md', 'strangers.md'].some(f => existsSync(resolve(dirname(input), 'ideas', f)))) console.warn('Cinema Deck: ideas: no ideas/own.md and no ideas/strangers.md beside the topic. Close the guides and write three shots per claim first: node ideas.mjs form ' + input + ' (references/storyboard.md#ideas-before-tools).');
+    if (content.board && process.argv.includes('--board')) await writeFile(resolve(dirname(input), 'storyboard.md'), boardText(applyFacts(content)));
+    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts, storyline and storyboard not enforced' : '') + ')');
   } catch (error) {
     console.error('Cinema Deck: ' + error.message);
     process.exitCode = 1;

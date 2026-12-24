@@ -1,0 +1,865 @@
+{
+  "title": "Look Far",
+  "locale": "en",
+  "sequence": [
+    "row",
+    "third",
+    "eye",
+    "chairs",
+    "light",
+    "yards",
+    "home"
+  ],
+  "story": {
+    "thesis": "Short sight is growing among children, and daylight, eye tests and early care can slow it.",
+    "audience": "Parents of schoolchildren at a school parents' evening, no medical background.",
+    "minutes": 6,
+    "action": "Get your child outdoors for two hours a day and book an eye test if they squint.",
+    "arc": {
+      "hook": "row.1",
+      "shock": "third.2",
+      "why": "eye.2",
+      "escalation": [
+        "eye.3",
+        "chairs.2",
+        "chairs.3"
+      ],
+      "turn": "light.2",
+      "act": "light.3"
+    },
+    "callback": {
+      "detail": "the board",
+      "plant": "row.1",
+      "return": "home.3",
+      "first": "homework a child cannot read",
+      "last": "the question each parent asks tonight"
+    }
+  },
+  "facts": [
+    {
+      "id": "prev-now",
+      "claim": "Share of children and adolescents with myopia worldwide, pooled estimate for 2023",
+      "value": 35.81,
+      "unit": "%",
+      "source": "Liang et al., British Journal of Ophthalmology",
+      "year": 2025,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39317432%20AND%20SRC:MED&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "35.81% (95% CI 31.70% to 39.91%), observed from 1990 to 2023",
+      "display": [
+        "36",
+        "36 %",
+        "36 of 100",
+        "2023"
+      ]
+    },
+    {
+      "id": "prev-1990",
+      "claim": "Share of children and adolescents with myopia worldwide, pooled estimate for 1990",
+      "value": 24.32,
+      "unit": "%",
+      "source": "Liang et al., British Journal of Ophthalmology",
+      "year": 2025,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39317432%20AND%20SRC:MED&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "ranging from 24.32% (95% CI 15.23% to 33.40%)",
+      "display": [
+        "24",
+        "24 of 100",
+        "1990"
+      ]
+    },
+    {
+      "id": "age-start",
+      "claim": "Ages at which nearsightedness usually starts",
+      "value": 6,
+      "unit": "years",
+      "source": "National Eye Institute",
+      "year": 2024,
+      "url": "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/nearsightedness-myopia",
+      "checked": "2026-12-23",
+      "quote": "Nearsightedness usually starts between ages 6 and 14",
+      "display": [
+        "14",
+        "6 to 14",
+        "6–14"
+      ]
+    },
+    {
+      "id": "drawing",
+      "illustration": true,
+      "claim": "The eye drawing shows the principle; it is not to scale"
+    },
+    {
+      "id": "onset-odds",
+      "claim": "Odds ratio for high myopia at age 11, per year earlier onset (or longer progression), in myopic Singapore children",
+      "value": 2.86,
+      "unit": "times the odds per year",
+      "source": "Chua et al., Ophthalmic & Physiological Optics",
+      "year": 2016,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27350183%20AND%20SRC:MED&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "younger age of myopia onset (per year decrease) or longer duration of myopia progression was associated with high myopia (odds ratio (OR) = 2.86",
+      "display": [
+        "3",
+        "three",
+        "almost 3",
+        "11"
+      ]
+    },
+    {
+      "id": "onset-two",
+      "claim": "Odds for high myopia when onset is two years earlier, applying the per-year odds ratio twice",
+      "value": 8.2,
+      "unit": "times the odds",
+      "derivedFrom": [
+        "onset-odds"
+      ],
+      "formula": "2.86 * 2.86 = 8.2, shown as eight chairs",
+      "display": [
+        "8"
+      ]
+    },
+    {
+      "id": "per-dioptre",
+      "claim": "Reduction in likelihood of myopic maculopathy per dioptre of myopia avoided (from prevalence data of five population studies)",
+      "value": 40,
+      "unit": "%",
+      "source": "Bullimore & Brennan, Optometry and Vision Science",
+      "year": 2019,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31116165%20AND%20SRC:MED&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "slowing myopia by 1 diopter should reduce the likelihood of a patient developing myopic maculopathy by 40%",
+      "display": [
+        "40 %",
+        "1"
+      ]
+    },
+    {
+      "id": "screen-odds",
+      "claim": "Higher odds of myopia per additional hour of daily screen time (meta-analysis of 45 studies, association)",
+      "value": 1.21,
+      "unit": "odds ratio per daily hour",
+      "source": "Ha et al., JAMA Network Open",
+      "year": 2025,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39982728%20AND%20SRC:MED&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "an additional hour of daily screen time was associated with higher odds of myopia (odds ratio [OR], 1.21",
+      "display": [
+        "21 %",
+        "21"
+      ]
+    },
+    {
+      "id": "lux-in",
+      "claim": "Median illuminance across four indoor locations in Hyderabad, India",
+      "value": 179,
+      "unit": "lux",
+      "source": "Bhandary et al., PLOS ONE",
+      "year": 2021,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC8263252&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "1175;197–5400 lux vs. 179;50–333 lux"
+    },
+    {
+      "id": "lux-yard",
+      "claim": "Median illuminance in an open playground in Hyderabad, India",
+      "value": 9300,
+      "unit": "lux",
+      "source": "Bhandary et al., PLOS ONE",
+      "year": 2021,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8263252/fullTextXML",
+      "checked": "2026-12-23",
+      "quote": "Highest illuminance in outdoor locations was recorded in “open playground” (9300;4100–16825 lux)",
+      "display": [
+        "9,300"
+      ]
+    },
+    {
+      "id": "lux-ratio",
+      "claim": "Open playground light divided by indoor light, medians of the same study",
+      "value": 52,
+      "unit": "times",
+      "derivedFrom": [
+        "lux-yard",
+        "lux-in"
+      ],
+      "formula": "9300 / 179 = 51.96, shown as 52",
+      "display": [
+        "52 ×",
+        "52"
+      ]
+    },
+    {
+      "id": "trial-usual",
+      "claim": "Three-year cumulative incidence of myopia in control schools, grade 1 children, Guangzhou",
+      "value": 39.5,
+      "unit": "%",
+      "source": "He et al., JAMA",
+      "year": 2015,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26372583%20AND%20SRC:MED&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "39.5% (287 incident cases among 726 eligible participants) in the control group",
+      "display": [
+        "39.5 %",
+        "3"
+      ]
+    },
+    {
+      "id": "trial-out",
+      "claim": "Three-year cumulative incidence of myopia in schools with an added 40-minute outdoor class",
+      "value": 30.4,
+      "unit": "%",
+      "source": "He et al., JAMA",
+      "year": 2015,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26372583%20AND%20SRC:MED&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "The cumulative incidence rate of myopia was 30.4% in the intervention group",
+      "display": [
+        "30.4 %"
+      ]
+    },
+    {
+      "id": "trial-minutes",
+      "claim": "Length of the added daily outdoor class",
+      "value": 40,
+      "unit": "minutes",
+      "source": "He et al., JAMA",
+      "year": 2015,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26372583%20AND%20SRC:MED&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "1 additional 40-minute class of outdoor activities was added to each school day",
+      "display": [
+        "12",
+        "1"
+      ]
+    },
+    {
+      "id": "trial-diff",
+      "claim": "Fewer children per 100 who became myopic with the extra outdoor class",
+      "value": 9,
+      "unit": "per 100",
+      "derivedFrom": [
+        "trial-usual",
+        "trial-out"
+      ],
+      "formula": "39.5 - 30.4 = 9.1",
+      "display": [
+        "9",
+        "9 of 100"
+      ]
+    },
+    {
+      "id": "two-hours",
+      "claim": "Recommended daily time outdoors to delay myopia onset",
+      "value": 2,
+      "unit": "hours a day",
+      "source": "International Myopia Institute, Investigative Ophthalmology & Visual Science",
+      "year": 2025,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC12701611&resultType=core&format=json",
+      "checked": "2026-12-23",
+      "quote": "clinical recommendations for outdoor time (e.g., 2 hours daily) are well supported",
+      "display": [
+        "two"
+      ]
+    },
+    {
+      "id": "treat",
+      "claim": "Low-dose atropine, special lenses and orthokeratology may reduce eye elongation in children compared with controls (certainty of evidence very low to moderate)",
+      "source": "Lawrenson et al., Cochrane Database of Systematic Reviews",
+      "year": 2025,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11822883/",
+      "checked": "2026-12-23",
+      "quote": "These interventions may reduce axial elongation compared to controls",
+      "qualitative": true
+    },
+    {
+      "id": "al-year",
+      "claim": "Median growth in eye length over one year in control children of the trials",
+      "value": 0.33,
+      "unit": "mm",
+      "source": "Lawrenson et al., Cochrane Database of Systematic Reviews",
+      "year": 2025,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11822883/",
+      "checked": "2026-12-23",
+      "quote": "The median change in AL for controls was 0.33 mm",
+      "spoken": true
+    }
+  ],
+  "board": {
+    "row": {
+      "claim": "A short-sighted child cannot read the board and may not say so.",
+      "asks": "How many children is that?",
+      "hero": {
+        "what": "the homework on a blackboard",
+        "made": "print",
+        "why": "the board is where a parent can picture the blur"
+      },
+      "world": "a classroom seen from a seat in the fourth row, morning window light",
+      "medium": "rendered room",
+      "light": "morning window light",
+      "scale": "room",
+      "render": {
+        "how": "scanned",
+        "why": "parents recognise real school desks and chairs"
+      },
+      "beats": [
+        {
+          "frame": "A blurred blackboard with homework behind rows of desks, the ball on the floor",
+          "view": "from a seat, row four",
+          "change": "the homework is a smear"
+        },
+        {
+          "frame": "The board sharp and close: homework and test",
+          "view": "over the front desks, near the board",
+          "change": "the chalk comes into focus"
+        }
+      ],
+      "onlyHere": "The blurred words are tonight's homework on a classroom board.",
+      "fact": "age-start",
+      "surprise": "The first picture looks broken until the lens comes."
+    },
+    "third": {
+      "claim": "About a third of children are short-sighted, more than in 1990.",
+      "asks": "What goes wrong inside the eye?",
+      "hero": {
+        "what": "a hundred children, one head each",
+        "made": "print",
+        "many": 100,
+        "why": "a share of children should be children that can be counted"
+      },
+      "world": "a printed sheet of one hundred heads beside the board",
+      "medium": "flat print",
+      "light": "flat paper",
+      "scale": "country",
+      "render": {
+        "how": "print",
+        "why": "a share of a hundred reads at once when it is counted",
+        "proves": "ratio"
+      },
+      "beats": [
+        {
+          "frame": "A hundred blue heads on paper beside the board words",
+          "view": "a sheet, straight on",
+          "change": "the heads appear row by row"
+        },
+        {
+          "frame": "Thirty-six heads red with round glasses",
+          "view": "the red heads fill the grid",
+          "change": "heads turn red and get glasses"
+        },
+        {
+          "frame": "Two grids of a hundred heads side by side, 1990 and 2023",
+          "view": "two smaller grids side by side",
+          "change": "the grid splits into then and now"
+        }
+      ],
+      "onlyHere": "Thirty-six of a hundred school heads wear glasses, against twenty-four in 1990.",
+      "fact": "prev-now",
+      "link": {
+        "word": "so",
+        "carries": "board",
+        "line": "So how many children sit in front of that board and cannot read it?"
+      }
+    },
+    "eye": {
+      "claim": "The eye grows too long; glasses sharpen but do not shorten it.",
+      "asks": "Does it matter if glasses fix it?",
+      "hero": {
+        "what": "an eye cut open with light going through it",
+        "made": "print",
+        "why": "light really meets or misses, so the mechanism can be seen working"
+      },
+      "world": "a sheet with one eye, rays of light and the letter the child sees",
+      "medium": "flat print",
+      "light": "flat colour",
+      "scale": "grain",
+      "render": {
+        "how": "print",
+        "why": "the optics are a mechanism that a flat section shows better than any render",
+        "proves": "mechanism"
+      },
+      "beats": [
+        {
+          "frame": "Rays meet on the retina, a sharp letter beside the eye",
+          "view": "side section of one eye",
+          "change": "light runs into the eye and meets"
+        },
+        {
+          "frame": "A longer eye, the light spread into a smear, the letter blurred",
+          "view": "the stretched eye, smear on the retina",
+          "change": "the eye stretches and the letter smears"
+        },
+        {
+          "frame": "A huge sharp letter beside the small, still long eye and its glasses",
+          "view": "the letter fills the sheet",
+          "change": "glasses move the meeting point and the letter grows sharp"
+        }
+      ],
+      "onlyHere": "The blurred letter belongs to an eye that has grown longer than the dashed one.",
+      "fact": "al-year",
+      "link": {
+        "word": "because",
+        "carries": "glasses",
+        "line": "Those glasses are there because of what happened to the eye."
+      }
+    },
+    "chairs": {
+      "claim": "The earlier it starts, the higher the odds of strong short sight.",
+      "asks": "Is there anything we can change?",
+      "hero": {
+        "what": "stacks of school chairs, one, three and eight high",
+        "model": "schoolchair",
+        "why": "a stacking chair is a school thing that can be counted and towers"
+      },
+      "world": "a school hall with a wooden floor and a green wall",
+      "medium": "rendered hall",
+      "light": "side light from tall windows",
+      "scale": "house",
+      "render": {
+        "how": "simulated",
+        "why": "chairs have to drop onto the pile so the growth is felt"
+      },
+      "beats": [
+        {
+          "frame": "One stacking chair alone in the hall, the ball beside it, an eye test letter on the wall",
+          "view": "eye level, a few steps away",
+          "change": "one chair stands"
+        },
+        {
+          "frame": "A second pile of three stacked chairs beside the single chair",
+          "view": "further back, the whole row",
+          "change": "chairs drop onto a second pile"
+        },
+        {
+          "frame": "A tower of eight chairs, far higher than the others",
+          "view": "far back, the whole hall",
+          "change": "chairs drop until the tower stands eight high"
+        },
+        {
+          "frame": "The eight stacked chairs tower overhead against the green wall",
+          "view": "from the floor under the tower",
+          "change": "the whole pile looms over the hall"
+        }
+      ],
+      "onlyHere": "Eight stacked school chairs stand for starting two years earlier.",
+      "fact": "onset-two",
+      "link": {
+        "word": "so",
+        "carries": "letter",
+        "line": "An eye that keeps growing loses more of the letter, so the start matters."
+      }
+    },
+    "light": {
+      "claim": "A room that looks bright gets a fiftieth of the light of a playground.",
+      "asks": "Does a school get results with this?",
+      "hero": {
+        "what": "the ball in the yard, seen from a child's desk",
+        "model": "football",
+        "why": "the ball is what takes a child through the door"
+      },
+      "world": "a child's room with a desk and tablet, an open door to a sunny yard",
+      "medium": "rendered world",
+      "light": "real daylight against a dim room",
+      "scale": "house",
+      "render": {
+        "how": "scanned",
+        "why": "the real desk, tablet and ball make the two places recognisable",
+        "effect": "the room is dimmed to its true share of the yard's light while the doorway keeps its daylight"
+      },
+      "beats": [
+        {
+          "frame": "A desk with a lit tablet beside an open door to the green yard",
+          "view": "inside the room, from the back",
+          "change": "the room as the eye sees it"
+        },
+        {
+          "frame": "The black room, only the doorway blazing with the green yard",
+          "view": "further back, the whole doorway",
+          "change": "the room loses its light until only the doorway and its chair shape remain"
+        },
+        {
+          "frame": "Out in the yard, the ball large on the sunny grass",
+          "view": "in the yard, low by the ball",
+          "change": "the dark room falls behind and the yard takes over the picture"
+        }
+      ],
+      "onlyHere": "The room is dimmed to the measured share of the playground's light.",
+      "fact": "lux-ratio",
+      "link": {
+        "word": "but",
+        "carries": "chairs",
+        "line": "The chairs keep piling up, but there is something that costs nothing."
+      },
+      "peak": true,
+      "unfilmable": "the same room and yard photographed with one exposure set for the playground, so the room goes almost black while the door stays in daylight",
+      "surprise": "The familiar room turns nearly black although nothing in it changed."
+    },
+    "yards": {
+      "claim": "Forty more minutes outside at school meant fewer new cases.",
+      "asks": "What can we do tonight?",
+      "hero": {
+        "what": "two school yards of a hundred children each",
+        "made": "print",
+        "many": 100,
+        "why": "the difference between two schools is a count of children"
+      },
+      "world": "two yards of dots seen from above on a printed sheet",
+      "medium": "flat print",
+      "light": "flat paper",
+      "scale": "street",
+      "render": {
+        "how": "print",
+        "why": "two counts side by side compare at a glance",
+        "proves": "ratio"
+      },
+      "beats": [
+        {
+          "frame": "Two yards of blue children, a ball in the sunny right one",
+          "view": "from above, both yards",
+          "change": "two yards stand side by side"
+        },
+        {
+          "frame": "Red children fill more of the left yard than of the right yard",
+          "view": "from above, both yards",
+          "change": "the children who became short-sighted turn red"
+        },
+        {
+          "frame": "Nine large children stand in a row across the sheet",
+          "view": "nine children up close",
+          "change": "the two yards slide away and nine children step forward"
+        }
+      ],
+      "onlyHere": "The nine ringed dots are the children that an extra outdoor class spared.",
+      "fact": "trial-diff",
+      "link": {
+        "word": "therefore",
+        "carries": "yard",
+        "line": "If the yard has that light, a school that sends children into the yard should see it."
+      }
+    },
+    "home": {
+      "claim": "Parents can act: outdoors, eye test, ask about treatment.",
+      "asks": "Questions from the room",
+      "hero": {
+        "what": "the homework board from row four, after the glasses",
+        "made": "print",
+        "why": "the talk ends where it began, with the board to read"
+      },
+      "world": "the classroom in warm afternoon light",
+      "medium": "rendered room",
+      "light": "low afternoon sun",
+      "scale": "hand",
+      "render": {
+        "how": "scanned",
+        "why": "the same room returning makes the start mean something new"
+      },
+      "beats": [
+        {
+          "frame": "Glasses on the school desk beside an exercise book and the ball",
+          "view": "from above the desk",
+          "change": "the glasses lie open on the desk beside the exercise book"
+        },
+        {
+          "frame": "The glasses lifted large in front of the board",
+          "view": "a hand away from the glasses",
+          "change": "the glasses rise off the desk and hang in front of the board"
+        },
+        {
+          "frame": "The board from row four, sharp, filling the frame",
+          "view": "close to the board",
+          "change": "the homework on the board becomes readable again"
+        }
+      ],
+      "onlyHere": "The same board from row four comes back readable.",
+      "fact": "two-hours",
+      "link": {
+        "word": "so",
+        "carries": "ball",
+        "line": "So the ball comes back to the desk, and the board can be read."
+      }
+    }
+  },
+  "scenes": {
+    "row": {
+      "title": "Row four",
+      "module": "./scenes/row.js",
+      "options": {
+        "part": "open"
+      },
+      "sound": {
+        "scheme": "figure",
+        "place": "office"
+      },
+      "assets": {
+        "schooldesk": "models/schooldesk.glb",
+        "schoolchair": "models/schoolchair.glb",
+        "football": "models/football.glb",
+        "glasses": "models/glasses.glb"
+      },
+      "beats": [
+        {
+          "caption": "Row four: what does the board say?",
+          "notes": "Picture your child in row four. This is the homework on the board. (Wait.) They can tell something is written there. Many children won't mention it, because they don't know that others see it sharply.",
+          "seconds": 5,
+          "hold": 6
+        },
+        {
+          "caption": "Short sight often starts between 6 and 14.",
+          "fact": "age-start",
+          "notes": "Same board, same seat, with the right lenses. Short-sightedness means near things look fine and far things blur. It usually starts somewhere between six and fourteen, right in the school years.",
+          "seconds": 6,
+          "hold": 8,
+          "say": 0.4
+        }
+      ]
+    },
+    "third": {
+      "title": "One in three",
+      "module": "./scenes/third.js",
+      "transition": "portal-out",
+      "options": {
+        "now": 36,
+        "then": 24
+      },
+      "sound": {
+        "scheme": "gather",
+        "place": "crowd"
+      },
+      "beats": [
+        {
+          "caption": "Take 100 children and teenagers.",
+          "fact": "prev-now",
+          "notes": "Here are a hundred children and teenagers. Think of them as the whole year group, worldwide.",
+          "seconds": 4,
+          "hold": 5
+        },
+        {
+          "figure": "36 %",
+          "unit": "of children worldwide are short-sighted",
+          "fact": "prev-now",
+          "notes": "For 2023, the best estimate is that about thirty-six of them were short-sighted. It combines hundreds of studies from many countries, so your own school may be above or below it.",
+          "seconds": 5,
+          "hold": 8
+        },
+        {
+          "caption": "In 1990 it was 24.",
+          "fact": "prev-1990",
+          "notes": "In 1990 it was about twenty-four. You can see the two side by side. That is a large change within one generation.",
+          "seconds": 4,
+          "hold": 8
+        }
+      ]
+    },
+    "eye": {
+      "title": "A longer eye",
+      "module": "./scenes/eye.js",
+      "transition": "line",
+      "sound": {
+        "scheme": "miss",
+        "place": "lab"
+      },
+      "beats": [
+        {
+          "caption": "A sharp eye: light meets on the retina.",
+          "fact": "drawing",
+          "notes": "This is an eye from the side, drawn to show the idea. Light from the board comes in, gets bent at the front, and meets on the retina at the back. That gives a sharp picture.",
+          "seconds": 6,
+          "hold": 5,
+          "illustration": true
+        },
+        {
+          "caption": "The eye grows too long, and far things blur.",
+          "fact": "drawing",
+          "notes": "In short-sightedness the eye has usually grown too long from front to back. The light still meets at the old spot and has spread out again by the time it arrives.",
+          "seconds": 6,
+          "hold": 8,
+          "illustration": true
+        },
+        {
+          "caption": "Glasses sharpen the view. The eye stays long.",
+          "fact": "drawing",
+          "notes": "Glasses move the meeting point back, so your child sees the board again. Wear them. But they don't pull the eye back to its old length, and it can keep growing. In trials, the comparison children's eyes grew about 0.33 millimetres in a single year.",
+          "seconds": 6,
+          "hold": 8,
+          "illustration": true
+        }
+      ]
+    },
+    "chairs": {
+      "title": "Early start",
+      "module": "./scenes/chairs.js",
+      "transition": "fade",
+      "sound": {
+        "scheme": "climb",
+        "place": "canteen"
+      },
+      "assets": {
+        "schoolchair": "models/schoolchair.glb",
+        "football": "models/football.glb"
+      },
+      "beats": [
+        {
+          "caption": "The earlier it starts, the stronger it can get.",
+          "fact": "onset-odds",
+          "notes": "So why care, if glasses fix the view? Strong short-sightedness raises the risk of damage later, such as a detached retina. How strong it gets depends a lot on how early it starts. Call one chair the odds for a child who starts later.",
+          "seconds": 5,
+          "hold": 6
+        },
+        {
+          "caption": "Starting one year earlier: almost 3 times the odds.",
+          "fact": "onset-odds",
+          "notes": "One year earlier, and the odds of high short-sightedness by age eleven were almost three times as large. This is from children in Singapore who already had it.",
+          "seconds": 6,
+          "hold": 6
+        },
+        {
+          "caption": "Two years earlier: about 8 times.",
+          "fact": "onset-two",
+          "notes": "Apply that twice, for two years earlier, and you get about eight. These are odds from a statistical model. They don't tell you what will happen to your child.",
+          "seconds": 6,
+          "hold": 7
+        },
+        {
+          "caption": "Each dioptre avoided: about 40 % less retina damage risk.",
+          "fact": "per-dioptre",
+          "notes": "There is good news too. Every dioptre your child does not gain lowers the risk of damage at the centre of the retina by about forty percent. A dioptre is one step on the glasses prescription. That holds whether the glasses are weak or strong.",
+          "seconds": 5,
+          "hold": 8
+        }
+      ]
+    },
+    "light": {
+      "title": "The same light",
+      "module": "./scenes/light.js",
+      "transition": "fade",
+      "options": {
+        "ratio": 0.019
+      },
+      "sound": {
+        "scheme": "dawn",
+        "place": "field"
+      },
+      "assets": {
+        "schooldesk": "models/schooldesk.glb",
+        "schoolchair": "models/schoolchair.glb",
+        "football": "models/football.glb",
+        "tablet": "models/tablet.glb"
+      },
+      "beats": [
+        {
+          "caption": "Each daily screen hour: 21 % higher odds.",
+          "fact": "screen-odds",
+          "notes": "Screens are the first thing parents ask about. Across dozens of studies, each extra hour a day went with about twenty-one percent higher odds. That is a link, and it doesn't prove that screens are the cause. There is also something else in this picture that we hardly notice.",
+          "seconds": 5,
+          "hold": 6,
+          "ink": "dark"
+        },
+        {
+          "figure": "52 ×",
+          "unit": "more light on an open playground",
+          "facts": [
+            "lux-ratio",
+            "lux-in",
+            "lux-yard"
+          ],
+          "notes": "Watch the room. (Let it go dark.) A study in Hyderabad measured about 179 lux indoors and about 9,300 on an open playground. Here the camera is set for the playground, so you see what the room really gets. Your eyes even this out all day, which is why it feels the same.",
+          "seconds": 10,
+          "hold": 8,
+          "say": 0.6
+        },
+        {
+          "caption": "So aim for 2 hours outdoors a day.",
+          "fact": "two-hours",
+          "notes": "So what can you do from today? Aim for about two hours outdoors a day. Breaks count, the walk to school counts, a cloudy afternoon counts. Keep the usual sun protection. Study after study links time outdoors with less short sight. The experts don't yet know exactly why, but bright daylight is a leading explanation.",
+          "seconds": 8,
+          "hold": 5,
+          "say": 0.4,
+          "ink": "dark"
+        }
+      ]
+    },
+    "yards": {
+      "title": "Two school yards",
+      "module": "./scenes/yards.js",
+      "transition": "fold",
+      "options": {
+        "usual": 39.5,
+        "outdoor": 30.4
+      },
+      "sound": {
+        "scheme": "fork",
+        "place": "office"
+      },
+      "beats": [
+        {
+          "caption": "One group got 40 more minutes outside.",
+          "fact": "trial-minutes",
+          "notes": "Does it work if a school tries it? Researchers in Guangzhou took twelve primary schools. Half kept their day as it was. Half added one forty-minute class outdoors, and parents were asked to get the children out as well.",
+          "seconds": 5,
+          "hold": 5
+        },
+        {
+          "caption": "Three years on: fewer\nshort-sighted children.",
+          "facts": [
+            "trial-usual",
+            "trial-out"
+          ],
+          "notes": "Three years later, 39.5 percent had become short-sighted in the usual schools, and 30.4 percent in the schools with the extra time.",
+          "seconds": 5,
+          "hold": 7
+        },
+        {
+          "caption": "About 9 of 100 were spared.",
+          "fact": "trial-diff",
+          "notes": "That is about nine children in every hundred. It is a modest effect, and many children still became short-sighted. The cost was one class a day outdoors, with no medicine.",
+          "seconds": 4,
+          "hold": 7
+        }
+      ]
+    },
+    "home": {
+      "title": "Back to row four",
+      "module": "./scenes/row.js",
+      "transition": "fade",
+      "options": {
+        "part": "home"
+      },
+      "sound": {
+        "scheme": "open",
+        "place": "office"
+      },
+      "assets": {
+        "schooldesk": "models/schooldesk.glb",
+        "schoolchair": "models/schoolchair.glb",
+        "football": "models/football.glb",
+        "glasses": "models/glasses.glb"
+      },
+      "beats": [
+        {
+          "caption": "Squinting, or parents with glasses? Book an eye test.",
+          "fact": "age-start",
+          "notes": "And get the eyes tested if your child squints or complains of headaches, and early if you wear glasses for distance yourselves. Mild short sight can go unnoticed, so regular checks matter.",
+          "seconds": 4,
+          "hold": 7,
+          "ink": "light"
+        },
+        {
+          "caption": "Already short-sighted? Ask about slowing it.",
+          "fact": "treat",
+          "notes": "If your child is already short-sighted, ask about slowing it. There are low-dose drops, special spectacle lenses and contact lenses. In trials they may slow the growth of the eye. The strength of the evidence varies, so talk it through with your eye specialist.",
+          "seconds": 5,
+          "hold": 8,
+          "ink": "light"
+        },
+        {
+          "caption": "Tonight, ask: what can you read from your seat?",
+          "notes": "One more thing, for tonight. Ask your child what they can read from across the room, one eye at a time. This is no eye test, but it gets you talking about what they see from row four. (Pause, then take questions.)",
+          "seconds": 6,
+          "hold": 10,
+          "say": 0.3
+        }
+      ]
+    }
+  }
+}

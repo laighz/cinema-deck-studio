@@ -18,12 +18,14 @@ Read `HANDOFF.md` first. It has the goal, the current state, known gaps and the 
 ## Layout
 
 - `skill/cinema-deck/SKILL.md`: the skill entry point the agent reads.
-- `skill/cinema-deck/references/`: guides the skill links to (writing, custom scenes, fidelity, creative direction, frames.jpg).
-- `skill/cinema-deck/assets/fidelity/`: the reference renderer. `build.mjs` (topic JSON → deck), `kit.mjs` (scene kit serialized into decks as `ctx.kit`), `scenes/` (templates `exhibit`, `summit`, `valley` and the hand-built `refraction-lab`), `lint.mjs`, `facts.mjs` (ledger checks), `story.mjs` (storyline checks), `script.mjs` (text export/import), `metrics.mjs` (frame look rules), `review.mjs`, `test.mjs`, `bench.mjs`, `new-scene.mjs`, examples `example*.json`.
+- `skill/cinema-deck/references/`: guides the skill links to (storyboard, critic, recipes, custom scenes, flat, worlds, shaders, sound, writing, fidelity, frames.jpg).
+- `skill/cinema-deck/assets/fidelity/`: the reference renderer. `build.mjs` (topic JSON → deck), `kit.mjs` (scene kit serialized into decks as `ctx.kit`, together with `light.mjs`, `library.mjs`, `sound.mjs`, `world.mjs`, `flat.mjs`, `type.mjs`, `marks.mjs` and `bodies.mjs`), `scenes/` (templates `still`, `place`, `fall`, `crowd` and `iceberg` first, then `traced`, `valley`, and the flat ones `mechanism`, `poster`, `breakout`, `montage`, `sheet`), `scenes/worlds/` (eleven worlds computed per pixel), `models.mjs` (3D library), `board.mjs` (storyboard checks), `copied.mjs` (warns when a scene is still its template), `lint.mjs`, `facts.mjs` (ledger checks), `ideas.mjs` (ideas before tools: strangers and blind judges), `story.mjs` (storyline checks), `script.mjs` (text export/import), `sources.mjs` (opens every source and finds the quote), `metrics.mjs` (frame look rules), `closeup.mjs` (can this library object stand large in the frame?), `motion.mjs` (what happens between the end frames), `review.mjs`, `pairs.mjs` (is the new version better? blind pairs), `test.mjs`, `bench.mjs`, `new-scene.mjs`, examples `example*.json`.
 - `skill/cinema-deck/assets/starter/`: a simpler standalone engine. Low priority.
 - `reference/`: frames from the screen recording of the reference deck every 4 s (`frames/tNNN.jpg`, t = 4·NNN − 4 seconds), `overview.jpg` (one frame per 10 s), `cuts.txt` (raw scene-change times in seconds; includes montage flashes, cluster before use). Put the recording itself at `reference/recording.mp4` (not in git, see `.gitignore`).
+- `docs/findings.md`: what works and what fails, each marked as measured, judged or open. Read it before you change a scene, the kit or a rule in the skill.
+- `docs/original-scenes.md`: what the thirteen scenes inside the renderer show and how they are bound. They stay out of finished decks (the build stops); only `example.json` and `example-qualitative.json` use them, to test the renderer.
 - `docs/reference-anatomy.md`: notes on how each reference scene is built (shaders, passes, camera, beats, sound).
-- `scripts/`: helper scripts.
+- `scripts/`: helper scripts and the tests behind `npm test` (`test-tools.mjs` logic, `test-world.mjs` one pixel check, `test-examples.mjs` every built example).
 
 ## Commands
 
@@ -33,10 +35,11 @@ Run from the repo root. Node 20+ and Playwright with Chromium are needed for tes
 npm install                      # playwright (dev)
 npm run build:examples           # builds every skill/cinema-deck/assets/fidelity/example*.json into out/
 npm test                         # test.mjs on every built example (software WebGL)
-npm run review -- out/example-new.html out/review-new   # beat end frames, cut midpoints, contact.png
+npm run review -- out/example-traced.html out/review-traced   # beat end frames, cut midpoints, contact.png
 node skill/cinema-deck/assets/fidelity/build.mjs topic.json deck.html [--draft]
 node skill/cinema-deck/assets/fidelity/script.mjs export topic.json script.md   # all text for /humanize; import checks numbers
 node skill/cinema-deck/assets/fidelity/metrics.mjs frame.png                   # value range, haze, look rules
+node skill/cinema-deck/assets/fidelity/motion.mjs deck.html                    # what moves in every beat, flashes and black holes between the end frames
 node scripts/test-tools.mjs                      # unit checks of facts, story, script, metrics
 ```
 

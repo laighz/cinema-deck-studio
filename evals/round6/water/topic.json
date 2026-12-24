@@ -1,0 +1,733 @@
+{
+ "title": "The Water You Cannot See",
+ "locale": "en",
+ "story": {
+  "thesis": "Your well draws on water that refills slowly and can be spoiled from above, so measure it and test it every year.",
+  "audience": "Farmers with their own wells, irrigating or watering stock and household; no hydrology background.",
+  "minutes": 6,
+  "action": "Measure the depth to water before the pumping season and test for nitrate once a year.",
+  "arc": {
+   "hook": "below.1",
+   "shock": "below.2",
+   "why": "age.2",
+   "escalation": [
+    "age.3",
+    "fall.1",
+    "fall.2",
+    "fall.3",
+    "wells.3"
+   ],
+   "turn": "keep.2",
+   "act": "log.1"
+  },
+  "callback": {
+   "detail": "the hand pump",
+   "plant": "below.1",
+   "return": "log.3",
+   "first": "a pipe into water nobody can see",
+   "last": "the one well each listener goes home and measures"
+  }
+ },
+ "facts": [
+  {
+   "id": "liquid",
+   "claim": "Share of all liquid fresh water on Earth that is groundwater",
+   "value": 99,
+   "unit": "%",
+   "source": "UN World Water Development Report",
+   "year": 2022,
+   "url": "https://nora.nerc.ac.uk/532315/1/WWDR_2022.pdf",
+   "checked": "2026-12-23",
+   "quote": "Accounting for approximately 99% of all liquid freshwater on Earth, groundwater"
+  },
+  {
+   "id": "gaps",
+   "claim": "Below the water table, the gaps in the rock are filled with water",
+   "source": "USGS Water Science School",
+   "year": 2026,
+   "url": "https://www.usgs.gov/special-topics/water-science-school/science/aquifers-and-groundwater",
+   "checked": "2026-12-23",
+   "quote": "most of the void spaces in the rocks below the water table are filled with water",
+   "qualitative": true
+  },
+  {
+   "id": "modern",
+   "claim": "Share of groundwater in the upper 2 km of the land that is renewable within a human lifetime (upper limit)",
+   "value": 6,
+   "unit": "%",
+   "source": "Gleeson et al., University of Victoria release",
+   "year": 2016,
+   "url": "https://www.uvic.ca/news/archive/topics/2016+study-is-first-to-map-earth-s-hidden-groundwater+media-release",
+   "checked": "2026-12-23",
+   "quote": "less than six per cent of groundwater in the upper two kilometres of the Earth’s landmass is renewable within a human lifetime",
+   "display": [
+    "<6",
+    "6"
+   ]
+  },
+  {
+   "id": "modern-age",
+   "claim": "Age limit used for young (modern) groundwater",
+   "value": 50,
+   "unit": "years",
+   "source": "Gleeson et al., University of Victoria release",
+   "year": 2016,
+   "url": "https://www.uvic.ca/news/archive/topics/2016+study-is-first-to-map-earth-s-hidden-groundwater+media-release",
+   "checked": "2026-12-23",
+   "quote": "0.35 million cubic kilometres is younger than 50 years old"
+  },
+  {
+   "id": "hp-fall",
+   "claim": "High Plains aquifer: area-weighted average water-level decline, about 1950 to 2019",
+   "value": 16.5,
+   "unit": "ft",
+   "source": "USGS, McGuire and Strauch",
+   "year": 2024,
+   "url": "https://pubs.usgs.gov/publication/sir20235143/full",
+   "checked": "2026-12-23",
+   "quote": "an overall decline of 16.5 feet from predevelopment to 2019"
+  },
+  {
+   "id": "hp-start",
+   "claim": "Start of the High Plains comparison (predevelopment)",
+   "value": 1950,
+   "unit": "year",
+   "source": "USGS, McGuire and Strauch",
+   "year": 2024,
+   "url": "https://pubs.usgs.gov/publication/sir20235143/full",
+   "checked": "2026-12-23",
+   "quote": "from predevelopment (about 1950) to 2019"
+  },
+  {
+   "id": "hp-tx",
+   "claim": "High Plains aquifer, Texas part: area-weighted average decline, about 1950 to 2019",
+   "value": 44.1,
+   "unit": "ft",
+   "source": "USGS, McGuire and Strauch",
+   "year": 2024,
+   "url": "https://pubs.usgs.gov/publication/sir20235143/full",
+   "checked": "2026-12-23",
+   "quote": "ranged from a decline of 44.1 ft in Texas"
+  },
+  {
+   "id": "accel",
+   "claim": "Share of the regional aquifers studied where declines sped up compared with 1980 to 2000",
+   "value": 30,
+   "unit": "%",
+   "source": "Jasechko et al., Nature",
+   "year": 2024,
+   "url": "https://par.nsf.gov/servlets/purl/10487940",
+   "checked": "2026-12-23",
+   "quote": "groundwater-level declines have accelerated over the past four decades in 30% of the world’s regional aquifers"
+  },
+  {
+   "id": "sources",
+   "claim": "Nitrates in well water can come from fertilizers and farm runoff",
+   "source": "CDC",
+   "year": 2024,
+   "url": "https://www.cdc.gov/drinking-water/safety/guidelines-for-testing-well-water.html",
+   "checked": "2026-12-23",
+   "quote": "animal waste, septic systems, wastewater, flooded sewers, polluted storm water runoff, fertilizers, runoff from farms",
+   "qualitative": true
+  },
+  {
+   "id": "nitrate",
+   "claim": "Domestic wells in US agricultural study areas above the nitrate limit, sampled 1992 to 2004",
+   "value": 22,
+   "unit": "%",
+   "source": "USGS Circular 1350",
+   "year": 2010,
+   "url": "https://pubs.usgs.gov/circ/1350/table_6_01.html",
+   "checked": "2026-12-23",
+   "quote": "22 percent of domestic wells in agricultural study areas exceeded the nitrate MCL"
+  },
+  {
+   "id": "limit",
+   "claim": "US maximum contaminant level for nitrate as used by USGS",
+   "value": 10,
+   "unit": "mg/L",
+   "source": "USGS Circular 1350",
+   "year": 2010,
+   "url": "https://pubs.usgs.gov/circ/1350/table_6_01.html",
+   "checked": "2026-12-23",
+   "quote": "the maximum contaminant level (MCL) of 10 mg/L for nitrate"
+  },
+  {
+   "id": "hundred",
+   "claim": "One hundred pumps drawn to stand for 100 household wells",
+   "value": 100,
+   "unit": "wells",
+   "illustration": true
+  },
+  {
+   "id": "sd-use",
+   "claim": "Sheridan 6 LEMA, Kansas: reduction in groundwater use",
+   "value": 25,
+   "unit": "%",
+   "source": "Orduña Alegría et al., Nature Sustainability",
+   "year": 2024,
+   "url": "https://par.nsf.gov/servlets/purl/10561481",
+   "checked": "2026-12-23",
+   "quote": "irrigator-led conservation efforts reduced groundwater use by 25%"
+  },
+  {
+   "id": "sd-start",
+   "claim": "Sheridan 6 LEMA first five-year plan began",
+   "value": 2013,
+   "unit": "year",
+   "source": "Orduña Alegría et al., Nature Sustainability",
+   "year": 2024,
+   "url": "https://par.nsf.gov/servlets/purl/10561481",
+   "checked": "2026-12-23",
+   "quote": "a 5 year period beginning in 2013"
+  },
+  {
+   "id": "sd-before",
+   "claim": "Sheridan 6: average yearly water-level decline 2002 to 2012",
+   "value": 1.4,
+   "unit": "ft per year",
+   "source": "Orduña Alegría et al., Nature Sustainability",
+   "year": 2024,
+   "url": "https://par.nsf.gov/servlets/purl/10561481",
+   "checked": "2026-12-23",
+   "quote": "from an average 42.7 cm (1.4 ft) per year in 2002–2012"
+  },
+  {
+   "id": "sd-after",
+   "claim": "Sheridan 6: average yearly water-level decline 2013 to 2022",
+   "value": 0.6,
+   "unit": "ft per year",
+   "source": "Orduña Alegría et al., Nature Sustainability",
+   "year": 2024,
+   "url": "https://par.nsf.gov/servlets/purl/10561481",
+   "checked": "2026-12-23",
+   "quote": "to an average 18.3 cm (0.6 ft) per year in 2013–2022"
+  },
+  {
+   "id": "measure",
+   "claim": "Measuring static water level once or twice a year shows whether it has changed",
+   "source": "New Mexico State University Guide M-118",
+   "year": 2015,
+   "url": "https://pubs.nmsu.edu/_m/M118.pdf",
+   "checked": "2026-12-23",
+   "quote": "Taking water level measurements on a regular basis (annually or biannually) will let you know if your water levels have changed substantially",
+   "qualitative": true
+  },
+  {
+   "id": "test",
+   "claim": "Private wells should be tested for nitrates at least once a year",
+   "source": "CDC",
+   "year": 2024,
+   "url": "https://www.cdc.gov/drinking-water/safety/guidelines-for-testing-well-water.html",
+   "checked": "2026-12-23",
+   "quote": "All well owners should test for nitrates at least once every year.",
+   "qualitative": true
+  }
+ ],
+ "sequence": [
+  "below",
+  "age",
+  "fall",
+  "wells",
+  "keep",
+  "log"
+ ],
+ "scenes": {
+  "below": {
+   "title": "The water you cannot see",
+   "module": "./scenes/below.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "figure",
+    "place": "field"
+   },
+   "options": {},
+   "beats": [
+    {
+     "caption": "On a farm, we see the water on top.",
+     "notes": "Here is a farm the way we usually draw it. A house, a field, a pond, and a hand pump over the well. When somebody asks how we are doing for water, we look at the pond, the creek and the sky. We can see those. The well is a pipe into the ground, and after the first metre we can't see any of it.",
+     "seconds": 5
+    },
+    {
+     "figure": "99%",
+     "caption": "of the liquid fresh water on Earth is under ground",
+     "fact": "liquid",
+     "notes": "Under it is where most of the water is. Of all the fresh water on the planet that is liquid, about ninety-nine percent is groundwater. The United Nations put that number in its water report in 2022. On this drawing the blue is to scale, one part in the pond and ninety-nine below.",
+     "seconds": 8,
+     "hold": 4
+    },
+    {
+     "caption": "Your well drinks from gaps in sand and rock.",
+     "fact": "gaps",
+     "notes": "Don't picture a lake down there. Picture sand, gravel and cracked rock with water in the gaps. Your pipe reaches into those gaps and pulls the water out of them. What matters for you is how fast those gaps fill up again.",
+     "seconds": 6,
+     "ink": "light"
+    }
+   ]
+  },
+  "age": {
+   "title": "How old is your water?",
+   "module": "./scenes/age.js",
+   "transition": "line",
+   "sound": {
+    "song": "drift",
+    "place": "cave",
+    "placeLevel": 0.5
+   },
+   "assets": {
+    "pump": "models/pump.glb"
+   },
+   "options": {
+    "young": "@modern/100"
+   },
+   "beats": [
+    {
+     "caption": "Follow the pipe under the field.",
+     "fact": "gaps",
+     "notes": "Take the same pump and cut the ground open beside it. Soil first, then dry sand and gravel. The pale line is the water table. Below it the gaps are full.",
+     "seconds": 6,
+     "illustration": true,
+     "source": "Illustration"
+    },
+    {
+     "figure": "<6%",
+     "caption": "of groundwater is younger than 50 years",
+     "facts": [
+      "modern",
+      "modern-age"
+     ],
+     "notes": "This thin bright layer stands for the young water: rain and snowmelt that soaked in during the last fifty years. A research team estimated it is less than six percent of the groundwater in the top two kilometres of the land. The drawing shows six, the upper limit.",
+     "illustration": true,
+     "source": "Gleeson et al. 2016, top 2 km of land · illustration",
+     "seconds": 8,
+     "hold": 4,
+     "say": 0.35
+    },
+    {
+     "caption": "All the rest\nis older.",
+     "notes": "Everything under that line is older. All of it has been down there for more than fifty years. You can pump it, but you should not count on it coming back while you farm. How much of your own well is young water depends on where you are.",
+     "illustration": true,
+     "source": "Gleeson et al. 2016 · illustration",
+     "seconds": 9,
+     "hold": 4,
+     "look": "dark"
+    }
+   ]
+  },
+  "fall": {
+   "title": "Where the water went",
+   "module": "./scenes/fall.js",
+   "transition": "daybreak",
+   "sound": {
+    "scheme": "climb",
+    "place": "field"
+   },
+   "assets": {
+    "pump": "models/pump.glb"
+   },
+   "options": {
+    "avg": "@hp-fall",
+    "tx": "@hp-tx",
+    "share": "@accel/100"
+   },
+   "beats": [
+    {
+     "figure": "16.5 ft",
+     "caption": "Average drop under the High Plains, about 1950 to 2019",
+     "facts": [
+      "hp-fall",
+      "hp-start"
+     ],
+     "notes": "Pumping faster than the gaps refill shows up as a falling water level. Under the High Plains, from Texas up to South Dakota, the average level fell sixteen and a half feet, about five metres, between about 1950 and 2019. That column of water is standing next to the house so you can see how tall it is.",
+     "seconds": 7
+    },
+    {
+     "figure": "44.1 ft",
+     "caption": "Average drop in the Texas part",
+     "fact": "hp-tx",
+     "notes": "An average hides the worst places. In the Texas part the average drop is forty-four feet, more than thirteen metres. That is taller than this house. Some single wells in Texas lost far more.",
+     "seconds": 7
+    },
+    {
+     "figure": "30%",
+     "caption": "of regional aquifers studied are now falling faster",
+     "fact": "accel",
+     "notes": "Kansas and Texas are not the only places. A study of about a hundred and seventy thousand monitoring wells found that in thirty percent of the regional aquifers, the fall sped up compared with the late twentieth century. Three of these ten posts stand for that share.",
+     "seconds": 8,
+     "hold": 4
+    }
+   ]
+  },
+  "wells": {
+   "title": "What goes down comes back",
+   "module": "./scenes/wells.js",
+   "transition": "wash",
+   "sound": {
+    "song": "nocturne",
+    "place": "field",
+    "placeLevel": 0.7
+   },
+   "assets": {
+    "pump": "models/pump.glb"
+   },
+   "options": {
+    "share": "@nitrate/100"
+   },
+   "beats": [
+    {
+     "caption": "What we spread on the field can reach the well.",
+     "fact": "sources",
+     "notes": "Then there is quality. The young water at the top has come down through our fields. Fertiliser, manure and septic tanks can put nitrate into it, and a shallow well drinks it first.",
+     "seconds": 6
+    },
+    {
+     "caption": "Picture 100 household wells on farm land.",
+     "fact": "hundred",
+     "notes": "Picture a hundred household wells in farm country. From up here they all look the same. You cannot tell by looking at the pump which water is fine.",
+     "illustration": true,
+     "source": "Illustration",
+     "seconds": 6
+    },
+    {
+     "figure": "22%",
+     "caption": "of US farm wells over the nitrate limit",
+     "facts": [
+      "nitrate",
+      "limit"
+     ],
+     "notes": "When the US Geological Survey tested domestic wells in farming areas, twenty-two out of a hundred were over the drinking-water limit for nitrate. High nitrate is a danger above all for babies. A lab test is how you find out. Those samples were taken from 1992 to 2004, so treat it as a warning about your area, not as a reading of your well.",
+     "seconds": 8,
+     "hold": 4,
+     "source": "USGS Circular 1350, farm areas, US domestic wells"
+    }
+   ]
+  },
+  "keep": {
+   "title": "Farmers who turned it",
+   "module": "./scenes/keep.js",
+   "transition": "tear",
+   "sound": {
+    "scheme": "dawn",
+    "place": "field"
+   },
+   "options": {
+    "cut": "@sd-use/100",
+    "before": "@sd-before",
+    "after": "@sd-after"
+   },
+   "beats": [
+    {
+     "caption": "Kansas irrigators set themselves a water limit in 2013.",
+     "fact": "sd-start",
+     "notes": "None of that has to carry on as it is. In one corner of northwest Kansas, Sheridan County, the irrigators drew up their own limit and had the state make it binding. The first five-year plan started in 2013.",
+     "seconds": 6
+    },
+    {
+     "figure": "25%",
+     "caption": "less water pumped, and farm incomes held",
+     "fact": "sd-use",
+     "notes": "They pumped a quarter less, measured against similar weather before. The researchers report that farm incomes were maintained. Farmers chose crops and watering that fit the smaller amount.",
+     "seconds": 7
+    },
+    {
+     "caption": "The yearly fall shrank from 1.4 ft to 0.6 ft.",
+     "facts": [
+      "sd-before",
+      "sd-after"
+     ],
+     "notes": "You can see it in the wells. Before the plan the level fell about 1.4 feet a year. From 2013 to 2022 it fell about 0.6. It is still falling, and these two rates are not corrected for weather. At the slower rate the water lasts much longer.",
+     "seconds": 8,
+     "hold": 4
+    }
+   ]
+  },
+  "log": {
+   "title": "Your number",
+   "module": "./scenes/log.js",
+   "transition": "fold",
+   "sound": {
+    "song": "stroll",
+    "place": "field",
+    "placeLevel": 0.8
+   },
+   "assets": {
+    "pump": "models/pump.glb",
+    "stationery": "models/stationery.glb"
+   },
+   "options": {},
+   "beats": [
+    {
+     "caption": "Measure your well before the pumps start.",
+     "fact": "measure",
+     "notes": "Here is a job for this season. Before the pumps start, when the well has rested, measure the depth to water from the same point on the casing. Write it down with the date. Do it every year, and after harvest too if you can. Your well driller or extension office can show you how.",
+     "seconds": 6
+    },
+    {
+     "caption": "Test it for nitrate once a year.",
+     "fact": "test",
+     "notes": "Also send one sample a year to a certified lab, for nitrate and for bacteria. Your health department or extension office can tell you where. If it comes back high, do not give that water to babies, and ask them what to test for next.",
+     "seconds": 6
+    },
+    {
+     "caption": "Is your water deeper than last year?",
+     "notes": "Two numbers on one page. After a few years you will know whether your well is holding, falling or recovering, and you will have something to bring to your neighbours and your water district. What did your well read last spring?",
+     "seconds": 7,
+     "hold": 5
+    }
+   ]
+  }
+ },
+ "board": {
+  "below": {
+   "claim": "Most liquid fresh water is under our feet.",
+   "asks": "Then there is plenty, is there not?",
+   "hero": {
+    "what": "a farm drawing with a hand pump and the ground cut open",
+    "made": "print",
+    "why": "a cut drawing is how a well driller shows what nobody can see"
+   },
+   "world": "a printed farm sheet with sky, field, pond and the ground below",
+   "medium": "flat print",
+   "light": "flat daylight",
+   "scale": "farm",
+   "running": "hand pump",
+   "render": {
+    "how": "print",
+    "proves": "ratio",
+    "why": "the areas of pond and underground water are drawn 1 to 99 and can be compared"
+   },
+   "onlyHere": "The pond is drawn one part and the water under the hand pump ninety-nine",
+   "fact": "liquid",
+   "beats": [
+    {
+     "frame": "A farm with a pond and a hand pump, only a strip of soil below",
+     "view": "eye level, the whole farm",
+     "change": "the pump drips into the pond side of the farm"
+    },
+    {
+     "frame": "The ground opens to a huge blue body under the farm and hand pump",
+     "view": "a new wide view, far out",
+     "change": "the ground opens and the water under the farm appears"
+    },
+    {
+     "frame": "The hand pump pipe ends in pebbles with water in the gaps",
+     "view": "close on the pipe tip",
+     "change": "the pipe draws water from between the grains"
+    }
+   ]
+  },
+  "age": {
+   "claim": "Little of the groundwater is young.",
+   "asks": "So what happens if we take more than comes back?",
+   "hero": {
+    "what": "the ground under the hand pump cut open",
+    "made": "terrain",
+    "why": "the hand pump pipe leads the eye down through the layers to the age of the water"
+   },
+   "world": "a cut face under a wheat field at sunrise",
+   "medium": "traced world",
+   "light": "low morning sun",
+   "scale": "landscape",
+   "render": {
+    "how": "traced",
+    "why": "one move goes from a wheat stalk to the whole store of water",
+    "effect": "sand grains, pebbles and water computed per pixel with a thin glowing young layer"
+   },
+   "peak": true,
+   "unfilmable": "The camera stands inside the earth beside a well and sees the thin layer of this lifetime's rain on top of everything older",
+   "link": {
+    "word": "but",
+    "carries": "the hand pump",
+    "line": "There is a lot down there, but under the hand pump only a thin layer is young."
+   },
+   "onlyHere": "The bright layer is 6 parts of the 100 parts of water drawn under the hand pump",
+   "fact": "modern",
+   "surprise": "What looked like a lake that refills turns out to be almost all old.",
+   "beats": [
+    {
+     "frame": "The hand pump on a wheat field at the edge of a cut in the ground",
+     "view": "low, at the pump",
+     "change": "the soil is cut open beside the hand pump"
+    },
+    {
+     "frame": "A thin bright blue layer of pebbles under the water table",
+     "view": "close on the layer",
+     "change": "the young layer lights up as the ground opens past the dry soil"
+    },
+    {
+     "frame": "The wheat field on a tall cliff of dark blue water and pebbles under the hand pump",
+     "view": "from far back, the whole cut",
+     "change": "the whole dark store of old water comes into view"
+    }
+   ]
+  },
+  "fall": {
+   "claim": "Where pumping outruns refilling the level falls by the height of a house.",
+   "asks": "Is my water only going, or is it also getting worse?",
+   "hero": {
+    "what": "a tall post of water beside a farm house",
+    "made": "water",
+    "why": "a fall in feet means nothing until it stands next to something with a known height"
+   },
+   "world": "a farm house on a meadow with a hand pump and tall posts of water",
+   "medium": "landscape",
+   "light": "afternoon sun",
+   "scale": "house",
+   "render": {
+    "how": "landscape",
+    "why": "heights of 5 and 13 metres must be seen against a house"
+   },
+   "link": {
+    "word": "so",
+    "carries": "the hand pump",
+    "line": "Old water does not come back quickly, so levels under the hand pump fall."
+   },
+   "onlyHere": "The Texas post of water is 13 m, taller than the house beside the hand pump",
+   "fact": "hp-tx",
+   "surprise": "The second post of water is taller than the house.",
+   "beats": [
+    {
+     "frame": "A post of water five metres tall beside the house and the hand pump",
+     "view": "near, eye level",
+     "change": "water rises out of the ground as tall as the drop"
+    },
+    {
+     "frame": "A much taller post of water towers over the house and hand pump",
+     "view": "farther and lower, looking up",
+     "change": "a taller post of water rises past the roof"
+    },
+    {
+     "frame": "Ten posts across the meadow, three of them orange and sinking",
+     "view": "high and wide over the meadow",
+     "change": "three of the posts turn orange and sink"
+    }
+   ]
+  },
+  "wells": {
+   "claim": "More than one in five farm household wells was over the nitrate limit.",
+   "asks": "Can anything be done about either?",
+   "hero": {
+    "what": "one hand pump and then a hundred of them",
+    "model": "pump",
+    "many": 100,
+    "why": "each pump is one household well, so the share can be counted"
+   },
+   "world": "rows of hand pumps over ploughed farm land",
+   "medium": "crowd",
+   "light": "overcast noon",
+   "scale": "field",
+   "render": {
+    "how": "crowd",
+    "why": "the share must be counted over many wells after one has been seen close"
+   },
+   "link": {
+    "word": "because",
+    "carries": "the hand pump",
+    "line": "The young water is what passes our fields, and the hand pump is what brings it up."
+   },
+   "onlyHere": "Twenty two of the hundred hand pumps turn orange",
+   "fact": "nitrate",
+   "beats": [
+    {
+     "frame": "One hand pump close up with water drops at its spout",
+     "view": "close, at pump height",
+     "change": "a drop falls from the spout"
+    },
+    {
+     "frame": "A hundred hand pumps in rows seen from above",
+     "view": "from above, the whole field",
+     "change": "ninety nine more pumps stand in rows across the soil"
+    },
+    {
+     "frame": "Twenty two of the hand pumps glow orange among the grey ones",
+     "view": "steeply from above",
+     "change": "twenty two pumps turn orange"
+    }
+   ]
+  },
+  "keep": {
+   "claim": "Irrigators who agreed a limit slowed the fall and kept their incomes.",
+   "asks": "What do I do with my own well?",
+   "hero": {
+    "what": "round irrigated fields from above and two water gauges",
+    "made": "print",
+    "why": "a centre pivot circle is what an irrigation limit looks like from the air"
+   },
+   "world": "printed circles of irrigated fields with pipes turning",
+   "medium": "flat print",
+   "light": "flat daylight",
+   "scale": "county",
+   "render": {
+    "how": "print",
+    "proves": "ratio",
+    "why": "a quarter less water and two rates of fall are ratios that can be measured on the sheet"
+   },
+   "link": {
+    "word": "but",
+    "carries": "the pump",
+    "line": "But farmers can turn the pump down, and some did."
+   },
+   "onlyHere": "One quarter of the pumped water stays in the ground and the two gauges beside the pumps fall 1.4 and 0.6 ft a year",
+   "fact": "sd-after",
+   "surprise": "They pumped less and their incomes held.",
+   "beats": [
+    {
+     "frame": "Round green fields with a turning pipe and a pump at each centre",
+     "view": "from above, the county",
+     "change": "the pivot arms sweep round each pump"
+    },
+    {
+     "frame": "One large disc of pumped water with a quarter pulled out, a green field and pump beside it",
+     "view": "a new sheet, one big disc",
+     "change": "a quarter of the water slides out and stays in the ground"
+    },
+    {
+     "frame": "Two water gauges beside pumps, one falling fast and one slowly",
+     "view": "a new sheet",
+     "change": "the two water levels fall at different speeds"
+    }
+   ]
+  },
+  "log": {
+   "claim": "Each farmer can know the depth and the nitrate of their own well.",
+   "asks": "What did my well read?",
+   "hero": {
+    "what": "a well record sheet with a pencil beside a hand pump",
+    "made": "paper",
+    "why": "a number written each year is how a farmer sees what cannot be seen"
+   },
+   "world": "a wooden bench in a yard beside the hand pump, morning",
+   "medium": "printed sheet",
+   "light": "morning sun",
+   "scale": "desk",
+   "render": {
+    "how": "paper",
+    "why": "the action is writing two numbers on paper each year, and a sheet shows the lines to fill"
+   },
+   "link": {
+    "word": "therefore",
+    "carries": "the hand pump",
+    "line": "Therefore go to your own hand pump and write its numbers down."
+   },
+   "onlyHere": "The sheet carries the same hand pump drawing with its water line marked",
+   "fact": "measure",
+   "beats": [
+    {
+     "frame": "A record sheet with a drawing of a hand pump and a first line for the depth",
+     "view": "over the bench",
+     "change": "the pencil writes the depth line"
+    },
+    {
+     "frame": "The nitrate line fills in below on the same sheet",
+     "view": "closer on the lines",
+     "change": "the nitrate line is written in"
+    },
+    {
+     "frame": "The sheet with a large question and the hand pump behind it",
+     "view": "low, the pump behind the sheet",
+     "change": "two empty lines for last year and this year appear on the sheet"
+    }
+   ]
+  }
+ }
+}

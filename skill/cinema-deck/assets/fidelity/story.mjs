@@ -15,10 +15,13 @@
 const ROLES = ['hook', 'shock', 'why', 'escalation', 'turn', 'act'];
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 
+/** What the presenter says aloud: the notes without stage directions in brackets on their own line and without the model credits. */
+export const aloud = notes => String(notes || '').split('\n').filter(l => !/^\s*3D model: /.test(l) && !/^\s*\([^()]*\)\s*$/.test(l)).join('\n');
+
 /** Seconds a beat holds the screen, and seconds its notes take to say (about 2.3 words a second, i.e. 140 per minute). */
 export function beatSeconds(beat) {
   const shown = (beat.delay || 0) + (beat.dur ?? beat.seconds ?? 4) + (beat.hold ?? 3);
-  const spoken = words(beat.notes) / 2.3;
+  const spoken = words(aloud(beat.notes)) / 2.3;
   return Math.max(shown, spoken);
 }
 
@@ -75,7 +78,7 @@ export function checkStory(content) {
 
   if (Number.isFinite(story.minutes) && story.minutes > 0) {
     const est = deckSeconds(content) / 60, want = story.minutes;
-    if (est < want * 0.7 || est > want * 1.3) {
+    if (est < want * 0.8 || est > want * 1.15) {   // too long is worse: somebody else is waiting
       warnings.push('story.minutes: the beats and notes take about ' + est.toFixed(1) + ' min, the talk is ' + want +
         ' min. ' + (est < want ? 'Add beats or notes' : 'Cut beats or notes') + ' (estimate: on-screen time or 140 spoken words a minute, whichever is longer).');
     }

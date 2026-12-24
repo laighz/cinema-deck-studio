@@ -1,3 +1,4 @@
+import { metal } from './metal.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -13,13 +14,14 @@ const only = new Set((process.env.REFERENCE_TEST_SCENES || '').split(',').filter
 const viewport = process.env.REFERENCE_WIDTH
   ? { width: +process.env.REFERENCE_WIDTH, height: Math.round(+process.env.REFERENCE_WIDTH * 9 / 16) }
   : { width: 640, height: 360 };
-const args = process.env.CINEMA_TEST_WEBGL === 'software'
-  ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [];
+const args = process.env.CINEMA_TEST_WEBGL === 'gpu' ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];   // software by default, as in review.mjs: works everywhere
+const PATIENCE = 1000 * (+process.env.CINEMA_TEST_PATIENCE || 300);   // seconds a page may take to start. Software rendering of traced worlds on a busy machine is slow, and this is no speed test
 let browser;
 
 async function visit(path, suffix, task) {
   const context = await browser.newContext({ offline: true, viewport });
-  const page = await context.newPage();
+  const page = await context.newPage(); page.setDefaultTimeout(PATIENCE);
+  await page.addInitScript(metal);   // the strict rule of Apple's graphics cards: a deck that passes here has no black holes there
   const errors = new Set();
   const requests = new Set();
   page.on('console', message => { if (message.type() === 'error') errors.add(message.text()); });
@@ -28,7 +30,7 @@ async function visit(path, suffix, task) {
   try {
     await page.goto(pathToFileURL(path).href + suffix);
     try {
-      await page.waitForFunction(() => window.ready === true, null, { timeout: 60000, polling: 75 });
+      await page.waitForFunction(() => window.ready === true, null, { timeout: PATIENCE, polling: 75 });
     } catch (error) {
       throw new Error(error.message + '\n' + [...errors].join('\n'));
     }
@@ -126,12 +128,21 @@ try {
       await page.keyboard.press('Escape');
       if (beat > 0) {
         await page.keyboard.press('ArrowLeft');
-        await page.waitForFunction(() => window.__deck.info().beat === 0);
+        await page.waitForFunction(() => window.__deck.info().beat === 0, null, { timeout: PATIENCE });
       }
       await page.keyboard.press('m');
       assert.equal(await page.evaluate(() => window.__deck.muted), true);
       await page.keyboard.press('m');
       assert.equal(await page.evaluate(() => window.__deck.muted), false);
+      // Every scene once in the live loop, the way the audience gets it: pace control and background loading do not run in the test mode above, so a mistake there would show nowhere else.
+      for (const entry of sceneList) {
+        await page.evaluate(id => window.__deck.jump(id, 0), entry.id);
+        await page.waitForFunction(id => window.__deck.info().scene === id, entry.id, { timeout: PATIENCE });
+        await page.evaluate(() => new Promise(done => { let n = 0; const next = () => ++n > 3 ? done() : requestAnimationFrame(next); next(); }));
+      }
+      // The picture changes its size while the deck runs (another window, full screen, the pace control): everything on screen is drawn again without a new frame of the scene.
+      for (const size of [{ width: 800, height: 450 }, { width: 960, height: 540 }]) { await page.setViewportSize(size); await page.evaluate(() => new Promise(done => { let n = 0; const next = () => ++n > 4 ? done() : requestAnimationFrame(next); next(); })); }
+      console.log('Live loop: ' + sceneList.length + ' scenes ran, resized twice.');
     });
     console.log('Offline scene links, overview, notes, stepping and mute passed.');
   }

@@ -1,37 +1,55 @@
-# Choreography and implementation
+# Cuts and rhythm
 
-The reference presentation used 13 named sections and 43 addressable beats. The opening montage and the long camera journeys contained further visual cuts inside individual beats. Let a beat end at a natural pause. Use a second beat when the speaker needs control over when a distinct idea arrives.
+What a cut does to the argument, and how long things take. How to set a cut in code: [custom scenes](custom-scenes.md).
 
-## Choosing mechanics
+## Beats
 
-- A fixed anchor, a feedback loop, and a line of progressively larger objects illustrate three different relationships. The anchor shows a constraint, the recursion shows a process returning to its own input, and the dominoes show a fixed ratio repeated over many steps.
-- For growth or scale, try moving from one object to a neighborhood or field of objects. Keep the caption specific about what that increase represents. Mark simulated counts as illustrations. A chart card and a signed, linearly scaled wall can share the same data.
-- To compare alternatives, hold the camera and terrain stable on both sides of the divider. Give the presenter time to inspect the split. Use the last beat for the reveal or the decision question.
-- The recap captures the current frame as scenes are visited. A projected card can preserve the connection across a cut. The final question works best when its visual frame or gesture recalls the start.
+- A beat ends where the presenter would breathe. One idea, one action, then the picture stands.
+- Use a second beat when the speaker needs control over the moment the next idea arrives. Long camera moves can happen inside a beat.
+- Give a beat 5 to 9 seconds. The largest reveal may run 8 to 14 seconds by itself, without a click.
+- **A light goes on last.** Let the day end first, then switch on the one window, screen or lamp the claim is about: from the last sun to the blue hour is one move and everybody knows what it means.
+- **No cut inside a scene.** In the reference no step changes the place at the click: the camera flies, falls or turns there, and the first frame after the click is the last one before it. If a beat needs another place, move the camera to it, or make it a scene of its own and give it a cut that means something. Three ways to get somewhere else in one move, all with one moment that hides the change: fall into something (the camera drops into a cloud, everything goes white, the cloud opens over the next picture: [`fog.js`](../examples/bridges/scenes/fog.js), `uVeil`), let time pass (the evening goes black, the sun comes up at the other place: [`stopped.js`](../examples/bridges/scenes/stopped.js), `uNight`), go through something (a door, a gap, a lens). Hide the change for half a second, no longer. `motion.mjs` says `the picture jumps at the click`. A flat scene may hit: a new sheet that slams in on the word is a style, as long as a sound hits with it.
+- To compare two states, hold camera and place still. Only the thing you talk about changes.
+- After every beat the picture has to be readable without sound, and the caption without the picture moving behind it.
 
-## Transitions
+## One event per scene
 
-| Kind | Duration | Use |
-|---|---:|---|
-| `fade` | 0.7 s | A quiet editorial move or a jump between unrelated ideas. |
-| `portal-in` | 3.2 s | Put the previous image on a surface inside the next scene. Tower, swarm and pile supply physical targets. |
-| `portal-out` | 2.8 s | Grow the next scene from a surface. Calendar and pile supply projected exit quads. |
-| `fold` | 3.4 s | Shrink, crease, and angle the outgoing image into a sheet. A destination can supply an anchor. |
-| `wash` | 2.6 s | Pull a foamy, refracting wave past the picture. |
-| `flaps` | 2.6 s | Turn a grid along a staggered set of hinges. |
-| `slam` | 1.9 s | Land the next sheet with an impact and a pressure front. |
-| `daybreak` | 3.4 s | Let highlights become soft discs as the next image appears. |
-| `line` | 2.4 s | Narrow the outgoing image into a bright line before opening the next. |
-| `tear` | 2.8 s | Open a ragged gap with curling edges and reveal the image behind it. |
+A talk is remembered for what happened in it. Measured with `motion.mjs` (change of the whole picture per second, at the fastest moment of a beat):
 
-The opener's typography changes use their own nine masks and a separate card handoff. The new templates recreate the mechanics through original procedural visuals. They use layered canvas art, projected geometry, and modular shader passes so that colors, text, data, and choices can change for another topic.
+| | Middle of the largest events | Scenes without an event (below .25) | First beat of a scene, middle |
+|---|---:|---:|---:|
+| Reference | .64 | 1 of 13, the dull slide at the end | .08 |
+| The example deck (bridges) | .64 | none of 7 | .18 |
+| Two decks by fresh authors | .21 and .39 | 4 of 5 and 1 of 6, there the peak itself | .03 and .14 |
 
-## Scene and audio hooks
+So the reference is not busy. A scene opens almost still, and then **one** thing happens that nobody can miss: the anchor chain lets go, one lit desk becomes a city, an arrow leaves the hall for the stars. After about six seconds it is over, and the picture stands while the presenter talks.
 
-Read the adjacent scene modules before creating a custom mechanic. A scene gets `create(ctx)` and returns `update(state)`, `render(target, state)`, and optional `enter`, `exit`, `resize`, `pointer`, `key`, `anchor`, or `portal` hooks. The beat fractions are `state.p`. `state.at(beat)` returns progress in seconds within an enabled beat, and `state.since[beat]` also advances during its hold. Use absolute state for visual progress so seeking and going back produce stable frames.
+- Write the event of every scene into the storyboard, as `change` of one beat, with a verb that has a before and an after: breaks, falls, opens, floods, lights up rank after rank, is pulled away, shrinks to a point. "The light gets warmer", "a second card appears", "the camera moves closer" are no events.
+- Take it from the claim. In the example deck: a chain snaps, film goes on rank after rank, the camera falls into a crack and its walls part, 54 of 64 pages light up.
+- Let the event use the whole frame. A number that counts up in a corner moves nothing for the back row.
+- The peak of the talk has the largest event. `motion.mjs` says `tame peak` when more happens in half of the other scenes: the peak is in the wrong place, or its event is too small.
+- Do not repair a quiet scene with more small motion (drifting dust, a swaying camera). That raises what is left at the end, not the event.
 
-A portal hook returns four clip-space corners in top-left, top-right, bottom-right, bottom-left order, plus opacity and optional shade. `ctx.previousSnapshot()` exposes the incoming frame as a texture. `ctx.snapshots` holds recent captures by scene ID. Snapshot surfaces are display-referred textures. Project their corners after updating the camera, and cap the number of recap cards to keep memory bounded.
+## Which cut for which hand-over
 
-Use `ctx.audio.param` for independent 0–1 controls named `wind`, `water`, `speed`, `hum`, `tension`, and `mix`. The mixer routes the active scene's controls to smoothed gain and frequency changes. Two-part bed specs use `mix` for an equal-power stereo crossfade. The split scene sets this value continuously with the divider. Use `oneShots(ctx)` for forward-only events such as an impact or release, and reset its event state on entry. Follow the scene's movement with sound, and leave space for speech.
+Pick the cut from what the storyboard carries over (`link.carries`), never from its looks. Give a physical cut time to finish before the next click.
 
-Render color into the target using the same display-referred convention as the existing passes. Keep costly procedural transitions at reduced resolution and inspect their endpoints as well as the midpoint. Check that a scene remains readable without sound. Aim for a clear visual state after each beat, including at the aspect ratio the presenter will use.
+| Kind | Seconds | What it does | Use it when |
+|---|---:|---|---|
+| `fade` | 0.7 | dissolves | nothing is handed over but the light; a quiet step |
+| `portal-in` | 3.2 | the last picture shrinks onto a surface of the next scene | the last slide hangs, lies or shines in the next place: a screen, a poster, a phone |
+| `portal-out` | 2.8 | the next scene grows out of a surface of this one | we enter something that is visible in the picture: a window, a page, a map |
+| `fold` | 3.4 | the picture creases into a sheet | what we saw was a promise, a plan, a document |
+| `wash` | 2.6 | a wave takes the picture away | water, time, forgetting |
+| `flaps` | 2.6 | the picture turns over tile by tile | departures, prices, dates, anything that is updated |
+| `slam` | 1.9 | the next sheet lands with a blow | a verdict, a bill, a contradiction |
+| `daybreak` | 3.4 | bright places open into soft discs | from dark to light, from a doubt to a way out |
+| `line` | 2.4 | the picture closes to a line of light and opens again | a horizon, a border, a pulse, a screen that is switched off |
+| `tear` | 2.8 | the picture rips and the next one lies behind it | what we believed was only the surface |
+
+One strong cut per third of the talk is enough. The others stay quiet. The build warns when every cut is a `fade`: the storyboard says what is handed over, and nobody in the room sees it.
+
+## Coming back
+
+- A recap uses the pictures of earlier scenes (`ctx.snapshots`), so the audience sees its own way, not a list.
+- The last question works best when its frame or gesture is the one from the start, with one difference the audience now understands.

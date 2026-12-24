@@ -1,0 +1,106 @@
+{
+ "title": "Computed worlds",
+ "sequence": [
+  "opaque",
+  "skins",
+  "dice",
+  "steps",
+  "sun",
+  "powers"
+ ],
+ "scenes": {
+  "opaque": {
+   "title": "Opaque",
+   "module": "./scenes/opaque.js",
+   "beats": [
+    {
+     "caption": "Test",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "skins": {
+   "title": "Skins",
+   "module": "./scenes/skins.js",
+   "assets": {
+    "concrete": "library/concrete.jpg"
+   },
+   "beats": [
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "dice": {
+   "title": "Dice",
+   "module": "./scenes/dice.js",
+   "beats": [
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "steps": {
+   "title": "Steps",
+   "module": "./scenes/steps.js",
+   "beats": [
+    {
+     "caption": "The first line stands here.",
+     "notes": "Test scene.",
+     "seconds": 4,
+     "hold": 1
+    },
+    {
+     "caption": "The second line comes later.",
+     "notes": "Test scene.",
+     "seconds": 4,
+     "hold": 1
+    }
+   ]
+  },
+  "sun": {
+   "title": "Sun",
+   "module": "./scenes/sun.js",
+   "beats": [
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    },
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    },
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "powers": {
+   "title": "Powers",
+   "module": "./scenes/powers.js",
+   "beats": [
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  }
+ }
+}

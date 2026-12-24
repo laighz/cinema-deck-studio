@@ -1,0 +1,907 @@
+{
+  "title": "Slower is not cheaper",
+  "locale": "en",
+  "facts": [
+    {
+      "id": "rate21",
+      "claim": "UK National Minimum Wage, apprentice rate per hour, April 2021 to March 2022",
+      "value": 4.3,
+      "unit": "GBP per hour",
+      "source": "GOV.UK",
+      "year": 2021,
+      "url": "https://www.gov.uk/national-minimum-wage-rates/previous-rates",
+      "checked": "2026-12-24",
+      "quote": "April 2021 to March 2022 £8.91 £8.36 £6.56 £4.62 £4.30",
+      "display": [
+        "2021",
+        "£4.30"
+      ]
+    },
+    {
+      "id": "rate26",
+      "claim": "UK National Minimum Wage, apprentice rate per hour from April 2026",
+      "value": 8,
+      "unit": "GBP per hour",
+      "source": "GOV.UK",
+      "year": 2026,
+      "url": "https://www.gov.uk/national-minimum-wage-rates",
+      "checked": "2026-12-24",
+      "quote": "April 2026 £12.71 £10.85 £8 £8",
+      "display": [
+        "2026",
+        "£8.00",
+        "£8"
+      ]
+    },
+    {
+      "id": "rate27",
+      "claim": "UK National Minimum Wage, apprentice rate per hour from April 2027",
+      "value": 8.31,
+      "unit": "GBP per hour",
+      "source": "GOV.UK",
+      "year": 2026,
+      "url": "https://www.gov.uk/national-minimum-wage-rates",
+      "checked": "2026-12-24",
+      "quote": "April 2027 £13.21 £11.27 £8.31 £8.31",
+      "display": [
+        "2027",
+        "£8.31"
+      ]
+    },
+    {
+      "id": "who",
+      "claim": "The apprentice rate applies to apprentices under 19, or 19 and over in the first year of the apprenticeship",
+      "value": 19,
+      "unit": "years",
+      "source": "GOV.UK",
+      "year": 2026,
+      "url": "https://www.gov.uk/national-minimum-wage-rates",
+      "checked": "2026-12-24",
+      "quote": "aged under 19 aged 19 or over and in the first year of their apprenticeship",
+      "spoken": true
+    },
+    {
+      "id": "idx21",
+      "claim": "UK Consumer Prices Index (2015=100), April 2021",
+      "value": 110.1,
+      "unit": "index",
+      "source": "Office for National Statistics",
+      "year": 2026,
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7bt/mm23",
+      "checked": "2026-12-24",
+      "quote": "\"2021 APR\",\"110.1\"",
+      "display": [
+        "2021"
+      ]
+    },
+    {
+      "id": "idx26",
+      "claim": "UK Consumer Prices Index (2015=100), April 2026",
+      "value": 142.1,
+      "unit": "index",
+      "source": "Office for National Statistics",
+      "year": 2026,
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7bt/mm23",
+      "checked": "2026-12-24",
+      "quote": "\"2026 APR\",\"142.1\"",
+      "display": [
+        "2026"
+      ]
+    },
+    {
+      "id": "idxoct22",
+      "claim": "UK Consumer Prices Index (2015=100), October 2022",
+      "value": 126.2,
+      "unit": "index",
+      "source": "Office for National Statistics",
+      "year": 2026,
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7bt/mm23",
+      "checked": "2026-12-24",
+      "quote": "\"2022 OCT\",\"126.2\"",
+      "display": [
+        "2022"
+      ],
+      "spoken": true
+    },
+    {
+      "id": "idxnov26",
+      "claim": "UK Consumer Prices Index (2015=100), November 2026",
+      "value": 144.5,
+      "unit": "index",
+      "source": "Office for National Statistics",
+      "year": 2026,
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7bt/mm23",
+      "checked": "2026-12-24",
+      "quote": "\"2026 NOV\",\"144.5\"",
+      "display": [
+        "2026"
+      ],
+      "spoken": true
+    },
+    {
+      "id": "peak",
+      "claim": "UK CPI annual inflation rate in the 12 months to October 2022",
+      "value": 11.1,
+      "unit": "%",
+      "source": "Office for National Statistics",
+      "year": 2022,
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022",
+      "checked": "2026-12-24",
+      "quote": "CPI) rose by 11.1% in the 12 months to October 2022",
+      "display": [
+        "2022"
+      ]
+    },
+    {
+      "id": "now",
+      "claim": "UK CPI annual inflation rate in the 12 months to November 2026",
+      "value": 3.6,
+      "unit": "%",
+      "source": "Office for National Statistics",
+      "year": 2026,
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2026",
+      "checked": "2026-12-24",
+      "quote": "CPI) rose by 3.6% in the 12 months to November 2026",
+      "display": [
+        "2026",
+        "12"
+      ]
+    },
+    {
+      "id": "food",
+      "claim": "UK CPI 12-month rate for food and non-alcoholic beverages, November 2026",
+      "value": 1.5,
+      "unit": "%",
+      "source": "Office for National Statistics",
+      "year": 2026,
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2026",
+      "checked": "2026-12-24",
+      "quote": "food and non-alcoholic beverages was 1.5% in November 2026"
+    },
+    {
+      "id": "housing",
+      "claim": "UK CPI 12-month rate for housing and household services, November 2026",
+      "value": 4.3,
+      "unit": "%",
+      "source": "Office for National Statistics",
+      "year": 2026,
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2026",
+      "checked": "2026-12-24",
+      "quote": "rate for housing and household services was 4.3% in November 2026"
+    },
+    {
+      "id": "prices",
+      "claim": "Prices collected each month for UK consumer price inflation",
+      "value": 180000,
+      "unit": "prices",
+      "source": "Bank of England",
+      "year": 2026,
+      "url": "https://www.bankofengland.co.uk/monetary-policy/inflation",
+      "checked": "2026-12-24",
+      "quote": "collect around 180,000 prices of about 700 items"
+    },
+    {
+      "id": "items",
+      "claim": "Items in the UK inflation shopping basket",
+      "value": 700,
+      "unit": "items",
+      "source": "Bank of England",
+      "year": 2026,
+      "url": "https://www.bankofengland.co.uk/monetary-policy/inflation",
+      "checked": "2026-12-24",
+      "quote": "collect around 180,000 prices of about 700 items"
+    },
+    {
+      "id": "target",
+      "claim": "The UK Government inflation target, CPI, per year",
+      "value": 2,
+      "unit": "%",
+      "source": "Bank of England",
+      "year": 2026,
+      "url": "https://www.bankofengland.co.uk/monetary-policy/inflation",
+      "checked": "2026-12-24",
+      "quote": "the Government sets us an inflation target of 2%"
+    },
+    {
+      "id": "rise",
+      "claim": "Rise in UK consumer prices, April 2021 to April 2026",
+      "value": 29,
+      "unit": "%",
+      "derivedFrom": [
+        "idx21",
+        "idx26"
+      ],
+      "formula": "142.1 / 110.1 = 1.2906",
+      "display": [
+        "£129",
+        "£100",
+        "100"
+      ]
+    },
+    {
+      "id": "buys",
+      "claim": "What a fixed sum buys in April 2026 compared with April 2021",
+      "value": 77,
+      "unit": "of 100",
+      "derivedFrom": [
+        "idx21",
+        "idx26"
+      ],
+      "formula": "100 / 129.06 = 77.5",
+      "display": [
+        "£100",
+        "100",
+        "77"
+      ]
+    },
+    {
+      "id": "gone",
+      "claim": "Share of the April 2021 shopping a fixed sum no longer buys in April 2026",
+      "value": 23,
+      "unit": "of 100",
+      "derivedFrom": [
+        "buys"
+      ],
+      "formula": "100 - 77 = 23",
+      "display": [
+        "100"
+      ]
+    },
+    {
+      "id": "raterise",
+      "claim": "Rise of the apprentice minimum rate, April 2021 to April 2026",
+      "value": 86,
+      "unit": "%",
+      "derivedFrom": [
+        "rate21",
+        "rate26"
+      ],
+      "formula": "8.00 / 4.30 = 1.860"
+    },
+    {
+      "id": "raise27",
+      "claim": "Rise of the apprentice minimum rate, April 2026 to April 2027",
+      "value": 3.9,
+      "unit": "%",
+      "derivedFrom": [
+        "rate26",
+        "rate27"
+      ],
+      "formula": "8.31 / 8.00 = 1.0388"
+    },
+    {
+      "id": "keep",
+      "claim": "Hourly rate that buys in a year what £8.00 buys now, if prices rise 3.6 percent",
+      "value": 8.29,
+      "unit": "GBP per hour",
+      "derivedFrom": [
+        "rate26",
+        "now"
+      ],
+      "formula": "8.00 x 1.036 = 8.288",
+      "display": [
+        "£8.29",
+        "29p",
+        "29",
+        "£8.00",
+        "£8"
+      ]
+    },
+    {
+      "id": "flat",
+      "claim": "What £8.00 buys after a year of 3.6 percent inflation, in todays money",
+      "value": 7.72,
+      "unit": "GBP",
+      "derivedFrom": [
+        "rate26",
+        "now"
+      ],
+      "formula": "8.00 / 1.036 = 7.72",
+      "display": [
+        "£7.72",
+        "£8.00",
+        "£8"
+      ]
+    }
+  ],
+  "story": {
+    "thesis": "Inflation falling does not make anything cheaper, so judge every pay rise against the inflation rate.",
+    "audience": "Apprentices in the UK, any trade, no economics background",
+    "minutes": 6,
+    "action": "This week, write your last pay rise in percent next to the inflation rate.",
+    "arc": {
+      "hook": "bench.3",
+      "shock": "slice.1",
+      "why": "basket.2",
+      "escalation": [
+        "tide.1",
+        "tide.2",
+        "tide.3"
+      ],
+      "turn": "tide.3",
+      "act": "close.3"
+    },
+    "callback": {
+      "detail": "the loaf",
+      "plant": "bench.1",
+      "return": "close.3",
+      "first": "a lunch on the bench before the shift",
+      "last": "the thing your pay has to keep buying"
+    }
+  },
+  "board": {
+    "running": "loaf",
+    "bench": {
+      "claim": "The lowest apprentice rate has nearly doubled in five years.",
+      "asks": "Am I nearly twice as well off?",
+      "hero": {
+        "what": "a loaf on a workbench",
+        "model": "bread",
+        "why": "bread is what an hour of work is traded for, and it can be cut"
+      },
+      "world": "a workshop bench before the shift, one warm lamp, blue window light",
+      "medium": "rendered room",
+      "light": "warm lamp in a dark room",
+      "scale": "hand",
+      "render": {
+        "how": "scanned",
+        "why": "the loaf, the wrenches and the lamp are things apprentices know, so they need the crumb and wear of scans",
+        "effect": "lamp light and window light across one loaf"
+      },
+      "onlyHere": "Two cards with the apprentice minimum from 2021 and 2026 land beside one loaf.",
+      "fact": "raterise",
+      "beats": [
+        {
+          "frame": "A loaf under a lamp on a workbench with wrenches and a card reading £4.30",
+          "view": "standing at the bench, an arm away",
+          "change": "the lamp switches on and a card drops beside the loaf"
+        },
+        {
+          "frame": "Two cards, £4.30 and £8.00, stand before the loaf, seen low and close",
+          "view": "low at bench height, cards large",
+          "change": "a second card lands beside the first"
+        },
+        {
+          "frame": "The cut face of the loaf fills the right of the frame",
+          "view": "very close on the crumb",
+          "change": "the loaf takes over from the cards, its cut face turns into view",
+          "fact": "raterise"
+        }
+      ]
+    },
+    "slice": {
+      "claim": "Money buys less: 100 pounds now buys what 77 bought.",
+      "asks": "Who says so?",
+      "link": {
+        "word": "but",
+        "carries": "loaf",
+        "line": "But the loaf has a new price too."
+      },
+      "hero": {
+        "what": "a printed loaf that gets cut",
+        "made": "print",
+        "why": "a share of bread can be cut off and seen beside the rest"
+      },
+      "world": "a flat printed sheet in mustard and red",
+      "medium": "flat print",
+      "light": "even print",
+      "scale": "hand",
+      "render": {
+        "how": "print",
+        "why": "it is a ratio, and a cut shows a ratio at a glance",
+        "proves": "ratio"
+      },
+      "onlyHere": "The loaf is cut at 77 of 100, the share a fixed sum still buys after April 2021 to April 2026.",
+      "fact": "buys",
+      "surprise": "A knife drops and cuts the money, not the bread price.",
+      "beats": [
+        {
+          "frame": "A large loaf with price tag climbing from £100 to £129",
+          "view": "the whole loaf on the sheet",
+          "change": "the price tag rolls up from £100 to £129"
+        },
+        {
+          "frame": "A knife has cut the loaf and the end piece stands apart",
+          "view": "closer on the cut",
+          "change": "a knife falls and the end of the loaf slides away"
+        },
+        {
+          "frame": "The cut piece alone, large, marked 23 of 100",
+          "view": "very close on the missing piece",
+          "change": "the sliced-off end takes over the frame and gets its number",
+          "fact": "gone"
+        }
+      ]
+    },
+    "basket": {
+      "claim": "The rate is an average over about 700 items.",
+      "asks": "Then how fast is it going now?",
+      "link": {
+        "word": "because",
+        "carries": "loaf",
+        "line": "Because somebody prices the loaf every month."
+      },
+      "hero": {
+        "what": "a loaf, a tin and a bottle, then seven hundred of them",
+        "model": "tinloaf",
+        "many": 700,
+        "why": "the basket is real things with prices"
+      },
+      "world": "a dark hall floor, rows of goods under lamps",
+      "medium": "rendered hall",
+      "light": "pools of lamps in the dark",
+      "scale": "hall",
+      "render": {
+        "how": "crowd",
+        "why": "the audience should stand among all the things that are priced",
+        "effect": "lamps coming on row by row over seven hundred goods"
+      },
+      "onlyHere": "About 700 items stand on the floor, the size of the UK inflation basket.",
+      "fact": "items",
+      "beats": [
+        {
+          "frame": "A loaf, a tin and a milk bottle under one lamp on a dark floor",
+          "view": "low and close",
+          "change": "a lamp lights three goods"
+        },
+        {
+          "frame": "Rows of about 700 goods stretch into the dark, seen from high up",
+          "view": "from high above the whole floor",
+          "change": "lamps switch on row by row and uncover the other goods",
+          "fact": "items"
+        },
+        {
+          "frame": "The loaf stands on the left and a small house on the right, each under its own lamp",
+          "view": "low, two things large",
+          "change": "a house rises beside the loaf while the rows go dark",
+          "fact": "housing"
+        }
+      ]
+    },
+    "tide": {
+      "claim": "Falling inflation means the water rises more slowly, it does not sink.",
+      "asks": "So what happens to my pay?",
+      "link": {
+        "word": "but",
+        "carries": "lamp",
+        "line": "But the average is a speed, and under the same kind of lamp we can see its height."
+      },
+      "hero": {
+        "what": "water rising in a shaft past painted year lines",
+        "made": "water",
+        "why": "speed of inflow and height of water are two different things, like inflation and prices"
+      },
+      "world": "a deep concrete shaft with a pipe and painted level lines, one lamp",
+      "medium": "traced world",
+      "light": "a single cold lamp from above, warm on the wall",
+      "scale": "shaft",
+      "render": {
+        "how": "traced",
+        "why": "the water has to rise for years in one breath and the old line has to be seen through it",
+        "effect": "water with refraction that keeps the drowned line visible"
+      },
+      "peak": true,
+      "unfilmable": "five years of price rises fill one shaft while the pipe is turned down and the water still climbs",
+      "onlyHere": "The water stands at the index heights of April 2021, October 2022 and November 2026.",
+      "fact": "idx21",
+      "surprise": "The pipe is turned down and the water still rises.",
+      "beats": [
+        {
+          "frame": "A thick stream pours into a shaft, the water passes the line April 2021 and climbs",
+          "view": "eye height inside the shaft",
+          "change": "water pours in fast and climbs past the lines"
+        },
+        {
+          "frame": "A thin stream, the water higher up the wall than before",
+          "view": "closer to the pipe and the surface",
+          "change": "the pipe is turned down to a thin stream and the water still climbs"
+        },
+        {
+          "frame": "Looking down through the water at the drowned line April 2021",
+          "view": "from above, down into the water",
+          "change": "the light goes under the surface and shows the old line far below"
+        },
+        {
+          "frame": "The whole shaft, high water, a dotted line above for the next year",
+          "view": "from high above the whole shaft",
+          "change": "a new line at 2 percent higher lights up above the water"
+        }
+      ]
+    },
+    "race": {
+      "claim": "A pay rise only counts if it is at least as large as inflation.",
+      "asks": "What do I need this year?",
+      "link": {
+        "word": "so",
+        "carries": "water",
+        "line": "So your pay has to climb above that water."
+      },
+      "hero": {
+        "what": "two hard hats on two ladders in printed water",
+        "made": "print",
+        "why": "a hat that climbs stays dry, one that stays on its rung goes under"
+      },
+      "world": "two ladders standing in printed water",
+      "medium": "flat print",
+      "light": "bright print",
+      "scale": "sea",
+      "render": {
+        "how": "print",
+        "why": "it is a rule: stay above the rising water",
+        "proves": "rule"
+      },
+      "onlyHere": "The hard hat climbs 86 units while the water rises 29, the rises of the apprentice rate and of prices.",
+      "fact": "raterise",
+      "beats": [
+        {
+          "frame": "A hard hat on a ladder high above the water, both risen from one start line",
+          "view": "the whole sheet, sea and sky",
+          "change": "the water rises and the hat climbs faster"
+        },
+        {
+          "frame": "A second hard hat on a second ladder sits in the water",
+          "view": "closer on the two hats at the surface",
+          "change": "a second ladder slides in and the water closes over its hat",
+          "fact": "flat"
+        },
+        {
+          "frame": "On a red field, your pay rise set against inflation at 3.6 percent",
+          "view": "a new sheet",
+          "change": "the sheet turns to the rule"
+        }
+      ]
+    },
+    "close": {
+      "claim": "Check your own rise against 3.6 percent.",
+      "asks": "Questions from the room.",
+      "link": {
+        "word": "so",
+        "carries": "pay",
+        "line": "So check your own pay."
+      },
+      "hero": {
+        "what": "the same loaf on the same bench and a pay check slip",
+        "model": "bread",
+        "why": "the loaf of the first frame returns, now with a number to beat"
+      },
+      "world": "the same workshop bench",
+      "returns": "the callback: the first frame again, with a number to beat",
+      "medium": "rendered room",
+      "light": "warm lamp in a dark room",
+      "scale": "hand",
+      "render": {
+        "how": "scanned",
+        "why": "the callback needs the same things as the first frame",
+        "effect": "the pay check sliding under the lamp"
+      },
+      "onlyHere": "The slip asks for the last raise beside 3.6 percent, the loaf beside it.",
+      "fact": "now",
+      "beats": [
+        {
+          "frame": "The loaf, wrenches and a card £8.29 on the bench from above",
+          "view": "from above the bench",
+          "change": "a card drops with the rate that keeps up"
+        },
+        {
+          "frame": "A second card £8.31 beside it, seen low",
+          "view": "low at bench height",
+          "change": "the April 2027 card lands beside the first"
+        },
+        {
+          "frame": "A pay check slip with two lines lies before the loaf",
+          "view": "from above, the slip large",
+          "change": "a slip of paper slides onto the bench",
+          "fact": "now"
+        }
+      ]
+    }
+  },
+  "sequence": [
+    "bench",
+    "slice",
+    "basket",
+    "tide",
+    "race",
+    "close"
+  ],
+  "scenes": {
+    "bench": {
+      "title": "One hour of work",
+      "module": "./scenes/bench.js",
+      "options": {
+        "part": "open",
+        "then": "£4.30",
+        "now": "£8.00"
+      },
+      "assets": {
+        "bread": "models/bread.glb",
+        "lamp": "models/lamp.glb",
+        "wrench": "models/wrench.glb",
+        "pipewrench": "models/pipewrench.glb"
+      },
+      "sound": {
+        "scheme": "figure",
+        "place": "library",
+        "placeLevel": 0.6
+      },
+      "beats": [
+        {
+          "caption": "April 2021: the apprentice minimum was £4.30 an hour.",
+          "notes": "It's early, before the shift, and there's a loaf on the bench. Keep an eye on it, because it comes back. In April 2021 the lowest legal hourly rate for an apprentice in the UK was four pounds thirty.",
+          "seconds": 7,
+          "hold": 4,
+          "fact": "rate21",
+          "say": 0.35
+        },
+        {
+          "caption": "April 2026: £8.00 an hour.",
+          "notes": "Five years later the same rate is eight pounds. That is the rate if you're under nineteen, or nineteen or over and in your first year. Some of you earn more than that. Think of your own hourly rate now and hold on to it until the end.",
+          "seconds": 6,
+          "hold": 4,
+          "facts": [
+            "rate26",
+            "who"
+          ]
+        },
+        {
+          "caption": "86 percent more per hour. Can you buy 86 percent more?",
+          "notes": "Eighty-six percent more an hour. So can you carry eighty-six percent more bread home? (Ask for a show of hands: yes, no, not sure. Don't answer yet.) It depends on what the bread did in the same five years.",
+          "seconds": 7,
+          "hold": 5,
+          "fact": "raterise"
+        }
+      ]
+    },
+    "slice": {
+      "title": "What a hundred pounds buys",
+      "module": "./scenes/slice.js",
+      "sound": {
+        "scheme": "miss",
+        "place": "kitchen",
+        "placeLevel": 0.4
+      },
+      "transition": "slam",
+      "options": {
+        "rise": "@rise",
+        "buys": "@buys"
+      },
+      "beats": [
+        {
+          "caption": "Shopping at £100 in April 2021 cost £129 in April 2026.",
+          "notes": "The loaf stands for all your shopping. A basket that cost a hundred pounds in April 2021 cost a hundred and twenty-nine pounds five years later. So prices went up twenty-nine percent. Bus fare, phone, lunch: that's the average across all of it, so your own things may have risen more or less.",
+          "seconds": 7,
+          "hold": 4,
+          "figure": "£129",
+          "unit": "for £100 of shopping",
+          "facts": [
+            "rise",
+            "idx21",
+            "idx26"
+          ],
+          "say": 0.4
+        },
+        {
+          "caption": "The same £100 now gets you 77 of 100.",
+          "notes": "Now turn it round. Say you've still got the same hundred pounds. It gets you about seventy-seven parts of every hundred you could buy before.",
+          "seconds": 8,
+          "hold": 4,
+          "facts": [
+            "buys"
+          ]
+        },
+        {
+          "caption": "23 of every 100 are gone.",
+          "notes": "So twenty-three parts in every hundred are missing, although nobody has taken a penny out of your wallet. Inflation is the word for prices going up, which means the same money buys less.",
+          "seconds": 7,
+          "hold": 5,
+          "facts": [
+            "gone"
+          ]
+        }
+      ]
+    },
+    "basket": {
+      "title": "The basket",
+      "module": "./scenes/basket.js",
+      "sound": {
+        "scheme": "gather",
+        "place": "crowd",
+        "placeLevel": 0.35
+      },
+      "transition": "daybreak",
+      "assets": {
+        "tinloaf": "models/tinloaf.glb",
+        "can": "models/can.glb",
+        "milk": "models/milk.glb"
+      },
+      "options": {
+        "items": "@items"
+      },
+      "beats": [
+        {
+          "caption": "Who measures this? Start with one basket.",
+          "notes": "The twenty-nine percent comes from the Office for National Statistics. Think of a shopping basket: a loaf, a tin, a bottle of milk. They write down what each one costs.",
+          "seconds": 6,
+          "hold": 4
+        },
+        {
+          "caption": "Every month: about 180,000 prices of about 700 items.",
+          "notes": "Then do it for about seven hundred items, and collect around a hundred and eighty thousand prices every month. The average change over twelve months is the inflation rate you hear on the news. (If someone asks which measure: it's the Consumer Prices Index, CPI.)",
+          "seconds": 9,
+          "hold": 4,
+          "facts": [
+            "prices",
+            "items"
+          ],
+          "say": 0.55
+        },
+        {
+          "caption": "Food up 1.5 percent. Housing up 4.3 percent.",
+          "notes": "In November 2026 food and soft drinks were up one and a half percent on a year before. Housing and household costs were up four point three. So if you pay rent, your inflation isn't the same as your mate's who lives at home. (Ask: what takes the biggest bite out of your pay?)",
+          "seconds": 8,
+          "hold": 5,
+          "facts": [
+            "food",
+            "housing"
+          ],
+          "source": "Office for National Statistics, 12 months to November 2026"
+        }
+      ]
+    },
+    "tide": {
+      "title": "Slower is not lower",
+      "module": "./scenes/tide.js",
+      "sound": {
+        "scheme": "climb",
+        "place": "cave",
+        "placeLevel": 0.7
+      },
+      "transition": "wash",
+      "options": {
+        "i21": "@idx21",
+        "i22": "@idxoct22",
+        "i26": "@idxnov26",
+        "peak": "@peak",
+        "now": "@now"
+      },
+      "beats": [
+        {
+          "caption": "October 2022: prices up 11.1 percent in a year.",
+          "notes": "Now picture prices as water in a shaft. The lowest line on the wall is April 2021. In October 2022 prices were up eleven point one percent on the year before. The water came in fast.",
+          "seconds": 9,
+          "hold": 3,
+          "fact": "peak",
+          "say": 0.3
+        },
+        {
+          "caption": "November 2026: 3.6 percent. The water still rises.",
+          "notes": "Then the news said inflation is down, and it was. In November 2026 it was three point six percent. Look at the pipe. Less is coming in. Look at the water. It's still going up.",
+          "seconds": 10,
+          "hold": 4,
+          "fact": "now",
+          "say": 0.35
+        },
+        {
+          "caption": "Lower inflation does not bring the old prices back.",
+          "notes": "It's easy to hear \"inflation is down\" and think things are getting cheaper. They're getting dearer more slowly. For prices to go back to the old line, water would have to leave the shaft, and there's no drain in this story. (Give them a moment to find the lowest line.)",
+          "seconds": 9,
+          "hold": 5,
+          "ink": "light"
+        },
+        {
+          "caption": "The target is 2 percent a year, not zero.",
+          "notes": "The water isn't meant to stop either. The government's target is two percent a year, and the Bank of England's job is to hold inflation there. Plan on prices going up in a calm year too.",
+          "seconds": 8,
+          "hold": 5,
+          "fact": "target",
+          "say": 0.4
+        }
+      ]
+    },
+    "race": {
+      "title": "Pay against prices",
+      "module": "./scenes/race.js",
+      "sound": {
+        "scheme": "trial",
+        "place": "shore",
+        "placeLevel": 0.5
+      },
+      "transition": "line",
+      "options": {
+        "rise": "@rise",
+        "raterise": "@raterise"
+      },
+      "beats": [
+        {
+          "caption": "Minimum apprentice rate up 86 percent. Prices up 29.",
+          "notes": "Picture your pay as a hard hat on a ladder above that water. From April 2021 to April 2026 the apprentice minimum rose eighty-six percent and prices rose twenty-nine. At the legal minimum, the hat climbed faster than the water.",
+          "seconds": 8,
+          "hold": 4,
+          "facts": [
+            "raterise",
+            "rise",
+            "rate21",
+            "rate26"
+          ],
+          "say": 0.5
+        },
+        {
+          "caption": "A pay that stays put goes under.",
+          "notes": "Now a hat that stays on its rung. That's a wage nobody touches. After a year at three point six percent, your eight pounds buys what seven pounds seventy-two buys today. Your payslip looks the same.",
+          "seconds": 8,
+          "hold": 4,
+          "facts": [
+            "flat",
+            "now"
+          ]
+        },
+        {
+          "caption": "Ask one thing: did your pay rise as much as prices?",
+          "notes": "When you're told about a pay rise, ask one thing. Is the percentage at least as big as inflation? A two percent rise when prices are up three point six is a pay cut, even though the number on the payslip went up.",
+          "seconds": 7,
+          "hold": 5,
+          "facts": [
+            "now",
+            "target"
+          ],
+          "ink": "light"
+        }
+      ]
+    },
+    "close": {
+      "title": "Your turn",
+      "module": "./scenes/bench.js",
+      "sound": {
+        "scheme": "dawn",
+        "place": "library",
+        "placeLevel": 0.6
+      },
+      "transition": "fade",
+      "options": {
+        "part": "close",
+        "keep": "£8.29",
+        "next": "£8.31"
+      },
+      "assets": {
+        "bread": "models/bread.glb",
+        "lamp": "models/lamp.glb",
+        "wrench": "models/wrench.glb",
+        "pipewrench": "models/pipewrench.glb"
+      },
+      "beats": [
+        {
+          "caption": "To keep up with 3.6 percent, £8.00 needs 29p more.",
+          "notes": "We're back at the bench with the same loaf. To stand still for a year at three point six percent, eight pounds an hour has to become eight twenty-nine. That extra twenty-nine pence only buys what you already buy now. It isn't a better standard of living.",
+          "seconds": 8,
+          "hold": 4,
+          "facts": [
+            "keep",
+            "now",
+            "rate26"
+          ]
+        },
+        {
+          "caption": "April 2027: the apprentice minimum becomes £8.31.",
+          "notes": "The government has published next April's rate: eight pounds thirty-one, up three point nine percent. That's a little above today's three point six. Nobody knows what inflation will be by then, so check again when it comes.",
+          "seconds": 8,
+          "hold": 4,
+          "facts": [
+            "rate27",
+            "raise27",
+            "now"
+          ],
+          "say": 0.4
+        },
+        {
+          "caption": "",
+          "notes": "Here's your job for this week. Find your last pay rise, work out the percentage and write it next to three point six. If you don't know the number, ask whoever does your pay. And check the hourly rate on your payslip against the minimum on GOV.UK. (Leave this up while people talk.)",
+          "seconds": 10,
+          "hold": 8,
+          "facts": [
+            "now"
+          ]
+        }
+      ]
+    }
+  }
+}

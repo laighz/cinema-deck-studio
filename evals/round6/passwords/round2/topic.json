@@ -1,0 +1,729 @@
+{
+ "title": "Who has the keys?",
+ "locale": "en",
+ "story": {
+  "thesis": "One password in the wrong hands can open the whole club, and four decisions tonight make that far harder.",
+  "audience": "The board of an amateur sports club: volunteers, no IT background.",
+  "minutes": 6,
+  "action": "Tonight: email first (own long password and 2-step), one login per person, a password manager, remove leavers.",
+  "arc": {
+   "hook": "keys.2",
+   "shock": "transfer.3",
+   "why": "lockers.1",
+   "escalation": [
+    "lockers.2",
+    "lockers.3",
+    "shirts.1"
+   ],
+   "turn": "gate.2",
+   "act": "tonight.2"
+  },
+  "callback": {
+   "detail": "the brass key on the hook board",
+   "plant": "keys.1",
+   "return": "tonight.1",
+   "first": "we keep track of who holds a key to a door",
+   "last": "we keep track of who holds each login the same way"
+  }
+ },
+ "facts": [
+  {
+   "id": "sector",
+   "claim": "At least 70% of the UK sports organisations surveyed had at least one cyber incident or harmful cyber activity",
+   "source": "NCSC, survey of UK sports organisations, 2020",
+   "year": 2020,
+   "url": "https://www.nicybersecuritycentre.gov.uk/files/nicybersecuritycentre/media-files/Cyber-threat-to-sports-organisations.pdf",
+   "checked": "2026-12-24",
+   "quote": "At least 70% of the sports organisations we surveyed have experienced at least one cyber incident",
+   "value": 70,
+   "unit": "percent",
+   "spoken": true
+  },
+  {
+   "id": "fakepage",
+   "claim": "The managing director of a Premier League club entered email address and password on a spoofed Office 365 login page",
+   "source": "NCSC, The Cyber Threat to Sports Organisations, 2020",
+   "year": 2020,
+   "url": "https://www.nicybersecuritycentre.gov.uk/files/nicybersecuritycentre/media-files/Cyber-threat-to-sports-organisations.pdf",
+   "checked": "2026-12-24",
+   "quote": "diverted to a spoofed Office 365 login page where he entered his credentials",
+   "qualitative": true
+  },
+  {
+   "id": "million",
+   "claim": "A Premier League club almost lost about £1 million from a transfer payment after that password was stolen",
+   "source": "NCSC, The Cyber Threat to Sports Organisations, 2020",
+   "year": 2020,
+   "url": "https://www.nicybersecuritycentre.gov.uk/files/nicybersecuritycentre/media-files/Cyber-threat-to-sports-organisations.pdf",
+   "checked": "2026-12-24",
+   "quote": "the Premier League club almost lost £1 million",
+   "value": 1,
+   "unit": "million pounds",
+   "display": [
+    "£1",
+    "1"
+   ]
+  },
+  {
+   "id": "refused",
+   "claim": "The payment was stopped because the bank refused it: the criminals' account had a fraud marker",
+   "source": "NCSC, The Cyber Threat to Sports Organisations, 2020",
+   "year": 2020,
+   "url": "https://www.nicybersecuritycentre.gov.uk/files/nicybersecuritycentre/media-files/Cyber-threat-to-sports-organisations.pdf",
+   "checked": "2026-12-24",
+   "quote": "The cyber criminals’ account had a fraud marker against it and the bank refused the payment",
+   "qualitative": true
+  },
+  {
+   "id": "leaked",
+   "claim": "Unique passwords in one collection of stolen login data added to Have I Been Pwned",
+   "source": "Troy Hunt, Have I Been Pwned, 2025",
+   "year": 2025,
+   "url": "https://troyhunt.com/2-billion-email-addresses-were-exposed-and-we-indexed-them-all-in-have-i-been-pwned",
+   "checked": "2026-12-24",
+   "quote": "1.3 billion unique passwords, 625 million of which we'd never seen before",
+   "value": 1.3,
+   "unit": "billion passwords"
+  },
+  {
+   "id": "reuse",
+   "claim": "With the same password on several accounts, criminals need only one password to access all of them",
+   "source": "NCSC, Secure your email, 2026",
+   "year": 2026,
+   "url": "https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security/secure-your-email",
+   "checked": "2026-12-24",
+   "quote": "If you've used the same password across different accounts, cyber criminals only need one password to access all your accounts",
+   "qualitative": true
+  },
+  {
+   "id": "reset",
+   "claim": "Someone in your email account can gain access to other accounts by resetting passwords",
+   "source": "NCSC, Secure your email, 2026",
+   "year": 2026,
+   "url": "https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security/secure-your-email",
+   "checked": "2026-12-24",
+   "quote": "gain access to other accounts (for example by resetting passwords)",
+   "qualitative": true
+  },
+  {
+   "id": "top",
+   "claim": "Most common password worldwide in 2025 (NordPass analysis of leaked passwords)",
+   "source": "NordPass, reported by ESET WeLiveSecurity, 2026",
+   "year": 2026,
+   "url": "https://www.welivesecurity.com/en/cybersecurity/old-habits-die-hard-2025-most-common-passwords/",
+   "checked": "2026-12-24",
+   "quote": "‘123456’ continues to reign supreme as the most commonly-used password",
+   "value": 123456,
+   "unit": "password",
+   "access": "secondary",
+   "primary": "NordPass, Top 200 Most Common Passwords, 2025"
+  },
+  {
+   "id": "fifteen",
+   "claim": "Minimum length for a password used as the only sign-in factor",
+   "source": "NIST SP 800-63B-4, 2025",
+   "year": 2025,
+   "url": "https://pages.nist.gov/800-63-4/sp800-63b/authenticators",
+   "checked": "2026-12-24",
+   "quote": "used as a single-factor authentication mechanism to be a minimum of 15 characters in length",
+   "value": 15,
+   "unit": "characters"
+  },
+  {
+   "id": "words",
+   "claim": "NCSC advice to home users: make a password from three random words, such as coffeetrainfish",
+   "source": "NCSC, Three random words, 2021",
+   "year": 2021,
+   "url": "https://www.ncsc.gov.uk/blog-post/three-random-words-or-thinkrandom-0",
+   "checked": "2026-12-24",
+   "quote": "advising that you create passwords using three random words",
+   "value": 3,
+   "unit": "words",
+   "display": [
+    "three"
+   ]
+  },
+  {
+   "id": "example15",
+   "claim": "The NCSC example coffeetrainfish has 15 letters (counted)",
+   "value": 15,
+   "unit": "characters",
+   "derivedFrom": [
+    "words"
+   ],
+   "formula": "len('coffee') + len('train') + len('fish') = 6 + 5 + 4 = 15",
+   "source": "Counted from the NCSC example"
+  },
+  {
+   "id": "nochange",
+   "claim": "Services shall not require people to change passwords on a schedule",
+   "source": "NIST SP 800-63B-4, 2025",
+   "year": 2025,
+   "url": "https://pages.nist.gov/800-63-4/sp800-63b/authenticators",
+   "checked": "2026-12-24",
+   "quote": "SHALL NOT require subscribers to change passwords periodically",
+   "qualitative": true
+  },
+  {
+   "id": "mfa",
+   "claim": "Share of account compromise attacks that multifactor authentication can block",
+   "source": "Microsoft research, Microsoft Learn, 2025",
+   "year": 2025,
+   "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication",
+   "checked": "2026-12-24",
+   "quote": "MFA can block more than 99.2% of account compromise attacks",
+   "value": 99.2,
+   "unit": "percent"
+  },
+  {
+   "id": "twosv",
+   "claim": "2-step verification keeps criminals out even if they know the password",
+   "source": "NCSC, Secure your email, 2026",
+   "year": 2026,
+   "url": "https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security/secure-your-email",
+   "checked": "2026-12-24",
+   "quote": "keeps cyber criminals out of your accounts even if they know your passwords",
+   "qualitative": true
+  },
+  {
+   "id": "leavers",
+   "claim": "Accounts of people who have left often stay active unnoticed",
+   "source": "NCSC, Secure your important online accounts, 2026",
+   "year": 2026,
+   "url": "https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security/secure-your-important-online-accounts",
+   "checked": "2026-12-24",
+   "quote": "When people leave or no longer need access, those accounts often stay active without anyone noticing",
+   "qualitative": true
+  },
+  {
+   "id": "manager",
+   "claim": "The NCSC recommends saving passwords in the device or browser, or using a password manager",
+   "source": "NCSC, Secure your email, 2026",
+   "year": 2026,
+   "url": "https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security/secure-your-email",
+   "checked": "2026-12-24",
+   "quote": "the NCSC recommends you save your passwords to your device/browser, or use a password manager",
+   "qualitative": true
+  },
+  {
+   "id": "unseen",
+   "claim": "Passwords in that collection that Have I Been Pwned had never seen before",
+   "source": "Troy Hunt, Have I Been Pwned, 2025",
+   "year": 2025,
+   "url": "https://troyhunt.com/2-billion-email-addresses-were-exposed-and-we-indexed-them-all-in-have-i-been-pwned",
+   "checked": "2026-12-24",
+   "quote": "625 million of which we'd never seen before",
+   "value": 625,
+   "unit": "million passwords",
+   "spoken": true,
+   "display": [
+    "six hundred million"
+   ]
+  },
+  {
+   "id": "roles",
+   "claim": "Example role names on the key board (chair, treasurer, secretary, coach)",
+   "illustration": true
+  },
+  {
+   "id": "passkey",
+   "claim": "The NCSC advises enabling passkeys where the email provider supports them; they cannot be intercepted, reused or stolen like passwords",
+   "source": "NCSC, Secure your email, 2026",
+   "year": 2026,
+   "url": "https://www.ncsc.gov.uk/collection/small-organisations-guide-to-cyber-security/secure-your-email",
+   "checked": "2026-12-24",
+   "quote": "Passkeys can’t be intercepted, reused or stolen like passwords.",
+   "qualitative": true,
+   "spoken": true
+  }
+ ],
+ "board": {
+  "running": "brass key",
+  "keys": {
+   "claim": "We track keys and lose track of passwords.",
+   "asks": "Why would that matter for a small club?",
+   "hero": {
+    "what": "a key board in the clubhouse with a brass key and a name on every hook",
+    "why": "people know a key board and notice at once when hooks have no names",
+    "model": "keyring"
+   },
+   "world": "a dark clubhouse wall at night under one lamp",
+   "medium": "wooden wall",
+   "light": "one warm lamp",
+   "scale": "hand",
+   "render": {
+    "how": "scanned",
+    "why": "people know a key board and notice at once when hooks have no names"
+   },
+   "beats": [
+    {
+     "frame": "Four brass keys hang on a wooden board, each with a name tag, lit by a lamp",
+     "view": "from the left, along the board, the match ball near the lens",
+     "change": "the lamp comes on over the key board"
+    },
+    {
+     "frame": "A second board with email, bank, members and website; every brass key hook is empty and every tag says ?",
+     "view": "from the side, onto the logins board",
+     "change": "the lamp swings across and finds four empty hooks"
+    }
+   ],
+   "onlyHere": "The hooks are labelled email, bank, members and website, the four logins a club runs on.",
+   "fact": "roles",
+   "surprise": "The second board has no key at all."
+  },
+  "transfer": {
+   "claim": "One stolen password nearly cost a football club a fortune.",
+   "asks": "Are we really a target?",
+   "hero": {
+    "what": "a sign-in page that is a copy, a payment slip and a bank stamp",
+    "why": "a diversion of a payment is a mechanism with a swapped part",
+    "made": "paper"
+   },
+   "world": "printed paper on a flat coloured ground",
+   "medium": "flat print",
+   "light": "flat even light",
+   "scale": "room",
+   "render": {
+    "how": "print",
+    "why": "a diversion of a payment is a mechanism with a swapped part",
+    "proves": "mechanism"
+   },
+   "beats": [
+    {
+     "frame": "A huge sign-in page cut by the sheet edge, a hook lifting the key out of it",
+     "view": "flat, very close",
+     "change": "the password is typed and the key is pulled off"
+    },
+    {
+     "frame": "A transfer slip laid over the same page, the real account struck, a new one written in",
+     "view": "flat, the slip over the page",
+     "change": "the slip slides over the page and the account is swapped"
+    },
+    {
+     "frame": "A stamp as large as the slip says REFUSED across it",
+     "view": "flat, the same sheet",
+     "change": "the stamp slams down on the slip"
+    }
+   ],
+   "onlyHere": "The amount is almost a million pounds, a football transfer fee.",
+   "fact": "million",
+   "link": {
+    "word": "because",
+    "carries": "brass key",
+    "line": "It matters because one password nearly moved a transfer fee."
+   },
+   "surprise": "The thieves wrote to both clubs as each other."
+  },
+  "lockers": {
+   "claim": "One reused password opens every account that shares it.",
+   "asks": "So what kind of password is safe?",
+   "hero": {
+    "what": "one red locker with a brass key, among rows of lockers that run to the horizon",
+    "why": "no place holds lockers to the horizon, and a wave of opening doors through them is the claim itself",
+    "made": "light",
+    "many": 2000
+   },
+   "world": "an open plain at dusk covered in rows of changing-room lockers out to the horizon under the sky",
+   "medium": "rendered world",
+   "light": "low sunset, then warm light from inside every locker",
+   "scale": "country",
+   "render": {
+    "how": "traced",
+    "why": "no camera could film lockers to the horizon opening at once",
+    "effect": "a wave of thousands of hinged doors opening across a plain with light spilling from each"
+   },
+   "beats": [
+    {
+     "frame": "A brass key in the lock of one red locker, more lockers and the sunset sky behind",
+     "view": "close, a little above the row",
+     "change": "the key slides into the lock"
+    },
+    {
+     "frame": "From high above, rows of lockers to the horizon, every door open and lit from inside",
+     "view": "high over the plain",
+     "change": "the key turns and the doors swing open in a wave to the horizon"
+    },
+    {
+     "frame": "The red locker marked EMAIL, open and bright, keys hanging inside, the lit plain behind",
+     "view": "close, in front of the open door",
+     "change": "one red locker stays bright and shows the other keys hanging inside it"
+    }
+   ],
+   "onlyHere": "The lockers are the club's accounts and the last one is its email.",
+   "fact": "reuse",
+   "link": {
+    "word": "but",
+    "carries": "brass key",
+    "line": "The bank saved them, but one leaked key can open far more than one door."
+   },
+   "peak": true,
+   "unfilmable": "Seeing every door to the horizon swing open at one turn of one key.",
+   "surprise": "The lockers stand in the open and have no end."
+  },
+  "shirts": {
+   "claim": "A safe password is long and used once.",
+   "asks": "Is that enough?",
+   "hero": {
+    "what": "a washing line of team shirts, one letter on each",
+    "why": "a length can be counted shirt by shirt",
+    "made": "print",
+    "many": 15
+   },
+   "world": "a washing line across a bright sky over a pitch",
+   "medium": "flat print",
+   "light": "bright daylight",
+   "scale": "house",
+   "render": {
+    "how": "print",
+    "why": "a length can be counted shirt by shirt",
+    "proves": "ratio"
+   },
+   "beats": [
+    {
+     "frame": "A brass key hangs from above over six huge red shirts that spell 123456 from edge to edge",
+     "view": "flat, very close",
+     "change": "the shirts drop onto the line one by one"
+    },
+    {
+     "frame": "Three huge shirts read coffee, train, fish with their letter counts",
+     "view": "flat, three large shirts",
+     "change": "the three word shirts slide in one after another"
+    },
+    {
+     "frame": "A brass key over four large shirts for email, bank, members and website, each with its own words",
+     "view": "flat, four shirts across",
+     "change": "four different shirts drop onto the line"
+    }
+   ],
+   "onlyHere": "The shirts spell the national cyber centre's own example, fifteen letters long.",
+   "fact": "example15",
+   "link": {
+    "word": "so",
+    "carries": "brass key",
+    "line": "So every door gets its own key, and a long one."
+   }
+  },
+  "gate": {
+   "claim": "Even a good password needs a second step.",
+   "asks": "What do we do on Monday?",
+   "hero": {
+    "what": "two padlocks and a key on the wooden gate to the pitch",
+    "why": "the audience opens this gate themselves and can see that the second lock still holds",
+    "model": "lockold"
+   },
+   "world": "the gate to the club pitch in bright daylight, goal posts, trees and sky behind",
+   "medium": "open air",
+   "light": "morning sun",
+   "scale": "hand",
+   "render": {
+    "how": "scanned",
+    "why": "the gate, the pitch and the sky need one computed outdoor space behind the scanned locks"
+   },
+   "beats": [
+    {
+     "frame": "A padlock springs open on the wooden pitch gate, the pitch and sky behind",
+     "view": "close, at the lock",
+     "change": "the key turns and the first padlock springs open and swings"
+    },
+    {
+     "frame": "The first lock hangs open, a second lock below it stays shut with a phone code tag, the gate still closed",
+     "view": "a step back and to the side",
+     "change": "the gate is rattled and the second padlock holds while its tag swings"
+    }
+   ],
+   "onlyHere": "The second lock carries the code that arrives on the phone.",
+   "fact": "twosv",
+   "link": {
+    "word": "but",
+    "carries": "brass key",
+    "line": "But even a long key can be copied, so the gate needs a second lock."
+   },
+   "surprise": "The stolen key works, and the door still does not open."
+  },
+  "tonight": {
+   "claim": "We can run logins like we run keys.",
+   "asks": "What would we have to vote on?",
+   "hero": {
+    "what": "four brass keys with tags on the rail by the pitch, the floodlights behind",
+    "why": "the keys and names of the opening come outside and each tag turns into one decision while a floodlight comes on",
+    "model": "keyring"
+   },
+   "world": "the rail beside the club pitch at night, floodlight masts and sky to the horizon",
+   "medium": "open air",
+   "light": "floodlights coming on one by one",
+   "scale": "street",
+   "render": {
+    "how": "scanned",
+    "why": "the floodlit pitch behind the keys needs distance and lamps that switch on"
+   },
+   "beats": [
+    {
+     "frame": "Four keys drop onto four hooks, each with a large tag naming the account and a role",
+     "view": "straight on the rail, the dark pitch behind",
+     "change": "keys and names fill the hooks one after another"
+    },
+    {
+     "frame": "All four tags turned to decisions, the whole pitch lit by four floodlights",
+     "view": "the same rail, a little further back",
+     "change": "each tag turns over and one more floodlight comes on until the ground is bright"
+    }
+   ],
+   "onlyHere": "The roles are chair, treasurer, secretary and coach, this audience's own.",
+   "fact": "roles",
+   "link": {
+    "word": "therefore",
+    "carries": "brass key",
+    "line": "Therefore we keep the same list for logins that we keep for keys."
+   },
+   "returns": "The keys and hooks of the opening board come back outside, each now tied to a decision."
+  }
+ },
+ "sequence": [
+  "keys",
+  "transfer",
+  "lockers",
+  "shirts",
+  "gate",
+  "tonight"
+ ],
+ "scenes": {
+  "keys": {
+   "title": "Who has the keys",
+   "module": "./scenes/keys.js",
+   "options": {
+    "part": "open"
+   },
+   "assets": {
+    "keyring": "models/keyring.glb",
+    "ball": "models/ball.glb"
+   },
+   "sound": {
+    "scheme": "figure",
+    "place": "night"
+   },
+   "beats": [
+    {
+     "caption": "We know who has a key to the clubhouse.",
+     "seconds": 7,
+     "hold": 4,
+     "say": 0.3,
+     "notes": "(Wait for the lamp.) This is how we handle keys. Each one has a name under it. If one goes missing we know who to ring, and when somebody steps down we ask for it back."
+    },
+    {
+     "caption": "Who has the passwords to these four?",
+     "seconds": 9,
+     "hold": 5,
+     "say": 0.6,
+     "notes": "Now the other board: email, bank, member list, website. Who has the password to each? Who had it last season? (Pause.) Don't answer yet. Just notice how long it takes to think of the names."
+    }
+   ]
+  },
+  "transfer": {
+   "title": "One typed password",
+   "module": "./scenes/transfer.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "dread",
+    "place": "library"
+   },
+   "beats": [
+    {
+     "caption": "A club boss typed a password into a fake page.",
+     "fact": "fakepage",
+     "seconds": 7,
+     "hold": 4,
+     "say": 0.5,
+     "ink": "dark",
+     "notes": "This case comes from a report by the National Cyber Security Centre. The managing director of a Premier League football club clicked on an email and landed on a copy of the Office 365 sign-in page. They typed their password, and it went straight to criminals."
+    },
+    {
+     "figure": "£1",
+     "unit": "million",
+     "caption": "nearly went to the thieves",
+     "fact": "million",
+     "seconds": 8,
+     "hold": 4,
+     "say": 0.5,
+     "ink": "dark",
+     "notes": "The criminals then read the email quietly. When a transfer to a European club was agreed, they wrote to each side pretending to be the other and sent new bank details. The managing director approved the payment. For us that means any new bank details get checked by phone, on a number we already have."
+    },
+    {
+     "caption": "Only the bank stopped the payment.",
+     "fact": "refused",
+     "seconds": 7,
+     "hold": 4,
+     "say": 0.55,
+     "ink": "dark",
+     "notes": "The money stayed because the receiving account already had a fraud marker, so the bank refused the payment. We can't plan on that. Smaller bodies are hit too: at least seven in ten sports organisations surveyed had had a cyber incident or harmful cyber activity. (Pause.) So ask what would stop it at our club."
+    }
+   ]
+  },
+  "lockers": {
+   "title": "One key, every door",
+   "module": "./scenes/plain.js",
+   "transition": "line",
+   "sound": {
+    "scheme": "climb",
+    "place": "field"
+   },
+   "assets": {
+    "keyring": "models/keyring.glb"
+   },
+   "beats": [
+    {
+     "figure": "1.3 billion",
+     "unit": "leaked passwords",
+     "caption": "in a single collection",
+     "fact": "leaked",
+     "seconds": 7,
+     "hold": 4,
+     "notes": "Fake pages are one way in. There is another. Passwords stolen from shops, apps and forums get collected and passed around. One collection added to a checking service last year held well over a billion different passwords, more than six hundred million of them never seen there before."
+    },
+    {
+     "caption": "Reuse one password, and they all open.",
+     "fact": "reuse",
+     "seconds": 10,
+     "hold": 5,
+     "say": 0.7,
+     "notes": "(Let the doors run to the end.) Criminals take an email address and a leaked password and try them elsewhere. Wherever the password is the same, the door opens. The leak may start at a shoe shop where a volunteer reused the club's mailbox password."
+    },
+    {
+     "caption": "Our email can reset all the others.",
+     "fact": "reset",
+     "seconds": 8,
+     "hold": 5,
+     "say": 0.55,
+     "notes": "One door matters most. Whoever can read our email can press 'forgot password' on the bank, the member system or the website and receive the reset link. So we start with email, including private mailboxes used for club business. Think about which address our bank uses, and who can open it tonight."
+    }
+   ]
+  },
+  "shirts": {
+   "title": "Long and separate",
+   "module": "./scenes/shirts.js",
+   "transition": "daybreak",
+   "sound": {
+    "scheme": "work",
+    "place": "field"
+   },
+   "beats": [
+    {
+     "caption": "123456 was the most used password of 2025.",
+     "fact": "top",
+     "seconds": 6,
+     "hold": 4,
+     "ink": "dark",
+     "say": 0.4,
+     "notes": "First, what to avoid. This was the most used password in the world last year. If it is on our website or our Wi-Fi, change it this week. The club's name with its founding year, or the word password, is no better."
+    },
+    {
+     "figure": "15",
+     "unit": "characters",
+     "caption": "Three random words get you there.",
+     "facts": [
+      "fifteen",
+      "example15",
+      "words"
+     ],
+     "seconds": 8,
+     "hold": 5,
+     "ink": "dark",
+     "say": 0.6,
+     "notes": "The National Cyber Security Centre suggests three random words. This is their example, so please don't use it. It has fifteen letters, the minimum the American standards body NIST sets where a password is the only lock. Pick words with no link to the club or your family."
+    },
+    {
+     "caption": "A different one for every account.",
+     "facts": [
+      "manager",
+      "nochange"
+     ],
+     "seconds": 8,
+     "hold": 5,
+     "ink": "dark",
+     "say": 0.5,
+     "notes": "And a different one for every account. Nobody has to remember them all: the phone, the browser or a password manager can store them. We can also drop the monthly changes. Change a password when there is a sign it has leaked."
+    }
+   ]
+  },
+  "gate": {
+   "title": "The second lock",
+   "module": "./scenes/pitch.js",
+   "transition": "tear",
+   "assets": {
+    "lock": "models/lockold.glb",
+    "key": "models/keyring.glb",
+    "keyring": "models/keyring.glb"
+   },
+   "sound": {
+    "scheme": "trial",
+    "place": "field"
+   },
+   "beats": [
+    {
+     "caption": "A long password can still be stolen.",
+     "fact": "fakepage",
+     "seconds": 7,
+     "hold": 4,
+     "say": 0.55,
+     "notes": "That football club's password could have been fifty characters long. It was typed into a fake page, so length did not help. A password on its own is one lock."
+    },
+    {
+     "figure": "99.2%",
+     "unit": "of account attacks",
+     "caption": "can be blocked with a second step",
+     "facts": [
+      "mfa",
+      "twosv"
+     ],
+     "seconds": 9,
+     "hold": 5,
+     "say": 0.6,
+     "notes": "So we add a second lock, called 2-step verification: after the password you confirm on your phone. Microsoft's research says it can block more than 99 in 100 account attacks. Where a passkey is offered, use that. Keep backup codes somewhere safe, so a lost phone doesn't lock us out. If someone has no smartphone, look for another second step the service offers. Any second step is better than none."
+    }
+   ],
+   "options": {
+    "part": "gate"
+   }
+  },
+  "tonight": {
+   "title": "The second board",
+   "module": "./scenes/pitch.js",
+   "options": {
+    "part": "close"
+   },
+   "transition": "fade",
+   "assets": {
+    "lock": "models/lockold.glb",
+    "key": "models/keyring.glb",
+    "keyring": "models/keyring.glb"
+   },
+   "sound": {
+    "scheme": "dawn",
+    "place": "night"
+   },
+   "beats": [
+    {
+     "caption": "Every login gets a name, like every key.",
+     "illustration": true,
+     "facts": [
+      "roles"
+     ],
+     "seconds": 9,
+     "hold": 5,
+     "say": 0.6,
+     "notes": "We can run logins the way we run keys. Each person gets their own login, and the secretary keeps the list of who has what. No password goes into a group chat. If two people need the bank, each gets their own access. (The names on screen are examples.)"
+    },
+    {
+     "caption": "Can we decide these four tonight?",
+     "facts": [
+      "leavers",
+      "manager"
+     ],
+     "seconds": 9,
+     "hold": 8,
+     "say": 0.6,
+     "notes": "I'm asking for four decisions. Email first, with its own long password and 2-step, this week. One login per person. A password manager for the officers. And when someone steps down, their access ends the same day. Who takes each one? (Write down names and dates, then vote.) If four is too many for one evening, take the first one and give it a name and a date."
+    }
+   ]
+  }
+ }
+}

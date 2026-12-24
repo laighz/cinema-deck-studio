@@ -63,3 +63,25 @@ A fresh session got only the skill and the request "Here is my finished research
 ## Round 4: flat 2D posters with design research (`evals/round4/poster-interest`)
 
 Fresh session, "2 minutes, 3 scenes, compound interest, flat print posters, no questions". It opened design examples, built three poster scenes (bauhaus, swiss, night palettes) and passed its own rubric (13, 14, 13); evaluator agrees. Skill problems it found and that are fixed: duplicated source lines for derived facts, counter digits with fixed width and running off the sheet, `rect(…, null)` filling with the previous colour, sound names undocumented, "three templates" in the docs, rubric lines 3 and 5 undefined for posters, humanize output file name, exposure warnings on white posters.
+
+## Round 6: one sentence, no questions (`evals/round6`)
+
+Fresh sessions got the skill folder and one sentence. They did the research, the storyline, the choice of rendering and the peak alone. Each deck was graded by another fresh session that saw only the contact sheet, the target pictures and the rubric.
+
+| Deck | Request | Facts looked up, quotes found | Critic, mean of 14 | Blind critic | Step from beat to beat |
+|---|---|---|---:|---:|---:|
+| `sleep` | "Make a 6-minute talk about sleep for high-school students." | 9, all | 10.2 | 10.4 / 11.4 | 0.11 |
+| `luggage` | "… about lost luggage for airline managers." | 28, all | 10.6 | 7.8 | 0.12 |
+| `hearing` | "… about hearing loss for concert-goers." | 16, all | 9.8 | 9.2 | 0.13 |
+| `myopia` | "… about short-sightedness for parents of schoolchildren." | 14, all | 10.6 | 10.2 | 0.21 |
+| `water` | "… about groundwater for farmers." | 17, all | 9.0 | 8.8 | 0.26 |
+| `inflation` | "… about inflation for apprentices." | 15, all | 10.3 | 9.0 to 10.8 (five critics) | 0.23 |
+| `passwords` | "… about passwords for the board of a sports club." | 17, all | 9.2 | 9.5 / 10.7 | 0.28 |
+| `passwords/round2`, the same author after one round of strangers' notes | | 17, all | 8.8 | 9.0 / 10.7 | |
+| `quakes` | "… about earthquakes for homeowners." | 21, all | 8.1 | 7.4 | |
+| `bridges`, **not a fresh author**: built by the lead session, six rounds | bridges, for nurses | 22, all | 10.3 to 12.0 (six rounds) | 11.1 to 12.3 (eight critics), 11.0 beside `quakes` | 0.35 |
+| the reference | | | | 10.4 (11.9 without its two boring slides) | 0.25 |
+
+Critics are generous or strict by a point or more: later blind critics gave the reference 9.0 to 10.8 and `sleep` 9.6 to 10.2. Compare decks only within one comparison. `round6/bridges/scores.md` lists what such a comparison cannot show.
+
+Two blind critics graded the first five decks without names. The first comparison is described in `round6/hearing/scores.md`, the second in `round6/water/scores.md`; the reference (without its two boring slides) got 11.9 both times. What the grades go with and what not: `docs/findings.md`, section 5 item 1. Each folder holds the topic with its ledger, the storyboard, the scenes, the contact sheet, the strips and `scores.md`.

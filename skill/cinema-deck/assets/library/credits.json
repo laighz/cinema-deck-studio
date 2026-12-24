@@ -1,0 +1,182 @@
+{
+  "meadow": {
+    "id": "forrest_ground_01",
+    "name": "Forest Ground 01",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/forrest_ground_01",
+    "source": "Poly Haven",
+    "size": 2
+  },
+  "soil": {
+    "id": "farm_soil",
+    "name": "Farm Soil",
+    "author": "Amal Kumar",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/farm_soil",
+    "source": "Poly Haven",
+    "size": 2
+  },
+  "crop": {
+    "id": "withered_grass",
+    "name": "Withered Grass",
+    "author": "Charlotte Baglioni",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/withered_grass",
+    "source": "Poly Haven",
+    "size": 2
+  },
+  "rock": {
+    "id": "aerial_rocks_02",
+    "name": "Aerial Rocks 02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/aerial_rocks_02",
+    "source": "Poly Haven",
+    "size": 50
+  },
+  "snow": {
+    "id": "snow_02",
+    "name": "Snow 02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/snow_02",
+    "source": "Poly Haven",
+    "size": 2,
+    "note": "Single scratches and prints pressed down, so the pattern does not repeat visibly."
+  },
+  "sand": {
+    "id": "coast_sand_01",
+    "name": "Coast Sand 01",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/coast_sand_01",
+    "source": "Poly Haven",
+    "size": 15
+  },
+  "floor": {
+    "id": "wood_floor_worn",
+    "name": "Wood Floor Worn",
+    "author": "Dimitrios Savva",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/wood_floor_worn",
+    "source": "Poly Haven",
+    "size": 2
+  },
+  "wall": {
+    "id": "painted_plaster_wall",
+    "name": "Painted Plaster Wall",
+    "author": "Amal Kumar",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/painted_plaster_wall",
+    "source": "Poly Haven",
+    "size": 2
+  },
+  "concrete": {
+    "id": "concrete_floor_02",
+    "name": "Concrete Floor 02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/concrete_floor_02",
+    "source": "Poly Haven",
+    "size": 2
+  },
+  "pine": {
+    "id": "e52769d653cd4e52a4acff3041961e65",
+    "name": "Pine tree",
+    "author": "Andriy Shekh",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/e52769d653cd4e52a4acff3041961e65",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "tree": {
+    "id": "1d2dcca2ccb1496c85b7cc5789a2a261",
+    "name": "Trees Low Poly",
+    "author": "Igor_K.",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/1d2dcca2ccb1496c85b7cc5789a2a261",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "boulder": {
+    "id": "namaqualand_boulder_04",
+    "name": "Namaqualand Boulder 04",
+    "author": "Jenelle van Heerden",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_04",
+    "source": "Poly Haven"
+  },
+  "house": {
+    "id": "ee792a21ec6744d9a5488118b1a88750",
+    "name": "Farm House",
+    "author": "MaX3Dd",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/ee792a21ec6744d9a5488118b1a88750",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "grass": {
+    "id": "grass_medium_01",
+    "name": "Grass Medium 01",
+    "author": "Rob Tuytel, Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/grass_medium_01",
+    "source": "Poly Haven"
+  },
+  "wheat": {
+    "id": "b8bdffd307a64833b2acc986a87f3977",
+    "name": "Yard Wheat Clump",
+    "author": "ebmclachlan",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/b8bdffd307a64833b2acc986a87f3977",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "shrub": {
+    "id": "shrub_04",
+    "name": "Shrub 04",
+    "author": "Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/shrub_04",
+    "source": "Poly Haven"
+  },
+  "oak": {
+    "id": "jacaranda_tree",
+    "name": "Jacaranda Tree",
+    "author": "Rob Tuytel, Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/jacaranda_tree",
+    "source": "Poly Haven"
+  },
+  "pasture": {
+    "id": "aerial_grass_rock",
+    "name": "Aerial Grass Rock",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/aerial_grass_rock",
+    "source": "Poly Haven",
+    "size": 15
+  },
+  "asphalt": {
+    "id": "asphalt_02",
+    "name": "Asphalt 02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/asphalt_02",
+    "source": "Poly Haven",
+    "size": 3.000000238418579
+  },
+  "berg": {
+    "id": "boulder_01",
+    "name": "Boulder 01",
+    "author": "Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/boulder_01",
+    "source": "Poly Haven"
+  },
+  "trawler": {
+    "id": "649c006b72e748bf84e7cda011faaff2",
+    "name": "Fishing Boat",
+    "author": "masterjack20",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/649c006b72e748bf84e7cda011faaff2",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  }
+}

@@ -1,107 +1,113 @@
-# Scene recipes
+# Recipes: one for each way of rendering
 
-A recipe is a method for turning one kind of claim into one world. It is not a template to fill: pick the recipe for the claim type, then decide the world, the hero, the change per beat and the camera for *your* claim. Four recipes have a working template (`new-scene.mjs <id> <folder> exhibit|summit|valley|poster`); the others are built from kit calls (see [author a new scene](custom-scenes.md)). Every recipe below names its look target in `targets/` — compare against it with `review.mjs --compare 'scene=<skill>/references/targets/<name>-*.jpg'`.
+The storyboard has decided for every scene how it is rendered (`render.how`, [storyboard](storyboard.md#7-decide-how-it-is-rendered-and-find-the-shot-nobody-could-film)). This guide says how to build each of the eight ways: what to start from, what the change per beat can be, where the effort goes, and what goes wrong. A recipe is a method. The world, the object and the camera come from your claim.
 
-General rules for every recipe:
+For all of them:
 
-- **One hero, one change per beat.** Declare it with `kit.hero(S, object)`; the review measures it. When the hero is a real thing (a boat, a chair, a car, an animal), use a downloaded model (`kit.model`) instead of building it from boxes. Write the change as a verb: rises, floods, splits, lights up, multiplies, tilts, opens.
-- **Light first.** Choose the palette and the sun/key direction before the objects. Side or back light (key 60–120° from the view direction) models shapes; light from behind the camera flattens them.
-- **The camera reveals.** Beat 1 establishes, each later beat moves to show something that was hidden (scale, a second object, the other side). Use `via` for curved moves, `log: true` for scale rides, `hold` for the composed end frame, `aperture` for depth of field on close shots.
-- **Accent arrives with the claim.** Keep the hero neutral (paper, stone, metal) until the beat that states the claim; then glow, colour or light it.
-- **Sound follows motion**: `thud` when something lands, `rise`/`whoosh` for rides, `shimmer`/`bell` when the accent arrives, `wind`/`water`/`hum` as beds.
+- **The hero is a library model or something the kit makes** (paper, land, water, sky, light, type). Never boxes, cylinders and glowing lines that stand for something.
+- **One action per beat, then the picture stands.** Write it as a verb with a subject: the till prints, the chain goes taut, the hen takes the roll.
+- **The number is built in.** A length, a count, a height, a level. Compute it from the ledger with `"@fact-id"` in `options`.
+- **The accent comes with the claim.** Until then the hero is plain.
+- **Sound at the contact.** Fire the cue in the frame where something lands, tears or switches.
 
-## 1. One number dwarfs the others: *summit*
+Compare with the look targets in [targets/](targets/): `review.mjs deck.html review/ scene --compare 'scene=<skill>/references/targets/lamp-*.jpg'`.
 
-- **Claim type:** a ranking where one item is many times larger (emissions per food, cost per option, deaths per cause).
-- **World:** a sunset sea (or land) under a cloud layer; paper columns with a ruler line. Template `summit`.
-- **Change per beat:** columns rise to their values (linear scale, ruler every round step) → the camera rides the tallest column up into the cloud layer → above the clouds only the tallest stands in the sun.
-- **Camera:** low wide shot with the sun glitter behind the columns; ride up the hero (`fov` wider under the ceiling); arc above the clouds with `via` and `ease: 'glide'`.
-- **Sound:** `thud` as columns land, `shimmer` in the clouds, `bell` above them; `wind` rises with the ride.
-- **Worked example:** `kilo` in [example-new.json](../assets/fidelity/example-new.json) (values as `@fact` references, cloud height as a derived fact).
-- **Look target:** `tower-*`, `boat-3`.
+## 1. `scanned`: a thing the audience knows
 
-## 2. A share of a whole: *valley*
-
-- **Claim type:** land, area, budget or population shares (80 % of farmland, a third of a city).
-- **World:** a mountain valley of fields at golden hour, forests, a lake, snowy peaks; terrain self-shadows. Template `valley`.
-- **Change per beat:** the valley as the whole → a share of fields changes colour → a smaller share lights up.
-- **Camera:** high aerial view, descend to a low glide over the fields toward the light.
-- **Sound:** `shimmer` when the share turns, `bell` when the rise lights, `wind` bed.
-- **Worked example:** `land` in [example-new.json](../assets/fidelity/example-new.json).
-- **Look target:** `lamp-3`, `futures-3`, `aim-3`.
-
-## 3. A comparison, an accumulation or one symbolic object: *exhibit*
-
-- **Claim type:** a few values on a linear scale, a stack that grows, one object that stands for the claim (a metal sphere, a paper sheet, a glass of water).
-- **World:** a warm hall: wood floor, plaster wall, sun through a window falling in a pattern of panes, a stone plinth, real shadows, depth of field. Template `exhibit` (palette `hall`).
-- **Change per beat:** objects grow → the hero takes the accent → the camera closes in on the hero with shallow focus.
-- **Camera:** three-quarter view from the right (captions top left), curved push-in (`via`), last key with `aperture: .9`.
-- **Materials:** `stone` plinth, `paper` sheets, `metal` or `glass` for a single object.
+- **For:** everyday life, a comparison of two real things, the moment before a decision, the callback object.
+- **Start from:** `new-scene.mjs <id> <folder> still`. Take its steps, not its table: the thing belongs where it is used.
+- **Change per beat:** something lands beside it, is opened, filled, taken away; a printed tag names its number; the light moves on.
+- **Effort goes into:** one light pattern from one window over everything; the right finish (`coat` for glaze, `soft` for food and skin, `thin` for paper bags and shades); feet that touch the ground.
+- **Camera:** as a person standing or sitting there. 28–36° lens, shallow focus in close shots.
+- **Goes wrong:** an object of the wrong period or scale; two files that do not match; a plain background. Dress the place with three or four more library objects, out of focus.
 - **Look target:** `aim-1`, `dominoes-1`, `aim-2`.
 
-## 4. How something works: *the cutaway*
+## 2. `landscape`: a share of land, sea or sky
 
-- **Claim type:** a mechanism or process (a heat pump, a vaccine, a supply chain), where the audience must see parts and flows.
-- **World:** a hall or a dark studio (`hall` or `night`), the machine as a few large parts (`kit.roundedBox`, cylinders, spheres) in `metal`, `glass` and `plaster`, connected by pipes or paths drawn with `kit.line`.
-- **Change per beat:** show the parts and name them with `kit.label` → a flow starts (`line.set(k)` reveals a glowing path; colour it warm or cold for heat) → the number that matters appears as a `figure` beat while the flow keeps moving → the camera pulls back to the whole building or landscape the machine serves.
-- **Camera:** start close on the part where the flow enters (`aperture` .6), track along the flow with `via` points placed along the pipe, end wide (`log: true` if the scale changes a lot).
-- **Sketch:**
+- **For:** area, distance, height, what a change does to a place.
+- **Start from:** `place` for one thing in its surroundings (`kit.outside`), `valley` for shares of land, or `kit.terrain` / `kit.ocean` with a scanned ground.
+- **Change per beat:** plots change what grows on them, water rises, a forest comes up in stages, snow covers a path.
+- **Effort goes into:** low sun, long shadows, mist between the ridges (`beams` with `low`), grass in the foreground, animals or a house that give the scale.
+- **Camera:** from the height of a person to the height of a bird in one move (`log: true`), so that the plots can be counted at the end.
+- **Goes wrong:** a landscape without a hero; colours that only a legend could explain; a horizon in the middle of the frame.
+- **Under water:** `const sea = kit.ocean(S, { reflect: true, shallow: '#12957a', clear: 24 })`. For the shot half above and half below the line keep the camera a little above the water (`pos: [0, .5, 5]`), let the horizon stand at a third of the frame and call `sea.split(.2)` just below it (-1 bottom, 1 top): a strip of sea shows, then the wavy line. `sea.split(null)` before the camera goes down for good. `clear` is how many metres one can see. The kit does the rest: red fades first, the sun throws a moving net of light on everything that faces up, shafts hang in the water, far things melt into it. Give it a floor (`kit.surface(S, 'sand', …)` on a plane with low dunes) and three to six dark things at different distances, or there is nothing for the light to fall on. The whole move, above, half and half, below, is in the template `iceberg`. The colour of the water in the distance is `body` (darker than `shallow`, or the depth looks like milk), and the sun belongs into the frame: without it the sea has no path of light.
+- **Look target:** `lamp-3`, `futures-3`, `boat-2`, `boat-3`.
 
-```js
-const pump = kit.material(S, { tint: '#c9ccd0', kind: 'metal' }), glass = kit.material(S, { tint: '#9fc6d8', kind: 'glass' });
-const add = (g, m, at) => { const x = new THREE.Mesh(g, m); x.position.set(...at); S.world.add(x); return x; };
-add(kit.roundedBox(1.6, 2.2, 1.2, .12), pump, [-2, 1.1, 0]);                 // compressor
-add(new THREE.CylinderGeometry(.5, .5, 2.4, 48), glass, [1.5, 1.2, 0]);       // heat exchanger
-const hot = kit.line(S, [[-2, 2.3, 0], [-.4, 2.6, .2], [1.5, 2.5, 0]], { tint: '#ff9a4a', width: .05 });
-const cold = kit.line(S, [[1.5, .1, 0], [-.4, -.1, .2], [-2, .1, 0]], { tint: '#6fb6ff', width: .05 });
-// update: hot.set(kit.smooth(state.p[1])); cold.set(kit.smooth(state.p[1] - .3));
-```
+## 3. `simulated`: it falls, hangs, pours, tears
 
-- **Look target:** `aim-1`, `selectall-3` (glow against dark), `dominoes-1`.
+- **For:** too much of something, a limit that gives way, time that covers things up.
+- **Start from:** the template `fall`: [`kit.tumble`](custom-scenes.md#things-that-fall) lets hundreds of library objects fall, hit, roll and pile up. `kit.tape` for a strip that runs, `kit.prints` for sheets in a draught, `kit.flakes` for things that fall out of the sky, or your own motion.
+- **Your own motion:** compute it in the factory for all times with a fixed step (gravity, contact, friction, a seed), store it, and read it out by `state.p`. Then the beat can be opened directly and stepped backward. Never integrate in `update`.
+- **Change per beat:** one short, normal case first; then the same process does not stop.
+- **Effort goes into:** weight. Things start slowly, hit, bounce once, settle. Nothing moves at constant speed.
+- **Goes wrong:** objects that float or slide into each other; a motion that is still running when the presenter wants to speak.
+- **Look target:** `boat-1`, `dominoes-2`, `pile-2`.
 
-## 5. Small steps that compound: *the ride*
+## 4. `crowd`: an amount of the same thing
 
-- **Claim type:** growth, compounding, doubling, a chain of causes, "each step is only a bit bigger".
-- **World:** a line of objects that grow by the same ratio (dominoes, stacked sheets, steps of a stair) on a desk that becomes a landscape: start in `exhibit`'s room, end over `terrain` or `ocean`.
-- **Change per beat:** the first object at hand scale → the chain runs and the camera rides along it while the objects grow past furniture, trees, buildings → the last object dwarfs the horizon.
-- **Camera:** `log: true` on the ride key so the distance to the subject grows on a log scale; `ease: 'expo'` makes the ride accelerate; keep the next object always entering frame right.
-- **Kit:** `kit.field({ shape: 'box', layout })` with `apply(i => ({ h: ratio ** i, s: ratio ** i }))`.
-- **Look target:** `dominoes-*`.
-
-## 6. One versus many: *the night field*
-
-- **Claim type:** one person versus a population, adoption, collective effect, "multiply this by everyone".
-- **World:** night (`night` palette), one warm light at the hero (a desk, a lantern, a window), then thousands of the same light over a dark landscape (`kit.field` with `glow`, or `scatter` on `terrain`).
-- **Change per beat:** one light → the camera pulls back and up while lights switch on in bands (log-scaled count) → the whole landscape glows; the counter or figure lands.
-- **Camera:** start close with shallow focus on the single light, pull back with `log: true` to an aerial view; hold.
+- **For:** large counts, everyone doing the same thing, one of us against all of us.
+- **Start from:** the template `crowd`: one, or ten, large enough to read, then `kit.models` or `kit.prints` for the rest.
+- **Change per beat:** the first ones → the light or the camera shows how far the same thing goes on → some of them change (turn over, go out, are taken away) to show a share.
+- **Effort goes into:** the reveal. The rest hung or stood there in the dark all the time; lamps come on row by row (`kit.lamps` with `repeat` and `wave`), a mist lifts, a door opens. Small differences in turn, size, shade and timing.
+- **On screen:** what one of them stands for.
+- **People:** a row of 3D figures reads as people only when they stand like people. `models.mjs get` takes a pose from the animation inside the file; fetch the same figure two or three times with other moments (`--pose .6`) and mix them. Never use one that holds its arms straight out (the tool and the build say so). Often stronger: what people leave behind, one per person (shoes, coats, tickets, empty chairs). And come back to one of them at the end: the last beat stands close to one that changed, at eye level.
+- **Camera:** low, among them. The nearest one fills a quarter of the height of the frame at least and is sharp, the rest runs to a wall or a horizon that says how large the place is. From the ceiling the same amount is a pattern: critics called 700 goods "dots" and 18,000 pictures "a rug". It needs height, an end one can see and somebody in it: hanging film with a person in the aisle won against the same pictures on eighteen desks.
+- **Goes wrong:** identical copies in a perfect grid; a camera so high that they become dots before anybody has seen one; the share marked with rings, discs or arrows stuck on the ground. The things themselves change: their colour, their light, they fall over, dry out, are gone (`field.apply(i => ({ tint, glow }))`), and the camera stays so low that each one keeps its shape and its shadow.
 - **Look target:** `swarm-1`, `swarm-2`, `lamp-1`, `lamp-2`.
 
-## 7. Two outcomes: *the same place, twice*
+## 5. `paper`: written, promised, printed, signed
 
-- **Claim type:** a choice, before/after, with and without.
-- **World:** one terrain or room rendered in two states: dry and green fields (`terrain` tints), low and high water (`ocean.level`), lit and dark windows. Either change it in time (beat 2 floods the valley) or show both halves with two scenes and a `tear` or `line` transition.
-- **Change per beat:** the familiar state → the change happens physically (water rises, fields brown, lights go out) → the camera holds on the consequence.
-- **Hero:** the change spreads over the whole world, so give it one object to look at: a single tree where the first field was, the one house that stays lit, the lake that fills. The camera ends on it.
-- **Under water:** for anything that floods, sinks or lies below a surface, use `ocean({ reflect: true })` and `split(-.05)` for the half-under-water shot: the surface above the line, caustics and the hidden part below it.
-- **Look target:** `futures-*`, `boat-2`.
+- **For:** contracts, bills, laws, letters, news, forms, maps, money.
+- **Start from:** `kit.print` for one sheet, `kit.prints` for many, `kit.tape` for a strip. Draw the real layout of such a document, with your own words and numbers.
+- **Change per beat:** a line is filled in, crossed out, torn off; the sheet turns over; light behind it shows what lies underneath.
+- **Effort goes into:** light from behind and from the side, so that fibres, folds and curl show; a table that it lies on; a hand-size scale.
+- **Goes wrong:** type too small to read from the last row (at least 1/30 of the frame height for anything that matters); logos or forms of real companies.
+- **Look target:** `calendar-1`, `calendar-2`, `pile-1`.
 
-## 8. A habit or a qualitative idea: *one object, repeated*
+## 6. `print`: a mechanism or a loop
 
-- **Claim type:** behaviour, habits, attention, a principle without big numbers.
-- **World:** a single everyday object in the `hall` (a cup, a phone, a door, a key) and its repetition: identical copies accumulate (`kit.field`, one per day or per repetition), or the same object returns in a new light.
-- **Change per beat:** the object in a quiet frame → the cue/action/reward or the repetition becomes visible (copies stack, a path wears into the floor, a light turns on at the same moment each time) → the camera finds the pattern from above.
-- **Facts:** qualitative talks still need sourced claims (a study's finding, a duration, a share); put them in `figure` beats.
-- **Look target:** `aim-1`, `calendar-1`, `pile-2`.
-
-## 9. Flat graphics: *the poster chain*
-
-- **Claim type:** a share out of n, a ratio or mechanism, a rhythm or count, a version that builds the next, a process in steps; also any talk or section that should feel like print rather than film.
-- **World:** flat posters in signal colours on paper (`kit.flat`), template `poster`. Each sheet holds the next one as a card.
-- **Change per beat:** the hero shape appears or fills (a block grows, blades light up, gears turn at their ratio, digits roll) → the camera flies into the card on the right → the next sheet carries the next fact. Speed the flights up beat by beat when the point is acceleration.
-- **Camera:** none; `F.zoom` with `kit.EASE.glide` per beat, holding each sheet before the next flight.
-- **Sound:** `thud` when a block lands, `whoosh` on each flight, `tick` sounds for counters.
+- **For:** how something works, a ratio, a rhythm, a process that feeds itself, relief after two heavy 3D scenes.
+- **Start from:** `mechanism`, `poster`, `breakout` or `sheet`; which one, and how sheets work: [flat scenes](flat.md#which-template).
+- **Change per beat:** the mechanism really runs: gears turn in their ratio, one part pushes the next, the last one drives the first.
+- **Effort goes into:** the logic of the drawing. Someone could build it. One field colour, one shape that fills a third of the sheet, outlines, real type.
+- **Goes wrong:** icons with arrows between them. If the parts only sit side by side, it is a slide.
 - **Look target:** `loop-*`, `office-3`.
 
-## Picking a world when none of these fits
+## 7. `type`: a sentence that should hurt
 
-Ask what the claim would look like if it were a physical event: what would rise, flood, split, multiply, tilt or light up, and where would a camera stand to see it change? Build that world from the kit blocks (`sky`, `clouds`, `ocean`, `terrain`, `room`, `field`, `scatter`, `line`, `material` kinds), keep one hero, and review it against the closest look target.
+- **For:** a quote, a question, a number that needs silence. At most twice in a deck.
+- **Start from:** `montage` when one word is the claim, `kit.type` for a word that fills, circles or stands in a wall ([words as pictures](flat.md#words-as-pictures)), `ctx.text` on a plain ground, or words on a real thing: a wall, a till display, a departure board, a printed page.
+- **Change per beat:** one word changes, is struck out, falls, or stays alone.
+- **Effort goes into:** size, space, timing and sound. Nothing else is on screen.
+- **Goes wrong:** a second effect.
+- **Look target:** `questions-1`, `office-1`.
+
+## 8. `traced`: older, deeper, larger than a life
+
+- **For:** time, depth, age, growth, erosion, knowledge of which we see only a part, a border crossed in one move. Two or three in a deck at most.
+- **Start from:** the row in [worlds](worlds.md#which-world-for-which-claim) that says the same as your claim: fourteen techniques, from an iceberg to a planet. Keep the technique, give it your topic's own thing. For rock, layers and mist: `traced` and [traced worlds](traced-worlds.md), worked example [example-traced.json](../assets/fidelity/example-traced.json).
+- **Change per beat:** a small light shows a little → the sun or clearing mist shows that far more was there → the camera goes to the one place where the claim can be measured.
+- **Effort goes into:** the clay first, then relief, layered colour, light, mist. Look at each alone.
+- **Camera:** arm's length to horizon, or horizon to grain, in one move.
+- **Goes wrong:** a shape without an origin. Say in one sentence what force made it.
+- **Goes wrong too:** the template's motif left in place. The build compares your file with the template and warns; a talk about anything else than ice does not need an iceberg.
+- **Look target:** `lamp-3`, `lamp-4`.
+
+## Moves that work with every one of them
+
+| Move | What it does | How |
+|---|---|---|
+| **It was there all along** | The audience feels fooled by its own eyes. The strongest way to show a quantity. | Build the whole thing at the start and leave it dark, foggy or out of frame. |
+| **The same place, twice** | A choice, before and after. | Same camera, same objects, one thing changed. Two scenes with `tear` or `line`, or one scene that floods, dries or thaws. |
+| **One, then all** | One person's part of a total. | Start on one object, end on the crowd, no cut. |
+| **The ride** | Small steps that compound. | Every object pushes the next, each larger by the same ratio; `log: true` keeps the size on screen. |
+| **The visitor** | Relief, and a running thing that carries meaning. | An animal, a person or a tool from an earlier scene walks in and does something to the picture. |
+| **The sentence in the world** | The last line belongs to the audience, not to the slide. | Leave the caption empty and put the words where the scene has a place for them: handwriting on the empty line of a form, a sign, a label, the lit part of a wall. Short, large, one or two lines. |
+| **Close, then far (or the other way)** | Two beats about one thing without the same picture twice. | Start among the parts and end on the whole, or fly from the whole down to one part, one factor of ten or more, `log: true`. |
+| **Back to the start** | The callback. | The first frame again, exactly, with one difference the audience now understands. |
+
+A finished deck with all eight reasons written down, scene by scene, is in [the example deck](example-deck.md).
+
+## When no recipe fits
+
+Ask what the claim would look like as an event in the world: what would rise, flood, split, tear, melt or go dark, and where would someone have to stand to see it? Build that place. Review it against the closest look target.

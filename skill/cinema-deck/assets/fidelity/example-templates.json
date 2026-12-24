@@ -1,0 +1,212 @@
+{
+  "title": "Templates",
+  "locale": "en",
+  "sequence": [
+    "still",
+    "place",
+    "fall",
+    "crowd",
+    "valley",
+    "winter"
+  ],
+  "scenes": {
+    "still": {
+      "title": "A real thing",
+      "module": "./scenes/still.js",
+      "options": {
+        "tag": [
+          "one house",
+          "one card"
+        ],
+        "many": 112
+      },
+      "sound": {
+        "scheme": "reveal",
+        "place": "library"
+      },
+      "beats": [
+        {
+          "caption": "One thing stands in the light of one window.",
+          "notes": "Gallery of templates. Start a scene with new-scene.mjs.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "Something is put beside it.",
+          "notes": "The change of the beat.",
+          "seconds": 6,
+          "hold": 3
+        },
+        {
+          "caption": "It was one of many.",
+          "notes": "The reveal.",
+          "seconds": 8,
+          "hold": 3
+        }
+      ]
+    },
+    "place": {
+      "title": "The same place",
+      "module": "./scenes/place.js",
+      "sound": {
+        "scheme": "gather",
+        "place": "field"
+      },
+      "transition": "fade",
+      "beats": [
+        {
+          "caption": "It has stood here all along.",
+          "notes": "Gallery of templates. One thing, near, with its place behind it.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "Nobody comes by.",
+          "notes": "The camera steps back and the place gets room.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "And the day is over.",
+          "notes": "The camera stands. Only the light goes on.",
+          "seconds": 7,
+          "hold": 4
+        }
+      ]
+    },
+    "valley": {
+      "title": "A share of land",
+      "module": "./scenes/valley.js",
+      "options": {
+        "share": 0.6,
+        "rise": 0.2,
+        "labels": [
+          "this part",
+          "and this part"
+        ],
+        "palette": "gold"
+      },
+      "sound": {
+        "scheme": "open",
+        "place": "field"
+      },
+      "beats": [
+        {
+          "caption": "Seen from the road, it is just fields.",
+          "notes": "Gallery of templates.",
+          "seconds": 6,
+          "hold": 3
+        },
+        {
+          "caption": "From above, the plots can be counted.",
+          "notes": "The share.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "One part of them is in flower.",
+          "notes": "The second share.",
+          "seconds": 7,
+          "hold": 3
+        }
+      ],
+      "transition": "daybreak"
+    },
+    "winter": {
+      "title": "The same place in winter",
+      "module": "./scenes/place.js",
+      "options": {
+        "snow": 1,
+        "kind": "pine",
+        "hours": 0.7
+      },
+      "sound": {
+        "scheme": "gather",
+        "place": "field"
+      },
+      "transition": "fade",
+      "beats": [
+        {
+          "caption": "Snow makes the ground bright.",
+          "notes": "Gallery of templates. The same scene with two options in the topic file: snow and pine.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "The wood stays dark.",
+          "notes": "The camera steps back. The house stands out because the wood behind it is in shade.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "The sun goes early.",
+          "notes": "Only the light goes on.",
+          "seconds": 7,
+          "hold": 4
+        }
+      ]
+    },
+    "fall": {
+      "title": "It does not stop",
+      "module": "./scenes/fall.js",
+      "sound": {
+        "scheme": "reveal",
+        "place": "field"
+      },
+      "beats": [
+        {
+          "caption": "One stone comes down now and then.",
+          "notes": "Gallery of templates. The first stone shows how heavy they are.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "Then the slope lets go.",
+          "notes": "Everything else comes down.",
+          "seconds": 9,
+          "hold": 3
+        },
+        {
+          "caption": "The house was built for one.",
+          "notes": "The picture stands.",
+          "seconds": 5,
+          "hold": 4
+        }
+      ],
+      "transition": "portal-out"
+    },
+    "crowd": {
+      "title": "One in five",
+      "module": "./scenes/crowd.js",
+      "options": {
+        "share": 0.2,
+        "label": "one tree, one home"
+      },
+      "sound": {
+        "scheme": "gather",
+        "place": "field"
+      },
+      "beats": [
+        {
+          "caption": "This is one of them.",
+          "notes": "Gallery of templates. Everybody has to know the one before the many.",
+          "seconds": 5,
+          "hold": 3
+        },
+        {
+          "caption": "They go on to the horizon.",
+          "notes": "The same thing, without a cut.",
+          "seconds": 7,
+          "hold": 3
+        },
+        {
+          "caption": "One in five is different.",
+          "notes": "The share among the whole.",
+          "seconds": 7,
+          "hold": 4
+        }
+      ]
+    }
+  },
+  "gallery": true
+}

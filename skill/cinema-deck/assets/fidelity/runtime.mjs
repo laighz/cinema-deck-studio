@@ -1,4 +1,12 @@
+import { createHash } from 'node:crypto';
 import { cinemaKit } from './kit.mjs';
+import { cinemaLibrary } from './library.mjs';
+import { cinemaLight } from './light.mjs';
+import { cinemaWorld } from './world.mjs';
+import { cinemaFlat } from './flat.mjs';
+import { cinemaType } from './type.mjs';
+import { cinemaMarks } from './marks.mjs';
+import { cinemaTumble, cinemaBodies } from './bodies.mjs';
 import { customScene } from './custom.mjs';
 
 const refs = Object.freeze({
@@ -12,6 +20,11 @@ export const beatCounts = Object.freeze({
 export const transitions = ['fade', 'portal-in', 'portal-out', 'fold', 'wash', 'flaps',
   'slam', 'daybreak', 'line', 'tear'];
 
+const FOCUS = `uniform sampler2D tA,tB; uniform float p;
+  vec4 lens(sampler2D t, float r, float turn, float zoom){ vec2 px=1./vec2(textureSize(t,0)), at=(vUv-.5)*zoom+.5; r*=float(textureSize(t,0).y)/1080.; vec4 s=vec4(0.); float w=0.;
+    for(int i=0;i<26;i++){ float q=sqrt((float(i)+.5)/26.), g=float(i)*2.399963+turn; vec4 c=texture(t,at+vec2(cos(g),sin(g))*q*r*px); float k=1.+1.6*max(max(c.r,c.g),c.b); s+=c*k; w+=k; } return s/w; }
+  void main(){ float turn=6.28318*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), m=smoothstep(.35,.65,p);
+    vec4 a=m<1.?(p<.02?texture(tA,vUv):lens(tA,64.*smoothstep(0.,.6,p),turn,1.-.03*p)):vec4(0.), b=m>0.?(p>.98?texture(tB,vUv):lens(tB,64.*smoothstep(1.,.4,p),turn,1.+.02*(p-1.))):vec4(0.); o=mix(a,b,m); }`;
 export function occurrence(source, old, replace, location) {
   const at = source.indexOf(old);
   if (at < 0 || source.indexOf(old, at + old.length) >= 0) {
@@ -102,7 +115,8 @@ const previewHelper = `function cinemaPreview(deck, scene) {
 function customBindings(content, files) {
   const declarations = [];
   const variables = new Map(Object.entries(refs));
-  const sound = [];
+  const sound = [], shared = {};   // every embedded file once, also when several scenes use it
+  const embed = assets => Object.fromEntries(Object.entries(assets).map(([name, url]) => { const key = createHash('sha256').update(url).digest('hex').slice(0, 20); shared[key] = url; return [name, key]; }));
   content.sequence.forEach((id, index) => {
     if (variables.has(id)) return;
     const scene = content.scenes[id];
@@ -111,7 +125,7 @@ function customBindings(content, files) {
     const variable = '__cinemaCustomScene' + index;
     const spec = {
       ...scene, id, locale: content.locale || 'en', transition: scene.transition ?? 'fade',
-      options: scene.options || {}, assets: file.assets || {},
+      options: scene.options || {}, assets: embed(file.assets || {}),
     };
     declarations.push('const ' + variable + '=__cinemaCreateCustom(JSON.parse(' + script(JSON.stringify(spec)) + '),(' +
       file.expression + '\n),' + script(content.sequence[index - 1] ?? null) + ');');
@@ -120,7 +134,7 @@ function customBindings(content, files) {
     sound.push([id, scene.soundBed ?? '__cinema_generic_scene__']);
   });
   const custom = declarations.length
-    ? 'const __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
+    ? 'const __cinemaAssets=' + script(shared) + ';\nconst __cinemaLight=' + cinemaLight.toString() + ';\nconst __cinemaWorld=' + cinemaWorld.toString() + ';\nconst __cinemaFlat=' + cinemaFlat.toString() + ';\nconst __cinemaType=' + cinemaType.toString() + ';\nconst __cinemaMarks=' + cinemaMarks.toString() + ';\nconst __cinemaTumble=' + cinemaTumble.toString() + ';\nconst __cinemaBodies=' + cinemaBodies.toString() + ';\nconst __cinemaLibrary=' + cinemaLibrary.toString() + ';\nconst __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
       declarations.join('\n') + '\n'
     : '';
   const transitionOverrides = content.sequence.filter(id => Object.hasOwn(refs, id) && content.scenes[id].transition)
@@ -147,6 +161,9 @@ function patchCustomHooks(source) {
     'try{nt(g)}catch{}if(!z)h.cinemaIncoming[t[W].id]=t[g].id;b={from:g,to:W', 'custom live incoming frame');
   html = occurrence(html, 'g=z-1;try{nt(g)}catch{}let gt=t[z].enterWith',
     'g=z-1;try{nt(g)}catch{}h.cinemaIncoming[t[z].id]=t[g].id;let gt=t[z].enterWith', 'custom test incoming frame');
+  // The plain cut is a pull of focus: the old picture goes soft while the new one comes into focus. A cross dissolve would lay two readable pictures on each other.
+  html = occurrence(html, 'P3={dur:.7,create(i){let t=i.gfx.pass("uniform sampler2D tA,tB; uniform float p; void main(){ o=mix(texture(tA,vUv),texture(tB,vUv),smoothstep(0.,1.,p)); }"',
+    'P3={dur:.85,create(i){let t=i.gfx.pass(' + JSON.stringify(FOCUS.replace(/\s*\n\s*/g, ' ')) , 'plain cut');
   return occurrence(html, 'O3(M,y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)',
     'O3(M,__cinemaSoundBeds.get(y)??y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)', 'custom audio bed');
 }
@@ -163,8 +180,28 @@ export function patchRuntime(source, content, files = new Map()) {
     'M.innerHTML=`<div class="th"></div><span>${y.title}</span>`,M.querySelector(".th").style.backgroundImage=`url(${i.ctx.asset("thumb-"+y.id+".jpg")})`',
     'M.innerHTML=\'<div class="th"></div><span></span>\',M.querySelector("span").textContent=y.title,M.querySelector(".th").style.backgroundImage="url(\\""+cinemaPreview(i,y.id)+"\\")"',
     'overview labels and images');
+  // Steady maths. In GLSL pow(x, y) has no value for x < 0. Most cards return the square of a negative number, Apple's return "not a number", and that is a black hole
+  // in the picture. So every shader of the deck, however it was written, raises the size of the number (test: metal.mjs).
+  next = occurrence(next, 'function b3(i,{headless:t=!1}={}){', 'function b3(i,{headless:t=!1}={}){const P=WebGL2RenderingContext.prototype;if(!P.cinemaMaths){P.cinemaMaths=!0;const old=P.shaderSource;P.shaderSource=function(s,c){return old.call(this,s,/\\bpow\\s*\\(/.test(c)?c.replace(/^\\s*#version 300 es[^\\n]*\\n/,m=>m.trimStart()+"#define pow(x,y) pow(abs(x),y)\\n#line 2\\n"):c)}}', 'steady maths');
+  // Getting the next two scenes ready while somebody is speaking: one scene after the other, one picture at a time, never during a cut, and each picture only when the
+  // graphics card has finished the last one. The shaders are compiled by the browser in the background first. A scene that goes live meanwhile is left alone.
+  next = occurrence(next, 'setTimeout(()=>ft(z),300*D)', 'setTimeout(()=>{cinemaLine=cinemaLine.then(()=>ft(z))},300*D)', 'warm-up queue');
+  next = occurrence(next, 'async function ft(W){if(!(W._warm||R)){W._warm=!0,u.quiet=!0;try{await W.init(),W.park(!1);let D=W.s;for(let pt=0;pt<D.n;pt++)for(let ht of[!0,!1])W.reset(pt,!0),',
+    `let cinemaLine=Promise.resolve();const cinemaLive=W=>g===W.i||b&&(b.from===W.i||b.to===W.i),cinemaFrame=()=>new Promise(k=>requestAnimationFrame(k)),cinemaLog=(k,id)=>{globalThis.__cinemaLog&&__cinemaLog.push([performance.now(),k,id])};
+async function cinemaRest(W){if(n)return!0;const G=a.gl,s=G.fenceSync(G.SYNC_GPU_COMMANDS_COMPLETE,0);G.flush();const t0=performance.now();do await cinemaFrame();while(b||performance.now()-t0<4e3&&G.clientWaitSync(s,0,0)===G.TIMEOUT_EXPIRED);G.deleteSync(s);await cinemaFrame();return!cinemaLive(W)&&!R}
+async function cinemaCompile(){if(n)return;for(const S of(a.fresh||[]).splice(0)){try{let s=S.scene,c=S.camera;if(S.material){s=new a.THREE.Scene;s.add(new a.THREE.Mesh(new a.THREE.PlaneGeometry(1,1),S.material));c=new a.THREE.Camera}await Promise.race([a.r.compileAsync(s,c),new Promise(k=>setTimeout(k,2e4))])}catch{}}}
+async function ft(W){if(!(W._warm||R||!n&&cinemaLive(W))){W._warm=!0,a.busy=!0,cinemaLog("load",W.def.id);try{u.quiet=!0,await W.init(),u.quiet=!1,await cinemaCompile(),cinemaLog("compiled",W.def.id),W.park(!1);let D=W.s;for(let pt=0;pt<D.n;pt++)for(let ht of[!0,!1]){if(!await cinemaRest(W))return;u.quiet=!0,W.reset(pt,!0),`, 'gentle warm-up');
   next = occurrence(next, 'W.step(1e-4),W.render(p);let z=A(W.def.enterWith||"fade");',
-    'W.step(1e-4),W.render(p);nt(W.i);let z=A(W.def.enterWith||"fade");', 'warm-up thumbnail capture');
+    'W.step(1e-4),W.render(p),u.quiet=!1}if(!await cinemaRest(W))return;nt(W.i);if(!await cinemaRest(W))return;u.quiet=!0;let z=A(W.def.enterWith||"fade");', 'warm-up thumbnail capture');
+  next = occurrence(next, 'catch(D){console.warn("warm",W.def.id,D&&D.message)}W.reset(0),u.quiet=!1}}', 'catch(D){console.warn("warm",W.def.id,D&&D.message)}finally{u.quiet=!1,a.busy=!1}(n||!cinemaLive(W))&&W.reset(0),cinemaLog("ready",W.def.id)}}', 'warm-up end');
+  // The resolution steps down when frames take too long. It used to ignore every frame over 200 ms as a hitch, so a computer at three frames a second kept the full
+  // resolution for ever. Now one long frame is a hitch, and long frames for most of a second are not (four seconds while the next scenes are being prepared).
+  // Every scene has its own step. The old rule gave up after three drops for the rest of the talk, so one heavy scene made all later ones soft. And while a
+  // computed world can still do with fewer rays (gfx.spare, world.mjs), the frame keeps its pixels: type and objects stay sharp.
+  next = occurrence(next, 'function $(W){if(n||document.hidden||W>200)return;', 'let cinemaStall=0,cinemaScene=-1;const cinemaStep=[];function $(W){if(n||document.hidden)return;if(W<=200)cinemaStall=0;else{if((cinemaStall+=W)<(a.busy?4e3:800))return;W=Math.min(W,600)}if(!b&&g>=0&&g!==cinemaScene){cinemaScene=g;Pt.fill(0);rt=14;U=j=0;const q=J[cinemaStep[g]||0];if(q!==_){_=q;Mt();return}}', 'resolution of slow computers');
+  next = occurrence(next, 'rt>21&&U>1200?D<J.length-1&&(Pt[D]++,_=J[D+1],U=j=0,rt=14,Mt())', 'rt>21&&U>1200?D<J.length-1&&!(performance.now()<a.spare)&&(Pt[D]++,_=J[D+1],b||(cinemaStep[g]=D+1),U=j=0,rt=14,Mt())', 'resolution step of one scene');
+  next = occurrence(next, 'Pt[D-1]<3&&!b&&(_=J[D-1],', 'Pt[D-1]<3&&!b&&(_=J[D-1],cinemaStep[g]=D-1,', 'resolution step back up');
+  next = occurrence(next, 'm[W].render(d),a.copy(d,z)', 'a.still=!0,m[W].render(d),a.still=!1,a.copy(d,z)', 'thumbnail quality');
   next = occurrence(next, 'if(window.__deck=r,!o&&!s.has("quick"))',
     'if(window.__deck=r,!o&&s.has("prewarm")&&!s.has("quick")&&!location.hash)', 'optional full prewarm');
   next = occurrence(next, 'r.start(c,l&&l[2]?+l[2]-1:0)',
@@ -178,6 +215,8 @@ export function patchRuntime(source, content, files = new Map()) {
     '<!doctype html><html lang="' + escapeMarkup(content.locale || 'en') + '"><head>' +
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'">',
     'local HTML wrapper');
+  // how each scene is rendered, for the review tool (which look targets fit)
+  if (content.board) next = occurrence(next, '</title>', '</title><meta name="cinema-render" content="' + escapeMarkup(JSON.stringify(Object.fromEntries(content.sequence.filter(id => content.board[id]?.render?.how).map(id => [id, content.board[id].render.how])))) + '">', 'render choices');
   if (custom) next = patchCustomHooks(next);
   return occurrence(next, 'C3({createDeck:A3,scenes:[' + all + '],transitions:',
     custom + transitionOverrides + 'C3({createDeck:A3,scenes:[' +

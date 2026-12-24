@@ -30,15 +30,16 @@ export function lintCaptions(content, customIds = new Set()) {
     beats.forEach((beat, i) => {
       const where = id + '.beats[' + i + ']';
       const caption = (beat.caption || '').trim(), notes = (beat.notes || '').trim();
-      const text = [beat.figure, beat.unit, caption].filter(Boolean).join(' ');
+      const text = [beat.figure, beat.unit, caption, beat.written].filter(Boolean).join(' ');
       for (const rule of VAGUE) if (rule.test(text)) { warnings.push(where + ': "' + text.match(rule)[0] + '" fits any talk. Name the object, number or person on screen instead.'); break; }
       if (CONTRAST.test(text)) warnings.push(where + ': "not X, but Y" framing. State the fact directly.');
       if (/(\.\.\.|…)\s*$/.test(caption)) warnings.push(where + ': trailing ellipsis. End the sentence; let the next beat carry the suspense.');
       if (caption && words(caption) > (beat.figure ? 12 : 14)) warnings.push(where + ': ' + words(caption) + ' words. Keep captions under ~12 words; move the rest to notes.');
       if (!Array.isArray(content.facts) && hasNumber(text) && !anySource && !/illustrat|example|beispiel|annahme|assum/i.test(text + notes)) warnings.push(where + ': a number without a source line in this scene. Add "source", or mark it as an illustration.');
+      if (!text && !(beat.written || '').trim() && ((beat.source || '').trim() || beat.fact || beat.facts)) warnings.push(where + ': the frame holds a source line and no sentence' + (id === content.sequence.at(-1) && i === beats.length - 1 ? ', and it is the last frame of the talk' : '') + '. Give it a caption, or name the words that stand in the picture: "written": "…".');
       if (!notes && caption) warnings.push(where + ': no speaker notes. Write what the presenter says while the beat plays.');
     });
-    if (!fixed && beats.length > 1 && !anyFact) warnings.push(id + ': no beat has a number or a source line. Which concrete fact does this scene show? Put it in a caption or "figure".');
+    if (!fixed && !content.gallery && beats.length > 1 && !anyFact && id !== content.sequence.at(-1)) warnings.push(id + ': no beat has a number or a source line. Which concrete fact does this scene show? Put it in a caption or "figure".');   // the last scene may simply ask
   }
   return warnings;
 }

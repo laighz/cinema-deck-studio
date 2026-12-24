@@ -1,0 +1,182 @@
+# Findings: what makes these decks work
+
+For Claude Code. Save as `docs/findings.md`. Read it before you change a scene, the kit or a rule in the skill.
+Status: 23 Dec 2026, after `worlds.patch`. Per-scene technique is in `docs/rendering-analysis.md`, the catalogue in `references/worlds.md`. This file holds the conclusions.
+
+Each finding is marked: **[measured]** read from code or rendered, **[judged]** an opinion from looking at frames, **[open]** nobody has tested it.
+
+## 1. Why the reference looks expensive
+
+| Finding | Evidence | Do this |
+|---|---|---|
+| Every scene is its own program | About 600 KB of scene code, up to 86 KB for one scene [measured] | Write scene-specific code. Share the engine, never the look |
+| Light carries the picture, not geometry | The hull in `boat` has 14 triangles; the water does the work [measured] | Fix light before you add detail to a model |
+| One light source explains the whole room | In `aim`, floor, wall, dust and shafts use the same window function [measured] | Write one function for the key light and call it everywhere |
+| Air creates scale | Haze and mist separate near from far in `lamp` [measured] | Add depth-coloured air to every large space |
+| Detail fades before it is smaller than a pixel | Pixel size is passed into the shape functions [measured] | Fade every pattern with `px` |
+| One expensive effect per scene, the rest is quiet | Seen in most of the 13 scenes [judged] | Name the effect in `render.effect`, simplify the rest |
+
+## 2. Why early versions of the skill failed
+
+1. **The agent started from the tool.** It had cubes, so it built cubes. The order is claim, then shot, then technique.
+2. **Captions named moods.** Without a fact on screen a good picture still says nothing.
+3. **Advice did not change behaviour.** "Make it cinematic" had no effect. A working example plus a check that stops the build did better.
+4. **A bug in shared code made every scene worse.** `lit()` removed colour from the light. `light.mjs` replaced it. When several scenes look dull in the same way, suspect the kit first.
+5. **Too few looks.** Most weak scenes were never compared with a target after the first render.
+6. **The author graded the author.** A fresh author gave its scenes 12 to 13 of 14, an independent critic 8 to 11 with the same rubric [measured, one deck]. All passes in the older rounds were graded by people who knew the intention. `references/critic.md` now asks for a stranger.
+7. **Everything was dark.** Ten of the thirteen reference scenes have a mean brightness of .4 or more, none of the five scenes of the sleep deck did (.14 to .29) [measured]. **We drew the wrong conclusion from it:** the rule "most scenes are bright" sent the next four authors into daylight, where this kit is weakest (section 5 item 1). Two of our three first templates were dusk scenes, and authors copy the mood of an example.
+
+## 3. What worked
+
+1. **Claim, then shot, then technique.** Ask: "If I could film anything at any scale, what would make this claim physical?" Only then open `references/worlds.md`.
+2. **One peak per deck, two at most.** It gets about a third of the build time.
+3. **Rounds with your own eyes.** Render four moments, name the single biggest weakness, fix it, repeat. The iceberg went from a smooth block with black holes to one of the strongest scenes in four rounds.
+4. **A shared engine.** With `kit.world`, a new world is a shape and a light. Camera, accumulation, lens and shafts are solved.
+5. **Real sizes next to the hero.** A pine cone, a fence and a hut tell the scale faster than a number.
+6. **Hero right or low.** The caption owns the top left. Four scenes had to be reframed because the hero stood behind the text. Block the caption in from the first render.
+7. **Large steps [measured].** From beat to beat the composition of the reference changes by 0.25 of the full range (middle value of 34 steps in `reference/targets`, 48 x 27 pixels after a strong blur, caption corner left out); 4 of the 34 steps stay under 0.10. In three decks by fresh authors it was 0.11, 0.12 and 0.13, with 15 of 34 under 0.10. A critic who did not know which deck was which ranked them below the reference and gave this as the reason. **Corrected later:** over both blind comparisons the size of the step has no connection with the grade of a scene (rank correlation 0.04, section 5 item 1). Critics grade stills. Large steps keep a talk alive, that is a reason of its own, but they do not explain the grades. The kit can do it (templates: 0.21 and 0.24); it has to be planned in the storyboard (`view`).
+
+## 4. Technical traps
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Black pixels | Negative base in `pow()` or a zero vector in `normalize` | `max(x, 0.)` |
+| Black frame, caption visible | Shader did not compile; often `//` inside a one-line template | Use `/* */`, read the console |
+| Empty or white frame, sometimes without any error | Shader too long, `map` inlined too often | Call `march`, `normal`, `shadow`, `occlusion` once each in the source |
+| Pale discs around an object | Bounding volume returns too small a distance to shadow rays | Add the margin that is really there |
+| Fins at cell borders | Neighbouring cell ignored | Minimum of own cell and border distance plus a margin |
+| Washed-out water or room | Screen-space shafts on top of light in the volume | `shafts: 0` |
+| Waterline jumps | Camera sway at a boundary | Lower `sway` |
+| Traced worlds look soft next to the reference | Half resolution, gathered over time, never sharpened | Limited sharpening in the last pass: fine detail up by a quarter [measured], a finer pixel footprint while marching gave almost nothing |
+| Caption hidden by things that fly past | Camera at eye level between tall objects | Fly just above their upper edge: they stay below the horizon |
+| Half of a wall stays black with a hard edge | `aim` of a window pattern was computed from a vector that had already been overwritten | Fixed in `light.mjs`; when light lands beside its target, suspect the pattern first [measured] |
+| Falling things shoot apart | They start inside each other, and the solver pushes them out in one step | `kit.tumble` caps the speed after a hit and lets poured things wait for room [measured] |
+| Clear glass renders black (clock face, window, screen) | A string replacement in the glass shader looked for a variable that had been renamed, and nobody checks that a replacement hits | Fixed in `library.mjs` [measured]; when you patch code by string, stop if the string is not found |
+| Sound check passes, build fails | A test handed the code over in the wrong form and never looked at it | Let a check fail once on purpose before you trust it |
+| Blank cards in `recap` during tests | `test.seek` creates no snapshots | Visit scenes with `__deck.test.trans(id, .01)` first |
+
+- **Water that crackles is not too rough, it is read too sharply** [measured]. On the new iceberg 3.2 % of the pixels in the worst field jumped back and forth. A calmer sea (wind .6 instead of 1.1) did not help: 3.0 %. The normals were smooth, the mirrored sky was not: from one pixel to the next the mirrored ray skipped several points of the sky picture. Reading a coarser copy where the slope changes fast gives .6 to .7 % and the same edges. The way there: put out each term of the colour on its own before you repair anything. Two repairs made from guesses (a softer fold at the horizon, stronger filtered ripples) had missed it.
+
+## 4b. Tried and dropped
+
+- **A measured rule "these two scenes look alike".** Compared end frames as a coarse grid of colours, on the reference and on a deck whose scenes a critic called the same tabletop five times. The reference scenes are as close to each other as those of the weak deck (least distance .10 to .12 against .12 to .13) [measured]. Sameness is in the place and the kind of picture, not in colour and layout. The board therefore reads the words of the storyboard (table, desk, shelf) instead.
+- **One template per idea is a style guide.** For a long time the only template with a library object was a thing on a table by a window. A fresh author then set three of six scenes on a table [measured]. Agents copy the place of an example, not only its code, so every way of rendering needs an example in a different place.
+- **"The sun behind the camera is what makes our daylight flat."** Nearly all daylight scenes of fresh authors have it there, because the default and the templates do. Nine pictures were rendered with the sun in front, at the side and behind, and a critic ranked them without knowing the difference: the sun behind the camera won six rows, against the light two, from the side one [judged]. The default stays. The test found a real fault, though: the rim that lifts things off their background also lay on every ground as a grey veil when the camera looked towards the sun. It is gone.
+
+## 5. Open questions, most important first
+
+1. **Does a fresh agent find strong shots alone? [tested seven times: partly]** The first five sessions with the skill folder and one sentence each (`evals/round6`). They chose their peak themselves (a hundred windows at night, 240 suitcases against an airliner, a field of hair cells, a classroom in the light of the playground, the ground under a well cut open), picked the way of rendering from the claim, copied no template and invented no number: all 84 quotes were found on their pages. The pictures stay below the reference. Two blind comparisons, each with the same twelve reference scenes [judged]:
+
+   | | First critic (sees targets) | Blind 1 | Blind 2 | Step from beat to beat |
+   |---|---:|---:|---:|---:|
+   | sleep | 10.2 | 10.4 | 11.4 | 0.11 |
+   | luggage | 10.6 | 7.8 | | 0.12 |
+   | hearing | 9.8 | 9.2 | | 0.13 |
+   | myopia | 10.6 | | 10.2 | 0.21 |
+   | groundwater | 9.0 | | 8.8 | 0.26 |
+   | reference, without its two slides that are boring on purpose | | 11.9 | 11.9 | 0.25 |
+
+   The same sheet of `sleep` got 10.4 and 11.4, so differences of a point between two decks mean nothing. What does mean something: **four rounds of repairs did not raise the grade.** Each repair removed its fault (the counted icons, the filmable peak and the small steps are gone in the fifth deck), and the next author made another one. Checks take faults out, they do not put an idea in.
+
+   Then we asked which measurable property goes with the blind grades, over all 19 scenes with depth from the five decks [measured, small sample, one critic per sheet]:
+
+   | Property of the end frames | Rank correlation with the grade |
+   |---|---:|
+   | mean brightness | -0.75 (chance of this by accident about 1 in 1000; -0.63 without `sleep`) |
+   | darkest 5 percent | -0.77 |
+   | how far the hero stands off from its surroundings | +0.55 |
+   | amount of fine edges | -0.48 |
+   | step from beat to beat | +0.04 |
+
+   Our dark scenes (mean under .45) got 11.3, our bright ones 8.5. The reference got 12.3 and 12.1. **The distance to the reference is in the bright scenes.** And after the first deck, which was all dark and is still the best, this skill had told its authors to make most scenes bright. That rule is gone. What replaced it: a light source that can be named, a hero lighter or darker than what is behind it (`lost heroes` in `review.mjs`). Whether this helps a fresh author is [open].
+
+   **A sixth fresh author** (`evals/round6/inflation`), the first with the worked example and the rules about light: 10.3, blind 9.0 to 10.8 from five critics. That is the same range as before [judged]. So a good example does not carry over by itself either.
+
+   **A seventh fresh author** (`evals/round6/passwords`), the first with the rule "one event per scene": 9.2 with targets, 10.7 blind, second of five sheets behind the bridges deck [judged, one critic each]. Its events are twice as large as in the first deck measured (item 4). Two critics, 1.5 points apart, name the same faults: every scene with depth is a room, the key floats beside its lock, the end is a list.
+
+   **Another author, tried once.** The lead session, a stronger model that knew the kit, built `evals/round6/bridges` over six rounds with critics: 10.3 to 12.0 with targets, 11.1 to 12.3 blind, and first in the last five blind comparisons [judged]. Two things changed at once, the author and the number of rounds, so this does not say which of them did it **[open]**. What it does say: the kit carries pictures of that level, the missing part is judgement about them.
+
+   **The same fresh author, one round later.** The seventh author got the critics' notes and nothing else (`evals/round6/passwords/round2`). With targets 9.2 became 8.8; the two blind critics who saw both rounds beside each other gave 9.5 and 9.0, 10.7 and 10.7 [judged]. The largest events went from .50 to .64 in the middle, exactly the reference [measured]. So rounds alone do not lift the pictures of this author; they lift what a tool can measure. That leaves the author (its model, or what it knows of the kit) as the likelier half of the difference to the bridges deck. A fresh session of a stronger model would settle it **[open]**.
+
+   **An eighth fresh author** (`evals/round6/quakes`), the first with skins, foam, the pair comparison and the bridges deck as example: 8.1 with targets, 7.4 blind, the lowest of the eight; in the same comparison the bridges deck got 11.0 and the two halves of the reference 10.0 and 9.7 [judged, one critic each]. The skins arrived without help, the pair comparison was not used. Both critics name the same fault first: one thing at one distance, a house on an empty plain, a tank before a wall. That can be measured. Count the places where something near covers something far, sorted by the distance of the near thing in steps of a factor of two [measured, end frames, 160 x 90]:
+
+   | | distances with at least eight such edges, best beat of every scene with depth |
+   |---|---|
+   | bridges | fog 9, crack 7, film 6, stopped 3, charts 1 |
+   | earthquakes | house 4, under 2, braced 2, heater 1, look 0 |
+   | passwords | gate 4, tonight 3, lockers 2, keys 0 |
+
+   A close-up needs only one, so the check (`shallow deck` in `review.mjs`) looks at the whole deck: at least two scenes with four or more. The limit was set on these decks and has not been tried on a new one **[open]**.
+
+   **Material was missing in the kit, not in the author.** Computed worlds had one light formula and no surface, so every author painted noise on smooth boxes. With scanned skins, a highlight and mirrored surroundings (`skin`, `shine`, `gloss`) the same frames were shown to two critics as pairs, without saying which is new and with the sides swapped. Both agreed on all eight pairs: six for the new frame (wooden gate twice, walkway and railing, rusted crack, far shore with a town, second row of hills), two for the old one (straight-edged patches in the asphalt; the scan's own stains on the steel eye). Those two were taken back [judged, two critics]. On the contact sheet the same change is worth 11.0 against 10.7, which is noise. **Pairs tell more than grades**, so the skill has `pairs.mjs` now. They have a trap: in a second test with two smaller changes both critics took the right side both times, so they contradicted each other on every pair. Only the swapped sides show that. A third test, water with averaged mirrors against the old speckle: both chose the new arch bridge and the new far lights, the lanterns nearby were a draw and got finer waves [judged, two critics].
+
+   Limits of all these grades: critics differ by a point or more on the same sheet (the desk version of the bridges deck got 10.3 and 11.1 in the same hour, an unchanged scene 12 and 9); they see stills, and the reference is best in motion; the rubric is ours; and at least one "blind" critic could tell the reference from its topic, which the project instructions name.
+   **The tools eat the idea** [measured, two blind judges per set, texts only]. Three explanations for the grades had been tested (rules, an example, more rounds) and none moved them. So we looked one step earlier, at the idea before any picture exists. The claims of 24 scenes from seven fresh decks went to a stranger, the same model as the authors, with one page: who listens, what the talk wants, the claim, the fact, "write the best scene you can think of". Judges saw the stranger's shot and the author's shot, both retold in about forty words, sides swapped between them.
+
+   | | author's shot wins | stranger's shot wins |
+   |---|---:|---:|
+   | the 14 weakest scenes (three shots per claim, two of them by strangers) | 2 of 28 first places, 25 of 28 last places | 26 of 28 first places |
+   | the 10 strongest scenes (pairs) | 7 of 20 | 13 of 20 |
+
+   The author won clearly with a block of a hundred windows, a heap of suitcases before an airliner and an endless corridor of lockers. Those are the peaks of their decks, the one place where the guide asks for a shot nobody could film. Everywhere else the author had read what the kit can do and built things that stand for numbers: posts of water, dots on a school yard, wooden figures in two groups. A longer recipe for the stranger (find the verb, three shots from three sides, strike, choose) was not better than the plain question, 11 first places against 15. So the skill now asks for the shots before the tools (`ideas.mjs`, `board.<scene>.shot`). Limits: texts, not pictures; the lead wrote the forty words for the authors' scenes from their storyboards; a stranger may dream of things the kit cannot do. Whether better shots become better pictures is what the next proof has to show **[open]**.
+
+2. **Does it run fast enough? [measured once, one part open]** Chrome 159 on an Apple M4, 1854 × 1118, median frames a second for beats 1 / 2 / 3:
+
+   | World | fps | World | fps |
+   |---|---|---|---|
+   | rock (traced) | 60 / 60 / **3** | planet | 60 / **31** / 57 |
+   | iceberg (old, traced) | **4** / **3** / 60 | valleys | 56 / 60 / 60 |
+   | scales | 58 / 30 / 30 | sheet | 60 / 60 / 60 |
+   | snowball | 30 / 30 / 60 | word | 60 / 60 / 60 |
+   | coins | 60 / 60 / 60 | recap | 60 / 60 / 60 |
+   | stamps | 60 / 60 / 60 | page | 60 / 60 / 60 |
+   | lanterns (old version) | 60 / 60 / 60 | | |
+
+   Software rendering does not predict this: `rock` costs 417 ms there and runs at 60, `planet` costs 144 ms and falls to 31. The three beats at 3 to 4 are one stretch of about 18 seconds across two scenes. In software the same beats cost no more than their neighbours. That points to the preparation of later scenes in the background (compiling shaders, first pictures), not to the scenes. **[open]** The preparation has been rebuilt since; whether that removes the stretch has to be measured again on the same machine. While looking for it we found a fault that made such stretches last: both pace controls ignored frames over 200 ms, so at three frames a second nothing was ever turned down. Repaired and seen working in software rendering [measured]; not yet measured on the M4 **[open]**.
+   **Second run on the same M4 [measured], and what the presenter saw [reported with five screenshots].** Every world at 60 except `iceberg` (15 / 15 / 20). But the table also showed the price: rock with a quarter, `scales` and `snowball` with a third to two fifths of the rays per axis, and every scene after `iceberg` at 80 % of the frame's pixels. The presenter called it "mies blurry". Four separate causes, all found in code and repaired:
+
+   | What was seen | Cause | Repair |
+   |---|---|---|
+   | black water, ground, half a sky | `pow()` of a negative number: a value in software, "not a number" on Apple's cards | every shader of a deck gets a safe `pow`; tests play Apple's rule (`metal.mjs`). With the rule and without the repair the old iceberg turns exactly as black as in the screenshot |
+   | a soft world although the card is fast | a few long frames at the start of a scene threw the rays down to a quarter, and they came back too slowly | long frames count less, rays come back after 2.5 s, a unit test runs made-up machines |
+   | every scene soft after a heavy one | the resolution of the frame was kept for the whole talk | every scene has its own step |
+   | blocks of 4 × 4 pixels in water | the filter that turns few rays into a full picture decided yes or no per ray | all weights fall off smoothly, the last frame is read with an edge-keeping filter |
+
+   The names in the table were shifted by three beats from `stamps` on: a click during the run had moved the deck. The run now ignores input and asks the deck for the name. **[open]** Whether the repairs hold on the M4 has to be measured again; here there is no graphics card.
+
+   **A scan beats rays where the thing has one shape [judged, own eyes].** The iceberg as a scanned boulder painted as ice, in the kit's sea, costs about a fortieth of the traced one in software and is sharper. Rays stay worth it for what has no mesh: endless rows, clouds, one thing turning into another.
+3. **Will the agent copy worlds instead of adapting them? [open, but now checked]** `copied.mjs` compares every scene with the templates, without numbers, colours and labels, and the build warns. Thresholds were set on the scenes of rounds 1 to 5 [measured]: scenes with a new motif keep 10 to 55 % of a template, scenes that only moved values 74 to 92 %. In rounds 1 and 2 four of 32 scenes were such copies, and nobody had noticed.
+4. **Motion [measured once], cuts and sound [open].** `motion.mjs` compares the picture every quarter second. Quarter, middle and three quarters over all beats:
+
+   | | Reference, 43 beats | Bridges, 19 beats | Inflation (fresh author), 19 beats |
+   |---|---|---|---|
+   | peak, change per second | .10 / .39 / .63 | .19 / .42 / .67 | .15 / .18 / .31 |
+   | what is left at the end | .022 / .035 / .068 | .014 / .029 / .043 | .016 / .020 / .026 |
+   | main action over after | 4.0 / 5.8 / 7.7 s | 2.5 / 5.0 / 5.8 s | 3.0 / 5.8 / 6.5 s |
+   | share of the beat in motion | 31 / 43 / 69 % | 24 / 35 / 51 % | 21 / 46 / 54 % |
+   | beats without a main action | 5 | 1 | 0 |
+
+   So the pattern is the same: one clear action, then the picture stands. The reference takes a little longer and leaves a little more life at the end. The check for flashes finds one in the reference (`pile`, beat 1, a flash of light that is meant) and none in the finished bridges deck. **The fresh author's deck moves less than half as much** as the reference, although its end frames differ from each other as much (0.23 against 0.25). No critic could see that, they get stills. The largest event of a scene reaches .64 in the middle scene of the reference and of the bridges deck, .39 in the inflation deck and .21 in the sleep deck. In the inflation deck the scene meant as the peak is the quietest of all (`tide`, .17). `motion.mjs` now names scenes with `no event`, and the storyboard asks for one per scene. The next fresh author had that rule and got .50 in the middle, no scene without an event and the largest one in the peak (`evals/round6/passwords`) [measured, one deck]. The template a fresh author copies first, `still`, was tame itself (.31, copies that grew out of the table); they now fall rank after rank (.53). All this says how much moves, not how well.
+
+   **The reference never cuts inside a scene** [measured]. A tenth of a second after the click the picture differs from the last frame by at most .06, in 30 steps. Our decks had real jumps there: four of twelve steps in bridges, four of fifteen in the earthquakes, up to .46. The other half of the fault sat in the kit: the shade behind the type left together with the letters, so the picture became 10 to 32 % brighter at a click, and the old line vanished in one frame where the reference takes .5 to 1.1 s. Nobody had seen it, because critics and lead looked at end frames. `motion.mjs` now looks at the moment after the click, `scripts/test-world.mjs` keeps the kit from doing it again.
+
+   **Daylight outdoors was the weakest thing we ship** [judged from the frames of all templates], and one line was the reason [measured]: under a real sky the sun could move, but the light on things kept the direction it had at the start. Every evening was therefore noon in yellow: a mustard lawn, a shadow on the wrong side. Below the horizon the exposure stopped opening, so land went black at three degrees. Both are repaired and checked by pixels (`test-world.mjs`). A third fault showed up only against the light: lawns mirrored the sky like concrete, because grass was lit as a rough floor. Now it swallows the mirror light and glows from behind. What helped most was no texture: the sun half behind the subject instead of behind the camera.
+
+   **A still hides flicker, and our motion tool hid it too** [measured]. The new world `homes` looked finished in every end frame, and a blind critic placed it second of seven pictures, above three of four reference scenes (10 of 14 by the rubric, one of those three was the scene that is meant to look dull). On stage its horizon would have crackled: in the band of the distant lights 2.6 % of the pixels jumped from one frame to the next, the sky above had none. The first trace was the number `rest` of `motion.mjs`, .10 instead of .035, and it was a wrong witness: after the repair it was still .10, because that tool steps by a quarter second and every step starts the averaging of the pixels anew. So there is a second measurement now, `--flicker`, in sixtieths of a second. Over all fourteen worlds and the bridges deck it found, besides `homes` (1.45 to .48 %), three faults nobody had seen in the stills:
+
+   | Place | Before | After | Cause |
+   |---|---|---|---|
+   | grass at the shore, `lanterns` | 7.1 % | 1.2 % | the photo of the grass: half covered pixels at the edge of a blade still hold the white paper. A zip of dots along every blade seen from near; the crowns of trees were only a little paler |
+   | windows of the town, bridges `stopped` | 1.09 % | .68 %, and the worst field is now elsewhere, at the cars | a window was 1.4 pixels wide |
+   | a black weight, `scales` | 1.23 % | 1.07 % | the reflection of the window was thrown by dice, once per frame, without being flagged. The comb at the edge of the light is gone; a line along the rim of the bowl is left |
+
+   The grass is the largest of them: it stood in every scene with grass near the camera. The repair is thirty lines in `library.mjs` (`spread`): what is not clearly leaf takes the colour of the nearest leaf.
+
+   Cuts and sound were not compared. Single stills come close to it, whole scenes do not yet [judged blind, item 1].
+
+## 6. How to use this
+
+- The bottleneck is now the idea per scene, more than the graphics [judged]. Put effort into storyboard, peak and motif.
+- Turn every failure of a fresh agent into a rule with a check, or into a better example. Do not repair the deck by hand and call it done.
+- If a finding here turns out wrong, correct it and write down what showed it.
+- `source.html` stays untouched. Learn from it; take no code, text, numbers or motifs into a deck.

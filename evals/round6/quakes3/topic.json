@@ -1,0 +1,932 @@
+{
+ "title": "Thirty Bolts",
+ "locale": "en",
+ "story": {
+  "thesis": "When the ground jumps sideways, about thirty bolts decide whether your house goes with it, and you can check them this week.",
+  "audience": "Homeowners in California and the western United States at an evening community meeting. Most have felt a small earthquake, few have ever looked under their own house.",
+  "minutes": 6,
+  "action": "Take a flashlight under the house this week and look for the nuts on the sill plate.",
+  "arc": {
+   "hook": "door.1",
+   "shock": "lots.2",
+   "why": "stairs.3",
+   "escalation": [
+    "sill.2",
+    "sill.3",
+    "bolts.1"
+   ],
+   "turn": "bolts.2",
+   "act": "torch.2"
+  },
+  "callback": {
+   "detail": "the front steps",
+   "plant": "door.2",
+   "return": "home.1",
+   "first": "front steps that lead nowhere, because the house has left them",
+   "last": "the listener’s own front steps tonight, still in front of the door, and the question of what keeps them there"
+  }
+ },
+ "facts": [
+  {
+   "id": "ferndale",
+   "qualitative": true,
+   "claim": "A wood-frame house in Ferndale, California, that was not bolted down slid off its foundation in the 1992 Cape Mendocino earthquake; the front steps stayed",
+   "source": "Yeats, Living with Earthquakes in the Pacific Northwest",
+   "year": 2020,
+   "url": "https://open.oregonstate.education/earthquakes/?p=211",
+   "checked": "2026-12-24",
+   "quote": "was not bolted to its foundation, so that it slid off during the 1992 Cape Mendocino Earthquake"
+  },
+  {
+   "id": "ferndale-steps",
+   "qualitative": true,
+   "claim": "The Ferndale house moved to the right and down, away from its front steps",
+   "source": "Yeats, Living with Earthquakes in the Pacific Northwest",
+   "year": 2020,
+   "url": "https://open.oregonstate.education/earthquakes/?p=211",
+   "checked": "2026-12-24",
+   "quote": "The house moved to the right and down with respect to the steps."
+  },
+  {
+   "id": "offset-1906",
+   "claim": "Largest offset observed at the surface near Point Reyes in the 1906 San Francisco earthquake",
+   "value": 20,
+   "unit": "feet",
+   "source": "USGS, 1906 earthquake: How large was the offset?",
+   "year": 2026,
+   "url": "https://earthquake.usgs.gov/earthquakes/events/1906calif/18april/offset.php",
+   "checked": "2026-12-24",
+   "quote": "At the surface, an offset of 20 feet was observed near Point Reyes."
+  },
+  {
+   "id": "shaking-1906",
+   "claim": "Strong shaking in the 1906 San Francisco earthquake lasted 45 to 60 seconds",
+   "value": 60,
+   "unit": "seconds",
+   "display": [
+    "45 to 60",
+    "45–60",
+    "45"
+   ],
+   "source": "USGS, The Great 1906 San Francisco Earthquake",
+   "year": 2026,
+   "url": "https://earthquake.usgs.gov/earthquakes/events/1906calif/18april/index.php",
+   "checked": "2026-12-24",
+   "quote": "Violent shocks punctuated the strong shaking which lasted some 45 to 60 seconds."
+  },
+  {
+   "id": "locked",
+   "qualitative": true,
+   "claim": "Sections of the San Andreas fault stay locked and quiet for over a hundred years while strain builds up, then release it in great lurches",
+   "source": "USGS, The San Andreas Fault",
+   "year": 2016,
+   "url": "https://pubs.usgs.gov/gip/earthq3/move.html",
+   "checked": "2026-12-24",
+   "quote": "remain \"locked\" and quiet over a hundred or more years while strain builds up; then, in great lurches, the strain is released"
+  },
+  {
+   "id": "energy-step",
+   "claim": "Each whole number on the magnitude scale means this many times more energy",
+   "value": 32,
+   "unit": "times",
+   "source": "USGS, Earthquake Magnitude, Energy Release, and Shaking Intensity",
+   "year": 2026,
+   "url": "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity",
+   "checked": "2026-12-24",
+   "quote": "it represents an 32 times more energy release"
+  },
+  {
+   "id": "energy-5-7",
+   "claim": "A magnitude 7 releases about this many times the energy of a magnitude 5",
+   "value": 1000,
+   "unit": "times",
+   "derivedFrom": [
+    "energy-step"
+   ],
+   "formula": "32 × 32 = 1,024, shown as about 1,000"
+  },
+  {
+   "id": "inertia",
+   "qualitative": true,
+   "claim": "In a strong earthquake the foundation can slide out from under a wood-frame house that is not bolted to it, as happened in northern California in 1989 and 1992",
+   "source": "Yeats, Living with Earthquakes in the Pacific Northwest",
+   "year": 2020,
+   "url": "https://open.oregonstate.education/earthquakes/?p=211",
+   "checked": "2026-12-24",
+   "quote": "horizontal inertial forces could slide the foundation out from under the house, which happened to wood-frame houses in northern California"
+  },
+  {
+   "id": "unbolted",
+   "qualitative": true,
+   "claim": "The frames of many California homes built before 1980 are not bolted to their foundations",
+   "source": "California Residential Mitigation Program",
+   "year": 2026,
+   "url": "https://www.crmp.org/resources/blog/what-damage-can-happen-to-house-in-earthquake",
+   "checked": "2026-12-24",
+   "quote": "The frames of many pre-1980 built homes are not bolted to their foundations"
+  },
+  {
+   "id": "tilt",
+   "illustration": true,
+   "claim": "A drawn house on tilted ground: a picture of a sideways push, not a calculation"
+  },
+  {
+   "id": "steps-model",
+   "illustration": true,
+   "claim": "Energy drawn as front steps: 1 step for a magnitude 5, 32 for a 6, 1,024 for a 7"
+  },
+  {
+   "id": "street-model",
+   "illustration": true,
+   "claim": "An invented street with lots 60 feet wide, drawn to scale, to show what a jump of 20 feet does"
+  },
+  {
+   "id": "thirty",
+   "claim": "Minimum number of anchor bolts for a house of 60 by 30 feet, at most 6 feet apart",
+   "value": 30,
+   "unit": "bolts",
+   "source": "FEMA, Bolt Sill Plates to Foundation",
+   "year": 2008,
+   "url": "https://www.fema.gov/sites/default/files/2020-07/how2013_sill_plates.pdf",
+   "checked": "2026-12-24",
+   "quote": "would therefore require a minimum of 30 bolts (if the bolts are placed no more than 6 feet apart)"
+  },
+  {
+   "id": "holds",
+   "qualitative": true,
+   "claim": "Bolting the sill plate helps to keep a house from shifting on its foundation",
+   "source": "FEMA, Bolt Sill Plates to Foundation",
+   "year": 2008,
+   "url": "https://www.fema.gov/sites/default/files/2020-07/how2013_sill_plates.pdf",
+   "checked": "2026-12-24",
+   "quote": "Helps to prevent a structure from shifting, which can result in severe damage"
+  },
+  {
+   "id": "retrofit-cost",
+   "claim": "Typical cost of a brace-and-bolt retrofit in California, 3,000 to 7,000 dollars",
+   "value": 7000,
+   "unit": "dollars",
+   "display": [
+    "$3,000 to $7,000",
+    "3,000",
+    "7,000",
+    "$3,000–7,000"
+   ],
+   "source": "PEER–CEA, The Brace and Bolt Benefit",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "at a typical cost of $3,000 to $7,000"
+  },
+  {
+   "id": "repair-cost",
+   "qualitative": true,
+   "claim": "Past earthquakes cost owners of homes built before 1970 tens to hundreds of thousands of dollars in damage",
+   "source": "PEER–CEA, The Brace and Bolt Benefit",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "Past quakes have cost owners of pre-1970s homes tens to hundreds of thousands of dollars in damage."
+  },
+  {
+   "id": "saving",
+   "spoken": true,
+   "claim": "Average cut in repair costs after a retrofit, modelled for California houses with wood siding",
+   "value": 75,
+   "unit": "%",
+   "source": "PEER–CEA, The Brace and Bolt Benefit",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "Post-earthquake repair costs were reduced on average by 75% in the wood-sided buildings modeled."
+  },
+  {
+   "id": "insurance",
+   "qualitative": true,
+   "claim": "Standard homeowners insurance policies in California do not cover earthquake damage",
+   "source": "California Department of Insurance",
+   "year": 2024,
+   "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/upload/EARTHQUAKE-INSURANCE-FOR-HOMEOWNERS.pdf",
+   "checked": "2026-12-24",
+   "quote": "Standard homeowners' insurance policies do not cover earthquake damage."
+  },
+  {
+   "id": "look",
+   "claim": "In the crawl space the nuts and washers of anchor bolts are visible at least every 4 to 6 feet along the sill plate",
+   "value": 6,
+   "unit": "feet",
+   "display": [
+    "4 to 6",
+    "4–6",
+    "4"
+   ],
+   "source": "California Seismic Safety Commission, Homeowner's Guide to Earthquake Safety",
+   "year": 2005,
+   "url": "https://carpinteriaca.gov/wp-content/uploads/2022/10/cdd_Homeowners-Seismic-Guide.pdf",
+   "checked": "2026-12-24",
+   "quote": "You should be able to see the large nuts, washers, and anchor bolts, installed at least every 4 to 6 feet along the sill plate."
+  }
+ ],
+ "sequence": [
+  "door",
+  "lots",
+  "stairs",
+  "sill",
+  "bolts",
+  "jacks",
+  "torch",
+  "home"
+ ],
+ "board": {
+  "running": "front steps",
+  "door": {
+   "claim": "An earthquake slid a whole house off its foundation and left its front steps standing where they were.",
+   "fact": "ferndale",
+   "shot": "A front door opens from a dark hallway onto fog. Below the threshold there is only air: the concrete front steps stand a stride to the side. From the street the white house sits beside its own front steps, every window whole, the porch light on.",
+   "over": "It won against the news photo of steps leading to nothing: the photo shows a stranger’s house, the opening door puts the listener’s own foot over the gap.",
+   "asks": "What can push a whole house aside and leave the steps alone?",
+   "hero": {
+    "what": "front steps that no longer meet their door",
+    "made": "world",
+    "why": "everybody walks them daily without looking, and a gap of one stride makes them absurd"
+   },
+   "world": "a dark hallway with a red front door, a foggy small-town garden before sunrise",
+   "medium": "traced world",
+   "light": "cold fog before sunrise, one warm porch light",
+   "scale": "house",
+   "render": {
+    "how": "traced",
+    "why": "the camera goes from the hallway through the door and turns round in the fog without a cut, and the whole house has to stand displaced as one piece",
+    "effect": "fog that hides the turn and carries the light of the porch lamp"
+   },
+   "onlyHere": "The white house sits to the right of its own front steps and lower than them, as the one in Ferndale did in 1992",
+   "surprise": "The door opens and the steps are not where the foot expects them.",
+   "beats": [
+    {
+     "frame": "The red front door stands open onto fog; the hall floor ends at the threshold, below it bare ground, the concrete front steps stand a stride to the right",
+     "view": "inside the dark hallway, eye level, at the threshold",
+     "change": "the front door swings open and the floor ends in air"
+    },
+    {
+     "frame": "The white house stands in the fog beside its own front steps, every window whole, the porch light on; the steps climb to a blank wall",
+     "view": "from the street, the whole house",
+     "change": "the fog lifts off the house and shows that all of it has moved",
+     "fact": "ferndale"
+    }
+   ]
+  },
+  "lots": {
+   "claim": "In 1906 the ground on one side of the San Andreas fault jumped as much as 20 feet past the other side.",
+   "fact": "offset-1906",
+   "shot": "The land-registry map of a quiet street: houses, driveways, front steps. A thin line nobody noticed runs through the front yards. The sheet rips along it and one half jumps past the other. A driveway now ends in the flower bed next door.",
+   "over": "It won against the cow meadow with the torn fence, which every earthquake talk shows: nobody in this room owns a meadow, everybody owns a lot with a line around it.",
+   "asks": "I have been through earthquakes. Why did my driveway stay where it was?",
+   "hero": {
+    "what": "a land-registry map that tears through the front yards",
+    "made": "print",
+    "why": "the map is the paper that says where a home begins, and it is wrong from one second to the next"
+   },
+   "world": "a surveyor’s map of an invented street in cream, green and red ink",
+   "medium": "flat print",
+   "light": "even daylight on paper",
+   "scale": "street",
+   "render": {
+    "how": "print",
+    "proves": "mechanism",
+    "why": "the two halves have to slide past each other at true scale, so that twenty feet can be read against a driveway"
+   },
+   "link": {
+    "word": "because",
+    "carries": "the front steps",
+    "line": "The steps stayed because the ground itself had jumped, and the house could not follow."
+   },
+   "onlyHere": "The offset is drawn at the scale of the lots, so twenty feet is as wide as a driveway for two cars and cuts a driveway off its own garage",
+   "beats": [
+    {
+     "frame": "A map of three lots in ink: houses with front steps, driveways, trees; one thin red line runs through the front yards",
+     "view": "a hand above the sheet, three lots wide",
+     "change": "the red line draws itself through the front yards",
+     "fact": "locked"
+    },
+    {
+     "frame": "The sheet has ripped along the line; the driveway and the path from the front steps end in the flower bed next door",
+     "view": "closer, on the torn driveway",
+     "change": "the upper half of the map jumps to the right by the width of a driveway for two cars",
+     "fact": "offset-1906"
+    },
+    {
+     "frame": "Block after block on the map, every fence and street broken at the same red line",
+     "view": "high above, the whole town",
+     "change": "the tear runs on to both edges and kinks street after street",
+     "fact": "shaking-1906"
+    }
+   ]
+  },
+  "stairs": {
+   "claim": "A magnitude 7 releases about a thousand times the energy of the magnitude 5 most people here have felt.",
+   "fact": "energy-5-7",
+   "shot": "A small house stands at night in the grass on one front step, a lamp over the door. Then the front steps grow out from under it, up past the trees, up through the clouds, a thousand of them, until the house is one lit door above a moonlit sea of cloud.",
+   "over": "It won against a kitchen shelf where first one glass rings and then everything falls: that shows more, it does not show a thousand.",
+   "asks": "And what does that do to a house made of wood?",
+   "hero": {
+    "what": "a flight of a thousand front steps with a small house at the top",
+    "made": "world",
+    "why": "one step is the thing everybody climbs without noticing, so a thousand of them are felt in the legs"
+   },
+   "world": "a meadow at night, a flight of concrete steps that breaks through the clouds, the moon",
+   "medium": "traced world",
+   "light": "full moon behind the house, one warm lamp over the door",
+   "scale": "from a doorstep to the clouds",
+   "render": {
+    "how": "traced",
+    "why": "the camera rides from a doorstep to six hundred feet without a seam, and every one of the thousand steps has to be there",
+    "effect": "steps that grow under the house while the camera rides along them through a real volume of cloud"
+   },
+   "peak": true,
+   "unfilmable": "A house rises on its own growing front steps from the grass through the clouds, one thousand and twenty-four of them, in a single move of the camera.",
+   "link": {
+    "word": "but",
+    "carries": "the front steps",
+    "line": "But most of us have been through an earthquake and our front steps are still where they were."
+   },
+   "onlyHere": "One step stands for a magnitude 5, so a 6 is thirty-two steps and a 7 is one thousand and twenty-four, and all of them are there",
+   "surprise": "The stairs do not stop at the clouds.",
+   "beats": [
+    {
+     "frame": "A small white house at night on a single front step in the grass, the lamp over the door lit",
+     "view": "from the lawn, low, close to the step",
+     "change": "the lamp over the door comes on and shows the one step",
+     "fact": "steps-model"
+    },
+    {
+     "frame": "The house stands on thirty-two front steps, higher than the trees around it",
+     "view": "at the foot of the flight, looking up",
+     "change": "the front steps grow and lift the house above the trees",
+     "fact": "energy-step"
+    },
+    {
+     "frame": "A flight of a thousand front steps rises out of the clouds to the small house, its lit door in front of the moon",
+     "view": "above the clouds, beside the flight",
+     "change": "the flight shoots up through the clouds with the house on top",
+     "fact": "energy-5-7"
+    }
+   ]
+  },
+  "sill": {
+   "claim": "When the ground jumps sideways, a house that only rests on its foundation stays behind and drops off the edge.",
+   "fact": "inertia",
+   "shot": "Midday, the corner of a white house from the lawn. The bottom board comes off: a bare wooden beam lies on the concrete. The ground trembles, then jumps, and takes the concrete, the lawn and the front steps with it. The corner hangs in the air with bent nails and a snapped gas pipe. Then the house comes down on the grass in a cloud of dust.",
+   "over": "It won against the crawl space from inside, built first: a stranger saw three brown pictures of one wall. From outside everybody can name the thing that hangs in the air.",
+   "asks": "If that is all that holds my house, what would hold it?",
+   "hero": {
+    "what": "the corner of the house on its concrete",
+    "made": "world",
+    "why": "it is the only place where house and ground touch, and everybody who owns a house can walk round and look at it"
+   },
+   "world": "the same garden at midday, the corner of the house and its concrete foundation",
+   "medium": "traced world",
+   "light": "high sun from the right, the left wall in shade",
+   "scale": "arm to house",
+   "render": {
+    "how": "traced",
+    "why": "it has to be the same house with the same steps as in the first picture, and the camera goes from the whole front to an arm away from the joint without a cut",
+    "effect": "the camera stays with the house while the whole ground jumps away under it"
+   },
+   "link": {
+    "word": "so",
+    "carries": "the house",
+    "line": "So look at the place where the house meets the ground."
+   },
+   "onlyHere": "The ground, the concrete and the front steps move and the house does not, which is how the foundation slid out from under houses in 1989 and 1992",
+   "beats": [
+    {
+     "frame": "The left corner of the white house against the sky, without its bottom board: a bare wooden beam on a concrete wall, the board lies in the grass",
+     "view": "on the lawn, an arm away from the corner",
+     "change": "the bottom board comes off, falls into the grass and shows that wood only lies on concrete",
+     "fact": "unbolted"
+    },
+    {
+     "frame": "The corner of the house hangs in the air, the concrete stands a stride further right, nails stick out bent, the gas pipe is in two pieces",
+     "view": "low in the grass, the gap under the corner in the middle",
+     "change": "the ground trembles, then jumps sideways with the concrete and the lawn",
+     "fact": "inertia"
+    },
+    {
+     "frame": "The whole house stands crooked on the lawn with one corner in the grass, dust around it, the front steps no longer in front of the door",
+     "view": "back on the lawn, the whole front",
+     "change": "the corner comes down on the grass",
+     "fact": "inertia"
+    }
+   ]
+  },
+  "bolts": {
+   "claim": "About thirty bolts tie a whole house to its foundation, and many older houses were built without them.",
+   "fact": "thirty",
+   "shot": "A blueprint of one house. Its ground tilts like a tray and the drawn house slides off its concrete and out of the sheet. The sheet shows the outline from above, thirty nuts turn tight around it. The ground tilts again, steeper, and the house hangs on.",
+   "over": "It won against a look inside the concrete at one steel thread: that is an advertisement for a bolt, the tilted blueprint is a test everybody can judge.",
+   "asks": "What does that cost me?",
+   "hero": {
+    "what": "the blueprint of a house on ground that tilts",
+    "made": "print",
+    "why": "a blueprint shows what is fastened to what, and here one thing is missing"
+   },
+   "world": "a builder’s blueprint, white lines on deep blue",
+   "medium": "flat print",
+   "light": "even light on blue paper",
+   "scale": "house",
+   "render": {
+    "how": "print",
+    "proves": "rule",
+    "why": "the same drawing is tilted twice with one difference, thirty bolts, so the eye does the comparison"
+   },
+   "link": {
+    "word": "but",
+    "carries": "the wooden beam on the concrete",
+    "line": "But nothing in that house broke. It was simply never fastened."
+   },
+   "onlyHere": "Thirty nuts stand around an outline of sixty by thirty feet, one every six feet, exactly the house FEMA calculates",
+   "surprise": "The house does not break, it slides off the paper.",
+   "beats": [
+    {
+     "frame": "The ground of the blueprint is tilted, the wooden beam lies loose on the concrete and the house slides off it towards the edge of the sheet",
+     "view": "the house from the side, whole sheet",
+     "change": "the ground tilts and the house slides off",
+     "fact": "tilt"
+    },
+    {
+     "frame": "The outline of the house from above as large as the sheet, thirty nuts around it",
+     "view": "a new sheet, from above",
+     "change": "thirty nuts drop onto the outline one after another and turn tight",
+     "fact": "thirty"
+    },
+    {
+     "frame": "The ground tilted far steeper, the house hangs on it with bolts through the wooden beam into the concrete",
+     "view": "close, the corner of the house on the slope",
+     "change": "the ground tips up and the house stays on",
+     "fact": "holds"
+    }
+   ]
+  },
+  "jacks": {
+   "claim": "Bolting costs a few thousand dollars once; a house off its foundation costs tens to hundreds of thousands, and standard insurance does not pay.",
+   "fact": "retrofit-cost",
+   "shot": "Night, rain, work lamps. The whole house hangs on steel beams and red jacks above its broken foundation, and rises. On its front steps lies the insurance policy, wet, one line left dry. Beside it stands a small open toolbox: a wrench, a flashlight, a few bolts.",
+   "over": "It won against two stacks of banknotes, which only draw a number: a house in the air and a box one can carry are the two prices themselves.",
+   "asks": "So does my house need this at all?",
+   "hero": {
+    "what": "an open toolbox on the front steps, small under the lifted house",
+    "model": "toolbox",
+    "why": "it is the cheap price, and one can carry it in one hand"
+   },
+   "world": "a front garden at night in the rain, work lamps, a white house on jacks",
+   "medium": "rendered night exterior",
+   "light": "two hard work lamps in the rain",
+   "scale": "from a house to a box",
+   "render": {
+    "how": "scanned",
+    "why": "the box, the jacks and the lamp are things from everybody’s garage and need real dents; the house behind them is computed",
+    "effect": "rain in the cones of the work lamps"
+   },
+   "link": {
+    "word": "but",
+    "carries": "the blueprint of the house",
+    "line": "But somebody has to pay for those thirty nuts, before or after."
+   },
+   "onlyHere": "The whole price of prevention fits into one toolbox on the front steps of the house that skipped it",
+   "beats": [
+    {
+     "frame": "The white house hangs on steel beams and red jacks above its foundation in the light of a work lamp, the front steps lead to nothing",
+     "view": "from the lawn, low, the whole house",
+     "change": "the house rises off its foundation while the rain falls through the light",
+     "fact": "repair-cost"
+    },
+    {
+     "frame": "An insurance policy lies on the wet front steps, one line readable: earthquake, not covered",
+     "view": "straight down on the top step",
+     "change": "rain washes over the sheet and one line stays",
+     "fact": "insurance"
+    },
+    {
+     "frame": "The open toolbox with wrench, flashlight and bolts on the front steps, the lifted house out of focus behind it",
+     "view": "at the height of the step, a hand away from the box",
+     "change": "the flashlight beside the toolbox goes on",
+     "fact": "retrofit-cost"
+    }
+   ]
+  },
+  "torch": {
+   "claim": "With a flashlight under your own house you can see for yourself whether the bolts are there.",
+   "fact": "look",
+   "shot": "The crawl space, black. A hatch opens and a flashlight reaches in, along the wooden beam on the concrete. It stops: a steel nut on a washer, shining. It moves on along the beam and finds the next one, and the next.",
+   "over": "It won against a hand that tightens a nut: that is the contractor’s work, the listener’s work is to look.",
+   "asks": "And at my house?",
+   "hero": {
+    "what": "a steel nut on the wooden beam",
+    "model": "nut",
+    "why": "the whole talk comes down to whether this one thing is there"
+   },
+   "world": "the crawl space under the floor at night, black",
+   "medium": "rendered dark room",
+   "light": "one flashlight beam",
+   "scale": "finger",
+   "render": {
+    "how": "scanned",
+    "why": "a nut on a washer has to be recognised at once, with rust and wear, in the light of a single beam"
+   },
+   "link": {
+    "word": "so",
+    "carries": "the flashlight",
+    "line": "So take the flashlight out of that box and go and look."
+   },
+   "onlyHere": "The nuts sit on the wooden beam at the distance the state guide gives, one every four to six feet",
+   "beats": [
+    {
+     "frame": "The beam of a flashlight lies on the wooden beam and the concrete, everything else black",
+     "view": "on the dirt, at the hatch, looking along the wall",
+     "change": "the flashlight goes on and feels its way along the wooden beam",
+     "fact": "unbolted"
+    },
+    {
+     "frame": "A steel nut on a washer, large, shining in the flashlight; further along the beam a second one",
+     "view": "a hand away from the nut",
+     "change": "the light finds the first nut and stops on it",
+     "fact": "look"
+    }
+   ]
+  },
+  "home": {
+   "claim": "Your own front steps still meet your front door tonight, and what keeps them together is under your feet.",
+   "fact": "unbolted",
+   "shot": "First sun on the white house in its garden. The front steps climb to the red front door and meet it without a gap. The light goes down the siding to the foundation, and the small door to the crawl space beside the front steps stands open.",
+   "over": "It won against a town full of safe houses: the talk ends at one door, the listener’s own.",
+   "asks": "Are the bolts there?",
+   "hero": {
+    "what": "front steps that meet their door",
+    "made": "world",
+    "why": "the same steps as in the first picture, and now the audience sees what an achievement it is that they fit"
+   },
+   "world": "the garden from the beginning in clear morning sun",
+   "medium": "traced world, bright",
+   "light": "low morning sun from the side",
+   "scale": "front yard",
+   "render": {
+    "how": "traced",
+    "why": "it has to be the same house and the same steps as in the first scene, seen in the light that was missing there"
+   },
+   "link": {
+    "word": "so",
+    "carries": "the light of the flashlight",
+    "line": "So here is where you stand tonight."
+   },
+   "onlyHere": "The front steps and the threshold are at the same height again, which is what the house in Ferndale lost",
+   "beats": [
+    {
+     "frame": "The white house in morning sun, the front steps meet the red front door; the open hatch of the crawl space in the foundation, a flashlight glows in it",
+     "view": "at the foot of the front steps, low",
+     "change": "the sun rises over the hedge and the fog burns off the house"
+    }
+   ]
+  }
+ },
+ "scenes": {
+  "door": {
+   "title": "The front steps",
+   "module": "./scenes/house.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "figure",
+    "place": "night"
+   },
+   "assets": {
+    "joist": "models/joist.jpg",
+    "stepc": "models/stepc.jpg"
+   },
+   "options": {
+    "part": "door"
+   },
+   "beats": [
+    {
+     "caption": "You open your front door in the morning.",
+     "fact": "ferndale",
+     "say": 0.62,
+     "illustration": true,
+     "seconds": 8,
+     "hold": 3,
+     "notes": "It's early, it's foggy, and you want the newspaper. You open your own front door and the steps aren't there. They're over on the right, exactly where they always were."
+    },
+    {
+     "caption": "The house had moved. Its front steps had not.",
+     "facts": [
+      "ferndale",
+      "ferndale-steps"
+     ],
+     "say": 0.62,
+     "seconds": 9,
+     "hold": 5,
+     "notes": "This happened in Ferndale, in northern California, in 1992. Look at the windows in my picture: nothing is broken. The house slid off its foundation in one piece, a bit to the side and a bit down, because nobody had ever bolted it on. (Pause.) So what can move a whole house?"
+    }
+   ]
+  },
+  "lots": {
+   "title": "Twenty feet",
+   "module": "./scenes/lots.js",
+   "transition": "fold",
+   "sound": {
+    "scheme": "dread",
+    "place": "library"
+   },
+   "options": {
+    "feet": "@offset-1906"
+   },
+   "beats": [
+    {
+     "caption": "A fault can stay quiet for over a hundred years.",
+     "facts": [
+      "locked",
+      "street-model"
+     ],
+     "seconds": 7,
+     "hold": 4,
+     "notes": "Here's a street like yours on the survey map: sixty-foot lots, driveways, front steps. The red line is a fault. A locked piece of the San Andreas can sit still for more than a hundred years while the strain builds up. You could own this lot your whole life and never notice it.",
+     "say": 0.4
+    },
+    {
+     "figure": "20 ft",
+     "unit": "in one jump, near Point Reyes, 1906",
+     "facts": [
+      "offset-1906",
+      "street-model"
+     ],
+     "say": 0.36,
+     "seconds": 7,
+     "hold": 5,
+     "notes": "Then this. (Let the paper rip.) In 1906, near Point Reyes, the ground on one side jumped as much as twenty feet past the other. I've drawn that to scale on our street. Look at the driveway: it now ends in the flower bed next door."
+    },
+    {
+     "caption": "The strong shaking was over in 45 to 60 seconds.",
+     "facts": [
+      "shaking-1906",
+      "street-model"
+     ],
+     "say": 0.3,
+     "seconds": 7,
+     "hold": 4,
+     "notes": "Every fence and every street on this map breaks at the same line. And the strong shaking was over in 45 to 60 seconds. Now some of you are thinking: I've been in an earthquake, and my driveway was fine."
+    }
+   ]
+  },
+  "stairs": {
+   "title": "A thousand steps",
+   "module": "./scenes/stairs.js",
+   "transition": "tear",
+   "sound": {
+    "scheme": "climb",
+    "place": "night"
+   },
+   "assets": {
+    "joist": "models/joist.jpg",
+    "stepc": "models/stepc.jpg"
+   },
+   "options": {},
+   "beats": [
+    {
+     "caption": "Call a magnitude 5 one step.",
+     "fact": "steps-model",
+     "say": 0.5,
+     "seconds": 6,
+     "hold": 4,
+     "notes": "Most of us have felt a five or something smaller. The lamp swings, and you tell people about it at work. So let this one front step stand for all the energy in that earthquake."
+    },
+    {
+     "figure": "32",
+     "unit": "steps for a 6",
+     "facts": [
+      "energy-step",
+      "steps-model"
+     ],
+     "say": 0.55,
+     "seconds": 8,
+     "hold": 4,
+     "notes": "A six sounds like one step more. It's thirty-two, because every whole number on the scale means thirty-two times the energy."
+    },
+    {
+     "figure": "1,000",
+     "unit": "steps, near enough, for a 7",
+     "facts": [
+      "energy-5-7",
+      "steps-model"
+     ],
+     "say": 0.66,
+     "seconds": 13,
+     "hold": 6,
+     "look": "dark",
+     "notes": "And a seven is thirty-two times that. (Let the camera arrive before you speak.) About a thousand steps. They're all in the picture, you could count them. If you've been through a five, you've stood on the bottom one."
+    }
+   ]
+  },
+  "sill": {
+   "title": "The corner",
+   "module": "./scenes/house.js",
+   "transition": "line",
+   "sound": {
+    "scheme": "trial",
+    "place": "field"
+   },
+   "assets": {
+    "joist": "models/joist.jpg",
+    "stepc": "models/stepc.jpg"
+   },
+   "options": {
+    "part": "slip"
+   },
+   "beats": [
+    {
+     "caption": "The wood lies on the concrete. That is all.",
+     "fact": "unbolted",
+     "say": 0.45,
+     "seconds": 7,
+     "hold": 4,
+     "notes": "Here's the corner of an older house. I've taken off the bottom board so that you can see it: concrete below, wood on top. The frames of many homes built before 1980 are not bolted to the foundation. The house stays put because it's heavy, and most days that's enough."
+    },
+    {
+     "caption": "The ground goes. The house stays behind.",
+     "fact": "inertia",
+     "say": 0.5,
+     "seconds": 7,
+     "hold": 5,
+     "notes": "When the ground jumps sideways, the foundation goes with it. The house is heavy, so for a moment it stays where it was, and the foundation slides out from under it. (Point at the gap.) A few old nails won't stop that."
+    },
+    {
+     "caption": "Then it drops.",
+     "fact": "inertia",
+     "say": 0.5,
+     "seconds": 6,
+     "hold": 5,
+     "notes": "Then the house comes down beside its own foundation. That happened to houses in northern California in 1989 and again in 1992. And look at the gas pipe on the corner. It was in one piece a minute ago."
+    }
+   ]
+  },
+  "bolts": {
+   "title": "Thirty bolts",
+   "module": "./scenes/bolts.js",
+   "transition": "slam",
+   "sound": {
+    "scheme": "work",
+    "place": "library",
+    "tools": [
+     "tick",
+     "clink",
+     "creak"
+    ]
+   },
+   "options": {
+    "bolts": "@thirty"
+   },
+   "beats": [
+    {
+     "caption": "Nothing broke. It was never fastened.",
+     "fact": "tilt",
+     "say": 0.5,
+     "seconds": 8,
+     "hold": 4,
+     "notes": "Here's that house on a blueprint. An earthquake pushes from the side. I'm going to tip the ground instead, because that's a sideways push you can watch. It's a perfectly good house. Nobody attached it to anything."
+    },
+    {
+     "figure": "30",
+     "unit": "bolts for a house of 60 by 30 feet",
+     "fact": "thirty",
+     "say": 0.5,
+     "seconds": 9,
+     "hold": 5,
+     "notes": "This is what was missing. FEMA worked it out for a house of sixty by thirty feet: a bolt at least every six feet around the edge, so thirty of them. (Let the last one turn tight.) The nuts for a whole house fit in a lunch bag."
+    },
+    {
+     "caption": "Bolted down, it goes where the ground goes.",
+     "facts": [
+      "holds",
+      "tilt"
+     ],
+     "say": 0.42,
+     "seconds": 8,
+     "hold": 4,
+     "notes": "Same house, and now I tip the ground a good deal further. It stays on. The dishes will be on the floor and there may be cracks in the walls, but the front door still opens onto the front steps."
+    }
+   ]
+  },
+  "jacks": {
+   "title": "Two prices",
+   "module": "./scenes/jacks.js",
+   "transition": "portal-in",
+   "sound": {
+    "song": "nocturne",
+    "place": "rain"
+   },
+   "assets": {
+    "joist": "models/joist.jpg",
+    "stepc": "models/stepc.jpg",
+    "toolbox": "models/toolbox.glb",
+    "jack": "models/jack.glb",
+    "flood": "models/flood.glb",
+    "signal": "models/signal.glb",
+    "ratchet": "models/ratchet.glb",
+    "nut": "models/nut.glb"
+   },
+   "options": {},
+   "beats": [
+    {
+     "caption": "After: tens to hundreds of thousands of dollars.",
+     "fact": "repair-cost",
+     "say": 0.5,
+     "seconds": 9,
+     "hold": 4,
+     "notes": "So let's talk about money. When it goes wrong, the whole house gets jacked up so that somebody can rebuild what's under it. Past earthquakes have cost the owners of older homes tens to hundreds of thousands of dollars."
+    },
+    {
+     "caption": "Standard homeowners insurance does not cover earthquakes.",
+     "fact": "insurance",
+     "say": 0.5,
+     "seconds": 7,
+     "hold": 4,
+     "notes": "And your insurance? A standard homeowners policy does not cover earthquake damage. You need a separate policy for that. Look in your folder tonight and see whether you have one."
+    },
+    {
+     "figure": "$3,000–7,000",
+     "unit": "before: a typical retrofit",
+     "fact": "retrofit-cost",
+     "say": 0.5,
+     "seconds": 8,
+     "hold": 5,
+     "notes": "This is the other price: typically three to seven thousand dollars, once, for bolts and plywood under the house. In computer models of houses with wood siding, that cut the repair bill by three quarters on average. But first find out whether you need it at all."
+    }
+   ]
+  },
+  "torch": {
+   "title": "Look for the nuts",
+   "module": "./scenes/crawl.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "dawn",
+    "place": "cave"
+   },
+   "assets": {
+    "timber": "models/timber.jpg",
+    "stem": "models/stem.jpg",
+    "dirt": "models/dirt.jpg",
+    "joist": "models/joist.jpg",
+    "nut": "models/nut.glb",
+    "signal": "models/signal.glb"
+   },
+   "options": {
+    "part": "torch"
+   },
+   "beats": [
+    {
+     "caption": "Take a flashlight under your house this week.",
+     "fact": "unbolted",
+     "say": 0.5,
+     "seconds": 8,
+     "hold": 3,
+     "look": "dark",
+     "notes": "Looking costs nothing. Take a flashlight, find the hatch to your crawl space and look along the wooden beam that lies on the concrete. No crawl space? Then try the garage, where the walls are often unfinished."
+    },
+    {
+     "figure": "4–6 ft",
+     "unit": "from one nut to the next",
+     "fact": "look",
+     "say": 0.55,
+     "seconds": 9,
+     "hold": 5,
+     "look": "dark",
+     "notes": "You're looking for this: a big nut on a washer, and then another one four to six feet further on, all the way round. Some houses have steel plates instead, and those count too. If all you see is bare wood, call a contractor and ask about a retrofit."
+    }
+   ]
+  },
+  "home": {
+   "title": "Tonight",
+   "module": "./scenes/house.js",
+   "transition": "daybreak",
+   "sound": {
+    "song": "nocturne",
+    "place": "field"
+   },
+   "assets": {
+    "joist": "models/joist.jpg",
+    "stepc": "models/stepc.jpg",
+    "signal": "models/signal.glb"
+   },
+   "options": {
+    "part": "home"
+   },
+   "beats": [
+    {
+     "caption": "What keeps your door at your front steps?",
+     "fact": "unbolted",
+     "say": 0.55,
+     "seconds": 10,
+     "hold": 8,
+     "notes": "Tonight you'll walk up your front steps, and the door will be exactly where you expect it. In Ferndale it wasn't. So before you go in, look for the little door beside the steps. That's where the flashlight goes. (Leave the picture up. Take questions.)"
+    }
+   ]
+  }
+ }
+}

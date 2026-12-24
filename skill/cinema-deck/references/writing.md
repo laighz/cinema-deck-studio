@@ -22,7 +22,7 @@ A caption names what the audience sees and the fact it proves. The picture carri
 | Die Zukunft beginnt auf dem Teller. | 1 kg Rindfleisch: 99,5 kg CO₂e. |
 | Ein Signal verändert alles. | Ein weißer Strahl: 400 bis 700 nm. |
 
-The left column states a mood. The right column states a fact the audience can check, repeat and argue with. The picture then makes the fact felt: the tofu bar is small next to the beef tower, the 80 plots change colour.
+The left column states a mood. The right column states a fact the audience can check, repeat and argue with. The picture then makes the fact felt: the receipt for beef runs off the counter while the one for tofu is a finger long, and 80 of 100 plots change colour.
 
 ## Use the big-number beat
 
@@ -35,12 +35,14 @@ When one number is the point, put it in `figure` and its unit in `unit`. The kit
   "notes": "Eighty plots change colour. That is grazing land plus the fields that grow feed." }
 ```
 
+A number that is a name (magnitude 5, a size 10, Boeing 737) counts as a claimed number, too. Write it into the picture from the scene file with `kit.label` (labels in `options` are checked like captions), or let the caption speak of the step: "One step up, the recorded wave is ten times taller."
+
 ## Keep the words out of the way
 
 - One statement per caption. A question only when the next beat answers it.
 - No hype words: future, revolution, game changer, journey, unlock, potential, "imagine", "what if", "the key". German: Zukunft, Revolution, Reise, Potenzial, "stell dir vor", "es geht um".
 - No "not X, but Y" framing and no trailing ellipsis.
-- Use the same term for the same thing in every beat. If the bars are "kilograms of CO₂e" in beat 1, they stay that in beat 3.
+- Use the same term for the same thing in every beat. If the receipt prints "kilograms of CO₂e" in beat 1, it prints that in beat 3.
 - Labels in the 3D world repeat a number or a name, never a sentence.
 
 The build runs a caption lint and prints a warning for vague phrases, long captions and beats without notes; numbers without a ledger fact stop the build. Resolve each warning or decide consciously that the beat needs no fact (an opening line, a pause, a callback).
@@ -49,7 +51,7 @@ The build runs a caption lint and prints a warning for vague phrases, long capti
 
 Captions and notes go through the `humanize` skill before the final build (`script.mjs export`, `/humanize script.md`, `script.mjs import`). If no humanize skill is available, edit `script.md` by hand with these rules. Numbers, units, names, figures and source lines stay exactly as they are; the import refuses the file otherwise.
 
-- Write notes as the presenter would say them aloud: short sentences, "we" and "you", contractions where natural, stage directions in parentheses ("(Wait for the column to stop.)").
+- Write notes as the presenter would say them aloud: short sentences, "we" and "you", contractions where natural, stage directions in parentheses ("(Wait for the paper to stop.)").
 - Cut announcement phrases: "It's important to note", "Let's dive in", "In this section", "Here's the thing", "In conclusion".
 - No triplets for rhythm ("fast, cheap and scalable") unless there really are three items.
 - No closing moral after the fact ("…and that changes everything"). The fact is the end of the sentence.

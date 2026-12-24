@@ -1,0 +1,14 @@
+1. A family house stands on its foundation on a lawn at dusk, one window lit. The ground jerks and the house slides sideways, the porch hangs past the concrete edge. Then close on the corner where wood meets concrete and a bolt is missing.
+2. A printed sheet shows a dark field of ground under a flat seismograph line. A front sweeps across and breaks three quarters of the field into red jagged layers. Then fifty squares, thirty-seven of them jolt and turn orange.
+3. In a crawlspace, plywood panels slide onto the studs and nuts drop on every bolt. The shaking returns, dust falls in the torch beam, the wall stands. Outside under the moon the house stands square, its window lit.
+4. A white water tank stands on a low platform in a garage under a work lamp. The floor jerks, the tank topples and tears its brass gas line. Then it stands upright again with two dark straps and holds through a jolt.
+5. A post of water as tall as the drop rises beside a farm house and a hand pump. A second, much taller post rises past the roof. Then ten posts stand across the meadow, three turn orange and sink.
+6. A record sheet with a drawing of a hand pump lies on a bench beside the real pump in the morning. A pencil writes the depth, then the nitrate. Two empty lines appear for last year and this year.
+7. A printed drawing of a farm with a pond, a hand pump and a thin strip of soil. The ground opens and a huge blue body of water appears under the farm. Then the pipe ends in pebbles with water in the gaps.
+8. Four brass keys with name tags hang on a wooden board under one lamp. The lamp swings to a second board labelled email, bank, members, website: every hook is empty and every tag says a question mark.
+9. Brass keys drop onto the four empty password hooks on the clubhouse wall and each tag gets a role. Then a sheet pinned beside the board lists four decisions, which write themselves line by line.
+10. Two school yards with a hundred children each, seen from above as dots on a printed sheet, a ball in the sunny one. More children turn red in the left yard. Then nine large children step forward in a row.
+11. Two groups of wooden figures stand on a sunny festival field, one with orange earplugs beside it. The stage plays and the figures sway. Then figures turn red one after another: two in one group, eleven in the other.
+12. Boarding passes drop into neat rows beside a grey suitcase on the concrete of an apron until there are twenty-nine. More passes fall and fill the rows to sixty. Then ninety-six passes lie there.
+13. A hard hat climbs a ladder while printed water rises, and it climbs faster. A second hard hat on a second ladder goes under. Then a red sheet sets your pay rise against inflation at 3.6 percent.
+14. A clock dial of one day: a blue hand travels round and stops at 11 pm. A blue arc runs to 6:30 under a longer outer arc, the missing half hour turns red. The hand of the day keeps running into a striped zone.
