@@ -7,7 +7,7 @@ import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
 import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity/script.mjs';
-import { judge, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
+import { events, judge, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
@@ -382,6 +382,13 @@ test('review: a hero darker than its surroundings, words that touch, words cut b
 test('a hero as bright as its surroundings is reported for the deck', () => {
   const deck = (p50, flat) => row(['a', 'b', 'c', 'd'].flatMap(scene => [0, 1].map(() => ({ scene, mean: .5, hero: { flat, area: .2 }, heroLight: { p50, p90: .8, around: .5 } })))).some(w => /lost heroes/.test(w));
   assert.ok(deck(.53)); assert.ok(deck(.46)); assert.ok(!deck(.75)); assert.ok(!deck(.2)); assert.ok(!deck(.53, true));
+});
+test('events: quiet scenes, a quiet deck and a peak in which little happens are named', () => {
+  const deck = (...v) => v.flatMap(([scene, ...p]) => p.map((peak, i) => ({ scene, beat: i + 1, peak }))), say = (rows, summit) => events(rows, summit).say.map(x => x.split(':')[0]);
+  const inflation = deck(['bench', .17, .3], ['slice', .06, .68], ['basket', .2, .48], ['tide', .08, .17], ['race', .15, .55], ['close', .12, .31]);   // measured, evals/round6
+  assert.deepEqual(say(inflation, 'tide'), ['no event', 'quiet deck', 'tame peak']); assert.deepEqual(say(inflation, 'slice'), ['no event', 'quiet deck']); assert.deepEqual(say(inflation), ['no event', 'quiet deck']);
+  assert.deepEqual(say(deck(['a', .1, .6], ['b', .1, 1.1], ['c', .2, .7], ['d', .3]), 'b'), []);
+  assert.deepEqual(say(deck(['a', .1], ['b', .2], ['c', .3], ['d', .3])), ['no event', 'quiet deck']);
 });
 test('a model named in the options of a scene is embedded, text in the options is not', async () => {
   const place = await readFile(new URL('../skill/cinema-deck/assets/fidelity/scenes/place.js', import.meta.url), 'utf8');

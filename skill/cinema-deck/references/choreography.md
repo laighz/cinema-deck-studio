@@ -25,7 +25,7 @@ So the reference is not busy. A scene opens almost still, and then **one** thing
 - Write the event of every scene into the storyboard, as `change` of one beat, with a verb that has a before and an after: breaks, falls, opens, floods, lights up rank after rank, is pulled away, shrinks to a point. "The light gets warmer", "a second card appears", "the camera moves closer" are no events.
 - Take it from the claim. In the example deck: a chain snaps, film goes on rank after rank, the camera falls into a crack and its walls part, 54 of 64 pages light up.
 - Let the event use the whole frame. A number that counts up in a corner moves nothing for the back row.
-- The peak of the talk has the largest event. If `motion.mjs` finds it in another scene, the peak is in the wrong place or too tame.
+- The peak of the talk has the largest event. `motion.mjs` says `tame peak` when more happens in half of the other scenes: the peak is in the wrong place, or its event is too small.
 - Do not repair a quiet scene with more small motion (drifting dust, a swaying camera). That raises what is left at the end, not the event.
 
 ## Which cut for which hand-over

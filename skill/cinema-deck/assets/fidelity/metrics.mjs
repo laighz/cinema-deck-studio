@@ -158,6 +158,16 @@ export async function changed(pairs) {
 // A beat can declare its intended look ("look": "dark" | "bright" | "even" | "still") so the rules that a deliberate choice breaks are skipped.
 const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same', 'small-step'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
+// what motion.mjs says about the events of a deck. rows: [{ scene, beat, peak }], peak: change of the whole picture per second at the fastest moment
+// of the beat. summit: the scene the storyboard calls the peak. Reference: middle of the largest events .64, one scene of thirteen below .25
+export function events(rows, summit) {
+  const top = new Map(); for (const r of rows) top.set(r.scene, Math.max(top.get(r.scene) || 0, r.peak));
+  const list = [...top], up = [...top.values()].sort((a, b) => a - b), mid = ((up[(up.length - 1) >> 1] || 0) + (up[up.length >> 1] || 0)) / 2, calm = list.filter(e => e[1] < .25).map(e => e[0]), say = [];
+  if (calm.length) say.push(`no event: ${calm.join(', ')}. Nothing in the scene moves enough to be felt from the back row (below .25). Give each one thing that happens: it breaks, falls, opens, floods, lights up rank after rank, or the camera travels from one place to another (references/choreography.md, "One event per scene").`);
+  if (list.length > 3 && mid < .4) say.push(`quiet deck: the events of the scenes reach ${mid.toFixed(2)} in the middle, those of the reference .64.`);
+  if (summit && list.length > 2 && top.has(summit)) { const above = list.filter(e => e[1] > top.get(summit)).length; if (above >= list.length / 2) say.push(`tame peak: ${summit} is meant as the peak of the talk, and in ${above} of ${list.length} scenes more happens (${top.get(summit).toFixed(2)}, the largest event is ${Math.max(...top.values()).toFixed(2)}). Enlarge its event, or make the scene the peak in which something happens.`); }
+  return { list, mid, say };
+}
 export function judge(m, look) {
   const skip = new Set(INTENT[look || (m.hero?.flat ? 'flat' : m.hero?.underwater ? 'even' : '')] || []);   // posters choose their own values; the caption and hero checks still apply
   const misses = m.clip > 0.7 && m.saturation < 0.03 ? [] : RULES.filter(r => !skip.has(r.key) && r.test(m)).map(r => ({ key: r.key, why: r.why }));

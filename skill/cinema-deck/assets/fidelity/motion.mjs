@@ -1,20 +1,22 @@
 #!/usr/bin/env node
-// node motion.mjs deck.html [deck.html ...] [--out folder] [--scenes a,b]
+// node motion.mjs deck.html [deck.html ...] [--out folder] [--scenes a,b] [--topic topic.json]
+// The topic file (default: topic.json next to the deck) only tells which scene is meant as the peak.
 // How the picture moves inside every beat, not only from one end frame to the next. Every beat is sampled each quarter second at 320 x 180 and
 // each sample is compared with the one before (mean change of the picture per second, 0 to 1). Prints per beat how fast the picture changes at its
 // peak, how much is left at the end and when the main action is over, and per deck the middle values. It also names moments that no end frame
 // shows: a flash (much more pure white than at the start and at the end of the beat) and a hole (the picture is black in between). The reference deck:
 // middle of 43 beats: peak .39, .035 left at the end, main action over after 6 s, in motion for 43 % of the beat. Software rendering is fine: the clock is set by hand.
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { events } from './metrics.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const args = process.argv.slice(2), take = name => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
-const out = take('--out'), only = take('--scenes')?.split(','), STEP = .25;
-if (!args.length) { console.error('Usage: node motion.mjs deck.html [...] [--out folder] [--scenes a,b]'); process.exit(1); }
+const out = take('--out'), only = take('--scenes')?.split(','), topic = take('--topic'), STEP = .25;
+if (!args.length) { console.error('Usage: node motion.mjs deck.html [...] [--out folder] [--scenes a,b] [--topic topic.json]'); process.exit(1); }
 const quart = v => { const s = [...v].sort((a, b) => a - b), at = q => s[Math.min(s.length - 1, Math.floor(q * s.length))]; return s.length ? [at(.25), at(.5), at(.75)] : [0, 0, 0]; };
 const middle = v => quart(v)[1];
 
@@ -22,6 +24,9 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const eye = await (await browser.newContext()).newPage();   // decodes the screenshots and compares each with the one before
 await eye.evaluate(() => { let prev = null; window.diff = async (b64, first) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(160, 90).getContext('2d'); g.drawImage(im, 0, 0, 160, 90);
   const a = g.getImageData(0, 0, 160, 90).data; let e = 0, w = 0, m = 0; for (let i = 0; i < a.length; i += 4) { const lo = Math.min(a[i], a[i + 1], a[i + 2]); if (lo > 246) w++; m += Math.max(a[i], a[i + 1], a[i + 2]); if (!first) e += Math.max(Math.abs(a[i] - prev[i]), Math.abs(a[i + 1] - prev[i + 1]), Math.abs(a[i + 2] - prev[i + 2])); } prev = a; const n = 160 * 90; return [e / (n * 255), w / n, m / (n * 255)]; }; });
+
+if (topic && !existsSync(topic)) { console.error(`No file ${topic}`); process.exit(1); }
+const peakOf = file => existsSync(file) ? Object.entries(JSON.parse(readFileSync(file, 'utf8')).board || {}).find(([, b]) => b?.peak)?.[0] : undefined;
 
 for (const deck of args) {
   const page = await (await browser.newContext({ offline: true, viewport: { width: 320, height: 180 } })).newPage(); page.setDefaultTimeout(9e5);
@@ -42,11 +47,8 @@ for (const deck of args) {
   const act = rows.filter(r => r.peak > .05), line = (name, v, d = 3) => console.log(name.padEnd(30) + quart(v).map(x => x.toFixed(d)).join('  '));
   console.log(`\n${rows.length} beats, ${rows.length - act.length} without a main action. Quarter, middle, three quarters:`);
   line('peak (change per second)', rows.map(r => r.peak)); line('what is left at the end', rows.map(r => r.rest)); line('main action over after (s)', act.map(r => r.over), 1); line('share of the beat in action', act.map(r => r.share), 2);
-  // one event per scene: in the reference eleven of thirteen scenes have a beat that reaches .48 or more, after a quiet first beat (middle .08)
-  const events = scenes.filter(s => rows.some(r => r.scene === s.id)).map(s => [s.id, Math.max(...rows.filter(r => r.scene === s.id).map(r => r.peak))]), mid = middle(events.map(e => e[1])), still = events.filter(e => e[1] < .25);
-  console.log(`\nlargest event of every scene (reference: middle .64)       ${events.map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ')}`);
-  if (still.length) console.log(`no event: ${still.map(e => e[0]).join(', ')}. Nothing in the scene moves enough to be felt from the back row (below .25). Give each one thing that happens: it breaks, falls, opens, floods, lights up rank after rank, or the camera travels from one place to another (references/choreography.md, "One event per scene").`);
-  if (events.length > 3 && mid < .4) console.log(`quiet deck: the events of the scenes reach ${mid.toFixed(2)} in the middle, those of the reference .64.`);
+  // one event per scene: in the reference eleven of thirteen scenes have a beat that reaches .5 or more, after a quiet first beat (middle .08)
+  const found = events(rows, peakOf(topic || join(dirname(resolve(deck)), 'topic.json'))); console.log(`\nlargest event of every scene (reference: middle .64)       ${found.list.map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ')}`); found.say.forEach(x => console.log(x));
   if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, basename(deck, '.html') + '-motion.json'), JSON.stringify(rows)); }
   await page.close();
 }
