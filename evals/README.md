@@ -75,6 +75,10 @@ Fresh sessions got the skill folder and one sentence. They did the research, the
 | `hearing` | "… about hearing loss for concert-goers." | 16, all | 9.8 | 9.2 | 0.13 |
 | `myopia` | "… about short-sightedness for parents of schoolchildren." | 14, all | 10.6 | 10.2 | 0.21 |
 | `water` | "… about groundwater for farmers." | 17, all | 9.0 | 8.8 | 0.26 |
+| `inflation` | "… about inflation for apprentices." | 15, all | 10.3 | 9.0 to 10.8 (five critics) | 0.23 |
+| `bridges`, **not a fresh author**: built by the lead session, six rounds | bridges, for nurses | 22, all | 10.3 to 12.0 (six rounds) | 11.1 to 12.3 (eight critics) | 0.35 |
 | the reference | | | | 10.4 (11.9 without its two boring slides) | 0.25 |
 
-Two blind critics graded five sheets each without names. The first comparison is described in `round6/hearing/scores.md`, the second in `round6/water/scores.md`; the reference (without its two boring slides) got 11.9 both times. What the grades go with and what not: `docs/findings.md`, section 5 item 1. Each folder holds the topic with its ledger, the storyboard, the scenes, the contact sheet, the strips and `scores.md`.
+Critics are generous or strict by a point or more: later blind critics gave the reference 9.0 to 10.8 and `sleep` 9.6 to 10.2. Compare decks only within one comparison. `round6/bridges/scores.md` lists what such a comparison cannot show.
+
+Two blind critics graded the first five decks without names. The first comparison is described in `round6/hearing/scores.md`, the second in `round6/water/scores.md`; the reference (without its two boring slides) got 11.9 both times. What the grades go with and what not: `docs/findings.md`, section 5 item 1. Each folder holds the topic with its ledger, the storyboard, the scenes, the contact sheet, the strips and `scores.md`.

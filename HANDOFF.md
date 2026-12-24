@@ -13,7 +13,16 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v11, light instead of brightness)
+## Current state (v12, a worked example)
+
+On top of v11 below:
+
+- **`skill/cinema-deck/examples/bridges`** is a finished deck with the reasons for every picture (`references/example-deck.md`). It got 10.3 to 12.3 of 14 in the last four rounds and was first in the last five blind comparisons. Read `evals/round6/bridges/scores.md` for what that does not show.
+- **A sixth fresh author** (`evals/round6/inflation`, 10.3) was not better than the five before. Rules, checks and an example take faults out; they do not replace judgement. The open question is whether a stronger author model or more rounds with a critic closes the gap: nobody has separated the two.
+- **`motion.mjs`** (in the skill) looks between the end frames. Run it on every deck before handing over.
+- **Next, in this order:** a fresh session of a stronger model with one sentence, without help from here; the daylight templates `still`, `crowd` and `sheet`; the second run of the worlds on the M4 (the file is with the user).
+
+## State v11, light instead of brightness
 
 On top of v10 below:
 

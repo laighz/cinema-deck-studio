@@ -63,7 +63,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
 ## 5. Open questions, most important first
 
-1. **Does a fresh agent find strong shots alone? [tested five times: partly]** Five sessions with the skill folder and one sentence each (`evals/round6`). They chose their peak themselves (a hundred windows at night, 240 suitcases against an airliner, a field of hair cells, a classroom in the light of the playground, the ground under a well cut open), picked the way of rendering from the claim, copied no template and invented no number: all 84 quotes were found on their pages. The pictures stay below the reference. Two blind comparisons, each with the same twelve reference scenes [judged]:
+1. **Does a fresh agent find strong shots alone? [tested six times: partly]** Five sessions with the skill folder and one sentence each (`evals/round6`). They chose their peak themselves (a hundred windows at night, 240 suitcases against an airliner, a field of hair cells, a classroom in the light of the playground, the ground under a well cut open), picked the way of rendering from the claim, copied no template and invented no number: all 84 quotes were found on their pages. The pictures stay below the reference. Two blind comparisons, each with the same twelve reference scenes [judged]:
 
    | | First critic (sees targets) | Blind 1 | Blind 2 | Step from beat to beat |
    |---|---:|---:|---:|---:|
@@ -88,7 +88,11 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
    Our dark scenes (mean under .45) got 11.3, our bright ones 8.5. The reference got 12.3 and 12.1. **The distance to the reference is in the bright scenes.** And after the first deck, which was all dark and is still the best, this skill had told its authors to make most scenes bright. That rule is gone. What replaced it: a light source that can be named, a hero lighter or darker than what is behind it (`lost heroes` in `review.mjs`). Whether this helps a fresh author is [open].
 
-   Not tried: another model as author. All five authors and all critics were the same smaller model.
+   **A sixth fresh author** (`evals/round6/inflation`), the first with the worked example and the rules about light: 10.3, blind 9.0 to 10.8 from five critics. That is the same range as before [judged]. So a good example does not carry over by itself either.
+
+   **Another author, tried once.** The lead session, a stronger model that knew the kit, built `evals/round6/bridges` over six rounds with critics: 10.3 to 12.0 with targets, 11.1 to 12.3 blind, and first in the last five blind comparisons [judged]. Two things changed at once, the author and the number of rounds, so this does not say which of them did it **[open]**. What it does say: the kit carries pictures of that level, the missing part is judgement about them.
+
+   Limits of all these grades: critics differ by a point or more on the same sheet (the desk version of the bridges deck got 10.3 and 11.1 in the same hour, an unchanged scene 12 and 9); they see stills, and the reference is best in motion; the rubric is ours; and at least one "blind" critic could tell the reference from its topic, which the project instructions name.
 2. **Does it run fast enough? [measured once, one part open]** Chrome 159 on an Apple M4, 1854 × 1118, median frames a second for beats 1 / 2 / 3:
 
    | World | fps | World | fps |
@@ -103,7 +107,19 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
    Software rendering does not predict this: `rock` costs 417 ms there and runs at 60, `planet` costs 144 ms and falls to 31. The three beats at 3 to 4 are one stretch of about 18 seconds across two scenes. In software the same beats cost no more than their neighbours. That points to the preparation of later scenes in the background (compiling shaders, first pictures), not to the scenes. **[open]** The preparation has been rebuilt since; whether that removes the stretch has to be measured again on the same machine. While looking for it we found a fault that made such stretches last: both pace controls ignored frames over 200 ms, so at three frames a second nothing was ever turned down. Repaired and seen working in software rendering [measured]; not yet measured on the M4 **[open]**.
 3. **Will the agent copy worlds instead of adapting them? [open, but now checked]** `copied.mjs` compares every scene with the templates, without numbers, colours and labels, and the build warns. Thresholds were set on the scenes of rounds 1 to 5 [measured]: scenes with a new motif keep 10 to 55 % of a template, scenes that only moved values 74 to 92 %. In rounds 1 and 2 four of 32 scenes were such copies, and nobody had noticed.
-4. **Motion, cuts and sound [open]** were not compared with the reference beyond the step from beat to beat (section 3, item 7). Single stills come close to it, whole scenes do not yet [judged blind, item 1].
+4. **Motion [measured once], cuts and sound [open].** `motion.mjs` compares the picture every quarter second. Quarter, middle and three quarters over all beats:
+
+   | | Reference, 43 beats | Bridges, 19 beats |
+   |---|---|---|
+   | peak, change per second | .07 / .30 / .47 | .12 / .37 / .52 |
+   | what is left at the end | .016 / .028 / .057 | .010 / .021 / .037 |
+   | main action over after | 3.8 / 6.2 / 8.2 s | 3.1 / 5.3 / 6.1 s |
+   | share of the beat in motion | 33 / 45 / 69 % | 24 / 41 / 51 % |
+   | beats without a main action | 6 | 2 |
+
+   So the pattern is the same: one clear action, then the picture stands. The reference takes a little longer and leaves more life at the end. This says how much moves, not how well.
+
+   Cuts and sound were not compared. Single stills come close to it, whole scenes do not yet [judged blind, item 1].
 
 ## 6. How to use this
 

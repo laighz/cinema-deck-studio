@@ -187,3 +187,18 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **The test plays every scene live.** It used to run in the test mode only, where pace control and background loading are switched off; a mistake there would have reached the stage.
 - Tools: `review.mjs` rejects a scene name that does not exist and takes a list with commas; `sources.mjs text` says where else to look when a page is closed; "once" and "a fifth" are numbers.
 - Guides: stills of all scenes before anything moves, a new picture for the lowest scene before handing over, things in a crowd change themselves instead of getting rings, `camPos`, `kit.label` and `views` explained, the authoring guide says that it is only for the standalone starter.
+
+## The example deck, and what the sixth author found
+**A worked example ships with the skill.** `examples/bridges` is a finished talk for nurses, seven scenes, 22 sourced facts; `references/example-deck.md` says for every scene why this picture, how it is built and what was wrong before. The lead session built it over six rounds with critics (`evals/round6/bridges`): 10.3 to 12.0 from the critics with targets, 11.1 to 12.3 blind. The build compares every new deck with it, so nobody hands it in again under another topic.
+
+**A sixth fresh author** made a talk about inflation for apprentices (`evals/round6/inflation`): 10.3, blind 9.0 to 10.8, no scene passes. The example and the rules about light did not raise the grade of a fresh author.
+- **A frame that holds a source line and no sentence** is reported by the build. Where the sentence is part of the picture on purpose, the beat says `written`.
+- **Headline ink reads shader sheets.** The kit took a printed sheet of its own shader for a dark picture and set white type on it. It now looks at the picture behind the words.
+- **Line breaks no longer depend on chance.** The width of a headline was measured before the font had arrived in some runs, so the same deck broke its lines in two ways.
+- **`closeup.mjs` rejects scans under 2,500 faces** as a hero, however good their texture is.
+- **Posed figures were far too large.** They kept the keys of their animation: one was 2.9 MB instead of 0.12. The same leftovers sat in the shipped `wheat.glb` (571 KB, now 49). A unit test looks for them.
+- **`motion.mjs`, new:** compares the picture every quarter second, says per beat how much moves, when it comes to rest, and names a `flash` or a `black` hole in the middle of a ride. It came out of a real one: in the peak of the example a wall was pure white for about a second, and no end frame had shown it.
+- Words on a sheet stopped the deck when the window changed its size. Repaired; the test resizes every scene twice.
+- `review.mjs` names every beat that changed since the last run and shows both states in `before.png`.
+- Critic guide: cards in front of the hero, clip art, words lying on water, rows of boxes, smeared textures (any surface with one direction, seen low), a scale nobody can name, dots without an order.
+- Guides: how to set up a fresh machine, `exp(-depth)` above the surface, an amount needs height, an end and a person in it.
