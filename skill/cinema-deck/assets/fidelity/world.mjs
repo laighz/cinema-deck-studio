@@ -50,25 +50,32 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
   float shadow(vec3 p,vec3 l,float a,float b,float hard,float j){ float s=1.,t=a*(1.+j); for(int i=0;i<26;i++){ float h=map(p+l*t,.01*t,false); s=min(s,hard*h/t); if(s<.005||t>b) break; t+=clamp(h,a*.6+t*.04,b*.12); } s=sat(s); return s*s*(3.-2.*s); }`;
 
   function world(S, { glsl, uniforms = {}, waves: sea, skins = [], quality = .5, warm = 14, dof = false, sharp = 1.6 }) {
+    const asked = +new URLSearchParams(location.search).get('trace'); if (asked) quality = Math.min(asked, 1);   // deck.html?trace=.25: see what a slow computer will see
     const cam = { uRo: { value: V() }, uX: { value: V() }, uY: { value: V() }, uZ: { value: V() } };
     const U = { tN: { value: volume() }, uSun: { value: V(0, 1, 0) }, uT: { value: 0 }, uFr: { value: 0 }, uJit: { value: new THREE.Vector2() }, uP: { value: new THREE.Vector4() }, ...cam };   // uP: progress of the first four beats
     if (sea) Object.assign(U, sea.uniforms);
     if (skins.length) { if (!stack) throw new Error('kit.world: skins need the library of the kit.'); const T = stack(skins); ctx.cinema.pending.push(T.ready); Object.assign(U, scanUniforms(T)); }
     for (const k in uniforms) U[k] = uniforms[k] && typeof uniforms[k] === 'object' && 'value' in uniforms[k] ? uniforms[k] : { value: uniforms[k] };
     const trace = gfx.pass(LIB + (sea ? sea.glsl + CAPS(sea.dir) : '') + (skins.length ? SKIN(skins.length) : '') + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
-    void main(){ vec2 uv=(gl_FragCoord.xy+uJit)/uRes*2.-1.; vec3 rd=normalize(uZ+uX*uv.x+uY*uv.y); vec4 c=world(uRo,rd,length(uY)*2./uRes.y*.8,fract(ign(gl_FragCoord.xy)+uFr*.618034)); if(any(isnan(c))||any(isinf(c))) c=vec4(0.,0.,0.,1e3); o=vec4(clamp(c.rgb,0.,80.),c.a); }`, U);
+    void main(){ vec2 uv=(gl_FragCoord.xy+uJit)/uRes*2.-1.; vec3 rd=normalize(uZ+uX*uv.x+uY*uv.y); vec4 c=world(uRo,rd,length(uY)*2./uRes.y*.8,fract(ign(gl_FragCoord.xy)+uFr*.618034)); uvec4 b=floatBitsToUint(c)&0x7f800000u; if(b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u||b.w==0x7f800000u) c=vec4(0.,0.,0.,1e3); o=vec4(clamp(c.rgb,0.,80.),c.a); }`, U);
     if (!ctx.headless) (gfx.fresh ||= []).push(trace);   // the engine compiles it in the background before the scene is shown
     const prev = { pRo: { value: V() }, pX: { value: V() }, pY: { value: V() }, pZ: { value: V() } };
+    // From few rays to a full picture. uUp: how many pixels of the picture one ray has to feed, per axis (2 on a fast card, 4 when rays are saved). The more there are,
+    // the narrower a ray counts and the more the earlier frames have to bring. Every weight falls off smoothly around the pixel: a yes or no per ray would show as blocks.
     const gather = gfx.pass(`uniform sampler2D tC,tH; uniform vec2 uJit,uLow; uniform vec3 uRo,uX,uY,uZ,pRo,pX,pY,pZ; uniform float uFresh;
       vec3 f(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 g(vec3 c){ return c/max(1e-3,1.-max(c.r,max(c.g,c.b))); }
-      void main(){ vec2 l=vUv*uLow-uJit-.5; ivec2 ip=ivec2(floor(l+.5)), mx=ivec2(uLow)-1; vec3 a=vec3(0.),m1=a,m2=a; float w=0.,best=0.,t=1e9;
-        for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec2 q=clamp(ip+ivec2(x,y),ivec2(0),mx); vec4 s=texelFetch(tC,q,0); vec3 c=f(s.rgb); vec2 e=vec2(ip+ivec2(x,y))-l; float k=exp(-dot(e,e)*2.2); a+=c*k; w+=k; m1+=c; m2+=c*c; best=max(best,exp(-dot(e,e)*4.5)); if(abs(x)+abs(y)<2) t=min(t,abs(s.a)); }
-        // a negative distance says: this pixel throws dice (a rough mirror, light scattered in water). One throw per frame is no detail, so it is averaged over more neighbours of its own kind and over more frames
-        float mid=texelFetch(tC,clamp(ip,ivec2(0),mx),0).a, n9=9., keep=1.4; bool dice=mid<0.;
-        if(dice){ a=vec3(0.); w=0.; m1=a; m2=a; n9=0.; keep=1.1; for(int y=-1;y<=1;y++)for(int x=-4;x<=4;x++){ vec4 s=texelFetch(tC,clamp(ip+ivec2(x,y),ivec2(0),mx),0); if(s.a>=0.||abs(s.a-mid)>-.3*mid) continue; vec3 c=f(s.rgb); vec2 e=vec2(ip+ivec2(x,y))-l; float k=exp(-e.x*e.x*.16-e.y*e.y*1.5); a+=c*k; w+=k; m1+=c; m2+=c*c; n9+=1.; } /* wide and low, as waves are seen from the side */ best*=.35; }
-        a/=w; m1/=n9; m2/=n9; vec3 sg=sqrt(max(m2-m1*m1,0.)); vec2 n=vUv*2.-1.; vec3 P=uRo+normalize(uZ+uX*n.x+uY*n.y)*t-pRo; float z=dot(P,pZ); vec2 u=vec2(dot(P,pX)/dot(pX,pX),dot(P,pY)/dot(pY,pY))/max(z,1e-4)*.5+.5;
-        if(uFresh>.5||z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){ o=vec4(g(a),t); return; }
-        vec3 h=clamp(f(texture(tH,u).rgb),m1-sg*keep,m1+sg*keep); o=vec4(g(mix(h,a,mix(.03,.17,best))),t); }`, { tC: null, tH: null, uLow: new THREE.Vector2(), uFresh: 1, uJit: U.uJit, ...cam, ...prev });
+      // the last picture, read with a filter that keeps edges (Catmull-Rom); with a plain one a moving camera makes the picture softer with every frame
+      vec3 before(vec2 u){ vec2 p=u*uRes, c=floor(p-.5)+.5, x=p-c, x2=x*x, x3=x2*x, a=-.5*x3+x2-.5*x, b=1.5*x3-2.5*x2+1., d=-1.5*x3+2.*x2+.5*x, e=.5*x3-.5*x2, m=b+d, q=(c+d/m)/uRes, l=(c-1.)/uRes, h=(c+2.)/uRes; float w=m.x*a.y+a.x*m.y+m.x*m.y+e.x*m.y+m.x*e.y;
+        return (f(texture(tH,vec2(q.x,l.y)).rgb)*m.x*a.y+f(texture(tH,vec2(l.x,q.y)).rgb)*a.x*m.y+f(texture(tH,q).rgb)*m.x*m.y+f(texture(tH,vec2(h.x,q.y)).rgb)*e.x*m.y+f(texture(tH,vec2(q.x,h.y)).rgb)*m.x*e.y)/w; }
+      void main(){ float up=max(uRes.y/uLow.y,1.), K=1.1*up; vec2 l=vUv*uLow-uJit-.5; ivec2 ip=ivec2(floor(l+.5)), mx=ivec2(uLow)-1; vec3 a=vec3(0.),wide=a,m1=a,m2=a; float w=1e-6,ww=0.,wm=0.,wd=0.,far=0.,best=0.,t=1e9;
+        for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec2 q=clamp(ip+ivec2(x,y),ivec2(0),mx); vec4 s=texelFetch(tC,q,0); vec3 c=f(s.rgb); vec2 e=vec2(ip+ivec2(x,y))-l; float r=dot(e,e),k=exp(-r*K)+1e-7,v=exp(-r*2.2),n=exp(-r*1.3); a+=c*k; w+=k; wide+=c*v; ww+=v; m1+=c*n; m2+=c*c*n; wm+=n; best=max(best,exp(-r*K*2.)); if(s.a<0.){ wd+=n; far-=s.a*n; } if(abs(x)+abs(y)<2) t=min(t,abs(s.a)); }
+        a/=w; wide/=ww; m1/=wm; m2/=wm; float dice=wd/wm, keep=mix(1.6,1.1,dice);
+        // a negative distance says: this ray throws dice (a rough mirror, light scattered in water). One throw per frame is no detail, so it is averaged over more neighbours of its own kind and over more frames
+        if(dice>.004){ far/=wd; vec3 b=vec3(0.),d1=b,d2=b; float v=0.; for(int y=-1;y<=1;y++)for(int x=-4;x<=4;x++){ vec4 s=texelFetch(tC,clamp(ip+ivec2(x,y),ivec2(0),mx),0); if(s.a>=0.||abs(s.a+far)>.3*far) continue; vec3 c=f(s.rgb); vec2 e=vec2(ip+ivec2(x,y))-l; float k=exp(-e.x*e.x*.16-e.y*e.y*1.5); d1+=c*k; d2+=c*c*k; v+=k; } /* wide and low, as waves are seen from the side */
+          if(v>.01){ d1/=v; d2/=v; a=mix(a,d1,dice); wide=mix(wide,d1,dice); m1=mix(m1,d1,dice); m2=mix(m2,d2,dice); best*=1.-.65*dice; } }
+        vec3 sg=sqrt(max(m2-m1*m1,0.)); vec2 n=vUv*2.-1.; vec3 P=uRo+normalize(uZ+uX*n.x+uY*n.y)*t-pRo; float z=dot(P,pZ); vec2 u=vec2(dot(P,pX)/dot(pX,pX),dot(P,pY)/dot(pY,pY))/max(z,1e-4)*.5+.5;
+        if(uFresh>.5||z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){ o=vec4(g(wide),t); return; }
+        vec3 h=clamp(before(u),m1-sg*keep,m1+sg*keep); o=vec4(g(max(mix(h,a,mix(.06/up,.17,best)),0.)),t); }`, { tC: null, tH: null, uLow: new THREE.Vector2(), uFresh: 1, uJit: U.uJit, ...cam, ...prev });
     // library objects (grass, stones, a table) that stand in the scene: drawn as meshes, then put in front of or behind what was traced, by distance
     const join3 = gfx.pass(`uniform sampler2D tA,tB,tD; uniform vec2 uNF; uniform vec3 uX,uY,uZ; float z(vec2 u){ float d=texture(tD,u).r; return d>=1.?1e6:uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
       void main(){ vec4 c=texture(tA,vUv), b=texture(tB,vUv); if(b.a<.004){ o=c; return; } vec2 e=1./uRes, n=vUv*2.-1.; float d=z(vUv); if(b.a<.996){ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++) d=min(d,z(vUv+vec2(x,y)*e)); if(d>9e5) d=0.; } d*=length(uZ+uX*n.x+uY*n.y);
@@ -92,13 +99,16 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
       gather.u.tC.value = low.texture; gather.u.tH.value = hist[cur].texture; gather.u.uLow.value.set(low.width, low.height); gather.u.uFresh.value = fresh ? 1 : 0; cur ^= 1; gather.render(hist[cur]); fresh = false;
       for (const [a, b] of [['pRo', 'uRo'], ['pX', 'uX'], ['pY', 'uY'], ['pZ', 'uZ']]) prev[a].value.copy(cam[b].value); };
     // keeping pace on a slower computer: a frame that takes too long first costs rays, not sharpness of type and objects. Half a second over the limit takes one
-    // step down, eight smooth seconds one step up again (twice at most, so it cannot swing)
-    // A single long frame is a hitch and does not count; several in a row do, or a computer at three frames a second would never get fewer rays. While the next
-    // scenes are being prepared it takes four seconds of them, because then the scene itself may not be to blame. Far over the limit it goes straight down.
-    const LEAN = [1, .86, .74, .64, .5]; let lean = 0, seen = 0, pace = 15, held = 0, ups = 0, stall = 0, from = 0;
+    // step down, two and a half smooth seconds one step up again. A step up that did not hold is not tried a second time in this scene, so nothing swings.
+    // The first two steps buy 60 frames a second and hardly show. The last two are soft, so they are only taken under 36 frames a second.
+    // A single long frame is a hitch and counts little: at the start of a scene there are some, and they used to leave the whole scene soft. Several in a row do
+    // count, or a computer at three frames a second would never get fewer rays. While the next scenes are being prepared it takes four seconds of them.
+    const LEAN = [1, .86, .74, .64, .5], SOFT = 3; let lean = 0, seen = 0, pace = 15, held = 0, stall = 0, best = 0, raised = -1e9;
     const thin = n => { lean = n; pace = 15; held = 0; low._scale = quality * LEAN[lean]; if (!low._parked) low.setSize(Math.max(1, Math.round(gfx.W * low._scale)), Math.max(1, Math.round(gfx.H * low._scale))); };
-    const keepPace = () => { const now = performance.now(), raw = now - seen, d = Math.min(raw, 600); seen = now; if (ctx.headless || gfx.still || document.hidden) return; if (raw <= 200) stall = 0; else if ((stall += raw) < (gfx.busy ? 4000 : 800)) return; pace += (d - pace) * .12; held += d; gfx.trace = low._scale;
-      const end = LEAN.length - (pace > 30 ? 1 : 2); if (pace > 19.5 && held > 500 && lean < end) { from = lean; thin(pace > 45 ? end : lean + 1); } else if (pace < 17.4 && held > 8000 && lean && ups < 2) { ups++; thin(Math.min(from, lean - 1)); from = lean; } };
+    const keepPace = () => { const now = performance.now(), raw = now - seen, d = Math.min(raw, 60); seen = now; if (ctx.headless || gfx.still || document.hidden || asked) return; if (raw <= 200) stall = 0; else if ((stall += raw) < (gfx.busy ? 4000 : 800)) return;
+      pace += (d - pace) * .12; held += raw; if (!gfx.busy) gfx.trace = low._scale;
+      const end = pace > 28 ? LEAN.length - 1 : SOFT - 1; if (lean < end) gfx.spare = now + 900;   // there are still rays to save before the frame has to lose pixels
+      if (pace > 19.5 && held > 500 && lean < end) { if (now - raised < 5000) best = lean + 1; thin(pace > 45 ? Math.max(lean + 1, SOFT - 1) : lean + 1); } else if (pace < 17.4 && held > 2500 && lean > best) { raised = now; thin(lean - 1); } };
     const pos = V(), look = V(), a = V(), b = V();
     const W = {
       u: U, lens: { focus: 5, aperture: 0, max: .02 },

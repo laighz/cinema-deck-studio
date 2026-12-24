@@ -25,6 +25,8 @@ const BENCH = String.raw`
   const loop = t => { const cpu = performance.now() - t; if (rec) { rec.push(t - last); rec.cpu.push(cpu); if (t - last > 100) long.push([last - start, t - last]); } last = t; gauge(); requestAnimationFrame(loop); };
   const fresh = () => Object.assign([], { cpu: [], gpu: [] });
   requestAnimationFrame(loop);
+  // hands off: a click or a key during the run moved the deck on by itself, and every later line stood beside the name of another scene
+  let over = false; for (const k of ['keydown', 'keyup', 'pointerdown', 'mousedown', 'pointerup', 'click', 'touchstart', 'wheel']) addEventListener(k, e => { if (!over && !e.metaKey && !e.ctrlKey) { e.stopImmediatePropagation(); e.preventDefault(); } }, { capture: true, passive: false });
   const size = () => canvas.width + 'x' + canvas.height + ' pixels, ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '');
   const scale = () => d.gfx.q || 1;   // the renderer's own resolution step (the canvas always keeps its full size)
   const stats = (label, frames, res) => {
@@ -45,7 +47,7 @@ const BENCH = String.raw`
   for (let i = 0; i < d.scenes.length; i++) {
     const s = d.scenes[i];
     for (let b = 0; b < s.beats.length; b++) {
-      if (!b) d.gfx.trace = null; if (i || b) d.advance();
+      d.gfx.trace = null; if (i || b) d.advance();
       if (i && !b) {   // entering a scene: go() first loads the scene, then the cut runs
         rec = fresh(); const t0 = performance.now(); marks.push([t0, 'cut to ' + s.id]);
         while (!d.trans && d.info().scene !== s.id && performance.now() - t0 < 8000) await sleep(20);
@@ -55,10 +57,10 @@ const BENCH = String.raw`
       const beat = s.beats[b];
       rec = fresh(); marks.push([performance.now(), s.id + ' ' + (b + 1)]); show('running ' + s.id + ' ' + (b + 1));
       await sleep(Math.min(cap, ((beat.delay || 0) + beat.dur) * 1000 + 300));
-      rows.push(stats(s.id + ' ' + (b + 1), rec, scale())); rec = null;
+      { const at = d.info(); rows.push(stats(at.scene + ' ' + ((at.beat ?? b) + 1), rec, scale())); } rec = null;
     }
   }
-  d.mute(wasMuted);
+  d.mute(wasMuted); over = true;
   const slow = rows.filter(r => r.p95 > 33.4);
   window.__bench = { gpu, pixels: [canvas.width, canvas.height], userAgent: navigator.userAgent, size: [canvas.clientWidth, canvas.clientHeight, devicePixelRatio], rows, slow: slow.map(r => r.label), log, long };
   show(slow.length ? '- ' + slow.length + ' slow beats (p95 over 33 ms, below 30 fps)' : '- all beats at 30 fps or better');

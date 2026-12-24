@@ -2,6 +2,7 @@
 // They once turned see-through in lamplight, because alpha held the share of ambient light and the world read it as coverage.
 // 2: a scanned skin lies on a computed shape, with detail and without changing how bright the surface is. 3: pixels that throw dice (a negative distance) come out calm.
 // 5: light and shadow follow a sun that moves, and the land does not turn black after sunset.
+// 6: undefined maths (a square written as pow() of a negative number) leaves no hole, on cards that take the rule literally. The whole file runs on such a card.
 // 4: at a click the picture does not jump: the shade behind the type stays and the old caption leaves in its own time.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -10,12 +11,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { metal } from '../skill/cinema-deck/assets/fidelity/metal.mjs';
 
 const at = p => fileURLToPath(new URL(p, import.meta.url)), dir = await mkdtemp(join(tmpdir(), 'cinema-')), deck = join(dir, 'worlds.html');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.getuid?.() !== 0, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   execFileSync('node', [at('../skill/cinema-deck/assets/fidelity/build.mjs'), at('./fixtures/worlds.json'), deck, '--draft'], { stdio: 'pipe' });
-  const page = await (await browser.newContext({ offline: true, viewport: { width: 960, height: 540 } })).newPage(); page.setDefaultTimeout(3e5);
+  const page = await (await browser.newContext({ offline: true, viewport: { width: 960, height: 540 } })).newPage(); page.setDefaultTimeout(3e5); await page.addInitScript(metal);
   await page.goto(pathToFileURL(deck).href + '?headless'); await page.waitForFunction(() => window.ready === true); await page.evaluate(() => window.__deck.test.seek('opaque', 0, 3.4));
   const png = (await page.screenshot()).toString('base64');
   // share of green pixels in a box (x, y, w, h): the wall beside the house, its roof, its front
@@ -37,6 +39,9 @@ try {
   const right = await halves('sun', 0), left = await halves('sun', 1), dusk = await halves('sun', 2);
   assert.ok(right[1].mean > right[0].mean * 1.05 && left[0].mean > left[1].mean * 1.05, 'the shadow does not follow the sun: ' + JSON.stringify([right, left])); assert.ok(dusk[0].mean > 30 && dusk[0].mean < left[0].mean, 'three degrees after sunset the ground is black or as bright as by day: ' + JSON.stringify(dusk));
   console.log('world: the shadow follows the sun (' + [...right, ...left].map(v => v.mean.toFixed(0)).join(', ') + '), dusk is dim and not black (' + dusk[0].mean.toFixed(0) + ')');
+  const [hole, whole] = await halves('powers');
+  assert.ok(whole.mean > 60 && Math.abs(hole.mean / whole.mean - 1) < .02, 'a square of a negative number is a hole on cards that take pow() literally: ' + JSON.stringify([hole, whole]));
+  console.log('world: undefined maths leaves no hole (' + hole.mean.toFixed(0) + ' and ' + whole.mean.toFixed(0) + ')');
   // the same words at the end of one step and at the start of the next: the whole frame, headline included, has to be the same picture
   const frame = async (beat, t) => { await page.evaluate(([b, t]) => window.__deck.test.seek('steps', b, t), [beat, t]); const shot = (await page.screenshot()).toString('base64');
     return page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(96, 54).getContext('2d'); g.drawImage(im, 0, 0, 96, 54); const d = g.getImageData(0, 0, 90, 50).data; return Array.from({ length: d.length / 4 }, (_, i) => d[i * 4 + 1]); }, shot); };

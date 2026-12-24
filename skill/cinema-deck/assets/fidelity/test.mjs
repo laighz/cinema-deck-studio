@@ -1,3 +1,4 @@
+import { metal } from './metal.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -20,6 +21,7 @@ let browser;
 async function visit(path, suffix, task) {
   const context = await browser.newContext({ offline: true, viewport });
   const page = await context.newPage(); page.setDefaultTimeout(PATIENCE);
+  await page.addInitScript(metal);   // the strict rule of Apple's graphics cards: a deck that passes here has no black holes there
   const errors = new Set();
   const requests = new Set();
   page.on('console', message => { if (message.type() === 'error') errors.add(message.text()); });

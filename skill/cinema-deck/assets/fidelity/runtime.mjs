@@ -180,6 +180,9 @@ export function patchRuntime(source, content, files = new Map()) {
     'M.innerHTML=`<div class="th"></div><span>${y.title}</span>`,M.querySelector(".th").style.backgroundImage=`url(${i.ctx.asset("thumb-"+y.id+".jpg")})`',
     'M.innerHTML=\'<div class="th"></div><span></span>\',M.querySelector("span").textContent=y.title,M.querySelector(".th").style.backgroundImage="url(\\""+cinemaPreview(i,y.id)+"\\")"',
     'overview labels and images');
+  // Steady maths. In GLSL pow(x, y) has no value for x < 0. Most cards return the square of a negative number, Apple's return "not a number", and that is a black hole
+  // in the picture. So every shader of the deck, however it was written, raises the size of the number (test: metal.mjs).
+  next = occurrence(next, 'function b3(i,{headless:t=!1}={}){', 'function b3(i,{headless:t=!1}={}){const P=WebGL2RenderingContext.prototype;if(!P.cinemaMaths){P.cinemaMaths=!0;const old=P.shaderSource;P.shaderSource=function(s,c){return old.call(this,s,/\\bpow\\s*\\(/.test(c)?c.replace(/^\\s*#version 300 es[^\\n]*\\n/,m=>m.trimStart()+"#define pow(x,y) pow(abs(x),y)\\n#line 2\\n"):c)}}', 'steady maths');
   // Getting the next two scenes ready while somebody is speaking: one scene after the other, one picture at a time, never during a cut, and each picture only when the
   // graphics card has finished the last one. The shaders are compiled by the browser in the background first. A scene that goes live meanwhile is left alone.
   next = occurrence(next, 'setTimeout(()=>ft(z),300*D)', 'setTimeout(()=>{cinemaLine=cinemaLine.then(()=>ft(z))},300*D)', 'warm-up queue');
@@ -193,7 +196,11 @@ async function ft(W){if(!(W._warm||R||!n&&cinemaLive(W))){W._warm=!0,a.busy=!0,c
   next = occurrence(next, 'catch(D){console.warn("warm",W.def.id,D&&D.message)}W.reset(0),u.quiet=!1}}', 'catch(D){console.warn("warm",W.def.id,D&&D.message)}finally{u.quiet=!1,a.busy=!1}(n||!cinemaLive(W))&&W.reset(0),cinemaLog("ready",W.def.id)}}', 'warm-up end');
   // The resolution steps down when frames take too long. It used to ignore every frame over 200 ms as a hitch, so a computer at three frames a second kept the full
   // resolution for ever. Now one long frame is a hitch, and long frames for most of a second are not (four seconds while the next scenes are being prepared).
-  next = occurrence(next, 'function $(W){if(n||document.hidden||W>200)return;', 'let cinemaStall=0;function $(W){if(n||document.hidden)return;if(W<=200)cinemaStall=0;else{if((cinemaStall+=W)<(a.busy?4e3:800))return;W=Math.min(W,600)}', 'resolution of slow computers');
+  // Every scene has its own step. The old rule gave up after three drops for the rest of the talk, so one heavy scene made all later ones soft. And while a
+  // computed world can still do with fewer rays (gfx.spare, world.mjs), the frame keeps its pixels: type and objects stay sharp.
+  next = occurrence(next, 'function $(W){if(n||document.hidden||W>200)return;', 'let cinemaStall=0,cinemaScene=-1;const cinemaStep=[];function $(W){if(n||document.hidden)return;if(W<=200)cinemaStall=0;else{if((cinemaStall+=W)<(a.busy?4e3:800))return;W=Math.min(W,600)}if(!b&&g>=0&&g!==cinemaScene){cinemaScene=g;Pt.fill(0);rt=14;U=j=0;const q=J[cinemaStep[g]||0];if(q!==_){_=q;Mt();return}}', 'resolution of slow computers');
+  next = occurrence(next, 'rt>21&&U>1200?D<J.length-1&&(Pt[D]++,_=J[D+1],U=j=0,rt=14,Mt())', 'rt>21&&U>1200?D<J.length-1&&!(performance.now()<a.spare)&&(Pt[D]++,_=J[D+1],b||(cinemaStep[g]=D+1),U=j=0,rt=14,Mt())', 'resolution step of one scene');
+  next = occurrence(next, 'Pt[D-1]<3&&!b&&(_=J[D-1],', 'Pt[D-1]<3&&!b&&(_=J[D-1],cinemaStep[g]=D-1,', 'resolution step back up');
   next = occurrence(next, 'm[W].render(d),a.copy(d,z)', 'a.still=!0,m[W].render(d),a.still=!1,a.copy(d,z)', 'thumbnail quality');
   next = occurrence(next, 'if(window.__deck=r,!o&&!s.has("quick"))',
     'if(window.__deck=r,!o&&s.has("prewarm")&&!s.has("quick")&&!location.hash)', 'optional full prewarm');

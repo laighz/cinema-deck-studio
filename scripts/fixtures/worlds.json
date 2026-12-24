@@ -5,7 +5,8 @@
   "skins",
   "dice",
   "steps",
-  "sun"
+  "sun",
+  "powers"
  ],
  "scenes": {
   "opaque": {
@@ -81,6 +82,18 @@
      "seconds": 3,
      "hold": 1
     },
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "powers": {
+   "title": "Powers",
+   "module": "./scenes/powers.js",
+   "beats": [
     {
      "caption": "",
      "notes": "Test scene.",

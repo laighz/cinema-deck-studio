@@ -446,6 +446,22 @@ test('leaves get the brightness of leaves, plants photographed on black get thei
   const f = leafTone(px(170, 190, 60)); assert.ok(f[1] < .6 && f[0] < f[1]); assert.deepEqual(leafTone(px(70, 90, 40)), [1, 1, 1, 1]);
 });
 
+test('worlds keep pace: a rough start does not leave a scene soft, a slow card gets fewer rays, nothing swings', async () => {
+  const src = await readFile(new URL('../skill/cinema-deck/assets/fidelity/world.mjs', import.meta.url), 'utf8'), from = src.indexOf('    const LEAN = '), to = src.indexOf('    const pos = V(), look = V(), a = V(), b = V();', from); assert.ok(from > 0 && to > from);
+  const machine = new Function('cost', 'hitch', 'let clock=0; const performance={now:()=>clock}, ctx={}, gfx={W:1920,H:1080}, document={}, asked=0, quality=.5, low={_scale:.5,setSize(){}};' + src.slice(from, to)
+    + ' const log=[.5]; while(clock<40000){ let dt=Math.max(16.7,cost*(low._scale/.5)**2); if(hitch.length&&clock>=hitch[0][0]) dt=hitch.shift()[1]; clock+=dt; keepPace(); if(low._scale!==log.at(-1)) log.push(low._scale); } return log;');
+  assert.deepEqual(machine(9, []), [.5]); assert.deepEqual(machine(12, [[8000, 500]]), [.5]);
+  assert.equal(machine(9, [[0, 190], [200, 180], [400, 190], [600, 170], [800, 190]]).at(-1), .5);   // measured on an M4: such a start left the traced rock at a quarter for the whole scene
+  assert.deepEqual(machine(22, []).map(x => +x.toFixed(2)), [.5, .43, .5, .43]); assert.equal(+machine(30, []).at(-1).toFixed(2), .37); assert.equal(machine(180, []).at(-1), .25);
+});
+test('waterline: the level that leaves the asked share of the volume above it', async () => {
+  const src = await readFile(new URL('../skill/cinema-deck/assets/fidelity/library.mjs', import.meta.url), 'utf8'), from = src.indexOf('  function waterline('), to = src.indexOf('\n  }\n', from) + 4; assert.ok(from > 0);
+  const V = () => ({ x: 0, y: 0, z: 0, fromBufferAttribute(p, i) { [this.x, this.y, this.z] = p.list[i]; return this; }, applyMatrix4() { return this; } }), waterline = new Function('V', src.slice(from, to) + ' return waterline;')(V);
+  const body = (list, tris) => ({ updateMatrixWorld() {}, traverse(f) { f({ isMesh: true, matrixWorld: 0, geometry: { attributes: { position: { list } }, index: { count: tris.length * 3, getX: i => tris.flat()[i] } } }); } });
+  const box = body([[0, 0, 0], [2, 0, 0], [2, 0, 3], [0, 0, 3], [0, 4, 0], [2, 4, 0], [2, 4, 3], [0, 4, 3]], [[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4]]);
+  assert.ok(Math.abs(waterline(box, .25) - 3) < .01); assert.ok(Math.abs(waterline(box, .1) - 3.6) < .01);
+});
+
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {
   const t = JSON.parse(await readFile(dir + f, 'utf8'));
   assert.ok(Array.isArray(t.facts) && t.story, f + ' needs facts and story');
