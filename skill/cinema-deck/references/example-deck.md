@@ -36,7 +36,7 @@ A bridge and a ward have nothing in common, so the first job was one sentence th
 
 | Scene | Technique | Where to look in the file |
 |---|---|---|
-| `fog` | `kit.world` in metres. Fog with a surface: thick below, thin above, lit from the sun's side; cables and hangers as exact lines that keep a minimum width in pixels, so they do not flicker far away. | `map`, `cableY`, the fog in `light` |
+| `fog` | `kit.world` in metres, with three scanned skins. Fog with a surface: thick below, thin above, lit from the sun's side; cables and hangers as exact lines that keep a minimum width in pixels, so they do not flicker far away. | `map`, `cableY`, the fog in `light` |
 | `crack` | One `kit.world` with two sizes: outside in decimetres, inside in hundredths. `uGap` opens the walls. The cut between the sizes sits in the moment when the picture is all steel. The skin of the steel has no direction: `pits` are cells pushed around by noise, with dirt inside, and `crust` is rust with a height of its own that thins out away from the crack. | `pits`, `crust`, `beam`, `uMacro` |
 | `chain` | `F.shader`: the links are distance fields, both halves turn about their own anchor and fall with gravity; the road hangs from them. | `bar`, `OFF`, `update` |
 | `film` | All strips are one geometry with the number of the strip in its `uv`, each one turned and twisted a little. One `kit.shader` draws every picture from its number (`shot(uv, f)`), so 18,000 cost as much as one; far pictures fade into their average colour (`wash`), or they flicker. `mist(direction)` is the lamp and the air it lights; the hall, the holes in the film and the distance all ask it, so they belong together. The same geometry upside down is the mirror image in the floor. One clock (`uOn`) lights the ranks. The lens is a disc that draws the same strip larger, inside a scanned ring; the person is a scan, nearly black against the lamp. | `mist`, `film`, `uOn`, `lens` |
@@ -84,6 +84,21 @@ The second beat of `film` ("five hours of film, one picture per second") was the
 | Film hanging in a dark hall, one person in the aisle | 8 points became 11 with the blind critics; "the figure is a blank mannequin" | the first beat before it was still mostly black: it now shows one strip over half the frame, with the corners and the red dot of a recording camera |
 
 Three things made the difference, and none of them is a matter of detail. **The amount is made of the thing itself**, not of furniture that carries it. **One figure stands in it**, so everybody knows how much it is without a number. **One lamp can be named**, and everything is lit by it or stands dark against it. The third attempt was built with more care than the fourth and got the worst grade: when two critics who do not know each other call a frame a pattern, change the picture and not the parts.
+
+## The last version: material
+
+By now the ideas held, and critics still wrote "a scale model" and "plastic". All surfaces were noise on smooth shapes. Road, walkway, railing and the steel eye got scanned skins ([how](worlds.md#skins-what-people-built-needs-a-scan)), the far bank a town. Two critics compared old and new as blind pairs:
+
+| Frame | Both chose | Why |
+|---|---|---|
+| walkway and railing in the fog | new | "grit and slab joints, worn uneven paint" against "a blurry grey smear" |
+| the crack | new | rust between brown, ochre and yellow instead of one orange |
+| the far bank at dusk | new | "a third layer of depth" against "a black band with two stray blocks" |
+| the road from above | old | mended patches with straight edges "read as texture errors". Taken out. |
+| the steel eye | old | the scan's own stains, stretched over a metre, were soft blots; the computed ones had hard flakes. Now the shape is computed and the grain is scanned. |
+| the sea from above, three attempts | first old and new by turns, then new | paint scraps, then a stamp in one direction ("birds", "confetti"), then breakers of three sizes, each with its own age, and old foam in streaks |
+
+None of this showed in the grades, 11.0 against 10.7 on the contact sheet. It shows on the wall.
 
 ## What had to be repaired, and what found it
 
