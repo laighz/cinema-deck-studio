@@ -198,6 +198,7 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **`closeup.mjs` rejects scans under 2,500 faces** as a hero, however good their texture is.
 - **Posed figures were far too large.** They kept the keys of their animation: one was 2.9 MB instead of 0.12. The same leftovers sat in the shipped `wheat.glb` (571 KB, now 49). A unit test looks for them.
 - **`motion.mjs`, new:** compares the picture every quarter second, says per beat how much moves, when it comes to rest, and names a `flash` or a `black` hole in the middle of a ride. It came out of a real one: in the peak of the example a wall was pure white for about a second, and no end frame had shown it.
+- **One event per scene.** Measured with it: in the reference something large happens in twelve of thirteen scenes, in decks by fresh authors far less, once even the peak was the quietest scene. The storyboard now asks for the event, `motion.mjs` names scenes without one, and the template `still` got one (its copies fall rank after rank).
 - Words on a sheet stopped the deck when the window changed its size. Repaired; the test resizes every scene twice.
 - `review.mjs` names every beat that changed since the last run and shows both states in `before.png`.
 - Critic guide: cards in front of the hero, clip art, words lying on water, rows of boxes, smeared textures (any surface with one direction, seen low), a scale nobody can name, dots without an order.

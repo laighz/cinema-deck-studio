@@ -109,15 +109,15 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 3. **Will the agent copy worlds instead of adapting them? [open, but now checked]** `copied.mjs` compares every scene with the templates, without numbers, colours and labels, and the build warns. Thresholds were set on the scenes of rounds 1 to 5 [measured]: scenes with a new motif keep 10 to 55 % of a template, scenes that only moved values 74 to 92 %. In rounds 1 and 2 four of 32 scenes were such copies, and nobody had noticed.
 4. **Motion [measured once], cuts and sound [open].** `motion.mjs` compares the picture every quarter second. Quarter, middle and three quarters over all beats:
 
-   | | Reference, 43 beats | Bridges, 19 beats |
-   |---|---|---|
-   | peak, change per second | .10 / .39 / .63 | .19 / .42 / .67 |
-   | what is left at the end | .022 / .035 / .068 | .014 / .029 / .043 |
-   | main action over after | 4.0 / 5.8 / 7.7 s | 2.5 / 5.0 / 5.8 s |
-   | share of the beat in motion | 31 / 43 / 69 % | 24 / 35 / 51 % |
-   | beats without a main action | 5 | 1 |
+   | | Reference, 43 beats | Bridges, 19 beats | Inflation (fresh author), 19 beats |
+   |---|---|---|---|
+   | peak, change per second | .10 / .39 / .63 | .19 / .42 / .67 | .15 / .18 / .31 |
+   | what is left at the end | .022 / .035 / .068 | .014 / .029 / .043 | .016 / .020 / .026 |
+   | main action over after | 4.0 / 5.8 / 7.7 s | 2.5 / 5.0 / 5.8 s | 3.0 / 5.8 / 6.5 s |
+   | share of the beat in motion | 31 / 43 / 69 % | 24 / 35 / 51 % | 21 / 46 / 54 % |
+   | beats without a main action | 5 | 1 | 0 |
 
-   So the pattern is the same: one clear action, then the picture stands. The reference takes a little longer and leaves a little more life at the end. The check for flashes finds one in the reference (`pile`, beat 1, a flash of light that is meant) and none in the finished bridges deck. This says how much moves, not how well.
+   So the pattern is the same: one clear action, then the picture stands. The reference takes a little longer and leaves a little more life at the end. The check for flashes finds one in the reference (`pile`, beat 1, a flash of light that is meant) and none in the finished bridges deck. **The fresh author's deck moves less than half as much** as the reference, although its end frames differ from each other as much (0.23 against 0.25). No critic could see that, they get stills. The largest event of a scene reaches .64 in the middle scene of the reference and of the bridges deck, .39 in the inflation deck and .21 in the sleep deck. In the inflation deck the scene meant as the peak is the quietest of all (`tide`, .17). `motion.mjs` now names scenes with `no event`, and the storyboard asks for one per scene. Whether that rule helps a fresh author is [open]. The template a fresh author copies first, `still`, was tame itself (.31, copies that grew out of the table); they now fall rank after rank (.53). All this says how much moves, not how well.
 
    Cuts and sound were not compared. Single stills come close to it, whole scenes do not yet [judged blind, item 1].
 
