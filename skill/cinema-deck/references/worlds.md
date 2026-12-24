@@ -155,7 +155,7 @@ const W = kit.world(S, { waves: sea, glsl: { … } });
 // float v; vec2 s = ripple(p.xz, vec2(-e.y, e.x) * fx, e * fx / max(-rd.y, .015), v); vec3 n = normalize(vec3(-s.x, 1., -s.y));
 ```
 
-Foam painted from noise becomes paint scraps thirty metres long. With `waves` you also have whitecaps of the right size, with a breaking edge and a veil behind it, for water seen from above:
+Foam painted from noise becomes paint scraps thirty metres long. With `waves` you also have `whitecaps` for water seen from above: breakers of three sizes, each with its own direction and age, gathered where the gust is strong, a sharp edge in front, a veil behind, and old foam in streaks along the wind. (The first version had one size and one direction; two critics saw "a stamp", "birds", "confetti".)
 
 ```glsl
 vec2 fo = whitecaps(p.xz, fx, 1.);                      /* metres, pixel width, wind 0 to 1 */

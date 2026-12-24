@@ -13,7 +13,17 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v12, a worked example)
+## Current state (v13, material)
+
+On top of v12 below:
+
+- **Computed worlds have material.** `kit.world(S, { skins: ['timber'] })` puts scanned surfaces on computed shapes; `shine`, `gloss` and `edge` light them ([guide](skill/cinema-deck/references/worlds.md#skins-what-people-built-needs-a-scan)). The bridges example wears them. The build warns when a world of boards, doors or roads has none. Their price in frames a second is not measured on a real graphics card.
+- **`pairs.mjs`**: old and new frames as blind pairs with swapped sides. Two critics agreed on eight of eight, while their grades differ by one to three points. Use it for every question "is this better".
+- **`whitecaps`** in the water of computed worlds, a check for a number that stands twice in the picture, and the storyboard can be checked before any scene exists (`--draft --board`).
+- **The seventh author after one round of strangers' notes**: grades did not rise (9.2 to 8.8 with targets), the motion reached the reference (.64).
+- **Next, in this order:** a fresh session of a stronger model with one sentence (the user has to allow it: the order says Sonnet for all subagents); the second run of the worlds on the M4 (the file is with the user), now with skins; daylight templates `crowd` and `sheet`.
+
+## State v12, a worked example
 
 On top of v11 below:
 
@@ -21,7 +31,6 @@ On top of v11 below:
 - **A sixth and a seventh fresh author** (`evals/round6/inflation`, 10.3; `evals/round6/passwords`, 9.2 and blind 10.7) were not better than the five before in the grades. The seventh had the rule "one event per scene", and its scenes have larger events (.50 in the middle, the two measured before .21 and .39, the reference .64). Rules, checks and an example take faults out; they do not replace judgement. The open question is whether a stronger author model or more rounds with a critic closes the gap: nobody has separated the two.
 - **`npm test` has a pixel test** (`scripts/test-world.mjs`) for things that stand in a computed world: they were see-through in lamplight until the seventh author reported it.
 - **`motion.mjs`** (in the skill) looks between the end frames. Run it on every deck before handing over.
-- **Next, in this order:** a fresh session of a stronger model with one sentence, without help from here; the daylight templates `still`, `crowd` and `sheet`; the second run of the worlds on the M4 (the file is with the user).
 
 ## State v11, light instead of brightness
 

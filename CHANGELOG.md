@@ -206,3 +206,10 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - `review.mjs` names every beat that changed since the last run and shows both states in `before.png`.
 - Critic guide: cards in front of the hero, clip art, words lying on water, rows of boxes, smeared textures (any surface with one direction, seen low), a scale nobody can name, dots without an order.
 - Guides: how to set up a fresh machine, `exp(-depth)` above the surface, an amount needs height, an end and a person in it.
+- **Scanned skins for computed worlds.** `kit.world(S, { skins: [...] })` with `skin`, `shine`, `gloss` and `edge`: boards, roads, walls and painted steel get a real surface instead of coloured noise. The bridges example uses five of them, `scripts/test-world.mjs` checks the pixels, the build warns when a world of built things has none.
+- **`pairs.mjs`, new:** the frames of two versions as blind pairs, once more with the sides swapped. Two critics agreed on eight of eight pairs; the grades of the same change were noise. Two repairs that lost were taken back.
+- **`whitecaps`** for water seen from above: three sizes, own direction and age, sharp in front with a veil behind, old foam in streaks. Two critics had called the old foam "paint scraps" and "stickers".
+- `review.mjs` reports a number that stands in the headline and once more in the picture.
+- **The storyboard is checked before any scene exists:** `build.mjs topic.json --draft --board`.
+- **The seventh fresh author, second round** (`evals/round6/passwords/round2`): strangers' notes did not lift the grades (9.2 to 8.8, blind unchanged), and lifted the motion to the reference (.64 in the middle scene).
+- Critic guide: cards cut through their sentence, one marked thing in an equal field, a second beat that only moves away, four equal things in a row, props that tell nothing, lamps that light nothing.

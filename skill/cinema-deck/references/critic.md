@@ -15,6 +15,22 @@ Three things critics asked about: a 0 is allowed and useful, it means the line f
 
 Write the grades and the weaknesses into `review/scores.md`, one round under the other. Fix the lowest scene first, then the weakness that several scenes share. After two rounds stop polishing a scene that still fails: its idea is the problem, not its light. Go back to the storyboard and give the claim another picture: a new hero, not a new light. Do this for at least the lowest scene and for a peak below 12 before you hand over; a new still costs little, a peak that nobody remembers costs the talk. That is one round for two scenes, then stop, whatever the grades say: no fresh author has reached 12 on average so far. Only then deliver, and say which scenes stay below 12.
 
+## Better, or only different?
+
+Grades swing by one to three points from critic to critic, so a repair that lifts a frame a little does not show in them. A pair does. Keep the old review folder, build the new version, and let two strangers choose:
+
+```
+node assets/fidelity/pairs.mjs review-old review pairs            # or only some frames: ... pairs gate-1 gate-2
+```
+
+It writes every frame that changed as a pair into `pairs/a`, the same pairs with the sides swapped into `pairs/b`, and which side is new into `pairs/key.txt`. Each critic gets one folder and this:
+
+> You are a strict art director. Look only at the files in `<folder>`. Each shows two versions of the same frame, L and R. You do not know which one is older. For every pair: describe L in one sentence, then R in one sentence; which one would you put into an expensive film (L, R, no difference), how strong is the difference (0 none to 3 night and day), one concrete sentence why, and what is still weak in the better one.
+
+Ask them to describe L and R before they choose, or a small difference is decided by habit: in our second test both critics took the right side both times, whatever stood there. That is what the swapped sides are for.
+
+A change stays when both choose it. When both choose the old frame, take the change back, however much work it was. When they choose different versions, the change does not matter: spend the time elsewhere, but read what both name as still weak. In the first test two critics agreed on eight of eight pairs: six repairs stayed, two went. The same change was invisible in the grades (11.0 against 10.7).
+
 ## What critics found most often
 
 | What they say | What to change |
@@ -43,4 +59,13 @@ Write the grades and the weaknesses into `review/scores.md`, one round under the
 | "I cannot read what is written on the water" | Labels lying on a floor, a road or a sea are squashed by the low camera and broken by waves. The line may lie there; its words stand upright beside it and face the camera (`kit.label`). |
 | "the ending is the opening again" | Coming back to the first place is right, coming back to its picture is not. Something in it has changed, or the camera shows the side nobody saw. |
 | "three unrelated layouts" | Every beat has its own drawing. One thing has to turn into the next. |
+| "the card is cut off, right through the line that matters" | A sheet, a phone or a card may leave the frame, its words may not. Turn or lift it until the sentence the beat is about stands inside, or crop the other side. |
+| "I had to search for the marked one" | One of forty lockers, windows or shirts glows a little more. Give the marked one a third of the frame: go close to it and let its neighbours run out of the picture, or take the light off all the others. |
+| "the second picture is the first one from further away" | The camera pulls back and the hero gets small, and nothing new comes in. Pull back only to show something that was hidden; otherwise go closer, or let something happen to the thing. |
+| "four things in a row, like icons" | Equal things, equal distance, seen from the front. Let one stand in front, large and cut by the frame, the rest behind it in depth and out of focus. |
+| "what is the football doing there?" | A prop that names the place and tells nothing. If it does not touch the hero or the story, it goes. |
+| "the lamps light nothing" | A lamp that can be seen has to throw light on something in the frame: the ground under it, one side of the hero, the mist. Otherwise leave it out of the picture. |
+| "toy plastic", "smooth like clay" | Noise on a smooth box. A scanned skin and an edge that is worn ([skins](worlds.md#skins-what-people-built-needs-a-scan)). |
+| "paint scraps on the water" | Foam made of large noise. Whitecaps are two to eight metres long, sharp in front, a veil behind ([water](worlds.md#water)). |
+| "it says 27.7 ft twice" | The headline is the number, and the dimension line says it again. Leave the words off the line. |
 | "two headlines on top of each other" | Every cut dissolves. Let something in the picture make the cut ([choreography](choreography.md)). |

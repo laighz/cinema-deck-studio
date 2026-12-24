@@ -76,7 +76,8 @@ Fresh sessions got the skill folder and one sentence. They did the research, the
 | `myopia` | "… about short-sightedness for parents of schoolchildren." | 14, all | 10.6 | 10.2 | 0.21 |
 | `water` | "… about groundwater for farmers." | 17, all | 9.0 | 8.8 | 0.26 |
 | `inflation` | "… about inflation for apprentices." | 15, all | 10.3 | 9.0 to 10.8 (five critics) | 0.23 |
-| `passwords` | "… about passwords for the board of a sports club." | 17, all | 9.2 | 10.7 | 0.28 |
+| `passwords` | "… about passwords for the board of a sports club." | 17, all | 9.2 | 9.5 / 10.7 | 0.28 |
+| `passwords/round2`, the same author after one round of strangers' notes | | 17, all | 8.8 | 9.0 / 10.7 | |
 | `bridges`, **not a fresh author**: built by the lead session, six rounds | bridges, for nurses | 22, all | 10.3 to 12.0 (six rounds) | 11.1 to 12.3 (eight critics) | 0.35 |
 | the reference | | | | 10.4 (11.9 without its two boring slides) | 0.25 |
 
