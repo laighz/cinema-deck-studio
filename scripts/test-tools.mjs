@@ -1,6 +1,7 @@
 // Unit checks for the authoring tools: facts ledger, storyline, script export/import, frame metrics rules.
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { readFileSync, readdirSync } from 'node:fs';
 import { numbersIn, matches, checkFacts, applyFacts, states } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
@@ -289,6 +290,12 @@ test('a frame that holds only a source line is reported', () => {
 });
 
 const oak = await readFile('skill/cinema-deck/assets/library/oak.glb'), boulder = await readFile('skill/cinema-deck/assets/library/boulder.glb');
+test('shipped models hold nothing that no mesh uses', () => {
+  for (const dir of ['skill/cinema-deck/assets/library', 'skill/cinema-deck/examples/bridges/models']) for (const f of readdirSync(dir).filter(n => n.endsWith('.glb'))) {
+    const b = readFileSync(dir + '/' + f), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), used = new Set(j.meshes.flatMap(m => m.primitives.flatMap(q => [q.indices, ...Object.values(q.attributes)])));
+    assert.ok((j.accessors || []).every((_, i) => used.has(i)), f + ' carries data left over from an animation: fetch it again with models.mjs get');
+  }
+});
 test('a thing that stands large needs a scan or enough geometry', () => {
   assert.equal(closeUp(oak).ok, true); const b = closeUp(boulder); assert.equal(b.ok, false); assert.match(b.why, /512 × 512/);
 });

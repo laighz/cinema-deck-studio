@@ -17,7 +17,8 @@ export async function reduceModel(input, { faces = 60000, tex = 1024, node, thin
   pose(root);
   if (node) { const re = new RegExp(node, 'i'), keep = new Set(); scene.traverse(n => { if (re.test(n.getName()) && n.getMesh()) keep.add(n); }); if (!keep.size) throw new Error('No part matches "' + node + '". Parts: ' + names(scene).join(', '));
     scene.traverse(n => { if (n.getMesh() && !keep.has(n)) n.setMesh(null); }); }
-  root.listAnimations().forEach(a => a.dispose()); root.listSkins().forEach(s => s.dispose()); root.listCameras?.().forEach(c => c.dispose());
+  root.listAnimations().forEach(a => { [...a.listChannels(), ...a.listSamplers()].forEach(x => x.dispose()); a.dispose(); });   // the keys of an animation stay in the file as long as its samplers do: 2.4 MB in one figure
+  root.listSkins().forEach(s => s.dispose()); root.listCameras?.().forEach(c => c.dispose());
   for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) { p.listTargets().forEach(t => p.removeTarget(t)); if (p.getMode() !== 4) { p.dispose(); continue; }
     for (const s of p.listSemantics()) if (!['POSITION', 'NORMAL', 'TEXCOORD_0', 'COLOR_0'].includes(s) && !(s === 'TEXCOORD_1' && usesUV1(p.getMaterial()))) p.setAttribute(s, null); }
   await doc.transform(F.prune(), F.dedup(), F.weld());
