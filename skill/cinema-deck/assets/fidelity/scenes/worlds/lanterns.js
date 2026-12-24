@@ -66,9 +66,9 @@
       return al*ao*(li*net*1.9+vec3(.002,.0045,.006)*exp(-(dp+s)*2.)); }
     vec4 world(vec3 ro,vec3 rd,float px,float j){ float far=430.; float tw=rd.y<-1e-4?-ro.y/rd.y:1e6; bool wet=tw<far; vec3 mi,c; vec4 h=crowd(ro,rd,.05,min(tw,far),px,54,mi); float t, dice=1.; 
       if(h.w>0.){ c=h.rgb; t=h.w; }
-      else if(wet){ t=tw; vec3 p=ro+rd*t; float fx=px*t, lod=smoothstep(.02,.5,fx), v; vec2 e=normalize(rd.xz+vec2(1e-6)); vec2 s=ripple(p.xz,vec2(-e.y,e.x)*fx,e*fx/max(-rd.y,.015),v);
+      else if(wet){ t=tw; vec3 p=ro+rd*t; float fx=px*t, lod=smoothstep(.02,.5,fx), v; vec2 e=normalize(rd.xz+vec2(1e-6)); vec2 s=ripple(p.xz,vec2(-e.y,e.x)*fx*.5,e*fx*.3/max(-rd.y,.015),v);
         float gust=mix(.30,1.25,smoothstep(.32,.66,nz(vec3(p.xz*vec2(.06,.17)+uT*.012,4.)).x)); s*=gust; v*=gust*gust; vec2 q=p.xz-seat(cellAt(p.xz)); float rr=length(q); s+=q/max(rr,.05)*sin(rr*34.-uT*2.2)*.020*exp(-rr*3.2)*(1.-lod);      // calm and ruffled water side by side, and slow rings from the raft
-        vec2 rough=(h2(gl_FragCoord.xy+uFr*7.)+h2(gl_FragCoord.yx+uFr*11.)-1.)*sqrt(v)*1.7; if(sqrt(v)>px*1.5) dice=-1.; /* a rough mirror throws dice: the engine averages these pixels longer */ vec3 n=normalize(vec3(-s.x,1.,-s.y)),nr=normalize(vec3(-s.x-rough.x,1.,-s.y-rough.y)); float co=max(dot(-rd,n),.02); float f=.025+.975*pow(1.-co,5.); f=mix(f,.30,.10);
+        vec2 rough=(h2(gl_FragCoord.xy+uFr*7.)+h2(gl_FragCoord.yx+uFr*11.)-1.)*sqrt(v)*1.7; if(sqrt(v)>px*6.) dice=-1.; /* a rough mirror throws dice: the engine averages these pixels longer */ vec3 n=normalize(vec3(-s.x,1.,-s.y)),nr=normalize(vec3(-s.x-rough.x,1.,-s.y-rough.y)); float co=max(dot(-rd,n),.02); float f=.025+.975*pow(1.-co,5.); f=mix(f,.30,.10);
         vec3 r=reflect(rd,nr); r.y=abs(r.y)+.003; r=normalize(r); vec3 m2; vec4 g=crowd(p+vec3(0.,.002,0.),r,.0,60.,.0022+lod*.01,16,m2); c=(g.w>0.?g.rgb:sky(r)+m2)*f;
         vec2 id=cellAt(p.xz); vec3 w=vec3(0.); if(fx<.12) for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 k=cellAt(p.xz+C*vec2(x,y)); vec2 e=p.xz-seat(k); w+=light(k)/(dot(e,e)*7.+.32); } float vary=nz(vec3(p.xz*1.15,uT*.12)).z;
         if(fx<.03) c+=floorOf(p,refract(rd,n,.75),fx)*(1.-f)*(1.-smoothstep(.012,.03,fx)); c+=w*vec3(.016,.015,.012)*(.7+.6*vary)+vec3(.0005,.0016,.0024);
