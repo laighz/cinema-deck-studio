@@ -89,6 +89,7 @@ const drawer = till.part('drawer');            // one node of the file, moves on
 | `part: 'regex'`, `split: true` + `.part('regex')` | Only some nodes of the file; or every node movable. `.names` lists them. |
 | `tint`, `mix` 0–1, `sat`, `lift` | Recolour it. Without them it keeps its own textures, which is usually better. `lift` multiplies the brightness: 1 leaves it alone, 1.4 brightens, .5 is half as bright, .08 is black. Under .45 the build asks whether you mean it; for a silhouette you do. |
 | `rough`, `metal`, `coat` 0–1 | Finish. `coat` is varnish, glaze, a wet film. |
+| `stretch: [x, y, z]` | Factors along the axes of the file: a bar half as thick (`[1, 1, .5]`), a longer plank. Only for simple shapes, round parts turn into eggs. |
 | `soft` 0–1, `softTint` | Light that sinks in and comes out again: bread, fruit, cheese, skin, wax, snow. |
 | `paint: { glsl, head }` | The shape of the file in another substance: a boulder of ice, a car of chocolate. The GLSL runs after the photo was read and before the light falls on it. You may read `P` (place), `n`, `v`, `l` (brightness of the photo), `ao`, and set `base`, `rough`, `metal`, `soft`, `softC`, `coat` and `shine` (light of its own). Worked example: `iceberg`. |
 | `closed: true` | For a solid body without holes. Its back faces are not drawn; lit from behind they leave a dashed white line along the outline. |
@@ -157,7 +158,7 @@ Numbers on real things beat labels in the air: a price on a till roll, a mark on
 | Call | Gives you |
 |---|---|
 | `room(S, { pool, wall, floor, window })` | The quick interior: floor, back wall, a patch of window light. For a scene that matters, build the room from `surface` planes and a `window` pattern instead (see `still`). |
-| `sky(S, { cirrus, ceiling: { cover, edge, scale }, real })` | Dome, sun and cirrus. `ceiling` is a closed layer of cloud that ends above the horizon (`edge` .05–.3) and glows from below on the side of the sun: the sky for water, plains and anything serious. |
+| `sky(S, { cirrus, ceiling: { cover, edge, scale, open }, real })`, `.set({ cover, edge, open })` | Dome, sun and cirrus. `ceiling` is a closed layer of cloud that ends above the horizon (`edge` .05–.3). The two upper colours of the sky are the dark and the light side of its clouds. `open` 0–1 tears it round the sun, with a bright edge: .3 a hole, .55 clouds only at the rim of the picture. Call `.set` in `update` for a sky that opens or closes. The sky for water, plains and anything serious. |
 | `clouds(S, { height, coverage, thickness })` | A layer of cloud with its own shadow, from below, above and inside. |
 | `ocean(S, { level, amp, wind, reflect, clear, shore: { land, at: [x, z], r } })` | Open water, half-under-water shots (`split(y)`), floods. `shore` reads the depth over the bed of a `kit.terrain`, so a lake turns light where it is shallow. Water shows what is above it: give it a sky with a bright horizon and dark cloud (`kit.sky`), or lamps, otherwise it is a grey sheet. |
 | `waves({ size, slope, dir, spread })` | The skin of water for your own shader or world: `ripple(p, dx, dy, v)` is its slope, filtered for the size of the pixel ([worlds](worlds.md#water)). |

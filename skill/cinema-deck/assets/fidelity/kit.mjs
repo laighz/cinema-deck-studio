@@ -292,7 +292,7 @@ ${LX.BODY}`;
   // real: true (or { haze, key, open }) computes the air itself: the height of the sun decides every colour of sky, light and haze.
   // The whole sky as one function: the gradient of the mood, the sun, high streaks (cirrus) and a ceiling of cloud that stops above the horizon and is
   // lit from below on the side of the sun. The dome draws it sharp; water mirrors a picture of it, blurred as far as its waves are rough.
-  const SKY = `uniform float cirrus, puffs; uniform vec3 deck;
+  const SKY = `uniform float cirrus, puffs; uniform vec4 deck;
     // white clouds in loose rows above the horizon, flat below and round on top, bright on the side of the sun
     float puffB(vec2 q){ return abs(2.*noise(q)-1.); }
     float puffAt(vec2 q, float base, float tall){ base+=.030*(noise(vec2(q.x*2.1+9.,base*31.))-.5); float up=clamp((q.y-base)/tall,-1.,2.), bank=noise(vec2(q.x*1.15+base*40.,base*7.)), top=max(up,0.)/(.25+1.05*smoothstep(.30,.78,bank));
@@ -305,14 +305,16 @@ ${LX.BODY}`;
       if(puffs>0.&&d.y>0.&&d.y<.42){ float az=atan(d.x,-d.z)*1.6+seconds*.0009, sx=sign(sin(atan(sunDir.x,-sunDir.z)-atan(d.x,-d.z)));
         for(int i=0;i<2;i++){ float base=i==0?.05:.13, tall=i==0?.10:.16; vec2 q=vec2(az*(i==0?1.5:1.)+float(i)*7.3,d.y); float a=puffAt(q,base,tall), b=puffAt(q+vec2(sx*.03,.018),base,tall), e=i==0?.10:.13, cov=smoothstep(0.,e,a)*puffs*(i==0?.9:.8); if(cov<=0.) continue;
           float lit=clamp(.22+(a-b)*2.6+.95*clamp((d.y-base)/tall,0.,1.),0.,1.15); vec3 cl=mix(mix(sky1,vec3(.62,.70,.80),.6)*.82,vec3(1.,.985,.96)*1.28,lit)+sunC*.35*pow(s,6.); c=mix(c,mix(horizonC(d),cl,smoothstep(0.,.07,d.y)*.7+.25),cov*(1.-.5*smoothstep(.985,1.,s))); } }
-      if(d.y>0.&&deck.x>0.){ vec2 b=normalize(sunDir.xz+1e-5); float near=pow(.5+.5*dot(normalize(d.xz+1e-5),b),3.); vec2 q=d.xz/(d.y+.055)*deck.z; float n=ceilN(q), m=ceilN(q+b*.4);   // a second look one step towards the sun: the difference is light on the flank
-        float edge=deck.y*(.45+1.1*fbm(vec2(atan(d.x,-d.z)*2.3,d.y*4.+3.))), cover=smoothstep(edge*.4,edge*1.7,d.y)*smoothstep(1.-deck.x,1.30-deck.x,n+.34), lit=clamp(.42+(n-m)*3.4,0.,1.), low=exp(-max(d.y-edge,0.)*6.5);
-        vec3 belly=mix(sky0,sky1,.3); belly=mix(belly,vec3(.92,1.,1.1)*dot(belly,vec3(.3,.55,.15)),.7);   // the underside of a cloud is grey, the colour comes from the horizon
-        vec3 under=belly*(.16+.62*n)*(.55+.6*lit)+mix(sky1*.5,sky2*.8+sunC*.22,near)*low*(.10+lit*lit*.95); c=mix(c,under,cover*.97); }
+      if(d.y>0.&&deck.x>0.){ vec2 b=normalize(sunDir.xz+1e-5); vec2 q=d.xz/(d.y+.055)*deck.z; float n=ceilN(q), m=ceilN(q+b*.4);   // a second look one step towards the sun: the difference is light on the flank
+        float edge=deck.y*(.45+1.1*fbm(vec2(atan(d.x,-d.z)*2.3,d.y*4.+3.))), cover=smoothstep(edge*.4,edge*1.7,d.y)*smoothstep(1.-deck.x,1.30-deck.x,n+.34), lit=clamp(.42+(n-m)*3.4,0.,1.), low=exp(-max(d.y-edge,0.)*6.5), rim=0.;
+        if(deck.w>0.){ float gone=deck.w*1.15-(acos(clamp(dot(d,sunDir),-1.,1.))+(n-.5)*.75+(fbm(q*1.9+3.)-.5)*.30); cover*=1.-smoothstep(0.,.14,gone); rim=exp(-abs(gone+.05)*11.)*min(1.,deck.w*3.); }   // open: the ceiling tears round the sun, the torn edge catches its light
+        vec2 a2=normalize(d.xz+1e-5); float close=pow(.5+.5*dot(a2,b),16.), fold=clamp(.06+.80*n*(.35+1.05*lit),0.,1.25);   // the two upper colours of the sky are the dark and the light side of its clouds
+        vec3 body=mix(sky0*.85,sky1*1.12,fold); body=mix(body,vec3(.92,1.,1.1)*dot(body,vec3(.3,.55,.15)),.35);
+        vec3 under=body+mix(sky1*.30,sky2*.8+sunC*.20,close)*low*(.06+lit*lit*.85)*mix(.55,1.,close)+(sky2*.8+sunC*.55)*rim*(.15+.85*lit); c=mix(c,under,cover*.97); }
       return c; }`;
   function sky(S, { cirrus = S.pal.rise ? .25 : .35, puffs = S.pal.rise ? .9 : 0, real = false, ceiling = 0 } = {}) {
     if (real) LX.realSky(S, real === true ? {} : real);
-    const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, puffs: { value: real ? 0 : puffs }, deck: { value: V(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5) } };
+    const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, puffs: { value: real ? 0 : puffs }, deck: { value: new THREE.Vector4(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5, D.open ?? 0) } };
     const m = raw(S, `${SKY} in vec3 wp, wn; in vec2 suv; out vec4 o;
       void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyFull(d,1.);
         if(waterOn>.5&&(camPos.y<waterLvl||(waterSplit>-1.5&&d.y<0.))) { c=murk(d,max(waterLvl-camPos.y,0.)); if(d.y<.35) c+=shafts(d,1e3)*(1.-smoothstep(.1,.35,d.y)); }   // from under water the world fades into the water colour
@@ -320,14 +322,15 @@ ${LX.BODY}`;
     u, { side: THREE.BackSide, depthWrite: false });
     const dome = add(S, new THREE.SphereGeometry(S.camera.far * .9, 64, 32), m); dome.renderOrder = -10; dome.frustumCulled = false; dome.userData.noCast = true; dome.userData.noReflect = true;
     S.follow = [...(S.follow || []), { mesh: dome, y: true }]; S.heaven = { u };
-    return { dome, uniforms: u };
+    // set({ cover, edge, scale, open }): in update, for a sky that closes or opens
+    return { dome, uniforms: u, set(o) { const v = u.deck.value; v.set(o.cover ?? v.x, o.edge ?? v.y, o.scale ?? v.z, o.open ?? v.w); } };
   }
   // The sky as a picture for water: all round, the lines close to the horizon get most of the height. Drawn again when the clouds have moved or the light has changed.
   function panorama(S) { const H = S.heaven, q = S.shared; if (!H) return null;
     if (!H.t) { H.t = gfx.target({ w: 1024, h: 512, mips: true, wrap: THREE.RepeatWrapping }); H.t.texture.wrapT = THREE.ClampToEdgeWrapping; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
       const m = raw(S, `${SKY} in vec2 suv; out vec4 o; void main(){ float a=(suv.x-.5)*6.2831853, y=suv.y*suv.y, c=sqrt(max(1.-y*y,0.)); o=vec4(min(skyFull(vec3(sin(a)*c,max(y,.0005),-cos(a)*c),0.),vec3(30.)),1.); }`, H.u, { depthTest: false, depthWrite: false }, 'precision highp float; in vec3 position; out vec2 suv; void main(){ suv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }');
       const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; H.s = new THREE.Scene(); H.s.add(mesh); H.c = new THREE.Camera(); }
-    const key = [Math.round(q.seconds.value * (ctx.headless ? 1e3 : 2)), q.sunDir.value.y.toFixed(3), q.sunDir.value.x.toFixed(3), q.sky1.value.r.toFixed(3), q.sky2.value.r.toFixed(3), q.sunC.value.r.toFixed(3), H.u.deck.value.x.toFixed(2)].join();
+    const key = [Math.round(q.seconds.value * (ctx.headless ? 1e3 : 2)), q.sunDir.value.y.toFixed(3), q.sunDir.value.x.toFixed(3), q.sky1.value.r.toFixed(3), q.sky2.value.r.toFixed(3), q.sunC.value.r.toFixed(3), H.u.deck.value.x.toFixed(2), H.u.deck.value.w.toFixed(3)].join();
     if (key !== H.key) { H.key = key; gfx.r.setRenderTarget(H.t); gfx.r.render(H.s, H.c); gfx.r.setRenderTarget(null); } return H.t.texture; }
 
   // A cloud layer: a slab of raymarched cloud between height ± thickness/2, lit by the sun with self-shadow, silver edges and
@@ -771,7 +774,7 @@ ${LX.BODY}`;
 
   // Water thrown up where something hits it or breaks out of it. set(t): seconds since the hit, nothing before 0 and after the last drop has fallen back. 1 unit = 1 m, so the drops fall like water.
   // size: how wide the thing is that hits, height: how high the highest drops fly, lean: [x, z] metres per second to one side, drop: size of a drop in metres.
-  function splash(S, { at = [0, 0, 0], size = 1, height = size, count = 4200, lean = [0, 0], tint = '#ffffff', drop = .012, seed = 3 } = {}) {
+  function splash(S, { at = [0, 0, 0], size = 1, height = size, count = 9000, lean = [0, 0], tint = '#ffffff', drop = Math.max(.01, size * .0048), seed = 3 } = {}) {
     if (!(size > 0 && height > 0)) throw new Error('kit.splash: size and height are metres above 0, got ' + size + ' and ' + height + '.');
     const pts = new Float32Array(count * 3), seeds = new Float32Array(count); for (let i = 0; i < count; i++) { const r = k => { const s = Math.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453; return s - Math.floor(s); }; pts.set([r(1), r(2), r(3)], i * 3); seeds[i] = r(4); }
     const g = new THREE.BufferGeometry(), last = 2 * Math.sqrt(2 * height / 9.8) + .5; g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1)); const u = { ...LX.sunSet(S), keyC: S.shared.keyC, fillC: S.shared.fillC, sunC: S.shared.sunC, sunDir: S.shared.sunDir, camPos: S.shared.camPos, px: S.pixels ||= { value: 1000 }, age: { value: -1 }, tint: { value: color(tint) }, from: { value: V(...at) }, k: { value: new THREE.Vector4(size, height, drop, last) }, lean: { value: new THREE.Vector2(...lean) } };

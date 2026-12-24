@@ -49,10 +49,11 @@ export function cinemaLibrary(ctx, K) {
   const toneOf = M => Math.max(.2, .2126 * M.col[0] + .7152 * M.col[1] + .0722 * M.col[2]);
   const isLeaf = M => !!M && (M.cut > 0 || (/lea[fv]|needle|foliage|grass|shrub|bush|fern|frond|hedge/i.test(M.name) && !/bark|trunk|branch|stem/i.test(M.name)));
   // Geometry of the chosen parts, one per material, standing on y = 0, centred, scaled so that its height is 1 (`by: 'size'`: longest side 1).
-  function build(name, { part, turn = [0, 0, 0], by = 'height', together = true } = {}) {
+  function build(name, { part, turn = [0, 0, 0], by = 'height', together = true, stretch = [1, 1, 1] } = {}) {
+    if (!(Array.isArray(stretch) && stretch.length === 3 && stretch.every(v => v > 0))) throw new Error('stretch of ' + name + ': three factors above 0 for x, y, z of the file, e.g. [1, 1, .5] for half as thick, got ' + JSON.stringify(stretch) + '.');
     const R = read(name), re = part && new RegExp(part, 'i');
-    return once('geo:' + [name, assets.assetKey ? assets.assetKey(name) : '', part, turn, by, together], () => {
-      const spin = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...turn)), groups = new Map(), box = new THREE.Box3(), v = V();
+    return once('geo:' + [name, assets.assetKey ? assets.assetKey(name) : '', part, turn, by, together, stretch], () => {
+      const spin = new THREE.Matrix4().makeScale(...stretch).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...turn))), groups = new Map(), box = new THREE.Box3(), v = V();
       const use = R.nodes.filter(n => !re || re.test(n.name)); if (!use.length) throw new Error('Model ' + name + ' has no part "' + part + '". Parts: ' + R.names.join(', '));
       for (const n of use) for (const p of n.parts) { const m = new THREE.Matrix4().multiplyMatrices(spin, n.matrix), nm = new THREE.Matrix3().getNormalMatrix(m), id = together ? String(p.mat) : n.name + '|' + p.mat; let g = groups.get(id); if (!g) groups.set(id, g = { mat: p.mat, node: n.name, pivot: V().applyMatrix4(m), P: [], N: [], U: [], C: [], I: [], lacks: false }); const at = g.P.length / 3, flip = m.determinant() < 0;
         for (let i = 0; i < p.pos.length; i += 3) { v.set(p.pos[i], p.pos[i + 1], p.pos[i + 2]).applyMatrix4(m); g.P.push(v.x, v.y, v.z); box.expandByPoint(v); if (p.nor) { v.set(p.nor[i], p.nor[i + 1], p.nor[i + 2]).applyMatrix3(nm).normalize(); g.N.push(v.x, v.y, v.z); } else { g.N.push(0, 0, 0); g.lacks = true; } }
@@ -155,7 +156,7 @@ export function cinemaLibrary(ctx, K) {
   // keeps every node as its own object, `m.part('door')` returns it (positions as in the file). tint recolours it, mix (0-1) how far.
   // hide: /glass|dust/i leaves out every part whose node or material name matches.
   function model(S, name, opts = {}) {
-    const { height, size, at = [0, 0, 0], rotY = 0, part, turn, split = false, life = {} } = opts, R = read(name), B = build(name, { part, turn, by: size ? 'size' : 'height', together: !split });
+    const { height, size, at = [0, 0, 0], rotY = 0, part, turn, stretch, split = false, life = {} } = opts, R = read(name), B = build(name, { part, turn, stretch, by: size ? 'size' : 'height', together: !split });
     const g = new THREE.Group(), mats = []; for (const p of B.parts) { const M = R.materials[p.mat] || R.materials[0]; if (opts.hide?.test(M.name + ' ' + p.node)) continue; const mat = dress(S, M, { ...opts, crown: B.crown }); mats.push(mat); const mesh = new THREE.Mesh(p.geo, mat); mesh.name = p.node; mesh.userData.library = name; mesh.userData.mat = p.mat; mesh.userData.pivot = p.pivot; if (M.glass) mesh.userData.noCast = true; g.add(mesh); }
     g.scale.setScalar(size || height || 1); g.position.set(...at); g.rotation.y = rotY; S.world.add(g);
     g.part = re => { const found = g.children.filter(c => new RegExp(re, 'i').test(c.name)); if (!found.length) throw new Error('No part "' + re + '" in ' + name + ': ' + [...new Set(g.children.map(c => c.name))].join(', ')); if (found.length === 1) return found[0]; const h = new THREE.Group(); g.add(h); found.forEach(f => h.add(f)); return h; };
@@ -205,13 +206,13 @@ export function cinemaLibrary(ctx, K) {
   // changes single ones (s: scale, h: extra height, 0 hides). far: distance from which copies are drawn as pictures (default for more
   // than 120 copies: 7 heights; 0 = never). vary: random spread of size and turn so no two look copied.
   function models(S, name, places, opts = {}) {
-    const { height, size, part, turn, vary = .15, variants } = opts;
+    const { height, size, part, turn, stretch, vary = .15, variants } = opts;
     if (variants) {   // a file with several versions side by side (three grasses, two trees): every place gets one of them
       const kinds = Array.isArray(variants) ? variants : versions(name), tall = kinds.map(k => rawHeight(name, k)), top = Math.max(...tall), sets = kinds.map(() => []); places.forEach((p, i) => sets[(i * 7 + (i >> 3)) % kinds.length].push(i));
       const all = kinds.map((k, j) => models(S, name, sets[j].map(i => places[i]), { ...opts, part: k, variants: null, height: (height || 1) * tall[j] / top, size: undefined })), g = new THREE.Group(); all.forEach(a => g.add(a.mesh)); S.world.add(g);
       return { mesh: g, count: places.length, box: all[tall.indexOf(top)].box, apply: fn => all.forEach((a, j) => a.apply(fn && (n => fn(sets[j][n])))), set: o => all.forEach(a => a.set(o)) };
     }
-    const R = read(name), B = build(name, { part, turn, by: size ? 'size' : 'height' }), n = places.length, unit = size || height || 1;
+    const R = read(name), B = build(name, { part, turn, stretch, by: size ? 'size' : 'height' }), n = places.length, unit = size || height || 1;
     const tints = new Float32Array(n * 3).fill(-1), glows = new Float32Array(n), aT = new THREE.InstancedBufferAttribute(tints, 3), aG = new THREE.InstancedBufferAttribute(glows, 1), g = new THREE.Group(), meshes = []; let shared = null;
     for (const p of B.parts) { const M = R.materials[p.mat] || R.materials[0]; if (opts.hide?.test(M.name + ' ' + p.node)) continue; const geo = new THREE.BufferGeometry(); for (const k in p.geo.attributes) geo.setAttribute(k, p.geo.attributes[k]); geo.setIndex(p.geo.index); geo.setAttribute('aTint', aT); geo.setAttribute('aGlow', aG);
       const mesh = new THREE.InstancedMesh(geo, dress(S, M, { ...opts, crown: B.crown, mix: opts.mix ?? (opts.tint ? 1 : 0) }, true), n); mesh.frustumCulled = false; mesh.userData.library = name; if (M.glass) mesh.userData.noCast = true; if (shared) mesh.instanceMatrix = shared; else shared = mesh.instanceMatrix; g.add(mesh); meshes.push(mesh); }
@@ -236,8 +237,8 @@ export function cinemaLibrary(ctx, K) {
   const CARD_SHADE = CARD_AT + `uniform vec3 keyDir; ${SHEET} out vec2 suv; void main(){ mat4 m=instanceMatrix; vec3 sc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-6), o=normalize(vec3(dot(m[0].xyz,keyDir)/sc.x,dot(m[1].xyz,keyDir)/sc.y,dot(m[2].xyz,keyDir)/sc.z)), r, u, f; float az=mod(floor(atan(o.x,o.z)/6.2831853*12.+.5),12.), el=asin(clamp(o.y,-1.,1.))*57.29578, row=el<21.?0.:el<52.?1.:2.;
       cardAxes(az,row,r,u,f); suv=cardTile(position.xy,az,row); gl_Position=projectionMatrix*viewMatrix*m*vec4((r*position.x+u*position.y)*cR+vec3(0.,.5,0.),1.); }`;
   // near: at how many heights of distance the picture takes over; the closer that is, the finer it has to be
-  function photograph(name, part, turn, near) {
-    const R = read(name), B = build(name, { part, turn }), s = B.size, r = Math.hypot(Math.max(s.x, s.z) / 2, .5) * 1.02, T = Math.min(384, Math.max(192, Math.ceil(1080 * 2 * r / (near * .57) / 64) * 64)), key = 'card:' + [assets.assetKey ? assets.assetKey(name) : name, part, turn, T];
+  function photograph(name, part, turn, near, stretch) {
+    const R = read(name), B = build(name, { part, turn, stretch }), s = B.size, r = Math.hypot(Math.max(s.x, s.z) / 2, .5) * 1.02, T = Math.min(384, Math.max(192, Math.ceil(1080 * 2 * r / (near * .57) / 64) * 64)), key = 'card:' + [assets.assetKey ? assets.assetKey(name) : name, part, turn, T, stretch];
     return once(key, () => { const mk = () => { const t = gfx.target({ w: T * 6, h: T * 6, depth: true, mips: true, type: THREE.UnsignedByteType }); t.texture.anisotropy = 2; return t; }, col = mk(), nor = mk(), shoot = () => {
         const cam = new THREE.OrthographicCamera(-r, r, r, -r, .01, r * 4 + 2), scene = new THREE.Scene(), front = V(), one = (M, normals) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { t: { value: M.base || solid(255, 255, 255, 255, true) }, c: { value: new THREE.Vector4(...M.col) }, cut: { value: M.cut }, leaf: { value: isLeaf(M) ? .55 : 0 }, w: { value: normals ? 1 : 0 }, F: { value: front }, R: { value: r } },
           vertexShader: 'precision highp float; in vec3 position,normal,aColor; in vec2 uv; uniform mat4 modelMatrix,viewMatrix,projectionMatrix; uniform vec3 F; uniform float R; out vec3 n,k,q; out vec2 u; out float d; void main(){ n=normal; k=aColor; u=uv; d=dot(position-vec3(0.,.5,0.),F)/R; q=normalize(position-vec3(0.,.45,0.)+vec3(0.,.12,0.)); gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }',
@@ -252,7 +253,7 @@ export function cinemaLibrary(ctx, K) {
   }
   // Shows copies nearer than `far` as models and the others as pictures. Runs once per frame from kit.tick.
   function distance(S, name, part, meshes, attrs, n, far, opts) {
-    const P = photograph(name, part, opts.turn, far / (opts.height || 1)), quad = new THREE.PlaneGeometry(2, 2), iM = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), iT = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), iG = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); quad.setAttribute('aTint', iT); quad.setAttribute('aGlow', iG);
+    const P = photograph(name, part, opts.turn, far / (opts.height || 1), opts.stretch), quad = new THREE.PlaneGeometry(2, 2), iM = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), iT = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), iG = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); quad.setAttribute('aTint', iT); quad.setAttribute('aGlow', iG);
     const M = dress(S, { base: null, col: [1, 1, 1, 1], arm: null, rough: 1, metal: 0, occ: 0, nor: null, nk: 0, emi: null, glow: [0, 0, 0], cut: .4, glass: false }, opts, true); M.defines = { MANY: 1, CARD: 1 }; M.vertexShader = CARD_VERT; M.uniforms.mBase.value = P.col.texture; M.uniforms.mNor.value = P.nor.texture; M.uniforms.cR = { value: P.r }; M.uniforms.mLeaf.value = 1; M.userData.cutout = null; M.uniforms.mTex.value = 1; M.uniforms.mTone.value = Math.min(1, ...read(name).materials.filter(q => q.base && isLeaf(q)).map(toneOf)); M.userData.card = { vertex: CARD_SHADE, uniforms: M.uniforms }; M.side = THREE.DoubleSide;
     const cards = new THREE.InstancedMesh(quad, M, n); cards.instanceMatrix = iM; cards.frustumCulled = false; cards.userData.library = name;
     if (!P.queued) { P.queued = true; assets.after.push(P.shoot); }
