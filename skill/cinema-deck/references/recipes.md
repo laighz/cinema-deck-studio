@@ -101,7 +101,11 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 | **One, then all** | One person's part of a total. | Start on one object, end on the crowd, no cut. |
 | **The ride** | Small steps that compound. | Every object pushes the next, each larger by the same ratio; `log: true` keeps the size on screen. |
 | **The visitor** | Relief, and a running thing that carries meaning. | An animal, a person or a tool from an earlier scene walks in and does something to the picture. |
+| **The sentence in the world** | The last line belongs to the audience, not to the slide. | Leave the caption empty and put the words where the scene has a place for them: handwriting on the empty line of a form, a sign, a label, the lit part of a wall. Short, large, one or two lines. |
+| **Close, then far (or the other way)** | Two beats about one thing without the same picture twice. | Start among the parts and end on the whole, or fly from the whole down to one part, one factor of ten or more, `log: true`. |
 | **Back to the start** | The callback. | The first frame again, exactly, with one difference the audience now understands. |
+
+A finished deck with all eight reasons written down, scene by scene, is in [the example deck](example-deck.md).
 
 ## When no recipe fits
 
