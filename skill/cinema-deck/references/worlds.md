@@ -123,6 +123,7 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 ## Traps
 
 - **Black pixels:** a negative base in `pow()`, or `normalize` of a zero vector. Wrap the base in `max(x, 0.)`.
+- **A white wall in the middle of a ride:** `exp(-depth)` with a depth that turns negative above the surface explodes. Write `exp(-max(depth, 0.))`. End frames do not show it, `motion.mjs` does (`flash`).
 - **The whole picture is black but the caption is there:** the shader did not compile. A `//` comment inside a template line swallows the rest of that line: use `/* */`. The browser console names the line.
 - **The picture stays empty without any error, or turns white:** the shader is too long for the driver. `map` is copied into every place that calls it. Call `march`, `normal`, `shadow` and `occlusion` once each in the source, choose the ray first, and share the result between branches.
 - **Pale discs or dark halos around an object:** a bounding volume that returns a small distance to shadow rays. Return the distance plus the margin that is really there.
