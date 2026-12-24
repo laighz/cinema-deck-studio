@@ -1,0 +1,781 @@
+{
+ "title": "Tied Down",
+ "locale": "en",
+ "facts": [
+  {
+   "id": "reach",
+   "claim": "Share of the US that could experience damaging earthquake shaking (National Seismic Hazard Model)",
+   "source": "U.S. Geological Survey",
+   "year": 2024,
+   "url": "https://www.usgs.gov/news/national-news-release/new-usgs-map-shows-where-damaging-earthquakes-are-most-likely-occur-us",
+   "checked": "2026-12-24",
+   "quote": "Nearly 75 percent of the U.S. could experience damaging earthquake shaking",
+   "display": [
+    "75"
+   ],
+   "value": 75,
+   "unit": "percent"
+  },
+  {
+   "id": "century",
+   "claim": "Time span of the USGS hazard map",
+   "source": "U.S. Geological Survey",
+   "year": 2024,
+   "url": "https://www.usgs.gov/news/national-news-release/new-usgs-map-shows-where-damaging-earthquakes-are-most-likely-occur-us",
+   "checked": "2026-12-24",
+   "quote": "likelihood of damaging earthquake shaking in the United States over the next 100 years",
+   "spoken": true,
+   "value": 100,
+   "unit": "years"
+  },
+  {
+   "id": "tenfold",
+   "claim": "Each whole number of magnitude is ten times the amplitude measured on a seismogram",
+   "source": "U.S. Geological Survey",
+   "year": 2024,
+   "url": "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity",
+   "checked": "2026-12-24",
+   "quote": "each whole number increase in magnitude represents a tenfold increase in measured amplitude",
+   "qualitative": true
+  },
+  {
+   "id": "energy",
+   "claim": "Each whole number of magnitude is about 32 times the energy release",
+   "source": "U.S. Geological Survey",
+   "year": 2024,
+   "url": "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity",
+   "checked": "2026-12-24",
+   "quote": "it represents an 32 times more energy release",
+   "value": 32,
+   "unit": "times"
+  },
+  {
+   "id": "energy-two",
+   "claim": "Two magnitude steps: energy of a magnitude 7 against a magnitude 5",
+   "value": 1000,
+   "unit": "times",
+   "derivedFrom": [
+    "energy"
+   ],
+   "formula": "32 * 32 = 1024, shown as about 1,000",
+   "display": [
+    "1,000"
+   ]
+  },
+  {
+   "id": "unbolted",
+   "claim": "Older houses, particularly pre-1980 ones, may not be attached to their foundations",
+   "source": "California Residential Mitigation Program",
+   "year": 2026,
+   "url": "https://crmp.org/resources/blog/how-much-does-a-earthquake-retrofit-cost",
+   "checked": "2026-12-24",
+   "quote": "Older houses, particularly those built before 1980, may not be attached to their foundations",
+   "value": 1980,
+   "unit": "year"
+  },
+  {
+   "id": "slides",
+   "claim": "Bolting and bracing can help keep a house from sliding or toppling off its foundation",
+   "source": "California Residential Mitigation Program",
+   "year": 2026,
+   "url": "https://crmp.org/resources/blog/how-much-does-a-earthquake-retrofit-cost",
+   "checked": "2026-12-24",
+   "quote": "which can help prevent the house from sliding or toppling off its foundation during an earthquake",
+   "qualitative": true
+  },
+  {
+   "id": "cost",
+   "claim": "Typical cost of a raised-foundation retrofit by a licensed contractor in California",
+   "source": "California Residential Mitigation Program",
+   "year": 2026,
+   "url": "https://crmp.org/resources/blog/how-much-does-a-earthquake-retrofit-cost",
+   "checked": "2026-12-24",
+   "quote": "may cost on average between $3,000 and $7,000",
+   "display": [
+    "3,000",
+    "7,000",
+    "$3,000",
+    "$7,000"
+   ],
+   "value": 3000,
+   "unit": "dollars"
+  },
+  {
+   "id": "heater",
+   "claim": "Water heaters are connected to water and gas lines: possible flooding and fire",
+   "source": "FEMA, Earthquake protection brochure",
+   "year": 2023,
+   "url": "https://www.fema.gov/sites/default/files/documents/fema_earthquake-protect-brochure_2023.pdf",
+   "checked": "2026-12-24",
+   "quote": "Water heaters are connected to both water and gas lines, making them potential sources of both indoor flooding and potential fires",
+   "qualitative": true
+  },
+  {
+   "id": "strap",
+   "claim": "FEMA advises strapping water heaters so they do not move",
+   "source": "FEMA, Earthquake protection brochure",
+   "year": 2023,
+   "url": "https://www.fema.gov/sites/default/files/documents/fema_earthquake-protect-brochure_2023.pdf",
+   "checked": "2026-12-24",
+   "quote": "Fasten these with additional reinforcement such as straps",
+   "qualitative": true
+  },
+  {
+   "id": "policy",
+   "claim": "A standard homeowners policy does not cover earthquake damage",
+   "source": "Ready.gov (FEMA)",
+   "year": 2026,
+   "url": "https://www.ready.gov/earthquakes",
+   "checked": "2026-12-24",
+   "quote": "A standard homeowner’s insurance policy does not cover earthquake damage.",
+   "qualitative": true
+  },
+  {
+   "id": "deductible",
+   "claim": "Deductibles offered by the California Earthquake Authority, the main earthquake insurer in California",
+   "source": "California Department of Insurance",
+   "year": 2024,
+   "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/03-res/eq-ins.cfm",
+   "checked": "2026-12-24",
+   "quote": "CEA offers deductibles of 5%, 10%, 15%, 20%, and 25%",
+   "display": [
+    "5",
+    "25",
+    "5–25",
+    "5 to 25"
+   ],
+   "value": 25,
+   "unit": "percent"
+  },
+  {
+   "id": "dcho",
+   "claim": "What to do during shaking",
+   "source": "Ready.gov (FEMA)",
+   "year": 2026,
+   "url": "https://www.ready.gov/earthquakes",
+   "checked": "2026-12-24",
+   "quote": "Drop where you are onto hands and knees.",
+   "qualitative": true
+  },
+  {
+   "id": "studs",
+   "claim": "Secure water heater strapping to the wall studs or a wood block",
+   "qualitative": true,
+   "spoken": true,
+   "source": "Albany (Oregon) Fire Department, from SPAN Disaster Services",
+   "year": 2026,
+   "url": "https://www.Albanyoregon.gov/images/stories/fire/em/mitigation/secure_your_water_heater.pdf",
+   "checked": "2026-12-24",
+   "quote": "Secure this strapping to the wall studs or the wood block"
+  },
+  {
+   "id": "distance",
+   "claim": "Shaking intensity at a place depends mostly on the distance from the fault rupture",
+   "qualitative": true,
+   "spoken": true,
+   "source": "U.S. Geological Survey",
+   "year": 2024,
+   "url": "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity",
+   "checked": "2026-12-24",
+   "quote": "depending mostly on the distance from the fault rupture area"
+  },
+  {
+   "id": "fire",
+   "claim": "Homeowners policies exclude earthquake damage except fire (California)",
+   "qualitative": true,
+   "spoken": true,
+   "source": "California Department of Insurance",
+   "year": 2024,
+   "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/03-res/eq-ins.cfm",
+   "checked": "2026-12-24",
+   "quote": "Your homeowners insurance does not cover earthquake damage (except fire"
+  }
+ ],
+ "story": {
+  "thesis": "An earthquake pushes a house sideways, so a homeowner should know what is tied down and what insurance will not pay.",
+  "audience": "Homeowners in the United States at a neighbourhood or community evening, no building or geology background",
+  "minutes": 6,
+  "action": "This month, look under your house, strap the water heater and read your policy.",
+  "arc": {
+   "hook": "porch.1",
+   "shock": "wave.2",
+   "why": "wave.3",
+   "escalation": [
+    "crawl.3",
+    "heater.2",
+    "policy.1"
+   ],
+   "turn": "policy.2",
+   "act": "home.2"
+  },
+  "callback": {
+   "detail": "the lit window of one house",
+   "plant": "porch.1",
+   "return": "home.2",
+   "first": "somebody lives here and feels safe",
+   "last": "the same home, worth the hour under its floor"
+  }
+ },
+ "board": {
+  "porch": {
+   "claim": "Most of the country can be shaken, and your house is in it.",
+   "shot": "A lone house stands before a dark wood at sunset. A window lights up: somebody is home. The camera sinks to the grass and stops at the base of the lit house, where walls meet the ground.",
+   "over": "It won against a map of the United States turning red: a map is somebody else's country, a lit window is the listener's home.",
+   "hero": {
+    "what": "a house with a lit window",
+    "model": "house",
+    "why": "the listener thinks of their own home when a window goes on"
+   },
+   "world": "a house before a pine wood at sunset",
+   "medium": "scanned model outdoors",
+   "light": "low sun and one warm window",
+   "scale": "house",
+   "render": {
+    "how": "scanned",
+    "why": "a real house with walls and windows that the audience recognises as theirs"
+   },
+   "beats": [
+    {
+     "frame": "A house before a dark wood at sunset, its window lit",
+     "view": "from across the meadow",
+     "change": "the window light comes on",
+     "fact": "reach"
+    },
+    {
+     "frame": "The base of the house close and low, where the walls meet the ground line, the lit window above",
+     "view": "low in the grass, a few steps from the wall",
+     "change": "the evening settles and the joint between wall and grass shows",
+     "fact": "reach"
+    }
+   ],
+   "onlyHere": "Nearly 75 percent of the country could see damaging shaking, and this lit house is one of those homes",
+   "fact": "reach",
+   "asks": "Could that really reach my house?"
+  },
+  "wave": {
+   "claim": "One step up in magnitude is far more than one step.",
+   "shot": "A pen draws on seismograph paper: a tiny tremble. Beside it the next wave is ten times as tall. The third runs off the top and bottom of the sheet, and only stepping far back shows it whole.",
+   "over": "It won against three boxes of energy of growing size: a box is a chart, a pen that leaves its paper is watched.",
+   "hero": {
+    "what": "a seismograph pen on one sheet of paper",
+    "made": "print",
+    "why": "the pen draws what the ground does and can run off its paper"
+   },
+   "world": "a seismograph sheet with a grid",
+   "medium": "flat print",
+   "light": "flat studio paper",
+   "scale": "hand",
+   "render": {
+    "how": "print",
+    "why": "the ratio of ten between two steps is drawn to the same scale on one sheet",
+    "proves": "ratio"
+   },
+   "beats": [
+    {
+     "frame": "A pen draws a tiny tremble along one line of seismograph paper labelled magnitude 5",
+     "view": "close on the pen",
+     "change": "the pen writes a small wave",
+     "fact": "tenfold"
+    },
+    {
+     "frame": "The next wave on the paper is ten times as tall, labelled magnitude 6",
+     "view": "a step back",
+     "change": "the pen swings wider",
+     "fact": "energy"
+    },
+    {
+     "frame": "The third wave runs off the sheet, red, labelled magnitude 7, the first tremble tiny beside it",
+     "view": "far back, the whole sheet",
+     "change": "the pen leaves the paper",
+     "fact": "energy-two"
+    }
+   ],
+   "onlyHere": "The magnitude 5 tremble, the 6 and the 7 stand on one line at their true ratio of ten",
+   "fact": "tenfold",
+   "asks": "What does a push like that do to my house?",
+   "link": {
+    "word": "so",
+    "carries": "line",
+    "line": "So how hard can it push a house? The number on the news hides it."
+   },
+   "surprise": "The third wave does not fit on the paper."
+  },
+  "crawl": {
+   "claim": "A house that only rests on its foundation can walk off it.",
+   "shot": "Inside the crawl space, a wooden sill lies on concrete with nothing through it. The house is cut open, lamp lit. The ground jerks sideways, the walls lag behind, and the whole house steps off its footing and drops.",
+   "over": "It won against a photo of a fallen house: a photo shows the end, nobody has ever stood inside the joint when it let go.",
+   "hero": {
+    "what": "a house cut open on its foundation",
+    "made": "world",
+    "why": "one can see the joint between house and ground and watch it let go"
+   },
+   "world": "a house cut open at dusk, lamp on inside, crawl space below",
+   "medium": "traced world",
+   "light": "a table lamp inside and a work light under the floor",
+   "scale": "from a hand to a house",
+   "render": {
+    "how": "traced",
+    "why": "the camera goes from a joint a hand wide to the whole house without a seam, and the house must move as one body",
+    "effect": "a house computed per pixel as one rigid body that lags, slides and drops while its lamps light the crawl space"
+   },
+   "beats": [
+    {
+     "frame": "Close on a wooden sill lying on a concrete wall in the crawl space, nothing holds it, the line between them",
+     "view": "a hand away, under the floor",
+     "change": "nothing moves yet: the sill only rests there",
+     "fact": "unbolted"
+    },
+    {
+     "frame": "The house cut open with its lit lamp, the ground jerks sideways and the walls lag behind",
+     "view": "the whole house from the front",
+     "change": "the ground shakes and the house lags",
+     "fact": "slides"
+    },
+    {
+     "frame": "The house has stepped off its concrete footing and dropped on one side, lamp still on",
+     "view": "closer, level with the floor",
+     "change": "the house slides off the foundation and falls",
+     "fact": "slides"
+    }
+   ],
+   "onlyHere": "The sill of a home built before 1980 lies on concrete with no bolt through it",
+   "fact": "unbolted",
+   "asks": "What else in the house is only standing there?",
+   "link": {
+    "word": "because",
+    "carries": "line",
+    "line": "Because nothing may be holding the sill down, the line between house and ground is all there is."
+   },
+   "peak": true,
+   "unfilmable": "Standing inside the cut-open crawl space at the very second a whole lived-in house steps off its own foundation."
+  },
+  "heater": {
+   "claim": "A water heater that falls can flood the home or set it on fire.",
+   "shot": "A tall water heater stands in a dim garage under one bulb, joined to a gas line. The ground jerks, the tank topples, the line tears and flame leaps up. Then the same tank, strapped, only rattles.",
+   "over": "It won against a row of hazard icons: an icon list is read, a tank that falls and catches fire is remembered.",
+   "hero": {
+    "what": "a gas water heater in a garage",
+    "made": "world",
+    "why": "it is tall, heavy and tied to gas, and every owner has walked past it"
+   },
+   "world": "a garage corner with a shelf and one bare bulb",
+   "medium": "traced world",
+   "light": "one bare bulb, then fire",
+   "scale": "room",
+   "render": {
+    "how": "traced",
+    "why": "the tank has to fall, tear the line and burn in one continuous motion lit by its own flame"
+   },
+   "beats": [
+    {
+     "frame": "In the house garage a water heater stands on a block, one bulb, a brass gas line from the wall",
+     "view": "standing in the garage",
+     "change": "the brass gas line catches the light of the bulb",
+     "fact": "heater"
+    },
+    {
+     "frame": "The heater lies toppled, the gas line torn, flame leaping up and lighting the walls",
+     "view": "lower and closer",
+     "change": "the tank falls and the gas catches fire",
+     "fact": "heater"
+    },
+    {
+     "frame": "The same heater with steel straps to the wall studs stands while the ground shakes, no fire",
+     "view": "from the side, higher",
+     "change": "the straps hold the tank",
+     "fact": "strap"
+    }
+   ],
+   "onlyHere": "A gas line runs into the water heater, so a fall means fire as well as flood",
+   "fact": "heater",
+   "asks": "Surely insurance pays for all this?",
+   "link": {
+    "word": "so",
+    "carries": "house",
+    "line": "So the house can move; the tall tank inside the house can move too."
+   }
+  },
+  "policy": {
+   "claim": "The usual home policy does not pay for earthquake damage.",
+   "shot": "A printed policy fills the frame. A yellow marker runs over two lines: earth movement, including earthquake. Then a printed house: a red slice at its foot, then a taller yellow one, the part still yours.",
+   "over": "It won against a stamp that says denied: nobody is denied yet, the line has been in the drawer all along.",
+   "hero": {
+    "what": "a printed policy page and a printed house with a slice at its foot",
+    "made": "print",
+    "why": "the words are on the listener's own paper and the slice is a share of their home"
+   },
+   "world": "a printed page, then a printed house",
+   "medium": "flat print",
+   "light": "flat printed colour",
+   "scale": "hand",
+   "render": {
+    "how": "print",
+    "why": "the sentence is a rule and the deductible is a share of the house, both said best flat",
+    "proves": "rule"
+   },
+   "beats": [
+    {
+     "frame": "A printed policy page, a yellow marker over earth movement including earthquake; fire is not mentioned",
+     "view": "the page fills the frame",
+     "change": "the marker runs over the exclusion",
+     "fact": "policy"
+    },
+    {
+     "frame": "A printed house with a red slice and a taller yellow slice at its foot",
+     "view": "a new sheet, the whole house",
+     "change": "the slice of the house grows from 5 to 25 percent",
+     "fact": "deductible"
+    }
+   ],
+   "onlyHere": "Even the separate California policy leaves 5 to 25 percent of the house value to the owner",
+   "fact": "deductible",
+   "asks": "Then what can I do myself?",
+   "link": {
+    "word": "but",
+    "carries": "fire",
+    "line": "But after the fire and the fall, the paper in the drawer decides who pays."
+   },
+   "surprise": "The reassuring paper is the one that says no."
+  },
+  "bolt": {
+   "claim": "A bolt through the sill keeps the house with its ground.",
+   "shot": "A steel bolt drops through the wooden sill into the concrete, washer and nut turn tight. Then the ground jerks as before, and this time the whole house moves with it and stays on its footing.",
+   "over": "It won against a checklist of retrofit parts: a list is filed away, the same shaking with another ending is believed.",
+   "hero": {
+    "what": "an anchor bolt with square washer and nut",
+    "made": "world",
+    "why": "it is the small thing that decides whether the sill stays"
+   },
+   "world": "the same cut-open house, now bolted",
+   "medium": "traced world",
+   "light": "work light under the floor and lamp above",
+   "scale": "from a finger to a house",
+   "render": {
+    "how": "traced",
+    "why": "the same shot returns so that the one changed thing is the bolt"
+   },
+   "beats": [
+    {
+     "frame": "A steel bolt drops through the sill into the concrete and its nut sits tight",
+     "view": "a hand away from the sill",
+     "change": "the bolt goes in",
+     "fact": "slides"
+    },
+    {
+     "frame": "The ground jerks and the bolted sill stays tight on its concrete wall",
+     "view": "very close on the joint",
+     "change": "the ground shakes and the sill holds",
+     "fact": "cost"
+    }
+   ],
+   "onlyHere": "The same sill that lay loose on concrete now has a bolt through it",
+   "fact": "slides",
+   "asks": "And what about the rest, tonight?",
+   "link": {
+    "word": "so",
+    "carries": "house",
+    "line": "So the fix is small: something through the sill that the loose house never had."
+   },
+   "surprise": "The same quake, and this time the sill stays where it is."
+  },
+  "home": {
+   "claim": "The work is small compared with the home it protects.",
+   "shot": "Night around the same house, its windows lit. The camera steps back across the meadow until the whole home stands small and whole before the dark wood, one warm light in it, while the last words appear.",
+   "over": "It won against a summary slide of three bullet points: the listener saw this window first and recognises it.",
+   "hero": {
+    "what": "the same house with lit windows",
+    "model": "house",
+    "why": "it is the home from the first picture, now worth protecting"
+   },
+   "world": "the first house at night",
+   "medium": "scanned model outdoors",
+   "light": "afterglow and warm windows",
+   "scale": "house",
+   "render": {
+    "how": "scanned",
+    "why": "the callback needs exactly the same house and window as the start"
+   },
+   "beats": [
+    {
+     "frame": "The same house close at night, window lit, the sill line at the ground",
+     "view": "a few steps from the wall",
+     "change": "the night has come and the window is on",
+     "fact": "dcho"
+    },
+    {
+     "frame": "The house whole and small before the dark wood, window lit",
+     "view": "far across the meadow",
+     "change": "the last daylight goes and the window stays on",
+     "fact": "dcho"
+    }
+   ],
+   "onlyHere": "The lit window of the home returns, and the house still stands on its ground",
+   "fact": "slides",
+   "asks": "What do I do first?",
+   "link": {
+    "word": "so",
+    "carries": "house",
+    "line": "So the evening ends where it began, at the house."
+   }
+  }
+ },
+ "sequence": [
+  "porch",
+  "wave",
+  "crawl",
+  "heater",
+  "policy",
+  "bolt",
+  "home"
+ ],
+ "scenes": {
+  "porch": {
+   "title": "A house at dusk",
+   "module": "./scenes/porch.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "figure",
+    "place": "field",
+    "placeLevel": 0.6
+   },
+   "beats": [
+    {
+     "notes": "(Let the window come on before you speak.) This could be your place on a quiet evening. You know which floorboard creaks and which window sticks. Tonight I want to ask one thing about it that most of us have never checked: what happens when the ground under it moves sideways?",
+     "seconds": 7,
+     "say": 0.45,
+     "figure": "75%",
+     "unit": "of the US could see damaging shaking",
+     "fact": "reach"
+    },
+    {
+     "caption": "Damaging shaking is not only a California risk.",
+     "notes": "That figure comes from the U.S. Geological Survey, and its map looks a hundred years ahead. So this is more than a California talk. (Point at the base of the house.) Look down here, where the wall meets the ground. That joint is what tonight is about. We will look at it from underneath, then at the tallest thing in your garage, then at your paperwork. At the end there are three jobs, and none of them needs a new house.",
+     "seconds": 7,
+     "say": 0.5,
+     "facts": [
+      "reach",
+      "century"
+     ]
+    }
+   ],
+   "ink": "light"
+  },
+  "wave": {
+   "title": "One step is not one step",
+   "module": "./scenes/wave.js",
+   "transition": "tear",
+   "sound": {
+    "scheme": "climb",
+    "place": "lab",
+    "placeLevel": 0.4
+   },
+   "beats": [
+    {
+     "caption": "One step up, the recorded wave is ten times taller.",
+     "notes": "Start with the number you hear on the news. This pen is drawing a magnitude five. On this sheet it is a small tremble. The wave shape is made up, but the heights are to scale, so keep this little one in your eye.",
+     "seconds": 6,
+     "fact": "tenfold",
+     "source": "U.S. Geological Survey. Wave shape: illustration"
+    },
+    {
+     "caption": "And it releases 32 times the energy.",
+     "notes": "One step up, and the line on paper is ten times as tall. The energy released is about thirty-two times as much. So a six is far more than one notch above a five.",
+     "seconds": 7,
+     "facts": [
+      "energy",
+      "tenfold"
+     ],
+     "source": "U.S. Geological Survey"
+    },
+    {
+     "caption": "Two steps up: about 1,000 times the energy.",
+     "notes": "(Wait for the pen to leave the paper.) Two steps up and the line no longer fits on the sheet. Magnitude is one number for the whole quake. What your house feels depends mostly on how far you are from the fault.",
+     "seconds": 8,
+     "source": "U.S. Geological Survey, 32 × 32",
+     "facts": [
+      "energy-two",
+      "distance"
+     ]
+    }
+   ]
+  },
+  "crawl": {
+   "title": "Off the footing",
+   "module": "./scenes/crawl.js",
+   "transition": "slam",
+   "sound": {
+    "scheme": "dread",
+    "place": "night",
+    "placeLevel": 0.5
+   },
+   "beats": [
+    {
+     "caption": "Homes built before 1980 may not be bolted down.",
+     "notes": "Now go under the floor. This wooden beam is the sill, and everything you own stands on it. Under it is the concrete foundation. In many older houses nothing goes through the two. The weight of the house holds it there, and that works for decades. Nobody notices, because on a normal day a house only has to push down. (Point at the line under the beam.) This line is what we are talking about.",
+     "seconds": 6,
+     "fact": "unbolted",
+     "ink": "light"
+    },
+    {
+     "caption": "Shaking drives the ground sideways under the house.",
+     "notes": "(Let the shaking run, then speak.) The ground does not wait for the house. It goes one way while the walls are still going the other. All that push arrives at this one joint. If something goes through the sill into the concrete, the two move together. If nothing does, only friction holds the house.",
+     "seconds": 7,
+     "fact": "slides",
+     "source": "California Residential Mitigation Program. Illustration",
+     "say": 0.3,
+     "ink": "light"
+    },
+    {
+     "caption": "A loose house can slide off its foundation.",
+     "notes": "(Say nothing until it has landed.) The house can stay in one piece and still be badly damaged once it leaves its footing. Think about the gas, water and drain lines, which are fixed to the spot where it used to stand.",
+     "seconds": 9,
+     "fact": "slides",
+     "source": "California Residential Mitigation Program. Illustration",
+     "say": 0.72,
+     "ink": "light"
+    }
+   ],
+   "assets": {
+    "soil": "library/soil.jpg",
+    "concrete": "library/concrete.jpg",
+    "floor": "library/floor.jpg"
+   }
+  },
+  "heater": {
+   "title": "The tank in the garage",
+   "module": "./scenes/heater.js",
+   "transition": "line",
+   "sound": {
+    "scheme": "deadline",
+    "place": "cave",
+    "placeLevel": 0.25
+   },
+   "beats": [
+    {
+     "caption": "Your water heater is joined to gas and water.",
+     "notes": "Walk into the garage or the utility closet. This tank is tall and heavy when it is full. A gas line goes in at the bottom and water pipes leave at the top. Most of us walk past it for years. Tonight, check whether anything holds it to the wall.",
+     "seconds": 6,
+     "fact": "heater",
+     "ink": "light"
+    },
+    {
+     "caption": "If it falls: flood or fire.",
+     "notes": "(Let the flame come up.) When the tank goes over, it takes those lines with it. FEMA names both results, indoor flooding and fire. So deal with this one before anything shakes.",
+     "seconds": 8,
+     "fact": "heater",
+     "say": 0.7,
+     "ink": "light"
+    },
+    {
+     "caption": "Strap it to the wall so it cannot move.",
+     "notes": "Same garage, same shaking. Metal straps around the tank, fixed into the wooden studs behind the wall. Ask at the hardware store for a water heater strap kit, and ask a plumber about a flexible gas connector.",
+     "seconds": 7,
+     "ink": "light",
+     "facts": [
+      "strap",
+      "studs"
+     ]
+    }
+   ],
+   "assets": {
+    "concrete": "library/concrete.jpg"
+   }
+  },
+  "policy": {
+   "title": "What the policy says",
+   "module": "./scenes/policy.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "miss",
+    "place": "library",
+    "placeLevel": 0.4
+   },
+   "beats": [
+    {
+     "caption": "A standard home policy excludes earthquake damage.",
+     "notes": "You pay for home insurance, so you think you are covered. Ready.gov says a standard homeowner's policy does not cover earthquake damage. Look for the words earth movement in your own exclusions. (Give them a moment to read the yellow lines.) The California Department of Insurance names one exception, fire, so read that part too.",
+     "seconds": 7,
+     "ink": "light",
+     "facts": [
+      "policy",
+      "fire"
+     ]
+    },
+    {
+     "caption": "Quake policies still leave 5–25% to you.",
+     "notes": "You can buy earthquake cover separately. These figures are from the California Earthquake Authority: the deductible runs from five to twenty-five percent of the limit. Other states and insurers differ. Ask what yours would be in dollars, and whether you could pay it. Picture the house as its insured value: the red strip is five percent, the yellow reaches twenty-five. That part is yours before the insurer pays for the house.",
+     "seconds": 7,
+     "fact": "deductible",
+     "source": "California Dept. of Insurance: CEA deductibles",
+     "ink": "dark",
+     "say": 0.5
+    }
+   ]
+  },
+  "bolt": {
+   "title": "Through the sill",
+   "module": "./scenes/bolt.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "trial",
+    "place": "night",
+    "placeLevel": 0.4
+   },
+   "beats": [
+    {
+     "caption": "A bolt ties the sill to the concrete.",
+     "notes": "A bolt goes through the sill into the foundation, with a wide square washer and a nut. Where there is a short wooden wall under the floor, it gets plywood bracing too.",
+     "seconds": 7,
+     "fact": "slides",
+     "source": "California Residential Mitigation Program. Illustration",
+     "ink": "light"
+    },
+    {
+     "caption": "A California retrofit: typically $3,000 to $7,000.",
+     "notes": "(Let it shake.) Same ground, and this time the house goes with it. It can still be damaged, but bolts and bracing help keep it on its foundation. That price range is for a licensed contractor on a raised foundation in California. Get a local quote.",
+     "seconds": 8,
+     "fact": "cost",
+     "ink": "light",
+     "say": 0.45
+    }
+   ],
+   "assets": {
+    "soil": "library/soil.jpg",
+    "concrete": "library/concrete.jpg",
+    "floor": "library/floor.jpg"
+   },
+   "options": {
+    "bolted": true
+   }
+  },
+  "home": {
+   "title": "The same window",
+   "module": "./scenes/porch.js",
+   "transition": "daybreak",
+   "sound": {
+    "scheme": "open",
+    "place": "night",
+    "placeLevel": 0.5
+   },
+   "beats": [
+    {
+     "caption": "When it shakes: drop, cover, hold on.",
+     "notes": "Bolts and straps can wait for a free weekend. The next few words are for the moment the shaking starts. Get down on hands and knees, cover your head and neck, get under a sturdy table if one is near, and hold on until it stops. Do not run outside.",
+     "seconds": 7,
+     "fact": "dcho",
+     "ink": "light"
+    },
+    {
+     "caption": "This month: look under your house.",
+     "notes": "Three things. Look for bolts in the crawl space, or ask someone who can. Strap the water heater. Read the exclusions in your policy. (Pause on the window.) Then go home and have your ordinary evening.",
+     "seconds": 9,
+     "ink": "light",
+     "say": 0.4
+    }
+   ],
+   "options": {
+    "end": true
+   }
+  }
+ }
+}
