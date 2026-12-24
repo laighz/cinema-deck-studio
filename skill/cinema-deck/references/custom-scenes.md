@@ -161,12 +161,36 @@ Numbers on real things beat labels in the air: a price on a till roll, a mark on
 | `clouds(S, { height, coverage, thickness })` | A layer of cloud with its own shadow, from below, above and inside. |
 | `ocean(S, { level, amp, wind, reflect, clear, shore: { land, at: [x, z], r } })` | Open water, half-under-water shots (`split(y)`), floods. `shore` reads the depth over the bed of a `kit.terrain`, so a lake turns light where it is shallow. Water shows what is above it: give it a sky with a bright horizon and dark cloud (`kit.sky`), or lamps, otherwise it is a grey sheet. |
 | `waves({ size, slope, dir, spread })` | The skin of water for your own shader or world: `ripple(p, dx, dy, v)` is its slope, filtered for the size of the pixel ([worlds](worlds.md#water)). |
-| `outside(S, { room, hills, trees, kind, tall, grass, blade, open, sky })` | A place outdoors in one call: a level lawn at y = 0 with grass at the feet (`room`: its radius in metres; larger than the distance of the farthest camera, or a tree hangs into the lens), trees in loose groups behind it, hills on the horizon, the sky. Use it whenever a thing or a person stands outside. `open: [x, z]` keeps one direction free of trees, `kind: 'pine'` makes it a forest, `grass: 0` and `farms`, `snow` or any other option of `terrain` go through. Returns `heightAt`, `trees`, `places`. |
+| `outside(S, { room, hills, trees, kind, tall, grass, path, lake, autumn, open, sky })` | A place outdoors in one call: a level lawn at y = 0 (`room`: its radius in metres; larger than the distance of the farthest camera, or a tree hangs into the lens), real blades wherever the camera looks, woods in groups, young trees at their edge, hills on the horizon, the sky. Use it whenever a thing or a person stands outside. [All options](#grass). |
 | `terrain(S, { valley, height, farms, snow, lake, pad, … })`, `heightAt(x, z)` | A valley with eroded mountains and scanned grounds. `pad: [x, z, radius]` is a level place in it at height 0. |
-| `grass(S, land, { center, radius, count })`, `scatter(…)` | Blades for low shots; trees, rocks and houses on a terrain. |
+| `grass(S, land, { height, wild, flowers, … })`, `scatter(…)` | Blades on any ground, [see below](#grass); trees, rocks and houses on a terrain. |
 | `panes(S, model, [{ at, size, face, bars, who }])`, `.set(0..1)` | Light in the windows of a library house whose windows are only painted: behind each pane lies a computed room with a lamp and curtains. `at` and `size` in shares of the height of the model. Put a `kit.lamps` in front of the glass for the light on the ground. |
 | `flakes(S, { count, area, fall, size })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. |
 | `rays(S)`, `line(S, points)`, `screen(S)`, `card(S)` | Sun rays through gaps; a line that draws itself; a wall screen or a card that shows the previous slide for portal cuts. |
+
+### Grass, woods, a path, a lake
+
+<a id="grass"></a>**No ground is only a colour.** Within twenty metres of the lens a lawn is made of blades, and they are cheap to have: `kit.outside(S)` plants them, `kit.grass(S, land, {})` does it on a `kit.terrain`, on `null` (level ground at 0), on a height in metres, on `(x, z) => y` in a [computed world](worlds.md#things-from-the-library-in-a-world) and on your own mesh with `heightAt`. The blades follow the camera, so there is nothing to count and no edge to hide: thin ones at the feet, fewer and wider ones out to a hundred metres, then the scanned meadow takes over. `review.mjs` says `bare-ground` when more than half of the lower picture is a surface without anything on it.
+
+| Option of `grass` | Says |
+|---|---|
+| `height: .11`, `wild: .5`, `dense: 1` | metres; 0 a mown lawn to 1 an uncut meadow with seed heads; how closely it stands |
+| `flowers: 0`, `blooms: ['#…']` | share of flowers (.05 a few, .3 a flower meadow) and their colours |
+| `tint`, `dry`, `wind: .5`, `toward` | the green, the dry tone of the patches, gusts and their direction |
+| `where: (x, z) => 0…2.5` | density and height by place: 0 none, 1 as usual, 2 tall |
+
+`const o = kit.outside(S, { grass: { flowers: .05 } }); o.grass.hug(house, stone)` lets taller blades stand at the foot of things and none inside them. That line of grass is what makes a house stand on the ground and not on a picture of it.
+
+| Option of `outside` | Says |
+|---|---|
+| `path: { points: [[x, z], …], width: 1.4 }` | trodden earth, no blades on it. It leads the eye to the hero and gives the scale. Several paths: a list of lists |
+| `lake: [x, z, radius]` | open water with bays, .7 m below the lawn, light where it is shallow |
+| `trees`, `kind`, `tall`, `autumn: .05`, `open: [x, z]` | how many, `'tree'`, `'pine'` or `'shrub'`, metres, share of golden ones, the direction that stays free for the view |
+| `hills`, `snow`, `farms`, … | any other option of `terrain` |
+
+It returns `heightAt`, `trees`, `places`, `grass`, `water`, `path`.
+
+**The soft light.** `kit.stage({ palette: 'solar' })` is a warm low sun with a wide glow under a deep blue sky with painted clouds, blue shade, thin haze: a world that is well, in the look of a model and not of a photograph. Its sun, key light, fog and range are set; `kit.outside` belongs to it. It is the light for a way out, a beginning, a place worth keeping. Let the camera look roughly towards the sun (it stands behind the scene): the blades glow, the shadows come towards the lens. Keep shapes simple and a little blocky: round crowns, plain white houses, few colours.
 
 Use `far: 2600` for skies, seas and valleys. A landscape needs a hero in it: one tree in a clearing, one lit house, one animal. A plane with `sky` over it is not a landscape: the ground ends in a white line and the thing on it looks like a paper model. In three of four test decks such a scene was among the weakest; the build now warns about it.
 
@@ -239,13 +263,13 @@ Give the scene a lowercase id without a number at the end, add it to `sequence`,
 
 Beat fields: `caption`, `figure`, `unit`, `source` (filled from the facts when empty), `fact` or `facts` ([ledger](research.md#the-facts-ledger)), `illustration`, `notes`, `seconds` (default 4), `delay`, `hold` (default 3), `ink`, `say`, `look` (`dark`, `bright`, `even`: a deliberate exposure the review should not flag), `written` (the sentence that stands in the picture instead of a caption, so the checks can read it), `music`, `room`. `"@id"` in `options` becomes the value of the fact, `"@id/100"` a hundredth of it, so the picture is computed from the ledger. `spec.options` and `spec.beats` arrive in the scene. One file can hold several scenes of the same place: branch on an option such as `part`.
 
-Transitions: `fade`, `portal-in`, `portal-out`, `fold`, `wash`, `flaps`, `slam`, `daybreak`, `line`, `tear`. Set it on the scene that comes in, and choose the one that carries what the two scenes share.
+Transitions: `fade`, `carry`, `portal-in`, `portal-out`, `daybreak`, `line`, `slam`, `tear`, `flaps`, `wash`. Set it on the scene that comes in, and choose the one that carries what the two scenes share ([which cut](choreography.md#which-cut-for-which-hand-over)).
 
 ## The factory contract and cuts
 
-The module is one synchronous expression, `(ctx, spec) => { … }`. Return `update(state)` and `render(target, state)`, plus any of `resize`, `enter`, `exit`, `dispose`, `portal`, `anchor`. Create everything while the factory runs. Derive every frame only from `state.beat`, `state.p[i]` (progress of beat i, 0 to 1), `state.t`, `state.dt`, `state.dir`, `state.enter` and `state.exit`, so any beat can be opened directly and stepped backward. No randomness without a seed, no memory between frames: a simulation is either computed in the factory for all times or written as a function of `p`.
+The module is one synchronous expression, `(ctx, spec) => { … }`. Return `update(state)` and `render(target, state)`, plus any of `resize`, `enter`, `exit`, `dispose`, `portal`, `carry`. Create everything while the factory runs. Derive every frame only from `state.beat`, `state.p[i]` (progress of beat i, 0 to 1), `state.t`, `state.dt`, `state.dir`, `state.enter` and `state.exit`, so any beat can be opened directly and stepped backward. No randomness without a seed, no memory between frames: a simulation is either computed in the factory for all times or written as a function of `p`.
 
-`portal-in` uses the destination's `portal.in(state)`, `portal-out` the source's `portal.out(state)`; `kit.screen` and `kit.card` provide both, and `portal: kit.portal(S, mesh)` turns any flat mesh in the picture into one: a window, a poster, a page, a phone. That is the cheapest strong cut there is: the camera looks at the window, and the next scene grows out of it. For anything else, `ctx.cinema.projectQuad(mesh, camera, width, height)` returns its corners and `ctx.cinema.portalQuad(corners, weight)` interpolates from the full frame to it; return `{ c, a, shade }`. A `fold` can use `anchor(state)` with the place, size and angle of a shared shape. `ctx.cinema.previousFrame()` is the image of the previous scene, or `null` when the scene was opened directly.
+`portal-in` uses the destination's `portal.in(state)`, `portal-out` the source's `portal.out(state)`; `kit.screen` and `kit.card` provide both, and `portal: kit.portal(S, mesh)` turns any flat mesh in the picture into one: a window, a poster, a page, a phone. That is the cheapest strong cut there is: the camera looks at the window, and the next scene grows out of it. For anything else, `ctx.cinema.projectQuad(mesh, camera, width, height)` returns its corners and `ctx.cinema.portalQuad(corners, weight)` interpolates from the full frame to it; return `{ c, a, shade }`. `carry: kit.carry(S, thing)` in both scenes lets one thing stand still while the next world grows around it. `ctx.cinema.previousFrame()` is the image of the previous scene, or `null` when the scene was opened directly.
 
 A scene with a stage that computes its picture itself ends with `S.present(img, target, { exposure, contrast, …, time: state.t })`: grade, shade behind the caption, type. `kit.finish` and `kit.world` do this for you. Without the kit: `ctx.gfx.draw(scene, camera, frame)`, `ctx.gfx.pass(fragment, uniforms)`, `ctx.gfx.post(frame, target, { exposure, bloom, … })`, `ctx.overlay()`, `ctx.text()`, `ctx.sfx(name, { gain, pitch, pan })`.
 

@@ -32,22 +32,26 @@ So the reference is not busy. A scene opens almost still, and then **one** thing
 
 ## Which cut for which hand-over
 
-Pick the cut from what the storyboard carries over (`link.carries`), never from its looks. Give a physical cut time to finish before the next click.
+A cut takes the whole picture away. So one question decides: **what of the last picture is still there afterwards?** Pick the cut from what the storyboard hands over (`link.carries`), never from its looks. What it carries stands in the last frame before the cut and in the first one after it; the build compares the words.
 
-| Kind | Seconds | What it does | Use it when |
-|---|---:|---|---|
-| `fade` | 0.7 | dissolves | nothing is handed over but the light; a quiet step |
-| `portal-in` | 3.2 | the last picture shrinks onto a surface of the next scene | the last slide hangs, lies or shines in the next place: a screen, a poster, a phone |
-| `portal-out` | 2.8 | the next scene grows out of a surface of this one | we enter something that is visible in the picture: a window, a page, a map |
-| `fold` | 3.4 | the picture creases into a sheet | what we saw was a promise, a plan, a document |
-| `wash` | 2.6 | a wave takes the picture away | water, time, forgetting |
-| `flaps` | 2.6 | the picture turns over tile by tile | departures, prices, dates, anything that is updated |
-| `slam` | 1.9 | the next sheet lands with a blow | a verdict, a bill, a contradiction |
-| `daybreak` | 3.4 | bright places open into soft discs | from dark to light, from a doubt to a way out |
-| `line` | 2.4 | the picture closes to a line of light and opens again | a horizon, a border, a pulse, a screen that is switched off |
-| `tear` | 2.8 | the picture rips and the next one lies behind it | what we believed was only the surface |
+| Cut | Seconds | What the room sees | What lives on | It belongs there when |
+|---|---:|---|---|---|
+| `carry` | 3.2 | a thing stands still, the next world grows around it: the ground at its foot first, then the land out to the horizon, last the sky; in the middle the light on it changes | the thing itself, at its place | one thing is in both scenes. The first choice for a hand-over |
+| `portal-in` | 3.2 | the last picture shrinks onto a surface of the next scene | the whole last picture, as a screen, a poster, a photo | the next scene has that surface in the picture anyway, and it goes on hanging there |
+| `portal-out` | 2.8 | the next scene grows out of a surface of this one | the place behind the window, the page, the map | we enter something we were looking at |
+| `fade` | 0.85 | the picture goes out of focus, the next one comes into it | nothing by itself. With the hero at the same place in both frames: its place | a quiet step; two thirds of all cuts |
+| `daybreak` | 3.4 | bright places open into soft discs | the light | from dark to light |
+| `line` | 2.4 | the picture closes to a glowing line and opens again | a line: horizon, wire, river, pulse | the last or the first frame has that line, at the height of the middle |
+| `slam` | 1.9 | a blank sheet covers the picture and takes a blow, dust flies | the damage | something falls, hits or breaks right before or right after the cut |
+| `tear` | 2.8 | the picture rips like a poster, the next one lies behind it | nothing: it says that the last picture was only paper | the last picture is a sheet, a poster, a screen. A real place that rips looks like a trick |
+| `flaps` | 2.6 | white flaps with lines of text turn over, tile by tile | the board | a departure board, a calendar, pages that are updated stand in one of the two scenes |
+| `wash` | 2.6 | a turquoise wave with foam takes the picture away, drops run down the lens | water | there is a sea or a flood in one of the two scenes |
 
-One strong cut per third of the talk is enough. The others stay quiet. The build warns when every cut is a `fade`: the storyboard says what is handed over, and nobody in the room sees it.
+The last four bring something of their own into the picture: a sheet, a rip, flaps, surf. In a scene that has none of it the room asks where it came from. A reader of an early deck saw a paper boat being folded in a talk without water; that cut (`fold`) is gone, `carry` took its place. The build warns when one of the four has nothing to hold on to, and it stops when `portal-in`, `portal-out` or `carry` find no surface or no thing in the scene files.
+
+**`carry` in code.** Both scenes return `carry: kit.carry(S, thing)`: the model or mesh, or `{ at: [x, y, z], size: [w, h, d] }` in a computed world. Let the thing have the same place and the same size in the last frame of the one scene and the first frame of the other; the cut evens out small differences by moving both pictures, `review.mjs` reports large ones. It is the same thing, so it is the same model, turned the same way.
+
+One strong cut per third of the talk is enough. The others stay quiet. The build warns when every cut is a `fade`: the storyboard says what is handed over, and nobody in the room sees it. Give a long cut time to finish before the next click.
 
 ## Coming back
 

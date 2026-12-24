@@ -743,7 +743,7 @@
   "chain": {
    "title": "No third bar",
    "module": "./scenes/chain.js",
-   "transition": "fold",
+   "transition": "fade",
    "sound": {
     "scheme": "miss",
     "place": "machine",

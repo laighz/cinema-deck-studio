@@ -30,7 +30,7 @@ A bridge and a ward have nothing in common, so the first job was one sentence th
 6. **A scene changes its size.** A hand to a hall, a road to a river, desk to one line of a page. Beats that show the same thing from the same distance were the weakest ones in the first version (see below).
 7. **The last line stands in the picture, not over it.** The question of the talk is handwriting on the chart. If a sentence has a place in the world of the scene, put it there and leave the caption empty.
 8. **The headline waits for the picture.** `say` holds it back until the camera has arrived (.38 to .72 in the big moves). While the camera flies, nothing is on screen that could be crossed.
-9. **The cuts carry something:** the blue sheet folds up out of the dark river, the black sheet with the flashlight shrinks into one of the 18,000 pictures, the red of the word becomes the red of the brake lights.
+9. **The cuts carry something:** the black sheet with the flashlight shrinks into one of the 18,000 pictures, the red of the word becomes the red of the brake lights.
 
 ## How each one is built
 
