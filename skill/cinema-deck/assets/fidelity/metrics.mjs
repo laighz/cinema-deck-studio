@@ -157,10 +157,12 @@ export async function changed(pairs) {
   try {
     const page = await (await browser.newContext({ offline: true })).newPage(); await page.setContent('<!DOCTYPE html><title>changed</title>');
     const src = async f => 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64');
-    return await page.evaluate(async pairs => { const W = 160, H = 90, N = 10, out = [];
+    const some = pairs => page.evaluate(async pairs => { const W = 160, H = 90, N = 10, out = [];
       const px = async s => { const img = new Image(); img.src = s; await img.decode(); const g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; };
       for (const [a, b] of pairs) { const p = await px(a), q = await px(b), f = new Float32Array((W / N) * (H / N)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; f[(y / N | 0) * (W / N) + (x / N | 0)] += Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]); } out.push(Math.max(...f) / (N * N * 765)); }
-      return out; }, await Promise.all(pairs.map(async ([a, b]) => [await src(a), await src(b)])));
+      return out; }, pairs);
+    const out = []; for (let i = 0; i < pairs.length; i += 3) out.push(...await some(await Promise.all(pairs.slice(i, i + 3).map(async ([a, b]) => [await src(a), await src(b)]))));   // a whole deck at full size in one call is a gigabyte of text, and the browser gives up
+    return out;
   } finally { await browser.close(); }
 }
 

@@ -23,6 +23,7 @@
         +under*vec3(.05,.25,.31)*(.35+.65*clamp(n.y*.6+.5,0.,1.))*exp(-dep*vec3(.05,.022,.018))*(1.-.6*hollow);` };
   const berg = kit.model(S, 'berg', { height: 96, turn: [2.3, 0, .4], at: [20, 0, -30], rotY: .2, sat: 0, closed: true, paint: ICE });
   berg.position.y -= kit.waterline(berg, o.share ?? .105);   // ice 917 kg, sea water 1025 kg per cubic metre: a tenth looks out, computed from the volume of this body
+  kit.hero(S, berg);
   const ship = o.ship === false ? null : kit.model(S, 'trawler', { size: 17, at: [-26, -.9, 4], rotY: .5 });
   kit.shadows(S, { center: [10, 0, -20], radius: 90, size: 4096, sun: .02 });
   const rig = kit.shots(S, [

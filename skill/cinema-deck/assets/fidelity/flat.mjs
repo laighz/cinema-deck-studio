@@ -48,7 +48,7 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanc
   `;
 
   function flat(S, { palette = 'bauhaus', paper = 1 } = {}) {
-    const P = { ...(POSTER[palette] || POSTER.bauhaus), ...(typeof palette === 'object' ? palette : {}) }, col = c => { const hit = P[c] || P[String(c).toLowerCase()]; if (hit || /^(#|rgb|hsl)/.test(c)) return hit || c; throw new Error(`flat: no colour "${c}". The palette has ${Object.keys(P).join(', ')}; or give a hex value`); };
+    const P = { ...(POSTER[palette] || POSTER.bauhaus), ...(typeof palette === 'object' ? Object.fromEntries(Object.entries(palette).map(([k, c]) => { if (!/^#[0-9a-f]{6}$/i.test(c)) throw new Error(`flat: palette colour ${k} is "${c}". Write it as #rrggbb`); return [k.toLowerCase(), c]; })) : {}) }, col = c => { const hit = P[c] || P[String(c).toLowerCase()]; if (hit || /^(#|rgb|hsl)/.test(c)) return hit || c; throw new Error(`flat: no colour "${c}". The palette has ${Object.keys(P).join(', ')}; or give a hex value`); };
     S.pal = { ...S.pal, ink: P.ink, muted: P.ink }; if (S.overlay && ctx.page) ctx.page.ink = P.ink;
     // text without the soft shadow that light type carries over pictures: the text shader leaves it out for "linear light" blocks and then
     // decodes the colour, so the colour is handed over encoded once more

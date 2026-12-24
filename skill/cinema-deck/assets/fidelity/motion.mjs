@@ -17,8 +17,8 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODUL
 
 const args = process.argv.slice(2), take = name => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
 const crackle = args.includes('--flicker'); if (crackle) args.splice(args.indexOf('--flicker'), 1);
-const out = take('--out'), only = take('--scenes')?.split(','), topic = take('--topic'), STEP = .25;
-if (!args.length) { console.error('Usage: node motion.mjs deck.html [...] [--out folder] [--scenes a,b] [--topic topic.json] [--flicker]'); process.exit(1); }
+const out = take('--out'), topic = take('--topic'), STEP = .25, named = [...(take('--scenes')?.split(',') || []), ...args.filter(a => /^[a-z][a-z0-9-]*$/.test(a) && !existsSync(a))], only = named.length ? named : null; for (const a of named) if (args.includes(a)) args.splice(args.indexOf(a), 1);   // motion.mjs deck.html heater, like review.mjs
+if (!args.length) { console.error('Usage: node motion.mjs deck.html [...] [--out folder] [scene ...] [--topic topic.json] [--flicker]   (--flicker is a run of its own)'); process.exit(1); }
 const quart = v => { const s = [...v].sort((a, b) => a - b), at = q => s[Math.min(s.length - 1, Math.floor(q * s.length))]; return s.length ? [at(.25), at(.5), at(.75)] : [0, 0, 0]; };
 const middle = v => quart(v)[1];
 

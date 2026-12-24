@@ -87,7 +87,7 @@ const drawer = till.part('drawer');            // one node of the file, moves on
 |---|---|
 | `height` or `size` (longest side), `at`, `rotY`, `turn: [x, y, z]` | Size and place. `turn` first sets a file upright that lies down. |
 | `part: 'regex'`, `split: true` + `.part('regex')` | Only some nodes of the file; or every node movable. `.names` lists them. |
-| `tint`, `mix` 0–1, `sat`, `lift` | Recolour it. Without them it keeps its own textures, which is usually better. `lift` multiplies the brightness: 1 leaves it alone, 1.4 brightens, .5 is half as bright, .08 is black. |
+| `tint`, `mix` 0–1, `sat`, `lift` | Recolour it. Without them it keeps its own textures, which is usually better. `lift` multiplies the brightness: 1 leaves it alone, 1.4 brightens, .5 is half as bright, .08 is black. Under .45 the build asks whether you mean it; for a silhouette you do. |
 | `rough`, `metal`, `coat` 0–1 | Finish. `coat` is varnish, glaze, a wet film. |
 | `soft` 0–1, `softTint` | Light that sinks in and comes out again: bread, fruit, cheese, skin, wax, snow. |
 | `paint: { glsl, head }` | The shape of the file in another substance: a boulder of ice, a car of chocolate. The GLSL runs after the photo was read and before the light falls on it. You may read `P` (place), `n`, `v`, `l` (brightness of the photo), `ao`, and set `base`, `rough`, `metal`, `soft`, `softC`, `coat` and `shine` (light of its own). Worked example: `iceberg`. |

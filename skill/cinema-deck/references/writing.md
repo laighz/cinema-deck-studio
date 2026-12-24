@@ -35,6 +35,8 @@ When one number is the point, put it in `figure` and its unit in `unit`. The kit
   "notes": "Eighty plots change colour. That is grazing land plus the fields that grow feed." }
 ```
 
+A number that is a name (magnitude 5, a size 10, Boeing 737) counts as a claimed number, too. Write it into the picture from the scene file with `kit.label` (labels in `options` are checked like captions), or let the caption speak of the step: "One step up, the recorded wave is ten times taller."
+
 ## Keep the words out of the way
 
 - One statement per caption. A question only when the next beat answers it.

@@ -73,7 +73,7 @@ const SCALE = [[/^\s*-?\s*(thousand|k\b|tsd)/i, 1e3], [/^\s*-?\s*(million|mio|mn
 export function states(quote, value) {
   const v = Math.abs(Number(value)); if (!Number.isFinite(v)) return true;
   const found = numbersIn(quote).flatMap(n => { const rest = String(quote).slice(n.index + n.text.length), k = SCALE.find(([re]) => re.test(rest))?.[1]; if (k === 0) return [v]; return [Math.abs(n.value), ...(k ? [Math.abs(n.value) * k] : [])]; });
-  const words = (String(quote).toLowerCase().match(/[a-z]+/g) || []).map(w => WORDS[w]).filter(x => x !== undefined); found.push(...words); words.forEach((w, i) => { const next = words[i + 1]; if (next !== undefined) found.push(w * next, w + next, w / next); });
+  const words = (String(quote).toLowerCase().match(/[a-z]+/g) || []).map(w => WORDS[w] ?? WORDS[w.replace(/fold$/, '')]).filter(x => x !== undefined); found.push(...words); words.forEach((w, i) => { const next = words[i + 1]; if (next !== undefined) found.push(w * next, w + next, w / next); });
   for (const [x] of String(quote).matchAll(/\d+(?:\.\d+)?/g)) found.push(Number(x));   // rows of a table: 2010,99.48
   for (const [, h, m] of String(quote).matchAll(/\b(\d{1,2}):([0-5]\d)\b/g)) found.push(Number(h) + m / 60);   // 8:30 is 8.5
   for (const [, h, m] of String(quote).matchAll(/\b(\d+)\s*(?:h|hrs?|hours?|std\.?|stunden?)\b\.?\s*(?:and\s+|und\s+)?(\d{1,2})\s*(?:m|min|mins|minutes?|minuten)\b/gi)) found.push(Number(h) + m / 60, h * 60 + Number(m));   // 12h 30 mins is 12.5 hours or 750 minutes

@@ -64,7 +64,7 @@ function normalized(value) {
     if (!original && (typeof src.module !== 'string' || !src.module.trim())) {
       throw new Error('Specify a local scene module for ' + id + '.');
     }
-    if (src.transition !== undefined && !transitions.includes(src.transition)) throw new Error('Choose a valid transition for ' + id + '.');
+    if (src.transition !== undefined && !transitions.includes(src.transition)) throw new Error('scene ' + id + ': there is no transition "' + src.transition + '". Choose one of: ' + transitions.join(', ') + '.');
     if (!Array.isArray(src.beats) || (original ? src.beats.length !== beatCounts[id] : src.beats.length === 0)) {
       throw new Error(original ? 'Add ' + beatCounts[id] + ' beats to scenes.' + id + '.'
         : 'Give scenes.' + id + ' at least one beat.');
@@ -205,6 +205,8 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result);
+    // The step authors skip: three shots per claim, written before the tools are opened. Of ten fresh decks the one that did it is the best by far.
+    if (!content.gallery && content.sequence.filter(id => content.board?.[id]?.shot).length > 3 && !/[\\/]examples[\\/]/.test(resolve(input)) && !['own.md', 'strangers.md'].some(f => existsSync(resolve(dirname(input), 'ideas', f)))) console.warn('Cinema Deck: ideas: no ideas/own.md and no ideas/strangers.md beside the topic. Close the guides and write three shots per claim first: node ideas.mjs form ' + input + ' (references/storyboard.md#ideas-before-tools).');
     if (content.board && process.argv.includes('--board')) await writeFile(resolve(dirname(input), 'storyboard.md'), boardText(applyFacts(content)));
     console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts, storyline and storyboard not enforced' : '') + ')');
   } catch (error) {
