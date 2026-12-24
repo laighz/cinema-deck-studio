@@ -28,9 +28,8 @@ Start from the claim, never from the list. Say the claim in one sentence, find t
 | everything hangs on one word or figure | `word` | plaster, then metal, then ice |
 | look back at the way we came | `recap` | the talk's own pictures on stones in a lake, a flight along them, the whole row |
 | now it is your turn | `page` | the question printed on a sheet, its corner lifts, the last picture lies below |
-| it is a mechanism or a share, said flatly | `mechanism`, `poster` ([flat scenes](flat.md)) | a machine that proves it, or printed sheets nested in each other |
 
-At most two or three worlds of this kind per deck; from the fourth on the build warns. Next to them put scanned objects, paper, print and type, so that every scene looks like its own place.
+At most two or three worlds of this kind per deck; at the fourth the build stops. Next to them put scanned objects, a landscape, water or a crowd, so that every scene looks like its own place.
 
 ## Use it as it is, or change the motif
 

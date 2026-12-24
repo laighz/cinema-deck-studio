@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -119,9 +119,9 @@ function normalized(value) {
 }
 
 /** Facts ledger, storyline and storyboard checks. Errors stop the build unless draft is set (then they print as warnings). */
-export function checkContent(content, { draft = false, research = null, customFiles = null } = {}) {
+export function checkContent(content, { draft = false, research = null, customFiles = null, read = null } = {}) {
   const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
-  const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
+  const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models, read }), sound = checkSound(content, customFiles || new Map());
   const missing = [...(customFiles || [])].flatMap(([id, c]) => unlisted(c.expression, c.assets || {}).map(name => 'scenes.' + id + '.assets: the scene asks for "' + name + '", but it is not listed. Add "' + name + '": "' + (Object.values(content.scenes || {}).map(s => s.assets?.[name]).find(f => typeof f === 'string') || 'models/' + name + '.glb') + '" (or the file it is); without it the deck stops in this scene. A module shared by several scenes needs its files in every one of them, also where the options skip that line.'));
   const cuts = customFiles?.size ? cutNeeds(content, id => customFiles.get(id)?.expression) : [];
   const errors = [...missing, ...cuts, ...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
@@ -134,7 +134,7 @@ export function checkContent(content, { draft = false, research = null, customFi
   return { errors, warnings };
 }
 
-export function makeReferenceDeck(source, input, customFiles = new Map(), { draft = false, research = null } = {}) {
+export function makeReferenceDeck(source, input, customFiles = new Map(), { draft = false, research = null, read = null } = {}) {
   const actual = createHash('sha256').update(source).digest('hex');
   if (actual !== fingerprint) throw new Error('The bundled reference HTML did not match the source these scene bindings support.');
   const base = normalized(input);
@@ -142,9 +142,9 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   const counted = countPages(base, input);
   const left = placeholders(counted);
   if (left.length) throw new Error('Replace the placeholders before building:\n  ' + left.join('\n  '));
-  const checked = checkContent(counted, { draft, research, customFiles });
+  const checked = checkContent(counted, { draft, research, customFiles, read });
   for (const warning of checked.warnings) console.warn('Cinema Deck: ' + warning);
-  if (checked.errors.length) throw new Error('Fix the facts, storyline and storyboard first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
+  if (checked.errors.length) throw new Error('Fix the facts, storyline, storyboard and scripts first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
   const content = applyFacts(counted);
   const custom = new Set(content.sequence.filter(id => !Object.hasOwn(beatCounts, id)));
   for (const warning of lintCaptions(content, custom)) console.warn('Cinema Deck: caption ' + warning);
@@ -185,9 +185,10 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     const conf = JSON.parse(await readFile(input, 'utf8'));
     const content = normalized(conf);
     // --draft --board before the scenes are written: check facts, storyline and storyboard, write storyboard.md, build no deck
+    const read = id => { const f = resolve(dirname(input), 'script', id + '.md'); return existsSync(f) ? readFileSync(f, 'utf8') : null; };   // the scripts of the scenes
     const unwritten = content.sequence.filter(id => typeof content.scenes?.[id]?.module === 'string' && !existsSync(resolve(dirname(input), content.scenes[id].module)));
     if (draft && process.argv.includes('--board') && unwritten.length) {
-      const checked = checkContent(content, { draft }); for (const w of checked.warnings) console.warn('Cinema Deck: ' + w);
+      const checked = checkContent(content, { draft, read }); for (const w of checked.warnings) console.warn('Cinema Deck: ' + w);
       if (content.board) await writeFile(resolve(dirname(input), 'storyboard.md'), boardText(applyFacts(content)));
       console.log('Storyboard checked, ' + checked.warnings.length + ' remarks. No deck yet: ' + unwritten.join(', ') + (unwritten.length > 1 ? ' have' : ' has') + ' no scene file.'); process.exit(0);
     }
@@ -204,13 +205,13 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     if (credited.length) console.log('Credits in the notes of the last beat (they have to stay when the file is passed on): ' + [...new Set(credited)].join('; ') + (credited.some(l => /BY-SA/.test(l)) ? '. BY-SA asks that a changed model is passed on under the same licence: prefer a CC0 or CC BY object where there is one' : ''));
     let research = null;
     if (typeof conf.research === 'string') { try { research = await readFile(resolve(dirname(input), conf.research), 'utf8'); } catch {} }
-    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research });
+    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research, read });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result);
     // The step authors skip: other shots than their own first one, written before the tools are opened (measured with blind judges, see references/storyboard.md).
     if (!content.gallery && content.sequence.filter(id => content.board?.[id]?.shot).length > 3 && !/[\\/]examples[\\/]/.test(resolve(input)) && !['own.md', 'strangers.md'].some(f => existsSync(resolve(dirname(input), 'ideas', f)))) console.warn('Cinema Deck: ideas: no ideas/own.md and no ideas/strangers.md beside the topic. Close the guides and write three shots per claim first: node ideas.mjs form ' + input + ' (references/storyboard.md#ideas-before-tools).');
     if (content.board && process.argv.includes('--board')) await writeFile(resolve(dirname(input), 'storyboard.md'), boardText(applyFacts(content)));
-    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts, storyline and storyboard not enforced' : '') + ')');
+    console.log(output + ' (' + conf.sequence.length + ' scenes, ' + Object.values(content.scenes).reduce((n, s) => n + s.beats.length, 0) + ' beats, about ' + (deckSeconds(content) / 60).toFixed(1) + ' min, ' + Buffer.byteLength(result) + ' bytes' + (draft ? ', DRAFT: facts, storyline, storyboard and scripts not enforced' : '') + ')');
   } catch (error) {
     console.error('Cinema Deck: ' + error.message);
     process.exitCode = 1;

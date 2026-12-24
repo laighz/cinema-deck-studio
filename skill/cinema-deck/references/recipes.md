@@ -64,13 +64,13 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 - **Goes wrong:** type too small to read from the last row (at least 1/30 of the frame height for anything that matters); logos or forms of real companies.
 - **Look target:** `calendar-1`, `calendar-2`, `pile-1`.
 
-## 6. `print`: a mechanism or a loop
+## 6. `print`: a sheet that says it itself
 
-- **For:** how something works, a ratio, a rhythm, a process that feeds itself, relief after two heavy 3D scenes.
-- **Start from:** `mechanism`, `poster`, `breakout` or `sheet`; which one, and how sheets work: [flat scenes](flat.md#which-template).
-- **Change per beat:** the mechanism really runs: gears turn in their ratio, one part pushes the next, the last one drives the first.
-- **Effort goes into:** the logic of the drawing. Someone could build it. One field colour, one shape that fills a third of the sheet, outlines, real type.
-- **Goes wrong:** icons with arrows between them. If the parts only sit side by side, it is a slide.
+- **For:** a map, a form, a poster, a chart that has left its page, a rule as it stands in a manual. Not for a machine, a bridge or a person: they have a body and get a scene with depth ([when flat](flat.md#when-flat)).
+- **Start from:** `poster`, `breakout` or `sheet`; which one, and how sheets work: [flat scenes](flat.md#which-template).
+- **Change per beat:** another sheet, or another part of a sheet that is larger than the frame. A line grows, a field takes over, a stamp comes down.
+- **Effort goes into:** the logic and the print. One field colour, one shape that fills a third of the sheet, outlines, real type, paper that has a surface.
+- **Goes wrong:** icons with arrows between them; a drawing of something that could have been filmed.
 - **Look target:** `loop-*`, `office-3`.
 
 ## 7. `type`: a sentence that should hurt

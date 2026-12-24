@@ -79,7 +79,7 @@ Besides the carried objects, the deck has **one running thing** that appears in 
 
 ## 5. Neighbours never look alike
 
-Vary four things between neighbouring slides: **medium** (rendered world, flat print, paper on a table, night with lights, a plain page), **light**, **scale** (hand, room, street, country, sky) and **mood**. Two scenes in a row with the same sky are one scene. After two heavy or dark scenes give the audience light or a joke.
+Vary four things between neighbouring slides: **medium** (a landscape, a room, a thing from close, a night with lights, a printed sheet), **light**, **scale** (hand, room, street, country, sky) and **mood**. Two scenes in a row with the same sky are one scene. After two heavy or dark scenes give the audience light or a joke.
 
 ## 6. Spend surprise in two or three places
 
@@ -97,10 +97,10 @@ Do this when the chain of questions and the objects stand, and before any code. 
 | something falls, hangs, pours, tears or breaks | `simulated` | the motion is the argument, so it must be physics and not keyframes |
 | it is an amount of the same thing | `crowd` | thousands of instances, each one still readable when the camera is close |
 | it was written, promised, printed or signed | `paper` | folds, light through the sheet and ink carry it |
-| it is a mechanism, a ratio or a rule | `print` | flat geometry that really works explains better than a render |
+| it stands on paper: a map, a form, a chart, a poster | `print` | the sheet itself is the thing the audience knows |
 | it is a word or a sentence that should hurt | `type` | nothing else on screen |
 
-**Flat or deep?** Flat (`print`, `type`) when the claim is a mechanism, a ratio, a rule or a word; between two heavy 3D scenes, so the eye can rest; or to open and close quietly. Deep when the audience should feel size, material or a place. A flat scene says which of the four it proves: `"proves": "ratio"`. [Flat scenes](flat.md#when-flat) has the templates.
+**Flat or deep?** Ask what the thing is in reality. Paper, a map, a poster, type, a chart: flat (`print`, `type`). A bridge, a house, a tool, a machine, a person, an animal: it has a body, so the scene has depth, also when the claim is a mechanism or a ratio. A real wheel that turns another one explains more than the drawing of two circles, and a drawn one looks cheap beside every scene with light in it. Rest for the eye comes from an empty sea, a wide sky or a dark room, not from a drawing. The build stops when a flat scene has a hero with a body. [Flat scenes](flat.md#when-flat) has the templates.
 
 **Look at the deck as one row of pictures.** This is where decks fail even if every scene is fine:
 
@@ -169,13 +169,15 @@ One entry per scene, in deck order:
 
 `link.carries` must be visible in both scenes; the checker compares words, so name the thing with the same noun in `carries`, in a frame of the previous scene and in a frame of this one. The words are only the claim. The proof is `cut-<scene>.png` in the review folder: point at the thing in both halves. If you cannot, change a picture, not the word. `link.word` is one of *but, so, therefore, because*. The first scene has no link.
 
-**Neighbours stand on different ground.** Two deep scenes in a row on the same concrete, sand or table read as one scene, whatever happens on them. Change ground, height of the camera and time of day together. Open with at most two deep scenes, then a flat one.
+**Neighbours stand on different ground.** Two deep scenes in a row on the same concrete, sand or table read as one scene, whatever happens on them. Change ground, height of the camera and time of day together.
 
 The build prints what the checker finds:
 
-- **Errors:** a scene without an entry, a scene without a `shot` of at least twenty words or without the idea it won against (`over`), a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a `why` (hero or render) with fewer than four words that carry meaning, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts.
-- **Warnings:** frames that hardly mention what the shot describes, beats without a `view` or a scene that keeps one view, words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, more than three traced worlds, a scene file that is still its template, a flat scene that proves nothing (`render.proves`), more than three deep or two flat scenes in a row, more than a third of the scenes on a table, no scene outside the range from a hand to a house.
+- **Errors:** a scene without an entry, a scene without a `shot` of at least twenty words or without the idea it won against (`over`), a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a `why` (hero or render) with fewer than four words that carry meaning, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts, a flat scene whose hero has a body, more than three traced worlds, and every fault in the [script](script.md) of a scene.
+- **Warnings:** frames that hardly mention what the shot describes, beats without a `view` or a scene that keeps one view, words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, a scene file that is still its template, more than two flat scenes in a row, few kinds of light or of scale in the whole deck, more than a third of the scenes on a table, no scene outside the range from a hand to a house.
 
-## Before you build
+## Before you write the script
 
 Read the frames aloud in order, without captions, to someone or to yourself. They should be able to retell the argument. Then cover the frames and read only the `link.line` sentences: they should read as one paragraph. If either fails, the fix is here and not in the scene code.
+
+Then every scene gets its [script](script.md). The storyboard says what the picture is, the script says what stands in it, down to the grass at the feet of the lens and the place where every thing ends.

@@ -20,9 +20,20 @@ node assets/fidelity/script.mjs compare topic.json deck.html fog   # the built s
 3. **Frames.** `draw` and look at the picture. Is the hero the first thing you see? Is a third of the frame empty? Do the words stand on something calm? Move numbers until it holds, that costs seconds here and hours in the code.
 4. **Seconds and fates.** One event per beat. Follow every thing from the first to the last beat.
 5. **Colours.** Take them from a photo or from a target frame with a colour picker, as they look in the picture, the light side and the dark side.
-6. **`check`** until it is clean, then **`gaps`**: give the text it prints to an agent that knows nothing else. Put its answer into `script/<scene>.gaps.md`, add a column `Closed by`, and close every gap with a large or medium effect in the script itself. A gap that changes the picture is a missing sentence. Done when a new stranger finds no large one.
+6. **`check`** until it is clean, then the [gap test](#the-gap-test).
 
 The script fixes the picture and names the technique for every thing. How the code does it is up to the builder.
+
+## The gap test
+
+Whoever wrote the script sees the picture in their head and does not notice what the text leaves out. So somebody has to read it who has nothing else.
+
+1. `script.mjs gaps topic.json <scene>` prints a question with the script below it. Give exactly this text to an agent that knows neither the skill nor the topic. It answers with a table: what would it have to guess, what would it take, how much does that change the picture (large, medium, small)?
+2. Save the table as `script/<scene>.gaps.md` and add a column `Closed by`.
+3. Every large and medium gap is a missing sentence. Write it into the script, then name the place in `Closed by`. The build stops while one of them is open. Small ones may stay open.
+4. After larger changes ask a new stranger. The script is done when no gap is left that changes the picture.
+
+Without other agents: put the script away for an hour, then draw every frame on paper from the text alone, literally, and note where the pencil stops.
 
 ## The head
 

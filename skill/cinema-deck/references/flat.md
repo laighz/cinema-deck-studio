@@ -4,18 +4,19 @@ Contents: [When flat](#when-flat) · [Which template](#which-template) · [Sheet
 
 ## When flat
 
-Print is not the cheap version of a 3D scene. It says other things better.
+**Flat is only what is flat in reality.** Ask what the thing is, not what the claim is.
 
-| Flat, when the claim is | Depth, when the audience should feel |
+| Flat | A body, so the scene has depth |
 |---|---|
-| a **mechanism**: this drives that | size: older, deeper, larger, more |
-| a **ratio**: four of these for one of those | material: wear, weight, warmth, cold |
-| a **rule**: always, never, only if | a place they could stand in |
-| a **word** everybody uses and nobody defines | something falling, tearing, melting |
+| paper: a letter, a form, a ticket, a page of a manual | a house, a bridge, a street |
+| a map, a plan, a satellite picture | a tool, a machine, a wheel, a chain |
+| a poster, a sign, a stamp | a person, an animal, a plant |
+| a word, a number, a sentence | water, ice, rock, food |
+| a chart | anything that falls, tears, bends or breaks |
 
-Two more places for it: between two heavy 3D scenes, so the eye can rest, and at the quiet beginning or end. A deck of six scenes has one or two flat ones. Never three in a row, and never more than three deep ones in a row (`board.mjs` warns).
+A mechanism, a ratio or a rule is no reason for a drawing. In one deck a chain of steel bars was drawn as blue lines on a dark sheet. Critics gave it 12 of 14 points, and the person the deck was made for still found it bad: a thing with a body looks cheap when it is drawn, whatever the line quality. Build the real thing and let light, place and scale do the explaining: go close to the joint, cut the bar, look from below.
 
-In the board a flat scene says what it proves: `"render": { "how": "print", "proves": "ratio", "why": "…" }` with `mechanism`, `ratio`, `rule` or `word`. If none of the four fits, the scene should not be flat.
+Variety between scenes comes from light, place and scale. Rest for the eye comes from an empty sea, a wide sky or a dark room. `board.mjs` stops the build when the hero of a flat scene has a body, and `script.mjs check` finds every other solid thing that is planned flat. A deck has at most one or two flat scenes, never three in a row, and often none.
 
 ## Which template
 
@@ -23,11 +24,12 @@ In the board a flat scene says what it proves: `"render": { "how": "print", "pro
 
 | Claim | Template | What happens |
 |---|---|---|
-| one cause makes n effects, things run in step | [`mechanism`](../assets/fidelity/scenes/mechanism.js) | a machine that really gears: one turn, four stitches, and a tally that proves it |
 | three to five small claims that lead into each other (share, ratio, count, years) | [`poster`](../assets/fidelity/scenes/poster.js) | sheets inside sheets, one flight per beat; the headline is printed and leaves with its sheet |
 | a value so high that the chart cannot hold it | [`breakout`](../assets/fidelity/scenes/breakout.js) | the line runs over the edge of the printed page and up the wall, at the same scale |
 | a word is the claim | [`montage`](../assets/fidelity/scenes/montage.js) | one word, two to five looks in hard cuts, faster in the middle; one line survives every cut |
-| a rule that comes out of the real world: a plan, a form, a patent, a manual | [`sheet`](../assets/fidelity/scenes/sheet.js) | the drawing hangs on a wall as paper, then the same drawing fills the frame and runs |
+| a rule as it stands on paper: a plan, a form, a patent, a manual | [`sheet`](../assets/fidelity/scenes/sheet.js) | the drawing hangs on a wall as paper, then the same drawing fills the frame and runs |
+
+[`mechanism`](../assets/fidelity/scenes/mechanism.js) shows how moving geometry is written (wheels that mesh, rods that keep their length). Take its functions for a drawing on a patent sheet or a dial, never as the picture of a machine.
 
 The motifs in the templates (sewing machine, orange, matches, tree rings, pendulum, rope) belong to the templates. Keep the engine and the timing, bring your topic's own machine. `breakout` takes its motif from your numbers and `montage` from your word, but give `montage` looks that say something about that word.
 

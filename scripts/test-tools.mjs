@@ -16,6 +16,8 @@ import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
+import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import { builtIns, unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
 import { leafTone } from '../skill/cinema-deck/assets/fidelity/glb.mjs';
@@ -89,7 +91,7 @@ test('storyboard: own picture, real link, library models', () => {
   bad(b => { b.b.medium = 'room'; b.b.light = 'cold strip light'; }, /look alike/, 'warnings');
   bad(b => delete b.a.render, /render\.how/); bad(b => { b.a.render.how = 'nice'; }, /render\.how/); bad(b => { b.a.render.how = 'traced'; }, /is a thing/, 'warnings');
   bad(b => { b.b.peak = true; }, /unfilmable/); bad(b => { b.b.peak = true; b.b.unfilmable = 'one receipt falls for a whole minute without tearing'; }, /render\.effect/);
-  { const x = d(); for (const k of ['c', 'e']) { x.sequence.push(k); x.scenes[k] = x.scenes.b; x.board[k] = structuredClone(x.board.b); } const r = checkBoard(x, { models }); assert.ok(r.errors.some(e => /no peak/.test(e))); assert.ok(r.warnings.some(e => /three ways of rendering/.test(e))); }
+  { const x = d(); for (const k of ['c', 'e']) { x.sequence.push(k); x.scenes[k] = x.scenes.b; x.board[k] = structuredClone(x.board.b); } const r = checkBoard(x, { models }); assert.ok(r.errors.some(e => /no peak/.test(e))); assert.ok(r.warnings.some(e => /only 2 kinds of light in 4 scenes/.test(e)), 'variety comes from light, place and scale'); assert.ok(!r.warnings.some(e => /ways of rendering/.test(e))); }
   assert.ok(checkBoard({ sequence: ['a'], scenes: { a: { module: 'a.js', beats: [] } } }).errors.length);
   assert.equal(handMade('a', 'const g = new THREE.BoxGeometry(1,1,1);\nkit.lathe([1]);').length, 1); assert.equal(handMade('a', 'new THREE.PlaneGeometry(1,1);\nnew THREE.BoxGeometry(1,1,1); // kit-made: a slab of floor').length, 0);
 });
@@ -136,10 +138,52 @@ test('research file: table import and verbatim quotes', () => {
 test('storyboard: the deck as a row of pictures', () => {
   const scene = (how, what, extra = {}) => ({ claim: 'x', hero: { what, made: 'print', why: 'a b c d e f' }, world: 'a hall', medium: 'x', light: 'x', scale: 'room', render: { how, why: 'a b c d e f', ...extra }, beats: [{ frame: what, change: 'it falls' }] });
   const deck = list => ({ sequence: list.map((_, i) => 's' + i), facts: [], scenes: Object.fromEntries(list.map((_, i) => ['s' + i, { module: 's.js', beats: [{}] }])), board: Object.fromEntries(list.map((b, i) => ['s' + i, b])) }), told = list => checkBoard(deck(list)).warnings.join('\n');
-  const deep = scene('scanned', 'a red kettle hangs in the air'), flat = scene('print', 'a saw cuts four slices', { proves: 'ratio' }), table = scene('scanned', 'a cup on a wooden table'), far = scene('landscape', 'the coast from above');
-  assert.match(told([deep, deep, deep, deep, far]), /5 scenes with depth in a row/); assert.doesNotMatch(told([deep, deep, flat, deep, far]), /in a row/); assert.match(told([flat, flat, flat, far]), /3 flat scenes in a row/);
+  const deep = scene('scanned', 'a red kettle hangs in the air'), flat = scene('print', 'a ticket with four stamps'), table = scene('scanned', 'a cup on a wooden table'), far = scene('landscape', 'the coast from above');
+  assert.doesNotMatch(told([deep, deep, deep, deep, far]), /in a row/, 'depth is never too much'); assert.match(told([flat, flat, flat, far]), /3 flat scenes in a row/);
   assert.match(told([table, flat, table, flat, table]), /3 of 5 scenes are things on a table/); assert.match(told([deep, flat, deep, flat, deep]), /between a hand and a house/); assert.doesNotMatch(told([deep, flat, far, flat, table]), /table|hand and a house/);
-  assert.match(told([scene('print', 'a saw cuts four slices')]), /render\.proves/); assert.doesNotMatch(told([flat]), /render\.proves/);
+  const wrong = list => checkBoard(deck(list)).errors.join('\n');
+  assert.match(wrong([scene('print', 'a suspension bridge with labels')]), /a bridge has a body/); assert.match(wrong([scene('type', 'two hammers')]), /has a body/); assert.doesNotMatch(wrong([flat]), /has a body/); assert.doesNotMatch(wrong([scene('print', 'the map of a bridge')]), /has a body/); assert.doesNotMatch(wrong([scene('scanned', 'two hammers')]), /has a body/);
+  const t = scene('traced', 'a wall of rock'); assert.match(wrong([t, t, t, t]), /4 traced worlds/); assert.doesNotMatch(wrong([t, t, t]), /traced worlds/);
+});
+
+const boat = readFileSync('docs/original/boat.md', 'utf8');   // a complete script of three beats
+test('script: a complete one passes, every kind of gap is found', () => {
+  const ok = checkScript('boat', boat, { last: true }); assert.deepEqual(ok.errors, []); assert.equal(ok.script.beats.length, 3); assert.equal(ok.script.things[0].thing, 'boat');
+  const bad = (from, to, pattern, where = 'errors') => { assert.ok(boat.includes(from), 'the fixture still says ' + from); const r = checkScript('boat', boat.replace(from, to), { last: true }); assert.ok(r[where].some(e => pattern.test(e)), where + ' should mention ' + pattern + ': ' + r[where].slice(0, 3).join(' / ')); };
+  // a field is missing, too short or put off
+  bad('### Ground\nWater up to the lens', '### Soil\nWater up to the lens', /beat 1.*"### Ground" is missing/); bad('**Style:** Close to a photograph', '**Look:** Close to a photograph', /\*\*Style\*\*: missing/); bad('### Not like this\nA diagram of a boat with an arrow.', '### Not like this\nTODO: later.', /beat 2.*Not like this" is missing/);
+  // things: no verb, no cause, forgotten, unknown, never in the picture before
+  bad('- sun, clouds: stay\n- bubbles: enter by action', '- bubbles: enter by action', /beat 2: Things: "sun" stood in beat 1 and is not mentioned any more/); bad('far rocks, weed, fish: leave by camera, which rises out of the water', 'far rocks, weed, fish: leave', /"anchor" leaves without a reason/);
+  bad('- sun: stays\n- clouds: change, they open', '- sun: shines\n- clouds: change, they open', /Start with stays, enters/); bad('- sun: stays\n- clouds: change, they open', '- sun, moon: stay\n- clouds: change, they open', /"moon" is not in the table/); bad('- bubbles: enter by action at the bow', '- bubbles, selection frame: stay', /"selection frame" stays, but it was not in the picture before/);
+  // solid things are not drawn
+  bad('| anchor | solid |', '| anchor | flat |', /"anchor".*has a body and is planned flat/); assert.ok(checkScript('boat', boat, { flat: true, last: true }).errors.some(e => /renders this scene flat/.test(e)));
+  // numbers that do not fit together: the plan against the picture, the lens against the beat before, the seconds against the beat
+  bad('| rock group left | -3.9, 0, -1.7 |', '| rock group left | 3.9, 0, -1.7 |', /beat 2.*"rock group left" stands at x 31–42.*By the plan and the camera/); bad('| 0 | 0.71, 5.2, 10.2 | 0.16, 5.56, 0.2 | 32° |\n| 1 |', '| 0 | 4.71, 5.2, 10.2 | 0.16, 5.56, 0.2 | 32° |\n| 1 |', /The lens does not jump/); bad('| 3–6 | Bubbles rise', '| 3–16 | Bubbles rise', /behind the end of the beat/);
+  bad('Event: the chain is taut', 'The chain is taut', /no row starts with "Event:"/); bad('| 3–6 | Bubbles rise', '| 3–6 | Event: bubbles rise', /2 rows start with "Event:"/); bad('Lightest #fce9ca beside the sun, darkest #101c1e in the water.', 'Bright beside the sun, dark in the water.', /at least two colours as #hex/);
+  bad('A strip of foam behind the boat.', 'Some foam behind the boat.', /"Some" leaves the builder to guess/, 'warnings');
+  // what the cut carries stands in the first beat of the next scene
+  const next = boat.replace('# boat', '# harbour'); assert.ok(!checkScript('boat', boat, { next }).errors.length); assert.ok(checkScript('boat', boat.replace('The boat gets smaller and becomes the first of forty small boats in the next scene (portal).', 'The mood of the evening.'), { next }).errors.some(e => /Hand-over.*None of it stands in the first beat of harbour/.test(e)));
+});
+test('script: names, bodies, the lens as arithmetic', () => {
+  assert.equal(bodyOf('a chain of steel bars, two to a link'), 'chain'); assert.equal(bodyOf('the map of a bridge'), null); assert.equal(bodyOf('a photo of two men'), null); assert.equal(bodyOf('one word'), null); assert.equal(bodyOf('a drawing of a bridge'), 'bridge', 'a drawing is no excuse'); assert.equal(bodyOf('a suspension bridge with labels'), 'bridge'); assert.equal(bodyOf('shadow of the tree'), null);
+  const [l] = readStates('- the cup, spoons: leave by the camera', [{ thing: 'cup' }, { thing: 'spoon' }]); assert.deepEqual([l.names, l.verb, l.how], [['cup', 'spoon'], 'leaves', 'camera']);
+  const cam = { at: [0, 0, 10], look: [0, 0, 0], angle: 90 }; assert.deepEqual(project([0, 0, 0], cam).map(Math.round), [50, 50, 10]); assert.ok(Math.abs(project([0, 10, 0], cam)[1]) < 1e-6); assert.ok(Math.abs(project([16 / 9 * 10, 0, 0], cam)[0] - 100) < 1e-6);
+  const b = boxOf({ from: [0, 0, 0], to: [0, 0, 0], size: [2, 2, 0] }, cam); assert.deepEqual(b.y.map(Math.round), [40, 50]); assert.equal(boxOf({ from: [0, 0, 20], to: [0, 0, 20], size: [1, 1, 1] }, cam).out, true);
+});
+test('script: a deck needs one per scene, the gap test counts, the built scene is measured against it', () => {
+  const content = { sequence: ['boat', 'end'], scenes: { boat: { module: 'a.js', beats: [{ seconds: 4 }, { seconds: 6 }, { seconds: 6 }] }, end: { module: 'b.js', beats: [{}] } } }, files = { boat, 'boat.gaps': null, end: null, 'end.gaps': null }, read = id => files[id] ?? null;
+  const r = checkScripts(content, read); assert.deepEqual(r.errors.length, 1); assert.match(r.errors[0], /script\/end\.md: missing/); assert.match(r.warnings.join(), /nobody has read boat with fresh eyes/);
+  const gaps = '| Beat | What is missing | What I would guess | Effect on the picture | Closed by |\n|---|---|---|---|---|\n| 1 | how high is the boat | 1 m | large | plan |\n| 2 | colour of the fish | grey | medium |  |\n| 2 | sound | soft | small |  |'; assert.deepEqual(openGaps(gaps), ['colour of the fish']);
+  files['boat.gaps'] = gaps; const g = checkScripts(content, read); assert.match(g.errors.join(), /boat\.gaps\.md: 1 gap is open.*colour of the fish/); assert.doesNotMatch(g.warnings.join(), /fresh eyes/);
+  // the storyboard check stops the build on them, a gallery of techniques is left alone
+  const topic = { ...content, board: { boat: {}, end: {} } }; assert.ok(checkBoard(topic, { read }).errors.some(e => /script\/end\.md: missing/.test(e))); assert.ok(!checkBoard({ ...topic, gallery: true }, { read }).errors.some(e => /^script/.test(e)));
+  assert.match(newScript('kettle', { beats: [{ caption: 'It boils.', seconds: 5 }] }, { claim: 'Water needs time.', hero: { what: 'a red kettle' }, world: 'a kitchen' }), /\*\*Claim:\*\* Water needs time\.[\s\S]*\| a red kettle \| solid[\s\S]*## Beat 1 · 5 s · "It boils\."/);
+  const s = readScript(boat), part = (name, box, colour) => ({ name, seen: 5, box, colour }), look = parts => ({ views: [{ flat: false, camera: { at: [-.93, 5.72, 7.9], lens: 55 }, parts }] }), one = parts => ({ beats: [{ looks: [] }, { looks: [look(parts)] }, { looks: [] }] });
+  const right = [part('boat', [59, 11, 83, 42], ['#cac2b6', '#3a625e']), part('chain', [58, 35, 62, 77], ['#449489', '#095d53'])], said = parts => compareScript('boat', boat, one(parts)).join('\n'); assert.equal(s.beats[1].n, 2);
+  assert.doesNotMatch(said(right), /boat|chain/); assert.match(said([part('boat', [20, 11, 44, 42], ['#cac2b6', '#3a625e']), right[1]]), /beat 2, boat: planned x 59–83.*stands at x 20–44/); assert.match(said([part('boat', [59, 11, 83, 42], ['#6b4a2a', '#2a1a10']), right[1]]), /boat: planned #cac2b6 on the light side, is #6b4a2a, darker/); assert.match(said([right[1]]), /boat: planned at.*no part of the scene/);
+});
+test('x-ray: what runs from when to when', () => {
+  const line = Array.from({ length: 11 }, (_, i) => ({ t: 2 + i * .5, camera: null, state: { 4: { on: true, at: i < 4 ? '0,0,0' : i < 7 ? (i - 3) + ',0,0' : '3,0,0', name: 'boat', n: 1, u: {} } } })), t = timeline(line, 2).find(x => /place/.test(x.what)); assert.match(t.what, /#4 boat place/); assert.deepEqual(t.runs, [[1.5, 3]]); assert.deepEqual([t.first, t.last], ['0, 0, 0', '3, 0, 0']);
 });
 
 test('storyboard and review: daylight, cuts, endings, lamps', () => {

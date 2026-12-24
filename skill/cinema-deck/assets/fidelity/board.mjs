@@ -1,14 +1,16 @@
 // Storyboard check: every slide needs its own picture and a reason why it follows the one before.
 // The method and the format of the "board" block are in references/storyboard.md.
 
+import { bodyOf, checkScripts } from './script.mjs';
+
 const LINKS = ['but', 'so', 'therefore', 'because'];
 const MADE = ['paper', 'terrain', 'water', 'sky', 'light', 'type', 'print', 'line', 'crowd', 'rock', 'ice', 'cloud', 'world'];
 // How a scene is rendered. The choice follows from the claim (references/storyboard.md, step 7).
 // techniques in scenes/worlds (references/worlds.md)
 const WORLDS = ['traced', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page', 'homes'];
 const HOW = ['traced', 'scanned', 'landscape', 'simulated', 'crowd', 'paper', 'print', 'type'];
-// What a flat scene can prove (references/flat.md). Flat is for a claim that is a mechanism, a ratio, a rule or a word; size, material and place need depth.
-const PROVES = ['mechanism', 'ratio', 'rule', 'word'];
+// Flat scenes. Flat is only what is flat in reality: paper, a map, a poster, type, a chart (references/flat.md)
+const FLAT = ['print', 'type'];
 const TABLE = /\b(table(?:top)?|desk|nightstand|night ?stand|workbench|bench|countertop|counter|shelf|sideboard|tray)s?\b/i;
 const FAR = /\b(land|landscapes?|valleys?|mountains?|hills?|fields?|forests?|city|cities|towns?|harbou?rs?|coasts?|sea|oceans?|lakes?|rivers?|deserts?|planets?|earth|moon|sun|stars?|space|sky|horizon|aerial|atoms?|cells?|molecules?|bacteri\w*|grains?|microscop\w*|crystals?|under ?water|seabed|glaciers?|icebergs?|runways?|airports?|streets?)\b/i;
 // Where a scene stands: under an open sky, or so far inside a thing that the walls are gone
@@ -44,8 +46,8 @@ const words = s => [...new Map((text(s).toLowerCase().match(/[a-z0-9äöüß]+/g
 const share = (a, b) => { const A = bag(a), B = bag(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); };
 const pictures = b => [text(b?.hero?.what), text(b?.world), ...(b?.beats || []).flatMap(x => [text(x.frame), text(x.change)])].join(' ');
 
-/** assets: scene id -> model names the scene really loads (null when unknown). Scenes without a module (original reference scenes) only warn. */
-export function checkBoard(content, { models = null } = {}) {
+/** models: scene id -> model names the scene really loads (null when unknown). read: gives script/<id>.md or null; without it the scripts are not checked. Scenes without a module (original reference scenes) only warn. */
+export function checkBoard(content, { models = null, read = null } = {}) {
   const errors = [], warnings = [], board = content.board || {}, seq = content.sequence, custom = id => !!content.scenes[id]?.module;
   if (!content.board) { if (seq.some(custom)) errors.push('board: missing. Write the storyboard first: one entry per scene with claim, hero, world, link and beats (references/storyboard.md).'); return { errors, warnings }; }
   for (const id of Object.keys(board)) if (id !== 'running' && !seq.includes(id)) warnings.push('board.' + id + ': there is no scene with this id in the sequence.');
@@ -72,7 +74,7 @@ export function checkBoard(content, { models = null } = {}) {
     if (!HOW.includes(r.how)) say.push(at + '.render.how: one of ' + HOW.join(', ') + '. Choose it from what the claim does, not from habit.');
     if (bag(r.why).size < 4) say.push(at + '.render.why: say what this way of rendering shows that the others cannot, with at least four words that carry meaning.');
     if (r.world !== undefined && !WORLDS.includes(r.world)) say.push(at + '.render.world: one of ' + WORLDS.join(', ') + ', or leave it out for a world of your own (references/worlds.md).');
-    if (['print', 'type'].includes(r.how) && !PROVES.includes(r.proves)) warnings.push(at + '.render.proves: a flat scene needs a mechanism, a ratio, a rule or a word as its hero ("proves": one of ' + PROVES.join(', ') + '). If the claim is about size, material or a place, give it depth (references/flat.md#when-flat).');
+    if (FLAT.includes(r.how) && (hero.model || bodyOf(text(hero.what)))) say.push(at + '.render.how: "' + r.how + '" would draw "' + text(hero.what).slice(0, 60) + '" flat, and ' + (bodyOf(text(hero.what)) ? 'a ' + bodyOf(text(hero.what)).toLowerCase() + ' has' : 'a model has') + ' a body. Only what is flat in reality may be flat: paper, a map, a poster, type, a chart. Give the scene depth (references/flat.md#when-flat).');
     if (r.how === 'traced' && !r.world && text(hero.model)) warnings.push(at + '.render: a traced world is for things that grew, eroded or flow. "' + hero.model + '" is a thing. "how" describes the hero, not the place: write "scanned", also when the place behind it is computed with kit.world, or make the world the hero.');
     if (b.peak) { if (bag(b.unfilmable).size < 5) say.push(at + '.unfilmable: a peak scene shows a shot no camera could take. Describe it in one sentence.');
       if (FILMED.test(text(b.unfilmable))) warnings.push(at + '.unfilmable: "' + text(b.unfilmable).match(FILMED)[0] + '" is something a camera can do. Then the shot can be filmed. Go where no camera gets: inside the thing, into the past, to an amount nobody can pile up, to a size nobody has.');
@@ -115,15 +117,14 @@ export function checkBoard(content, { models = null } = {}) {
   if (own.length > 3 && !peaks.length) errors.push('board: no peak. One scene per deck gets the shot nobody could film ("peak": true, "unfilmable", "render.effect"). It belongs to the shock or the turn.');
   const used = own.map(id => board[id]?.render?.world).filter(Boolean), twice = used.find((w, i) => used.indexOf(w) !== i);
   if (twice) warnings.push('board: the world "' + twice + '" stands in two scenes. Give one of them another technique.');
-  if (own.length > 3 && own.filter(id => board[id]?.render?.how === 'traced').length > own.length / 2) warnings.push('board: more than half of the scenes are traced worlds. Put scanned objects, paper, print or type between them, or they cancel each other out.');
-  const traced = own.filter(id => board[id]?.render?.how === 'traced'); if (traced.length > 3) warnings.push('board: ' + traced.length + ' traced worlds (' + traced.join(', ') + '). Two or three per deck are enough: the next one no longer surprises. Render the weakest as scanned, paper, print or type.');
+  if (own.length > 3 && own.filter(id => board[id]?.render?.how === 'traced').length > own.length / 2) warnings.push('board: more than half of the scenes are traced worlds. Put scanned objects, a landscape or a crowd between them, or they cancel each other out.');
+  const traced = own.filter(id => board[id]?.render?.how === 'traced'); if (traced.length > 3) errors.push('board: ' + traced.length + ' traced worlds (' + traced.join(', ') + '). Three per deck are the limit: the next one no longer surprises, and every one costs frames. Build the weakest from library objects, terrain or water.');
   if (peaks.length > 2) warnings.push('board: ' + peaks.length + ' peaks. If every scene is the peak, none is. Keep one or two.');
-  if (own.length > 3 && new Set(own.map(id => board[id]?.render?.how)).size < 3) warnings.push('board: fewer than three ways of rendering in ' + own.length + ' scenes. The deck will look like one long scene.');
+  // variety comes from light, place and scale, never from drawing a solid thing flat
+  if (own.length > 3) for (const [k, what] of [['light', 'Another hour, another weather, a lamp instead of the sun'], ['scale', 'A hand, a room, a street, a country, a grain']]) { const kinds = new Set(own.map(id => text(board[id]?.[k]).toLowerCase()).filter(Boolean)); if (kinds.size && kinds.size < Math.min(4, Math.ceil(own.length * .6))) warnings.push('board: only ' + kinds.size + ' kind' + (kinds.size > 1 ? 's' : '') + ' of ' + k + ' in ' + own.length + ' scenes (' + [...kinds].join(', ') + '). The deck will look like one long scene. ' + what + '.'); }
   // the deck as a row of pictures
-  const flat = id => ['print', 'type'].includes(board[id]?.render?.how); let run = [], long = [], level = [];
-  for (const id of [...own, null]) { if (id && !flat(id)) run.push(id); else { if (run.length > long.length) long = run; run = []; } }
+  const flat = id => FLAT.includes(board[id]?.render?.how); let run = [], level = [];
   for (const id of [...own, null]) { if (id && flat(id)) run.push(id); else { if (run.length > level.length) level = run; run = []; } }
-  if (long.length > 3) warnings.push('board: ' + long.length + ' scenes with depth in a row (' + long.join(', ') + '). The eye tires and the pictures start to look alike. Which of these claims is a ratio, a rule or a word? Render that one flat.');
   if (level.length > 2) warnings.push('board: ' + level.length + ' flat scenes in a row (' + level.join(', ') + '). Put a scene with depth between them.');
   const stands = b => TABLE.test([b?.hero?.what, b?.world].map(text).join(' ')) || (b?.beats || []).filter(x => TABLE.test(text(x.frame))).length > 1;   // a desk seen through a window is no tabletop scene
   const tables = own.filter(id => stands(board[id])); if (own.length > 3 && tables.length > Math.max(2, own.length / 3 | 0)) warnings.push('board: ' + tables.length + ' of ' + own.length + ' scenes are things on a table (' + tables.join(', ') + '). Seen in a row they are one picture. Let the thing stand where it is used, blow it up until it fills the frame, hang it, sink it, or go where its claim happens.');
@@ -146,6 +147,8 @@ export function checkBoard(content, { models = null } = {}) {
   if (seq.length > 4 && told.filter(b => text(b.surprise)).length < 2) warnings.push('board: fewer than two surprises. Where does the audience see something it did not expect?');
   if (seq.length > 4) { const run = text(content.board.running) || text(content.story?.callback?.detail); const seen = seq.filter(id => board[id] && run && share(run, pictures(board[id])) >= .34).length;
     if (run && seen < 3) warnings.push('board: the running thing ("' + run.slice(0, 60) + '") is visible in ' + seen + ' scene' + (seen === 1 ? '' : 's') + '. Let it work in at least three.'); }
+  // the script of every scene: what stands where, how large, why, and what happens to it (references/script.md)
+  if (read && !content.gallery) { const scripts = checkScripts(content, read); errors.push(...scripts.errors); warnings.push(...scripts.warnings); }
   return { errors, warnings };
 }
 
