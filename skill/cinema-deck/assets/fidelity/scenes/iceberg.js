@@ -8,7 +8,7 @@
   // against the light: the sun stands behind the ship, lays a path on the water and shines through the edges of the ice
   const S = kit.stage({ fov: 40, near: .3, far: 2600, fog: .0005, haze: 'sky', sun: o.sun || [176, 5.5], palette: { base: 'dusk', sky: ['#22344a', '#5f768c', '#e3cfa8'], sun: '#ffd49a', key: '#ffd7a0', keyI: 4.6, fill: '#9fbdd8', fillI: 1.5, fog: '#b4b2ab', far: '#74879a', post: { exposure: 1, bloom: .3, threshold: 1.6, radius: .8, contrast: 1.16, vignette: .24, saturation: 1.04 } } });
   kit.sky(S, { ceiling: { cover: .86, edge: .13, scale: 1.3 } });
-  const sea = kit.ocean(S, { reflect: true, amp: 1.5, shallow: '#0d6f74', deep: '#03211f', body: '#0a4a54', clear: 95 });
+  const sea = kit.ocean(S, { reflect: true, amp: 1.5, shallow: '#0d6f74', deep: '#03211f', body: '#0a4a54', clear: 125 });
   const ICE = { head: 'float n3(vec3 p){ return noise(p.xz+p.y*.73)*.5+noise(p.xy*1.1+p.z*.61+7.)*.5; }', glsl: `
       /* old ice is blue where it is dense: in layers and in cracks. Snow lies on what faces up. */
       float strata=dot(P,vec3(.16,.93,-.22))+3.*n3(P*.07), band=smoothstep(.62,.86,noise(vec2(strata*.42,n3(P*.03)*3.)))*.8, hollow=1.-ao;

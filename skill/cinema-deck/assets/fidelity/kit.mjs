@@ -49,8 +49,12 @@ export function cinemaKit(ctx) {
       kP=position*sc+vec3(float(gl_InstanceID%97)*.37,0.,float(gl_InstanceID%89)*.53); kN=normal; kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; vec4 w=m*vec4(position,1.); float ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.21;
       w.xz+=vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))*sway*position.y*position.y; wp=w.xyz; wn=normalize(mat3(m)*normal);
       tint=aTint; glowAmt=aGlow; lh=position.y; part=aPart; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  // the swell of kit.ocean: three long waves with crests a little sharper than the troughs. direction x, z, length and share of the height; heightAt() in ocean() is the same sum
+  const SWELLS = [[.35, .937, 1, .56], [-.24, .971, .62, .16], [.72, .694, 1.6, .28]], SWELL = `float swellAt(vec2 p, float foot, out vec2 g){ g=vec2(0); if(seaH<=0.) return 0.; float h=0.; vec4 w; for(int i=0;i<3;i++){ w=i==0?vec4(${SWELLS[0]}):i==1?vec4(${SWELLS[1]}):vec4(${SWELLS[2].map(v => Number.isInteger(v) ? v + '.' : v)}); float k=6.2831853/(seaL*w.z), a=dot(w.xy,p)*k+seconds*sqrt(9.8*k)+float(i)*1.7, f=exp(-k*k*foot*foot*.22)*seaH*.5*w.w; h+=f*(cos(a)+.17*cos(2.*a)); g-=w.xy*k*f*(sin(a)+.34*sin(2.*a)); } return h; }`;
   const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, camAhead, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC, faceC, sunDisc; uniform vec3 skyRise;
-    uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod, waterOn, waterLvl, waterClear, waterSplit; uniform vec3 waterC;
+    uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod, waterOn, waterLvl, waterClear, waterSplit, seaH, seaL; uniform vec3 waterC;
+    ${SWELL}
+    float seaY(vec2 p){ vec2 g; return waterLvl+swellAt(p,0.,g); }
     uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
     uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
 ${LX.HEAD}
@@ -88,8 +92,8 @@ ${LX.HEAD}
       float w=smoothstep(.82,.9,dot(r,keyDir)); return room+keyC*w*3.; }
     // Under water. soak: what is left of white light after so many metres, red goes first. murk: the light that comes from all round, brighter from above.
     // bent: how far the refracted sun moves sideways per metre of depth.
-    vec3 soak(float m){ vec3 w=waterC/max(max(waterC.r,max(waterC.g,waterC.b)),1e-3); return exp(-(1.12-sqrt(w))*m*1.5/waterClear); }
-    vec3 murk(vec3 d, float depth){ float up=d.y*.5+.5; vec3 L=normalize(vec3(sunDir.x,max(sunDir.y,.7),sunDir.z)); return mix(waterC,vec3(dot(waterC,vec3(.2,.6,.2))),.14)*(.16+.95*smoothstep(.22,1.,up)+.45*pow(max(dot(d,L),0.),5.))*soak(depth*.6)*(.6+.4*keyC.r); }
+    vec3 soak(float m){ vec3 w=waterC/max(max(waterC.r,max(waterC.g,waterC.b)),1e-3); return exp(-(1.06-pow(w,vec3(.3)))*m*1.5/waterClear); }
+    vec3 murk(vec3 d, float depth){ float up=d.y*.5+.5; vec3 L=normalize(vec3(sunDir.x,max(sunDir.y,.7),sunDir.z)); return mix(waterC,vec3(dot(waterC,vec3(.2,.6,.2))),.14)*(.30+.85*smoothstep(.12,.88,up)+.6*smoothstep(.6,1.,up)+.45*pow(max(dot(d,L),0.),5.))*soak(depth*.6)*(.55+.2*keyC.r); }
     vec3 dayC(){ return mix(keyC,vec3(dot(keyC,vec3(.25,.6,.15))),.75); }   // the water has mixed the colour of a low sun with the blue of the sky
     vec2 bent(){ return sunDir.xz/sqrt(max(1.77-dot(sunDir.xz,sunDir.xz),.1)); }
     // Light shafts: four sheets of light at growing distance, long along the way the sun comes from. Sheets instead of steps along the ray: no grain, no bands.
@@ -101,13 +105,15 @@ ${LX.HEAD}
       if(fogFall>0.){ float dy=v.y*fogFall; dens*=exp(-fogFall*max(camPos.y,0.))*(abs(dy)>1e-3?(1.-exp(-dy))/dy:1.); }
       float f=1.-exp(-dens); kDir=mix(kDir,1.,f); vec3 hd=normalize(vec3(dir.x,max(dir.y,0.)*.35+.015,dir.z)); vec3 hz=mix(horizonC(hd),sky1,.25)+sunC*pow(max(dot(dir,sunDir),0.),12.)*(sunDisc.z<9.?.12:.25);
       c=mix(c,mix(fogC,hz,fogSky),f);
-      if(waterOn>.5&&min(camPos.y,p.y)<waterLvl){   // light travelling through water: absorbed to the water colour, darker with depth
-        float a=camPos.y-waterLvl, b=p.y-waterLvl; float under=(a<0.&&b<0.)?1.:(a<0.?a/(a-b):b/(b-a)); float wd=d*clamp(under,0.,1.);
-        vec3 T=soak(wd)*exp(-wd*.7/waterClear); c=c*T+murk(dir,max(-a,0.))*(1.-T);
-        c+=shafts(dir,wd); }
+      if(waterOn>.5&&min(camPos.y,p.y)<waterLvl+seaH*.6){   // light travelling through water: absorbed to the water colour, darker with depth
+        float a=camPos.y-seaY(camPos.xz), b=p.y-seaY(p.xz); if(min(a,b)<0.){ float under=(a<0.&&b<0.)?1.:(a<0.?a/(a-b):b/(b-a)); float wd=d*clamp(under,0.,1.);
+        vec3 T=soak(wd)*exp(-wd*.95/waterClear); c=c*T+murk(dir,max(-a,0.))*(1.-T);
+        c+=shafts(dir,wd); } }
       return c; }
     // Caustics: the bright net that waves focus onto the ground under shallow water.
-    float caustic(vec2 p){ float t=seconds*.32; vec2 w=(vec2(noise(p*.55+t),noise(p*.55+9.-t))-.5)*2.2, q=p*1.25+w; float a=noise(q+vec2(t*.7,0.)), b=noise(q*1.07+vec2(5.3,-t*.6)), c=noise(q*2.3+vec2(-t,3.)), d=noise(q*2.4+vec2(7.,t)), big=smoothstep(.25,.75,noise(p*.33-t*.3)); return (pow(max(1.-abs(a-b)*1.7,0.),4.)*1.15+pow(max(1.-abs(c-d)*1.6,0.),4.)*.55)*(.45+.9*big); }
+    float caustic(vec2 p){ float t=seconds*.32, r=0.; vec2 q=p*1.6;
+      for(int i=0;i<2;i++){ vec2 w=(vec2(noise(q*.6+t),noise(q*.6+9.-t))-.5)*1.5; float a=noise(q+w+vec2(t*.7,0.)), b=noise(q*1.07+w+vec2(5.3,-t*.6)); r+=pow(max(1.-abs(a-b)*2.1,0.),2.2)*.62; q=mat2(.8,.6,-.6,.8)*q*1.73+3.7; }
+      return pow(r,2.1)*(.5+smoothstep(.25,.75,noise(p*.33-t*.3)))*.62; }
     ${LX.CLOUD}
 ${LX.BODY}`;
 
@@ -130,10 +136,10 @@ ${LX.BODY}`;
       groundC: { value: color(pal.ground) }, farC: { value: color(pal.far || pal.fog) }, fogFall: { value: fogFall },
       faceC: { value: pal.face ? color(pal.face) : new THREE.Color(0, 0, 0) }, skyRise: { value: V(...(pal.rise || [.24, .8, 2.2])) }, sunDisc: { value: new THREE.Vector3(...(pal.disc ? [Math.cos(pal.disc[0] * 1.35 / 57.29578), Math.cos(pal.disc[0] * .85 / 57.29578), pal.disc[1]] : [.99955, .9999, 10])) },
       fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
-      snowAll: { value: 0 }, lod: { value: 1 }, waterOn: { value: 0 }, waterLvl: { value: -1e5 }, waterC: { value: new THREE.Color('#1f5964') }, waterClear: { value: 14 }, waterSplit: { value: -2 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
+      snowAll: { value: 0 }, lod: { value: 1 }, waterOn: { value: 0 }, waterLvl: { value: -1e5 }, waterC: { value: new THREE.Color('#1f5964') }, waterClear: { value: 14 }, waterSplit: { value: -2 }, seaH: { value: 0 }, seaL: { value: 110 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
       ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
     S.shared.coolMax.value = pal.cool ?? 1.3; S.shared.skyI.value = pal.fillI ?? 1; S.shared.groundI.value = pal.bounce ?? 1; S.pattern = { ...LX.pattern(pattern, S.shared.keyDir.value), on: !!pattern }; Object.assign(S.shared, S.pattern.uniforms);
-    Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S); else (gfx.fresh ||= []).push({ scene: S.world, camera: S.camera });   // test tools turn the light live
+    ctx.cinema?.clocks?.push(S.shared.seconds); Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S); else (gfx.fresh ||= []).push({ scene: S.world, camera: S.camera });   // test tools turn the light live
     S.present = (img, target, grade) => present(S, img, target, grade); S.gauge = (texture, world) => gauge(S, texture, world);
     // library objects inside a computed world (world.mjs): what stands in S.world, with nothing behind it; the world puts it in front of or behind what it traced
     S.things = state => { if (!S.world.children.length) return null; const c = S.camera; c.near = S.thingsNear ?? .05; c.far = S.thingsFar ?? 400; c.updateProjectionMatrix(); tick(S, state); if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; } LX.capture(S, state);
@@ -378,7 +384,7 @@ ${LX.BODY}`;
   // reflect: true mirrors the objects and land above the surface (a half-resolution planar reflection). From below the
   // surface it is a bright, rippled ceiling with Snell's window; everything below the level is tinted by the water and gets caustics.
   // In a painted world (kit.stage({ painted: true })) the water is laid down in flat strokes across the view, each one mirrors its own piece of sky; strokes: 0-1 sets how strongly, also elsewhere.
-  function ocean(S, { level = 0, amp = 1, wind = Math.min(1.1, .18 + .77 * amp), grain = 1, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14, body, shore = null, strokes = S.painted ? 1 : 0 } = {}) {
+  function ocean(S, { level = 0, amp = 1, wind = Math.min(1.1, .18 + .77 * amp), grain = 1, swell = 0, length = 110, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14, body, shore = null, strokes = S.painted ? 1 : 0 } = {}) {
     const W = S.pal.water || ['#06121f', '#2a6470'], span = size || S.camera.far * 2, sea = WX.waves({ size: [23 * grain, 5.3 * grain], slope: [.10, .21], dir: .8, spread: .95, fine: .45 });
     const WAVES = `uniform float amp, wspeed, cell;
       // swell: ten long waves with steep crests. foot: how much water one pixel (or one step of the mesh) covers; what is shorter fades out and is handed on as roughness v
@@ -392,9 +398,11 @@ ${LX.BODY}`;
     u.bed = { value: blankDepth }; u.bedAt = { value: V(0, 0, 0) };
     if (shore) { const n = 128, R = shore.r * 1.9, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[(j * n + i) * 4] = level - shore.land.heightAt(shore.at[0] + ((i + .5) / n * 2 - 1) * R, shore.at[1] + ((j + .5) / n * 2 - 1) * R);
       const half = new Uint16Array(d.length); d.forEach((v, i) => { half[i] = THREE.DataUtils.toHalfFloat(clamp(v, -60, 60)); }); const t = new THREE.DataTexture(half, n, n, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; u.bed.value = t; u.bedAt.value.set(shore.at[0], shore.at[1], R); }
-    const vertex = `precision highp float; in vec3 position, normal; in vec2 uv; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds;
-      ${WAVES} out vec3 wp, wn; out vec2 suv;
-      void main(){ vec4 w=modelMatrix*vec4(position,1.); vec2 g; float v; w.y+=waveH(w.xz,cell*1.4,g,v); wp=w.xyz; wn=vec3(0,1,0); suv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`;
+    const vertex = `precision highp float; in vec3 position, normal; in vec2 uv; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float seconds, seaH, seaL, waterLvl; uniform vec3 camPos;
+      ${SWELL} ${WAVES} out vec3 wp, wn; out vec2 suv;
+      void main(){ vec4 w=modelMatrix*vec4(position,1.); vec2 g, q=abs(uv*2.-1.); float v, m=max(q.x,q.y), foot=1.4*cell*(.02+2.94*m*m);   // the grid is fine near the lens and coarse far off
+        float low=smoothstep(2.6,.7,abs(camPos.y-w.y-swellAt(camPos.xz,0.,g))), calm=mix(1.,smoothstep(.4,6.5,length(w.xz-camPos.xz))*.92+.08,low);   // with the lens close to the surface no crest of a small wave may cover it
+        w.y+=swellAt(w.xz,foot,g)+waveH(w.xz,foot,g,v)*calm; wp=w.xyz; wn=vec3(0,1,0); suv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`;
     const m = raw(S, `${WAVES} ${sea.glsl} in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 deepC, shallowC, bedAt; uniform sampler2D reflMap, pan, bed; uniform mat4 reflMat; uniform float reflOn, panOn, wind; uniform mat4 viewMatrix, projectionMatrix;
       vec3 above(vec3 d, float blur){ return panOn>.5?textureLod(pan,vec2(atan(d.x,-d.z)/6.2831853+.5,sqrt(clamp(d.y,0.,1.))),blur).rgb:skyBase(d); }
       ${strokes ? `float stroke(vec2 q, vec2 z){ q/=z; q.y+=1.6*noise(vec2(q.x*.23,q.y*.17)); float n=noise(q+vec2(seconds*.16,seconds*.11))*.7+noise(q*vec2(2.3,1.9)+vec2(5.,-seconds*.23))*.3; return smoothstep(.34,.68,n); }
@@ -402,33 +410,40 @@ ${LX.BODY}`;
         return mix(mix(stroke(q,a),stroke(q,vec2(b.x,a.y)),k.x),mix(stroke(q+9.,vec2(a.x,b.y)),stroke(q+9.,b),k.x),k.y); }` : ''}
       float men=0.; void main(){ vec2 dx=dFdx(wp.xz), dy=dFdy(wp.xz); if(waterSplit>-1.5&&camPos.y>waterLvl-.5){ vec4 cp=projectionMatrix*viewMatrix*vec4(wp,1.); vec2 sc=cp.xy/cp.w; float k=sc.y-waterSplit-.013*sin(sc.x*3.1+seconds*.9)-.007*sin(sc.x*7.3-seconds*1.4)-.003*sin(sc.x*17.+seconds*2.); if(k<0.) discard; men=1.-smoothstep(.004,.022,k); }   // split view: below the line the camera looks through the surface
         // swell and ripples, both filtered for this pixel; gusts leave smooth and ruffled water side by side
-        vec2 g; float va, vb, h=waveH(wp.xz,max(length(dx),length(dy)),g,va), gust=mix(.45,1.3,smoothstep(.34,.66,noise(wp.xz*.045/${grain.toFixed(3)}+seconds*.02)*.62+noise(wp.xz*.17/${grain.toFixed(3)}-seconds*.03)*.38)); vec2 s=g+ripple(wp.xz,dx,dy,vb)*wind*gust; va+=vb*wind*wind*gust*gust+.0002; ${strokes ? `float sk=strokesAt(wp.xz); s=s*${(1 - .75 * strokes).toFixed(3)}+normalize(camAhead.xz+1e-5)*(sk-.42)*${(-.30 * strokes).toFixed(3)}; va=mix(va,min(va,.0035),${(.85 * strokes).toFixed(3)});` : ''} vec2 jx=dFdx(s), jy=dFdy(s); float jump=max(dot(jx,jx),dot(jy,jy));   // how far the mirrored ray swings from this pixel to the next: the mirrored pictures are read that much coarser, or the edges of bright clouds fray and crackle in the waves
-        float dist=length(camPos-wp), det=exp(-dist*.015), sg=sqrt(va); vec3 v=normalize(camPos-wp), n=normalize(vec3(-s.x,1.,-s.y));
-        if(camPos.y<wp.y){   // seen from below: Snell's window to the sky, total reflection of the water around it
+        vec2 g, gs; float va, vb, h=waveH(wp.xz,max(length(dx),length(dy)),g,va); swellAt(wp.xz,max(length(dx),length(dy)),gs); g+=gs; float gust=mix(.45,1.3,smoothstep(.34,.66,noise(wp.xz*.045/${grain.toFixed(3)}+seconds*.02)*.62+noise(wp.xz*.17/${grain.toFixed(3)}-seconds*.03)*.38)); vec2 s=g+ripple(wp.xz,dx,dy,vb)*wind*gust; va+=vb*wind*wind*gust*gust+.0002; ${strokes ? `float sk=strokesAt(wp.xz); s=s*${(1 - .75 * strokes).toFixed(3)}+normalize(camAhead.xz+1e-5)*(sk-.42)*${(-.30 * strokes).toFixed(3)}; va=mix(va,min(va,.0035),${(.85 * strokes).toFixed(3)});` : ''} vec2 jx=dFdx(s), jy=dFdy(s); float jump=max(dot(jx,jx),dot(jy,jy));   // how far the mirrored ray swings from this pixel to the next: the mirrored pictures are read that much coarser, or the edges of bright clouds fray and crackle in the waves
+        float dist=length(camPos-wp), det=exp(-dist*.015), sg=sqrt(va); vec3 v=normalize(camPos-wp); vec2 s0=s;
+        if(camPos.y>=seaY(camPos.xz)){ float s2=.054*wind*wind*gust*gust, k=min(s2*length(v.xz)/max(v.y,.02),.9*sqrt(s2)); s-=normalize(v.xz+1e-5)*k*.42; }   // seen at a low angle, the flanks that lean towards the lens hide the others: the sea mirrors the sky higher up and stands dark under a bright horizon
+        vec3 n=normalize(vec3(-s.x,1.,-s.y));
+        if(camPos.y<seaY(camPos.xz)){   // seen from below: Snell's window to the sky, total reflection of the water around it
           float cosT=dot(-v,vec3(0,1,0)); float ww=.04+.9*sg, win=smoothstep(.66-ww,.66+ww,cosT+(s.x+s.y)*.12);   /* what the pixel cannot resolve makes the edge of the window soft, not ragged */ vec3 rf=refract(-v,-n,1.33);
           float rip=noise(wp.xz*1.5+seconds*.3)*.5+noise(wp.xz*4.-seconds*.5)*.5;
           vec3 up=mix(skyBase(normalize(rf+vec3(0,.2,0)))*1.4+sunC*pow(max(dot(normalize(rf),sunDir),0.),40.)*3.,murk(normalize(vec3(-v.x,-abs(v.y)*.8+(s.x+s.y)*.9,-v.z)),0.)*(1.05+.9*rip*rip),1.-win);
           o=vec4(mix(up,murk(-v,max(waterLvl-camPos.y,0.)),1.-exp(-dist/(waterClear*2.)))+shafts(-v,dist)*(1.-smoothstep(.1,.35,-v.y)),1.); return; }   // far away it has the colour of the water behind it, so no edge shows
         float nv=dot(n,v), nw=sqrt(nv*nv+.0009); n=normalize(n+v*(nw-nv)); nv=max(dot(n,v),.02);   // a flank that leans away is mirrored to this side: it keeps its own ripples instead of turning into a flat grey island
         vec3 r=reflect(-v,n); r.y=abs(r.y)+.002; float fres=.02+.98*pow(1.-nv,5.*exp(-2.7*sg))/(1.+22.*pow(sg,1.5));   // rough water far away mirrors less than a flat sheet would
-        float cs=cloudShadow(wp); vec3 hh=normalize(v+sunDir); vec2 off=s+hh.xz/hh.y; float sig=va+.0005; vec3 spec=sunC*min(exp(-dot(off,off)/(2.*sig))/(6.2832*sig)*(.02+.98*pow(1.-max(dot(v,hh),0.),5.))*.07/max(nv,.12),2.6)*cs*cs;   // glitter: how many facets inside this pixel throw the sun at the lens
+        float cs=cloudShadow(wp); vec3 hh=normalize(v+sunDir); vec2 off=s0+hh.xz/hh.y; float sig=va+.0005; vec3 spec=sunC*min(exp(-dot(off,off)/(2.*sig))/(6.2832*sig)*(.02+.98*pow(1.-max(dot(v,hh),0.),5.))*.07/max(nv,.12),2.6)*cs*cs;   // glitter: how many facets inside this pixel throw the sun at the lens
         float ft=max(length(dx),1e-4)*3., lv=exp2(floor(log2(ft))), gl=noise(wp.xz/lv+vec2(seconds*2.1,-seconds*1.7))*noise(wp.xz/lv*1.7-seconds*1.3); spec*=mix(1.,min(gl*gl*22.,5.),smoothstep(.0006,.006,vb*wind*wind));   // what the pixel cannot resolve still sparkles
         float sss=pow(max(dot(-v,sunDir),0.),3.)*clamp(h/(amp+.001),0.,1.);
         float face=clamp(-dot(s,normalize(v.xz+1e-5))*2.6,-.25,1.);   // a flank that leans towards the lens lets the light behind it through
-        vec3 body=(deepC*(.55+.45*max(dot(n,keyDir),0.))+shallowC*(face*.34*(1.-.6*fres)+sss*.9+clamp(h/(amp*1.4+.001),0.,1.)*.22+.10*(1.-nv)))*(.55+.45*cs);
+        float day=clamp(dot(fillC,vec3(.3,.6,.1))*.5+max(sunDir.y,0.)*keyC.g*.5,.12,1.); vec3 body=(deepC*(.55+.45*max(dot(n,keyDir),0.))+shallowC*day*(face*.34*(1.-.6*fres)+sss*.9+clamp(h/(amp*1.4+.001),0.,1.)*.22+.10*(1.-nv)))*(.55+.45*cs);
         if(bedAt.z>0.){ vec2 q=(wp.xz-bedAt.xy)/bedAt.z; if(max(abs(q.x),abs(q.y))<1.){ float dp=max(texture(bed,q*.5+.5).r+h,0.)/max(v.y,.25); vec3 pass=exp(-dp*vec3(1.5,.55,.62)*3.2/waterClear*2.4); body=mix(body,vec3(.30,.27,.18)*(keyC*.35*cs+fillC*.35)*(.75+.5*noise(wp.xz*.9)),pass); fres*=mix(1.,.55,pass.b*pass.b); } }   // where it is shallow the ground shows, red goes first
         float foam=smoothstep(.62,.95,h/(amp*1.25+.001)+(fbm(wp.xz*.7+seconds*.1)-.5)*.5)*det;
         if(foam>.001){ vec2 fp=wp.xz*2.6+s*1.6; float w1=1.-abs(2.*noise(fp+seconds*.13)-1.), w2=1.-abs(2.*noise(fp*2.7-seconds*.17+5.)-1.), lace=w1*.62+w2*.38, px=max(length(dx),length(dy))*7., soft=.05+px;   // foam is a net with holes, not a haze: threads where two noises cross, thinner the less there is; far away it closes to its average
           foam=mix(smoothstep(1.-foam*.42-soft*.5,1.-foam*.42+soft,lace+.12),foam*.35,smoothstep(.25,1.2,px)); } body=mix(body,(keyC*.55+fillC*.35)*(.4+.6*cs),foam*.7);
-        vec3 env=above(normalize(r),log2(1.+300.*sqrt(va+3.*jump))); if(reflOn>.5){ vec4 rq=reflMat*vec4(wp.x,waterLvl,wp.z,1.); vec2 vd=normalize(v.xz+1e-5); vec2 ru=rq.xy/rq.w+vec2(dot(s,vec2(-vd.y,vd.x))*.12,dot(s,vd)*.34)*(.3+.7*det); vec4 rc=textureLod(reflMap,ru,log2(1.+180.*sqrt(jump)*(.3+.7*det))); vec2 rim=min(ru,1.-ru); rc*=smoothstep(0.,.03,min(rim.x,rim.y)); rc.rgb/=max(rc.a,1e-3); env=mix(env,rc.rgb,rc.a); spec*=1.-rc.a; }
+        vec3 env=above(normalize(r),log2(1.+300.*sqrt(va+3.*jump))); if(reflOn>.5){ vec4 rq=reflMat*vec4(wp.x,waterLvl,wp.z,1.); vec2 vd=normalize(v.xz+1e-5); vec2 ru=rq.xy/rq.w+vec2(dot(s0,vec2(-vd.y,vd.x))*.12,dot(s0,vd)*.34)*(.3+.7*det); vec4 rc=textureLod(reflMap,ru,log2(1.+180.*sqrt(jump)*(.3+.7*det))); vec2 rim=min(ru,1.-ru); rc*=smoothstep(0.,.03,min(rim.x,rim.y)); rc.rgb/=max(rc.a,1e-3); env=mix(env,rc.rgb,rc.a); spec*=1.-rc.a; }
         vec3 c=mix(body,env,fres)+spec;
         c=mix(c,c*.25+waterC*.3,men*.8);   // the meniscus: a dark line where the surface meets the lens
         vec3 hz=normalize(vec3(-v.x,.001,-v.z)); c=mix(c,skyBase(hz),1.-exp(-dist*fogDensity*.9));
         o=vec4(c,1.); }`, u, { side: THREE.DoubleSide }, vertex);
-    const mesh = add(S, new THREE.PlaneGeometry(span, span, segments, segments).rotateX(-Math.PI / 2), m, [0, level, 0]);
+    const grid = new THREE.PlaneGeometry(2, 2, segments, segments).rotateX(-Math.PI / 2), gp = grid.attributes.position; for (let i = 0; i < gp.count; i++) { const f = u => span / 2 * (.02 * u + .98 * u * u * u); gp.setXYZ(i, f(gp.getX(i)), 0, f(gp.getZ(i))); }
+    const mesh = add(S, grid, m, [0, level, 0]);
     mesh.frustumCulled = false; mesh.userData.noCast = true; mesh.userData.noReflect = true; S.water = { mesh, u, reflect, level, sea };
-    if (reflect) S.mirror = { t: gfx.target({ scale: .5, depth: true, mips: true }), cam: new THREE.PerspectiveCamera(), water: S.water }; S.follow = [...(S.follow || []), { mesh, snap: span / segments }];
-    return { mesh, uniforms: u, set level(y) { mesh.position.y = y; sh.waterLvl.value = y; S.water.level = y; }, get level() { return mesh.position.y; },
+    if (reflect) S.mirror = { t: gfx.target({ scale: .5, depth: true, mips: true }), cam: new THREE.PerspectiveCamera(), water: S.water }; S.follow = [...(S.follow || []), { mesh, snap: .5 }]; sh.seaH.value = swell; sh.seaL.value = length;
+    // the surface at a place, for everything that floats: heightAt(x, z) in metres, slopeAt(x, z) = [rise per metre in x, in z]. small: how much of the short waves a body follows (0 a ship, 1 a cork)
+    const surface = (x, z, small = .6) => { const t = sh.seconds.value, H = sh.seaH.value, L = sh.seaL.value; let h = mesh.position.y, gx = 0, gz = 0;
+      if (H > 0) SWELLS.forEach(([a, b, l, share], i) => { const k = 6.2831853 / (L * l), p = (a * x + b * z) * k + t * Math.sqrt(9.8 * k) + i * 1.7, f = H * .5 * share, s = -k * f * (Math.sin(p) + .34 * Math.sin(2 * p)); h += f * (Math.cos(p) + .17 * Math.cos(2 * p)); gx += a * s; gz += b * s; });
+      let a = .32 * u.amp.value, w = .16, ang = .7; for (let i = 0; i < 10; i++) { const dx = Math.cos(ang), dz = Math.sin(ang), p = (dx * x + dz * z) * w + t * Math.sqrt(9.8 * w) * u.wspeed.value, e = Math.exp(Math.sin(p) - 1); h += a * (.47 + (e - .47) * small); const s = a * small * e * Math.cos(p) * w; gx += dx * s; gz += dz * s; a *= .7; w *= 1.36; ang += 2.4; } return [h, gx, gz]; };
+    return { mesh, uniforms: u, heightAt: (x, z, small) => surface(x, z, small)[0], slopeAt: (x, z, small) => surface(x, z, small).slice(1), set swell(v) { sh.seaH.value = v; }, get swell() { return sh.seaH.value; }, set level(y) { mesh.position.y = y; sh.waterLvl.value = y; S.water.level = y; }, get level() { return mesh.position.y; },
       // split(y): put the camera half under water, the waterline at clip-space height y (-1 bottom … 1 top); split(null) ends it.
       split(y) { sh.waterSplit.value = y === null || y === undefined ? -2 : y; } };
   }

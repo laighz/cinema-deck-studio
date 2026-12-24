@@ -137,6 +137,7 @@ export function customScene(spec, factory, previousInOrder) {
         },
         assetKey(name) { return Object.hasOwn(spec.assets, name) ? spec.assets[name] : name; },
         after: [],   // work for the GPU once the pictures are there (views of distant trees)
+        clocks: [],   // the time of every stage of this scene: it is set before update() runs, so that a scene may ask where a wave stands now
         pending: [],   // pictures that are still decoding; the deck waits for them before it shows the scene
       };
       const scoped = { ...ctx, cinema, page };
@@ -146,6 +147,7 @@ export function customScene(spec, factory, previousInOrder) {
       if (!instance || typeof instance.update !== 'function' || typeof instance.render !== 'function') {
         throw new TypeError('Custom scene ' + spec.id + ' must return update(state) and render(target, state).');
       }
+      const update = instance.update; instance.update = state => { for (const c of cinema.clocks) c.value = state.t; return update.call(instance, state); };
       const init = instance.init;
       instance.init = async () => { await Promise.all(cinema.pending); cinema.after.splice(0).forEach(task => task()); if (init) await init.call(instance); };
       return instance;

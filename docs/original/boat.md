@@ -207,11 +207,11 @@ First frame = last frame of beat 2.
 |---|---|---|---|
 | Front | 2 to 6 m | 82–100 | The back of a wave, green where the light comes through, covered with small waves that throw sparks |
 | Hero | 7 m | 53–84 | The boat on the slope of a wave |
-| Middle | 10 to 60 m | 54–80 | Two or three large waves, 1 m from trough to crest and 12 m long, seen as clear hills whose crests cross the horizon, with hundreds of small bright edges on them |
+| Middle | 10 to 60 m | 52–80 | The slope of one long wave that rises behind the boat like a hill. Its crest is the horizon, 1 to 2° above the level of the eye, slightly curved. Hundreds of small bright edges on it |
 | Sky | far | 0–52 | Open bright sky around the sun; above it the clouds, torn and lit from below |
 
 ### Ground
-Swell of 1 m with small steep waves on it, `amp` 1.0, `wind` 1.4. Where a wave is thin against the sun it shines green. A strip of foam behind the boat.
+A long swell under small steep waves: three waves of 75, 120 and 190 m, together up to 16 m from trough to crest (`swell` 16, `length` 120, `amp` .5, `wind` 1.4). The first one lifts the boat by 4 m and carries it on its slope; boat and lens ride on it (`sea.heightAt`). Where a wave is thin against the sun it shines green. A strip of foam behind the boat.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
@@ -232,8 +232,8 @@ The sun gets twice as strong and warm orange from 1.5 to 5.5 s. Light from the f
 |---|---|
 | .1–.5 | The frame closes around the fifth link and holds |
 | 1.15 | Event: the link is gone. Snap. The lower chain falls, the boat shoots out of the water, 2.2 m high, turning back from 40° to level, and lands at 2.9 s |
-| 1.3–4.4 | The waves grow from a hand to 1 m |
 | 1.4 | Spray all around the hull, 2.5 m high; again at 2.9 s, half as high |
+| 1.5–5 | The swell grows from nothing to its full height, the horizon turns into a hill |
 | 1.5–5.5 | The clouds open from the sun outwards, the light gets warm |
 | 3–4.9 | The caption rises, one word after the other |
 | 3–5.8 | The boat bobs twice, then sails to the left; the lens follows |
