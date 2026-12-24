@@ -1001,6 +1001,8 @@ ${LX.BODY}`;
   // Shadow map for the hero and everything near it: an orthographic light camera over a circle of `radius` around `center`.
   // Every kit surface receives it; meshes with userData.noCast (sky, clouds, water, terrain, dust) do not cast.
   // sun: width of the light as an angle in radians: .01 the bare sun, .03 hazy sun, .08 a window, .2 a softbox. Shadows are sharp at the foot of a thing and widen with it.
+  // a body nobody sees, it only throws a shadow: leaves let half of the light through, and the shade under a tree comes out grey. Put it into the crown, a little smaller than it: kit.shade(S, { at, size: [w, h, d] })
+  function shade(S, { at = [0, 0, 0], size = [1, 1, 1] } = {}) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.5, 3), new THREE.MeshBasicMaterial()); m.position.set(...at); m.scale.set(...size); m.visible = false; m.userData.onlyCast = true; S.world.add(m); return m; }
   function shadows(S, { center = [0, 0, 0], radius = 20, size = 2048, soft = 1.6, sun = .03 } = {}) {
     const t = gfx.target({ w: size, h: size, depthTexture: true });
     const cam = new THREE.OrthographicCamera(-radius, radius, radius, -radius, .1, radius * 10);
@@ -1114,9 +1116,9 @@ ${LX.BODY}`;
   }
   function shadowPass(S) {
     const L = S.shadow; L.cam.position.copy(S.shared.keyDir.value).multiplyScalar(L.radius * 4).add(L.center); L.cam.lookAt(L.center); L.cam.updateMatrixWorld();
-    const hidden = []; S.world.traverse(o => { if (o.userData.noCast && o.visible) { o.visible = false; hidden.push(o); } });
+    const hidden = [], extra = []; S.world.traverse(o => { if (o.userData.onlyCast) { o.visible = !o.userData.off; extra.push(o); } else if (o.userData.noCast && o.visible) { o.visible = false; hidden.push(o); } });
     const worn = []; S.world.traverse(o => { if (!o.isMesh || !o.visible) return; const { cutout: c, posed: q, card, own } = o.material.userData || {}; worn.push([o, o.material]); o.material = own ? L.own(o.material) : card ? L.card(card) : q ? L.pose(q) : c ? L.cut(c) : L.mat; });
-    gfx.draw(S.world, L.cam, L.t, { color: 0 }); worn.forEach(([o, m]) => { o.material = m; }); hidden.forEach(o => { o.visible = true; });
+    gfx.draw(S.world, L.cam, L.t, { color: 0 }); worn.forEach(([o, m]) => { o.material = m; }); hidden.forEach(o => { o.visible = true; }); extra.forEach(o => { o.visible = false; });
     S.shared.shadowMat.value.multiplyMatrices(L.cam.projectionMatrix, L.cam.matrixWorldInverse);
   }
   // Planar reflection for kit.ocean({ reflect: true }) and polished floors (kit.mirror): a mirrored camera with an oblique near plane at the surface.
@@ -1287,5 +1289,5 @@ ${LX.BODY}`;
   const name = (what, ...parts) => { if (typeof what !== 'string' || !what.trim() || !parts.length) throw new Error("kit.name('boat', mesh, …): the name of the thing in the script first, then its parts."); for (const p of parts) { const o = p?.isObject3D ? p : p?.mesh; if (!o?.isObject3D) throw new Error('kit.name(' + JSON.stringify(what) + ', …): that is no part of the scene.'); o.userData.thing = what; } return parts[0]; };
   const known = (kind, f) => (S, ...a) => { const n = S.world?.children.length ?? 0, r = f(S, ...a); for (const c of S.world?.children.slice(n) || []) c.userData.kind ??= typeof kind === 'function' ? kind(...a) : kind; return r; };
   sky = known('sky', sky); ocean = known('sea', ocean); terrain = known('ground', terrain); clouds = known('clouds', clouds); room = known('room', room); scatter = known((l, o) => o?.model || o?.shape || 'pine', scatter); dust = known('dust', dust); flakes = known('flakes', flakes); splash = known('splash', splash); line = known('line', line); print = known('print', print);
-  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy };
+  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
 }
