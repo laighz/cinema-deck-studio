@@ -23,12 +23,12 @@ export function closeUp(glb) {
   const faces = Math.round((j.meshes || []).flatMap(m => m.primitives).reduce((s, p) => s + (j.accessors[p.indices ?? p.attributes.POSITION]?.count || 0) / 3, 0));
   const M = j.materials || [], of = t => { const im = j.images?.[j.textures?.[t?.index]?.source ?? j.textures?.[t?.index]?.extensions?.EXT_texture_webp?.source], v = im && j.bufferViews[im.bufferView]; return v ? pictureSize(glb.subarray(bin + (v.byteOffset || 0), bin + (v.byteOffset || 0) + v.byteLength)) : null; };
   const base = M.map(m => of(m.pbrMetallicRoughness?.baseColorTexture)).filter(Boolean).sort((a, b) => b[0] * b[1] - a[0] * a[1])[0] || null, normal = M.some(m => m.normalTexture), rough = M.some(m => m.pbrMetallicRoughness?.metallicRoughnessTexture);
-  const area = base ? base[0] * base[1] : 0, scanned = area >= 900000 && (normal || rough), built = faces >= 9000 && M.length >= 3, why = [];
+  const area = base ? base[0] * base[1] : 0, scanned = area >= 900000 && (normal || rough) && faces >= 2500, built = faces >= 9000 && M.length >= 3, why = [];
   // glass and film: the file's own see-through skin has little to show, seen near it is a grey smear
   const clear = new Map(); for (const p of (j.meshes || []).flatMap(m => m.primitives)) { const m = M[p.material], f = (j.accessors[p.indices ?? p.attributes.POSITION]?.count || 0) / 3; if (m) clear.set(m.alphaMode === 'BLEND', (clear.get(m.alphaMode === 'BLEND') || 0) + f); }
   const see = (clear.get(true) || 0) > .6 * faces; if (see) why.push('most of it is see-through');
   if (!base) why.push('no picture on it, only flat colours'); else if (area < 900000) why.push('its picture has only ' + base.join(' × ') + ' pixels');
-  if (!normal) why.push('no relief (normal map)'); if (!rough) why.push('one gloss everywhere (no roughness map)'); if (faces < 9000) why.push(faces + ' faces'); if (M.length < 3) why.push(M.length === 1 ? 'one material for everything' : M.length + ' materials');
+  if (!normal) why.push('no relief (normal map)'); if (!rough) why.push('one gloss everywhere (no roughness map)'); if (faces < 2500) why.push('only ' + faces + ' faces, so its outline turns into a polygon (no harm in a thing that is flat or square by nature)'); else if (faces < 9000) why.push(faces + ' faces'); if (M.length < 3) why.push(M.length === 1 ? 'one material for everything' : M.length + ' materials');
   return { ok: (scanned || built) && !see, faces, materials: M.length, picture: base, normal, rough, why: (scanned || built) && !see ? '' : why.join(', ') };
 }
 

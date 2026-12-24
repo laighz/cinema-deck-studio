@@ -283,6 +283,11 @@ test('a closing question needs no number, the scenes before it do', () => {
   assert.deepEqual(w.filter(x => /no beat has a number/.test(x)).map(x => x.split(':')[0]), ['walk']);
 });
 
+test('a frame that holds only a source line is reported', () => {
+  const at = beat => lintCaptions({ sequence: ['a'], scenes: { a: { beats: [{ caption: 'It cost £4 in 2021.', source: 'ONS', notes: 'n' }, { caption: '', source: 'ONS', notes: 'n', ...beat }] } } }, new Set(['a'])).filter(w => /no sentence/.test(w));
+  assert.equal(at({}).length, 1); assert.match(at({})[0], /last frame of the talk/); assert.equal(at({ written: 'Say it out loud.' }).length, 0); assert.equal(at({ source: '' }).length, 0);
+});
+
 const oak = await readFile('skill/cinema-deck/assets/library/oak.glb'), boulder = await readFile('skill/cinema-deck/assets/library/boulder.glb');
 test('a thing that stands large needs a scan or enough geometry', () => {
   assert.equal(closeUp(oak).ok, true); const b = closeUp(boulder); assert.equal(b.ok, false); assert.match(b.why, /512 × 512/);
