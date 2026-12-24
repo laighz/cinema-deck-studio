@@ -15,7 +15,7 @@ The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `r
 
 ## Current state (v14, what has to change next)
 
-**Start here:** [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German) holds the user's latest criticism, the causes found so far and the order of work. The pictures beside it show the evidence.
+**Start here:** [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German) holds the user's order of work in their own words: grass and cuts, the reference written down as a script, rebuilds from the text alone, the format in the skill, the bridges deck. The pictures beside it show the evidence.
 
 - **The user's verdict on our decks:** things vanish between beats, solid objects are drawn flat and look cheap, the paper boat cut appears without water, lawns are bare. None of this is repaired yet.
 - **New way of working, asked for by the user, not started:** write the reference deck down backwards as a very detailed script, let a fresh agent rebuild a scene from the text alone, change the format until the picture comes out, then make every author write that script first.
