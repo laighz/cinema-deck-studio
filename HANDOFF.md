@@ -13,9 +13,21 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v14, what has to change next)
+## Current state (v15, a script before every scene)
 
-**Start here:** [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German) holds the user's order of work in their own words: grass and cuts, the reference written down as a script, rebuilds from the text alone, the format in the skill, the bridges deck. The pictures beside it show the evidence.
+**The order of work** is [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German, the user's own words), five steps. Later the user added two things: the look they want is the picture of the tree and the lake (`skill/cinema-deck/references/targets/futures-3.jpg`): soft sun with a glow, softer light, solarpunk, shapes a little blocky on purpose, not photorealism. And: take the **scheme** of the code out of the reference by machine, for every scene, instead of copying by eye. Scheme yes; code, texts, motifs and numbers of the reference no.
+
+| Step | State |
+|---|---|
+| 1 grass and cuts | done. `meadow.mjs` plants where the lens looks in every beat, also in computed worlds; bare ground and senseless `grass` values are reported. `fold` is gone, `carry` took its place, every cut has to carry something (`cuts.mjs`) |
+| 2 the reference as scripts | `xray.mjs` takes a running scene apart. [docs/original/scheme.md](docs/original/scheme.md) is the scheme of all thirteen scenes on one page, `docs/original/<scene>.md` the scripts: twelve of thirteen, `lamp` last because it tests the rules |
+| 3 rebuild from the text alone | `boat` and `futures`: two rounds by the smaller model, seen frame by frame, the third runs. What the kit could not do went into the kit: ceiling of clouds that opens, spray, the sea (long swell, dark surface, teal depth), shade under trees, land from a plan. Rebuilds stay in `out/rebuild/`, never in the skill |
+| 4 the format in the skill | [references/script.md](skill/cinema-deck/references/script.md), `script.mjs` (`new`, `check`, `draw`, `gaps`, `brief`, `compare`), the build refuses a scene without a complete script and with open gaps. Rules that asked for flat scenes or praised things that vanish are out of `board.mjs`, `storyboard.md`, `flat.md`, `choreography.md` |
+| 5 the bridges deck | `chain` has its script (two gap tests, 18 gaps closed); two builders, the stronger and the smaller model, build it from the same text, then a blind comparison. The other six scripts are being written; `call`, `stopped` and `charts` get repaired, `fog`, `crack` and `film` stay |
+
+**Red on purpose until step 5 is done:** `npm run build:examples` refuses the bridges deck because scripts are missing.
+
+## State v14, what had to change
 
 - **The user's verdict on our decks:** things vanish between beats, solid objects are drawn flat and look cheap, the paper boat cut appears without water, lawns are bare. None of this is repaired yet.
 - **New way of working, asked for by the user, not started:** write the reference deck down backwards as a very detailed script, let a fresh agent rebuild a scene from the text alone, change the format until the picture comes out, then make every author write that script first.
