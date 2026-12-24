@@ -360,7 +360,7 @@
     "made": "world",
     "why": "the whole disaster fits into it, and nobody could get close enough to see it"
    },
-   "world": "a steel joint on a snowy December evening, the canyon inside the crack, the river below",
+   "world": "a steel joint on a snowy December evening, the bare steel inside the joint with the crack in it, the river below",
    "medium": "traced world",
    "light": "one yellow flashlight in the dusk, then only what falls into the crack, then the lights on the water",
    "scale": "from forearm to a tenth of an inch",
@@ -370,8 +370,8 @@
     "effect": "one continuous dive into broken steel, lit by a beam that travels past overhead"
    },
    "peak": true,
-   "unfilmable": "The camera enters a crack a tenth of an inch deep, stands on its floor like in a canyon, sees the flashlight pass above, and then the walls part over the river.",
-   "onlyHere": "A single human hair lies across the canyon as thick as a tree trunk, because the crack is that small",
+   "unfilmable": "The camera flies into the joint until a crack a tenth of an inch deep lies in front of it like a ravine in a steel plain, the light of the flashlight runs over it and goes on, then the camera drops into the crack and its walls part over the river.",
+   "onlyHere": "A single human hair lies across the crack like a fallen tree trunk, because the crack is that small",
    "fact": "crack",
    "surprise": "The light passes over the crack and does not stop.",
    "link": {
@@ -387,13 +387,13 @@
      "fact": "evening"
     },
     {
-     "frame": "On the floor of the crack: walls of broken steel left and right, rust at the edges, grey metal deeper down, a hair across the strip of light above",
-     "view": "inside the crack, looking up along it",
-     "change": "the crack widens into a canyon and the light of the flashlight wanders past overhead",
+     "frame": "Close above bare, pitted steel: a black crack runs through it to the horizon, rust eats along both edges, a hair lies across it",
+     "view": "inside the joint, a hair's breadth above the steel",
+     "change": "the light of the flashlight runs along the dark steel, uncovers the crack and goes on",
      "fact": "crack"
     },
     {
-     "frame": "The two walls stand apart like cliffs, far below black water with forty-six small lights",
+     "frame": "The two walls stand apart like cliffs, far below black water with forty-six small lights in two rows, where the two lanes of the road went down",
      "view": "between the walls, straight down on the river",
      "change": "the walls break apart and the river lies open",
      "fact": "dead"
@@ -408,7 +408,7 @@
     "made": "print",
     "why": "a chain is the one machine where everybody knows what a broken link means"
    },
-   "world": "a blue printed evening over the river with a moon in dots and snow, then a black sheet with a flashlight",
+   "world": "a blue printed evening over the river with a moon in dots and snow, then the same night close to one bar",
    "medium": "flat print",
    "light": "flat ink, then one cone of yellow",
    "scale": "one bridge span",
@@ -440,9 +440,9 @@
      "fact": "no-spare"
     },
     {
-     "frame": "A new black sheet: the yellow flashlight from the side, its cone reaches a riveted plate, the words arm's length stand in the light",
-     "view": "a new sheet, one arm's length across",
-     "change": "the yellow flashlight goes on and a red crack shows on the steel",
+     "frame": "The same night, much closer: the yellow flashlight from the side, its cone reaches the eye of one white bar, the words arm's length stand in the light",
+     "view": "beside one bar, an arm's length across",
+     "change": "the yellow flashlight goes on and a red crack runs from the pin to the rim",
      "fact": "arm"
     }
    ]
@@ -453,43 +453,43 @@
    "hero": {
     "what": "five hours of drone film cut into single pictures",
     "made": "print",
-    "why": "laid out as pictures, five hours have a size, and one second gets lost in them",
+    "why": "hung up as film, five hours fill a hall, and one second gets lost in it",
     "model": "magnifier"
    },
-   "world": "a light table, first as wide as a hand, then the only bright thing in a dark hall",
-   "medium": "light table",
-   "light": "light from below, then only one picture lit",
-   "scale": "desk to hall",
+   "world": "a dark hall in which film hangs from the ceiling, strip behind strip, with one lamp at the far end",
+   "medium": "hanging film",
+   "light": "light through the film, a lamp at the end of the aisle, then only one picture lit",
+   "scale": "hand to hall",
    "render": {
     "how": "scanned",
-    "why": "a real magnifier over thousands of small lit pictures gives the room a job: look for it",
-    "effect": "light through film, a lens that bends the picture under it"
+    "why": "a person in front of a wood of film shows how much it is, and a real magnifier gives the room a job: look for it",
+    "effect": "light through film and mist, a floor that mirrors it, a lens that bends the picture behind it"
    },
-   "onlyHere": "One picture stands for one second, so eighteen thousand of them lie on the table and exactly one shows the crack",
+   "onlyHere": "One picture stands for one second, so 375 strips of 48 pictures hang in the hall and exactly one picture shows the crack",
    "fact": "film-hours",
-   "surprise": "All lights go out except the one under the right picture.",
+   "surprise": "All lights go out except the one behind the right picture.",
    "link": {
     "word": "but",
-    "carries": "the black sheet with the yellow flashlight",
+    "carries": "the night with the yellow flashlight",
     "line": "But being close is not enough either."
    },
    "beats": [
     {
-     "frame": "Three strips of film on a light table, big enough to see the beams in them, a magnifier lies on top",
-     "view": "low over the table, a hand away",
-     "change": "the black sheet with the yellow flashlight shrinks into one of the small pictures",
+     "frame": "A strip of film fills half the frame, each picture has the corners and the red dot of a recording camera and shows a rusty beam; behind it, in the dark, hang more",
+     "view": "eye level, a few inches away",
+     "change": "the night with the yellow flashlight shrinks into one of the small pictures and the film is pulled on, picture by picture",
      "fact": "film-year"
     },
     {
-     "frame": "The whole film: a carpet of coloured strips glows on a table in a dark hall",
-     "view": "from the ceiling of the hall, everything at once",
-     "change": "strip after strip comes into view until eighteen thousand pictures lie there",
+     "frame": "The whole film: hundreds of glowing strips hang from the ceiling to the floor, and somebody stands in the aisle in front of the lamp and looks",
+     "view": "a few steps back in the aisle, looking down its whole length",
+     "change": "the light goes through the film rank after rank, down to the far end",
      "fact": "film-hours"
     },
     {
-     "frame": "All pictures are dark, one glows; under the magnifier a grey beam with a rusty crack",
-     "view": "straight above one picture, a hand away",
-     "change": "the table goes dark, one picture stays lit and the magnifier slides over it",
+     "frame": "The film is dark, one picture glows; behind the magnifier a grey beam with a rusty crack",
+     "view": "right in front of one picture, an arm's length away",
+     "change": "the light goes out behind all pictures but one, fourteen metres away, and a magnifier slides in front of it",
      "fact": "film-second"
     }
    ]
@@ -528,9 +528,9 @@
      "fact": "call"
     },
     {
-     "frame": "A red field, one white word in two lines that fill it",
+     "frame": "A red field with the last word from edge to edge, white in the middle, twice more in dark red like an echo",
      "view": "inside one word",
-     "change": "the last word takes the frame syllable by syllable"
+     "change": "the last word is said syllable by syllable, then its echo prints itself above and below"
     }
    ]
   },
@@ -583,7 +583,7 @@
     "why": "it is the place where nurses write down the small thing",
     "model": "torch"
    },
-   "world": "a dark desk full of charts, one flashlight",
+   "world": "a wooden desk full of charts at night, one flashlight",
    "medium": "scanned objects and paper",
    "light": "the yellow flashlight on paper, everything else blue and dim",
    "scale": "desk",
@@ -608,7 +608,7 @@
      "change": "the light of the yellow flashlight wanders along one line and stays at the note"
     },
     {
-     "frame": "Sixty-four charts from above: fifty-four bright with a marked line, ten dark",
+     "frame": "Sixty-four charts in rows on the wooden desk: fifty-four bright with a marked line, ten dull",
      "view": "high above the desk, all charts",
      "change": "one chart after the other lights up",
      "fact": "charted"
@@ -681,7 +681,9 @@
    "assets": {
     "torch": "models/torch.glb"
    },
-   "options": {},
+   "options": {
+    "hair": "a hair"
+   },
    "beats": [
     {
      "caption": "You could have stood here with a flashlight in 1967.",
@@ -698,7 +700,7 @@
      ],
      "hold": 5,
      "say": 0.66,
-     "notes": "So we go in, where nobody could look. The crack was a tenth of an inch deep. That thing lying across the top is one human hair. Up there the flashlight goes by, and it doesn't stop. The investigators wrote later that nobody could have found this crack without taking the joint apart.",
+     "notes": "So we go in, where nobody could look. The crack was a tenth of an inch deep. That thing lying across the top is one human hair. The flashlight goes by, and it doesn't stop. The investigators wrote later that nobody could have found this crack without taking the joint apart.",
      "seconds": 11
     },
     {
@@ -768,7 +770,8 @@
     "placeLevel": 0.6
    },
    "assets": {
-    "magnifier": "models/magnifier.glb"
+    "magnifier": "models/magnifier.glb",
+    "man": "models/man.glb"
    },
    "options": {
     "frames": "@film-frames"
@@ -776,8 +779,8 @@
    "beats": [
     {
      "caption": "In May 2019 a drone filmed a bridge in Memphis.",
+     "ink": "light",
      "fact": "film-year",
-     "ink": "dark",
      "notes": "But being close isn't enough. In May 2019 a company filmed the big bridge over the Mississippi in Memphis with a drone. They were there for the cables, not for the steel below. Here is the film, one picture for every second.",
      "seconds": 6
     },
@@ -790,7 +793,7 @@
      ],
      "ink": "light",
      "say": 0.5,
-     "notes": "Five hours. That makes eighteen thousand pictures on this table. One of them shows a crack in a beam that holds up the bridge. (Let them look for it.)",
+     "notes": "Five hours. That makes eighteen thousand pictures, and all of them hang here. One of them shows a crack in a beam that holds up the bridge. (Let them look for it.)",
      "seconds": 8
     },
     {
@@ -829,6 +832,7 @@
       "closed-year"
      ],
      "hold": 4,
+     "written": "We need to get people off the bridge immediately.",
      "notes": "May 11, 2021. This time somebody looks closely and sees it. An inspector calls the emergency line, and these are the words. (Read them aloud, calmly, the way you would call a doctor.)",
      "seconds": 9
     },
@@ -836,6 +840,7 @@
      "source": "WREG Memphis",
      "fact": "call",
      "hold": 4,
+     "written": "Immediately.",
      "notes": "(Say the last word once more, then wait.) Notice how little is in that sentence: what has to happen, and when. The dispatcher asked for the details, and they came after.",
      "seconds": 5
     }

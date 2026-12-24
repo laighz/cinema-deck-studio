@@ -1,5 +1,5 @@
 // Why one crack takes a whole bridge: a chain whose links are two bars on a pin. Beat 1: it holds the road. Beat 2: one bar breaks at its eye,
-// the other slips off the pin, both halves fall and the road goes with them. Beat 3: the rule that came of it, a light held within arm's length.
+// the other slips off the pin, both halves fall and the road goes with them. Beat 3: the same night, one eye of one bar as large as the frame: the rule that came of it, a light held within arm's length.
 // The drawing is ours; two bars per link and no spare are from the facts. x, y in sheet units (1920 x 1080).
 (ctx, spec) => {
   const { kit, THREE } = ctx, S = kit.stage({ palette: 'studio' }), F = kit.flat(S, { palette: 'bauhaus' }), { clamp } = kit;
@@ -42,26 +42,30 @@
       for(int n=0;n<2;n++){ float z=1.+float(n)*.7; vec2 q=w0*z+vec2(26.*sin(w0.y*.006+float(n)),-(uClock*46.+300.*float(n))*z); vec2 id=floor(q/210.); vec2 o2=vec2(h1(id.x*7.1+id.y*31.7),h1(id.x*13.3+id.y*5.9+3.))*.7+.15; float r=length(q-(id+o2)*210.); put(c,ink((r-(4.+3.*h1(id.x+id.y*17.))*z*smoothstep(-60.,60.,rect(w0-vec2(480.,220.),vec2(600.,230.),0.)))/z)*step(.35,h1(id.x*3.3+id.y*11.1))*step(-60.,rect(w0-vec2(480.,220.),vec2(600.,230.),0.)),WHITE); }   /* the headline keeps its field free */
       return c; }`.replace(/\bFIELD\b/g, 'vec3(.055,.215,.52)').replace(/\bFRONT\b/g, 'PAPER').replace(/\bBACK\b/g, 'SKY'),
     { uniforms: { uNow: 0, uClock: 0, uB: 1.5, uS: 2.15, uSwing: new THREE.Vector2(), uSlip: new THREE.Vector2(), uGap: new THREE.Vector2(), uCrack: 0, uPair: 1 } });
-  // beat 3: a torch in profile, its cone, and the steel it is held against. The distance between them is the rule
+  // beat 3: the same night, the same bar, now as large as the frame: a torch in profile, its cone, and the eye with a crack from the hole to the rim. The way between them is the rule
   const near = F.shader(`
     float torch(vec2 p){ float body=rect(p-vec2(150.,0.),vec2(190.,47.),12.); float neck=max(abs(p.y)-mix(47.,92.,sat((p.x-330.)/90.)),max(330.-p.x,p.x-420.)); float head=rect(p-vec2(455.,0.),vec2(42.,96.),12.); return min(body,min(neck,head)); }
-    vec3 sheet(vec2 p){ vec3 c=vec3(.013,.013,.016); vec2 T=vec2(110.,770.); float X=1490., on=uOn; vec2 q=p-T; 
-      float flick=on; float x0=497., half_=mix(88.,330.,sat((q.x-x0)/(X-T.x-x0))); float cone=max(abs(q.y)-half_,max(x0-q.x,p.x-X)); vec3 beam=mix(vec3(1.,.80,.17),vec3(.90,.60,.03),sat((q.x-x0)/(X-T.x-x0))); put(c,ink(cone)*flick,beam);
-      // the steel: a plate in section, with its rivets; where the light lands it is lit
-      float lit=smoothstep(3.,-3.,abs(p.y-T.y)-330.)*flick; vec3 st=mix(vec3(.050,.085,.17),vec3(.86,.85,.80),lit); float plate=p.x>X?0.:1.; put(c,ink(X-p.x),st); 
-      vec2 g=p-vec2(X+118.,0.); float ry=mod(g.y,132.)-66.; vec2 rv=vec2(mod(g.x+1000.*190.,190.)-95.+0.,ry); float rr=length(rv)-30.; vec3 rc=mix(vec3(.085,.135,.25),vec3(.62,.62,.60),lit); put(c,ink(rr-5.)*step(X+20.,p.x)*.8,mix(vec3(.018),vec3(.42,.41,.38),lit)); put(c,ink(rr)*step(X+20.,p.x),rc); put(c,ink(length(rv-vec2(-9.,-10.))-8.)*step(X+20.,p.x)*lit,vec3(1.));
-      put(c,ink(rect(p-vec2(X+20.,T.y),vec2(6.,1000.),0.)),mix(vec3(.02),vec3(.55,.54,.50),lit));
-      // the crack in the light: short, red, easy to miss from anywhere else
-      float cy=T.y+46.; vec2 k=p-vec2(X+26.,cy); float path=15.*sin(k.x*.061)+7.*sin(k.x*.17)+4.*sin(k.x*.41); float w=9.*(1.-k.x/330.); put(c,ink(abs(k.y-path)-w)*step(0.,k.x)*step(k.x,330.*uSee)*lit,RED);
-      vec3 tc=vec3(1.,.78,.14); float d=torch(q); put(c,ink(d),tc); put(c,ink(max(d,-(q.y-18.)))*.9,tc*.60); put(c,ink(rect(q-vec2(120.,-47.),vec2(34.,9.),6.)),INK); for(int i=0;i<6;i++) put(c,ink(rect(q-vec2(-10.+float(i)*26.,0.),vec2(4.,38.),4.)),vec3(.10,.08,.05)); put(c,ink(rect(q-vec2(492.,0.),vec2(9.,88.),4.)),mix(vec3(.25,.22,.16),vec3(1.,.96,.80),flick));
-      return c; }`, { uniforms: { uOn: 0, uSee: 0 } });
-  const span = F.print(near, 'arm’s length', { x: 1050, y: 734, size: 74, font: 'displayBold', c: '#141008', align: 'center' });
+    vec3 sheet(vec2 p){ vec3 c=NIGHT; vec2 T=vec2(110.,772.), E=vec2(1452.,772.), q=p-T; vec2 dq=mod(turn(p,.42),15.)-7.5; float dot_=length(dq);
+      { float mo=length(p-vec2(1610.,250.)); put(c,ink(mo-205.),mix(NIGHT,SKY,.22)); float sh=sat((dot(p-vec2(1610.,250.),vec2(.6,.8))+205.)/410.); put(c,ink(max(dot_-9.5*sh,mo-205.)),NIGHT); }
+      float hill=p.y-(905.-60.*sin(p.x*.0021+1.)-20.*sin(p.x*.0083)); put(c,ink(-hill),NIGHT*.62); put(c,ink(max(dot_-7.*exp(-max(hill,0.)*.02),-hill)),NIGHT);
+      float x0=497., wide=mix(88.,470.,sat((q.x-x0)/1330.)), cone=max(abs(q.y)-wide,x0-q.x), in_=ink(cone)*uOn; vec3 beam=mix(vec3(1.,.80,.17),vec3(.90,.58,.03),sat((q.x-x0)/1250.)); put(c,in_,beam);
+      put(c,in_*ink(dot_-6.5*sat((q.x-x0-420.)/900.)),vec3(.80,.46,.02));   /* the light gets thinner in dots, too */
+      // the eye of the bar: outline, face, a shade along the lower edge, the pin with its red cap
+      vec2 u=p-E; float bar=seg(p,E,E+vec2(900.,-54.),112.), eye=length(u)-238., k=sat(.5+.5*(bar-eye)/110.), d=mix(bar,eye,k)-110.*k*(1.-k); vec3 on=mix(PAPER,PAPER*.66,smoothstep(20.,170.,dot(u,vec2(.25,.97)))), off_=mix(NIGHT*1.9,NIGHT*1.1,smoothstep(-120.,160.,u.y)); vec3 face=mix(off_,on,in_); put(c,ink(d-9.),INK); put(c,ink(d),face); put(c,ink(max(d+13.,-(d+19.)))*step(u.y,-20.),mix(NIGHT*2.6,WHITE,in_));
+      { vec2 r=u-vec2(330.,-20.); for(int n=0;n<3;n++){ float w=length(r-vec2(float(n)*150.,-float(n)*9.)); put(c,ink(w-21.),INK); put(c,ink(w-15.),mix(NIGHT*1.6,PAPER*.80,in_)); } }
+      put(c,ink(length(u)-116.),INK); put(c,ink(length(u)-104.),mix(RED*.28,RED,in_)); put(c,ink(length(u)-62.),mix(INK,RED*.70,in_)); put(c,ink(length(u-vec2(-34.,-38.))-13.),mix(NIGHT*2.,PINK,in_));
+      // the crack: from the hole to the rim, on the side where the light comes from
+      vec2 v=normalize(vec2(-.80,-.60)); float s=dot(u,v), w=dot(u,vec2(-v.y,v.x)), z=9.*sin(s*.085)+5.*sin(s*.21+1.); float g=(s-112.)/128.; float cr=abs(w-z)-(3.+8.*(1.-g)); put(c,ink(max(max(cr-7.,112.-s),s-112.-128.*uSee))*ink(d+1.)*step(.02,uSee),INK); put(c,ink(max(max(cr,112.-s),s-112.-128.*uSee))*ink(d+1.)*step(.02,uSee),RED);
+      vec3 tc=vec3(1.,.78,.14); float t=torch(q); put(c,ink(t-8.),INK); put(c,ink(t),tc); put(c,ink(max(t,-(q.y-18.)))*.9,tc*.60); put(c,ink(rect(q-vec2(120.,-47.),vec2(34.,9.),6.)),INK); for(int i=0;i<6;i++) put(c,ink(rect(q-vec2(-10.+float(i)*26.,0.),vec2(4.,38.),4.)),vec3(.10,.08,.05)); put(c,ink(rect(q-vec2(492.,0.),vec2(9.,88.),4.)),mix(vec3(.25,.22,.16),vec3(1.,.96,.80),uOn));
+      for(int n=0;n<2;n++){ float z2=1.+float(n)*.7; vec2 y=p*z2+vec2(26.*sin(p.y*.006+float(n)),-(uClock*46.+300.*float(n))*z2); vec2 id=floor(y/210.); vec2 o2=vec2(h1(id.x*7.1+id.y*31.7),h1(id.x*13.3+id.y*5.9+3.))*.7+.15; float r=length(y-(id+o2)*210.), free=smoothstep(-40.,60.,rect(p-vec2(480.,270.),vec2(520.,230.),0.))*smoothstep(-10.,50.,rect(p-vec2(900.,772.),vec2(270.,50.),0.)); put(c,ink((r-(4.+3.*h1(id.x+id.y*17.))*z2*free)/z2)*step(.35,h1(id.x*3.3+id.y*11.1))*step(.05,free),WHITE); }
+      return c; }`.replace(/\bNIGHT\b/g, 'vec3(.016,.062,.165)'), { uniforms: { uOn: 0, uSee: 0, uClock: 0 } });
+  const span = F.print(near, 'arm’s length', { x: 900, y: 741, size: 60, font: 'displayBold', c: '#141008', align: 'center' });
   const flight = F.flight(spec.beats, { sheets: [0, 0, 1], maxWidth: 1000 }), cue = kit.cues(); let near_ = false; kit.hero(S, () => near_ ? { x: 110, y: 410, w: 1700, h: 660 } : { x: 700, y: 420, w: 1000, h: 480 });
   const fall = t => { const g = Math.max(0, t); return 1 - Math.exp(-g * 1.5) * (Math.cos(g * 3.1) + .30 * Math.sin(g * 3.1)); };
   return { enter() { cue.reset(); },
     update(state) {
       flight.update(state); const t = flight.time(state, 1) * (state.beat > 0 || (state.p[1] ?? 0) > 0 ? 1 : 0), u = machine.u, B = u.uB.value, SL = u.uS.value, f = t - SL; near_ = state.beat > 1;
-      u.uNow.value = t; u.uClock.value = state.t ?? 0; u.uCrack.value = clamp(((state.p[0] ?? 0) - .74) / .2); u.uPair.value = kit.ease(clamp(((state.p[0] ?? 0) - .14) / .34));   // one bar becomes two: that is the claim
+      u.uNow.value = t; u.uClock.value = near.u.uClock.value = state.t ?? 0; u.uCrack.value = clamp(((state.p[0] ?? 0) - .74) / .2); u.uPair.value = kit.ease(clamp(((state.p[0] ?? 0) - .14) / .34));   // one bar becomes two: that is the claim
       const g = Math.max(0, f); u.uSwing.value.set(-.215 * fall(f * 1.15), .27 * fall(f * 1.02)); u.uSlip.value.set(-.34 * fall((t - B) * 1.6) - .42 * fall(f * 1.3), -.86 * fall(f * 1.4)); u.uGap.value.set(t > B ? -10 : 0, 0);
       const on = flight.clock(state, 2); near.u.uOn.value = on > .45 ? (on < .53 ? .5 : on < .60 ? .15 : 1) : 0; near.u.uSee.value = kit.smooth(clamp((on - 2.2) / .6)); span.show(kit.smooth(clamp((on - 1.) / .7)), { style: 'fade' });
       cue.update(state, [[(state.p[0] ?? 0) > .16, 'cluck', { gain: .5 }], [(state.p[0] ?? 0) > .74, 'tick', { gain: .4 }], [t > B, 'snap', { gain: .9 }], [t > SL, 'cluck', { gain: .7, pitch: .6 }], [f > .7, 'thud', { gain: .8, pitch: .6 }], [on > .45, 'switch', { gain: .8 }]]); kit.tick(S, state, 0); },

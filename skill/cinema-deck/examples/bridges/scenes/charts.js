@@ -30,7 +30,7 @@
   // the torch: a scan, 19 cm long, its lens points along +z of the model
   const hold = new THREE.Group(), body = kit.model(S, 'torch', { size: 1.9, at: [0, 0, 0] }); S.world.add(hold); hold.add(body); const bb = new THREE.Box3().setFromObject(body), len = bb.max.z - bb.min.z, R = (bb.max.y - bb.min.y) / 2; body.position.set(-(bb.max.x + bb.min.x) / 2, -(bb.max.y + bb.min.y) / 2, -bb.max.z);
   const lineAt = (row, x) => { const u = (x - .5) * W, v = (T0 + row * DY - .5) * H, a = HP[3], c = Math.cos(a), s = Math.sin(a); return [HP[0] + u * c + v * s, .02, HP[2] - u * s + v * c]; };
-  const L3 = lineAt(3, .5), L4 = lineAt(4.25, .645), L = kit.lamps(S, [{ at: [L3[0] + 2.3, .5, L3[2]], to: L3, color: '#ffd9a0', power: 1.9, reach: 2.4, angle: 17, size: .16, range: 26 }, { at: [L3[0] + 2.6, 2.4, L3[2] - .6], to: [L3[0] + 2, .4, L3[2] + 1], color: '#ffe2b0', power: .5, reach: 2, angle: 26, size: .8, range: 8, air: 0 }], { air: .015 });
+  const L3 = lineAt(3, .5), L4 = lineAt(4.25, .645), L = kit.lamps(S, [{ at: [L3[0] + 2.3, .5, L3[2]], to: L3, color: '#ffd9a0', power: 1.9, reach: 2.4, angle: 17, size: .16, range: 26 }, { at: [L3[0] + 2.6, 2.4, L3[2] - .6], to: [L3[0] + 2, .4, L3[2] + 1], color: '#ffe2b0', power: .5, reach: 2, angle: 26, size: .8, range: 8, air: 0 }, { at: [7, 26, -13], to: [1.5, 0, -10], color: '#ffcf94', power: 0, reach: 25, angle: 62, size: 2.4, range: 90, air: 0 }], { air: .015 });
   const box = new THREE.Box3(), all = new THREE.Box3(new THREE.Vector3(-19.8, 0, -12), new THREE.Vector3(19.8, .1, .2)); let beat = 0; kit.hero(S, () => beat === 1 ? all : box.setFromObject(hero.mesh));
   const rig = kit.shots(S, [
     { pos: [L3[0] - .7, 2.15, L3[2] + 4.5], look: [L3[0] + .5, .42, L3[2] - .1], fov: 30, aperture: .5 }, { pos: [L3[0] - .3, 1.95, L3[2] + 4.1], look: [L3[0] + .62, .44, L3[2] - .05], fov: 30, aperture: .5 },
@@ -42,11 +42,13 @@
     update(state) {
       beat = state.beat; const p0 = state.p[0] ?? 0, p1 = state.p[1] ?? 0, p2 = state.p[2] ?? 0; rig.pose(state); caps.update(state);
       const back = smooth(clamp((p2 - .02) / .4)), lit = clamp((p1 - .34) / .46) * (HIT + 2), far = p1 > .34 && back < .5; hero.mesh.visible = !far;
-      sheets.apply(i => { if (i === HEROI && !far) return { s: 0, lean: -Math.PI / 2 }; const on = hits.has(i) ? smooth(clamp((lit - rank.get(i)) / 2)) * (1 - back) : 0; return { lean: -Math.PI / 2, kind: (i % 3) * 2 + (on > .5 ? 1 : 0), glow: on * .95 }; });
+      const dull = clamp((lit - 40) / 24) * (1 - back), g = Math.round(255 - 150 * dull).toString(16).padStart(2, '0'), shade = '#' + g + g + Math.round(255 - 128 * dull).toString(16).padStart(2, '0');   // the ten without a warning sink back into the night
+      sheets.apply(i => { if (i === HEROI && !far) return { s: 0, lean: -Math.PI / 2 }; const on = hits.has(i) ? smooth(clamp((lit - rank.get(i)) / 2)) * (1 - back) : 0; return { lean: -Math.PI / 2, kind: (i % 3) * 2 + (on > .5 ? 1 : 0), glow: on * .95, tint: hits.has(i) ? undefined : shade }; });
       // the light: along the line in beat 1, wide over all pages in beat 2, a small circle that stops under the line in beat 3
       const sweep = kit.ease(clamp((p0 - .08) / .7)), e = lineAt(3, .20 + .36 * sweep), t3 = kit.ease(clamp((p2 - .40) / .5)), f = lineAt(2.4 + 2.15 * t3, .52 + .19 * t3), pen = clamp((p2 - .58) / .36) * 2;
       if (p2 > .3) { A.set(L4[0] + .70, .34, L4[2] + .40); B.set(...f); } else { A.set(L3[0] + 1.42, .50, L3[2] + .80); B.set(...e); }
-      L.set(1, { at: [A.x + 1.2, 2.6, A.z - .8], to: [A.x + .7, .4, A.z + .35], power: .55 * (1 - smooth(clamp(p1 / .3)) * (1 - back)) }); hold.position.copy(A); hold.lookAt(B); hold.visible = true; const dir = B.clone().sub(A).normalize(); L.set(0, { at: A.clone().addScaledVector(dir, .03).toArray(), to: B.toArray(), power: (p2 > .3 ? .20 : .85) * (1 - .8 * smooth(clamp(p1 / .3)) * (1 - back)) });
+      L.set(1, { at: [A.x + 1.2, 2.6, A.z - .8], to: [A.x + .7, .4, A.z + .35], power: .55 * (1 - smooth(clamp(p1 / .3)) * (1 - back)) }); hold.position.copy(A); hold.lookAt(B); hold.visible = !(p1 > .3 && back < .4); const dir = B.clone().sub(A).normalize(); L.set(0, { at: A.clone().addScaledVector(dir, .03).toArray(), to: B.toArray(), power: (p2 > .3 ? .20 : .85) * (1 - .8 * smooth(clamp(p1 / .3)) * (1 - back)) });
+      L.set(2, { power: .85 * smooth(clamp((p1 - .12) / .3)) * (1 - back) });
       asks.forEach((s, i) => { const k = p2 > 0 ? clamp(pen - i) : 0; s.mesh.visible = k > 0; s.mesh.geometry.setDrawRange(0, 6 * Math.round(200 * k)); });
       cue.update(state, [[p0 > .02, 'switch', { gain: .6 }], [p1 > .06, 'whoosh', { gain: .25, pitch: .8 }], ...[.36, .46, .56, .66, .76].map((k, i) => [p1 > k, 'tick', { gain: .3, pitch: 1 + i * .06 }]), [p2 > .58, 'write', { gain: .5 }], [p2 > .77, 'write', { gain: .5, pitch: .95 }], [p2 > .95, 'tap', { gain: .4 }]]); kit.tick(S, state, 0); },
     render(target, state) { kit.finish(S, target, state); } };
