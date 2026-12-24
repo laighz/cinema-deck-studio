@@ -1,6 +1,6 @@
 # Worlds: fourteen techniques, ready to start from
 
-A world is a scene computed per pixel: no meshes, and no images except the scanned [skins](#skins-what-people-built-needs-a-scan). Each file in [`scenes/worlds/`](../assets/fidelity/scenes/worlds) shows one technique at full quality with a motif of its own. `new-scene.mjs <id> <folder> <world>` copies it into your topic, where you change it.
+A world is a scene computed per pixel (`iceberg` is the exception: it says the same kind of thing and is built from library objects, because that was sharper and forty times cheaper): no meshes, and no images except the scanned [skins](#skins-what-people-built-needs-a-scan). Each file in [`scenes/worlds/`](../assets/fidelity/scenes/worlds) shows one technique at full quality with a motif of its own. `new-scene.mjs <id> <folder> <world>` copies it into your topic, where you change it.
 
 1. [Which world for which claim](#which-world-for-which-claim)
 2. [Use it as it is, or change the motif](#use-it-as-it-is-or-change-the-motif)
@@ -16,7 +16,7 @@ Start from the claim, never from the list. Say the claim in one sentence, find t
 | The claim says | World | Its three beats |
 |---|---|---|
 | it is older or deeper than a life | `traced` ([guide](traced-worlds.md)) | a lantern on rock, sunrise shows the height, the thin top layer |
-| what you see is the small part | `iceberg` | the tip, the lens sinks to the waterline, the body below |
+| what you see is the small part | `iceberg` (a kit scene, does not count as a world) | the tip against the sun, the lens sinks until the water cuts the picture, down and round the body while a ship passes over it |
 | the sum is out of proportion | `coins` | the foot of a pile, it enters the clouds, its top above them |
 | this weighs more than that | `scales` | one side loaded, the second weight tips the beam, the heavy pan |
 | it starts small and feeds itself | `snowball` | 8 cm beside a pine cone, 2 m through a fence, 18 m above a hut |
@@ -53,13 +53,13 @@ The build compares your file with the templates, without numbers, colours and la
 
 Then make it yours: the topic's own place, one detail only this talk could have, your light. Two decks must not share a frame. Name the shot in the board (`unfilmable`), write the world's name into `render.world`, and put numbers into options with `"@fact-id"`.
 
-If the picture shows a quantity, it must be right or say that it is not. The volume of the irons in `scales` follows the values; the height of a stamp follows its value. The homes that change in `homes` are the share you give, but the town is invented. The pile in `coins`, the thickness of the air in `planet` and the share of ice under water in `iceberg` are drawn, not measured: do not let a caption read them as a measurement, or set the dimensions in the code from your facts.
+If the picture shows a quantity, it must be right or say that it is not. The volume of the irons in `scales` follows the values; the height of a stamp follows its value. The homes that change in `homes` are the share you give, but the town is invented. The share of ice above the water in `iceberg` is computed from the volume of the body (`kit.waterline`). The pile in `coins` and the thickness of the air in `planet` are drawn, not measured: do not let a caption read them as a measurement, or set the dimensions in the code from your facts.
 
 ## What each technique does
 
 | World | How the picture is made |
 |---|---|
-| `iceberg` | Waves are a sum of moving slopes. A ray that meets water splits: the mirrored part sees sky and ice, the bent part goes on below. Colour under water is distance: red goes first. The lens has its own waterline, 35 cm in front of the eye, which decides per pixel whether the ray starts in air or in water. The sea level follows the camera so the line stays in the frame. Ice: planes cut a body, slabs break off, waves eat a notch. |
+| `iceberg` | Not computed ray by ray. A scanned boulder is painted as ice (`paint`), floats at the height its own volume asks for (`kit.waterline`), and stands in the kit's sea with the split view (`sea.split`), the sun behind it. The traced version of the same picture ran at 4 to 20 frames a second on an M4 and was soft; this one is drawn like any other object. **Before you compute a world, ask whether a scan with another skin says it.** |
 | `coins` | The cloud is a density, sampled 44 times along the ray, with four samples towards the sun at each step. The pile's shadow inside the cloud is one formula, not a march. The milled edge fades out before it gets smaller than a pixel. |
 | `scales` | One function `win(p)` answers "how much window light arrives here?": panes, bars, softer with distance. Walls, brass, beams and dust all ask it. The window's sky and the lit floor are two area lights without shadows. Brass mirrors one real second hit. |
 | `snowball` | The ball keeps its size and the world shrinks around the tip of its track. Snow detail is a set of octaves that hand over to each other, so every scale looks equally fine. Things have real sizes in metres. `radius` takes your three sizes (last one 3 to 12 m); cone, fence and hut find their place by themselves. |
@@ -180,7 +180,7 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 
 ## Traps
 
-- **Black pixels:** a negative base in `pow()`, or `normalize` of a zero vector. Wrap the base in `max(x, 0.)`.
+- **Black pixels:** `normalize` of a zero vector, a square root of a negative number. `pow()` of a negative number was the third one: software and most cards return a value, Apple's return none, and a third of a night sky was black on a MacBook. The deck now repairs `pow` in every shader by itself, and the tests play Apple's rule.
 - **A white wall in the middle of a ride:** `exp(-depth)` with a depth that turns negative above the surface explodes. Write `exp(-max(depth, 0.))`. End frames do not show it, `motion.mjs` does (`flash`).
 - **The whole picture is black but the caption is there:** the shader did not compile. A `//` comment inside a template line swallows the rest of that line: use `/* */`. The browser console names the line.
 - **The picture stays empty without any error, or turns white:** the shader is too long for the driver. `map` is copied into every place that calls it. Call `march`, `normal`, `shadow` and `occlusion` once each in the source, choose the ray first, and share the result between branches.
@@ -196,6 +196,6 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 
 ## Speed
 
-Measured on an Apple M4 at two megapixels (first run, before the changes named below): `coins`, `stamps`, `lanterns`, `word`, `recap`, `page` and the traced rock ran at 60 frames a second, `valleys` at 56 to 60, `scales`, `snowball` and the middle of `planet` at 30. For about 18 seconds the picture stood almost still at 3 to 4 frames, across two scenes; the likely cause is the background loading of the next scenes, which has been rebuilt since and still has to be measured again. `homes` is younger than that run and has not been on a graphics card yet. The cost in software rendering says nothing about the graphics card: the slowest world there was fluent on the M4.
+Measured on an Apple M4 at two megapixels, second run: every world held 60 frames a second except the old traced `iceberg` (15 to 20, since replaced), but the traced rock, `scales` and `snowball` held it with a quarter to a third of the rays, and that is visible as blur. `homes` is among the fluent ones. The cost in software rendering says nothing about the graphics card.
 
-When a frame takes too long, the engine first computes the world with fewer rays (down to a third of the resolution) and leaves type and objects sharp; only then the whole picture loses resolution. Open `deck.html?bench` on the machine that will present, or build with `--bench` for a file that starts the run by itself. The table names for every beat the time on the processor (`cpu`), on the graphics card (`gpu`), the resolution (`res`) and the share of rays (`trace`), and under it stands what was loaded when. If a world stays slow, set `quality` in `kit.world` to .4, then lower the step count of `march`, then the volume steps.
+When a frame takes too long, the engine first computes the world with fewer rays and leaves type and objects sharp; only then the picture of that scene loses resolution, and the next scene starts afresh. The first two steps (to about a third of the pixels per axis) are taken to reach 60 frames a second, the last two only below 36. After two and a half smooth seconds the rays come back. To see what a slow computer will see, open `deck.html?trace=.25`; a scene that falls apart there needs larger shapes and fewer lines thinner than four pixels. Open `deck.html?bench` on the machine that will present, or build with `--bench` for a file that starts the run by itself. The table names for every beat the time on the processor (`cpu`), on the graphics card (`gpu`), the resolution (`res`) and the share of rays (`trace`), and under it stands what was loaded when. If a world stays slow, set `quality` in `kit.world` to .4, then lower the step count of `march`, then the volume steps.

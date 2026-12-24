@@ -123,7 +123,9 @@ export function cinemaLibrary(ctx, K) {
       float l=dot(base,vec3(.2126,.7152,.0722)); base=mix(vec3(l),base,mSat); vec3 tn=tint.x<0.?mTint:tint; base=mix(base,tn*(l/(.22*mTone)),(tint.x<0.?mMix:max(mMix,.55))*(1.-mBark))*mLift; base=mix(base,vec3(.86,.89,.95),snowAll*smoothstep(.35,.9,n.y)*.8);
       micro=mTex>.5?clamp(-lv*.3,0.,.5):.5; if(micro>0.){ Grain gs=grain(mDet,mDetR.xy); base*=1.+micro*(mDetR.z*gs.h+.24*gs.b); n=bump(n,gs.g,micro*mDetR.w); rough=clamp(rough-micro*mDetR.w*gs.h,.04,1.); }   // where the photo runs out of pixels, drawn grain takes over
       occl=mix(1.,ao,.35)*exp(-way*(shadowOn>.5?1.1:1.7)); cavity=ao*(1.-.75*heart)*(1.-.3*min(way,1.)); soft=mSoft; softC=mSoftC; coat=mCoat; skin=gl_FrontFacing?normalize(wn):-normalize(wn); thin=mix(mThin,mix(.62,.42,smoothstep(.3,1.,mTone))*(.35+.65*tall),leaf); if(leaf>.5) thinC=vec3(1.05,1.1,.6);
-      vec3 c=surf(base,rough,metal,n,P,max(glowAmt,mGlow));
+      vec3 shine=vec3(0.);
+      //PAINT
+      vec3 c=surf(base,rough,metal,n,P,max(glowAmt,mGlow))+shine;
       c+=texture(mEmi,suv).rgb*mEmiC*(1.+2.*light); o=vec4(fogged(c,P),a); }`;
   // One material per material of the file. kind or a full tint can replace the look; by default the object keeps its own textures.
   const FACE = { x: [1, 0], '-x': [-1, 0], z: [0, 1], '-z': [0, -1] };
@@ -131,12 +133,16 @@ export function cinemaLibrary(ctx, K) {
   // thin (0-1): light that comes through when it is lit from behind: a paper bag .3, a sail .25, a lampshade .4 (leaves do it by themselves).
   // detail: what takes over in a close-up when the file's photo runs out of pixels: 'wood' | 'metal' | 'fibre' | 'weave' | 'turf' | 'mineral' (default: metal on metal, else mineral).
   const DETAIL = { mineral: ['dMineral', .03, .7, .3, .14], wood: ['dWood', .2, 1.6, 1.3, .5], metal: ['dMetal', .1, 1, .5, .25], fibre: ['dFibre', .05, 1.2, .4, .3], weave: ['dWeave', .1, .5, .9, .7], turf: ['dTurf', .3, 6, 1.1, .7] };
-  function dress(S, M, { life = {}, tint, mix, sat = 1, lift = 1, glow = 0, sway = 0, rough, metal, soft = 0, softTint = '#ff8a5c', coat = 0, thin = 0, detail, plant, crown } = {}, many = false) {
+  function dress(S, M, { life = {}, tint, mix, sat = 1, lift = 1, glow = 0, sway = 0, rough, metal, soft = 0, softTint = '#ff8a5c', coat = 0, thin = 0, detail, plant, crown, paint, closed = false } = {}, many = false) {
     const [det, ...detR] = DETAIL[detail] || DETAIL[(metal ?? M.metal) > .5 && !M.arm ? 'metal' : 'mineral'];
     const white = solid(255, 255, 255, 255, true), u = { mBase: { value: M.base || white }, mCol: { value: new THREE.Vector4(...M.col) }, mArm: { value: M.arm || solid(255, 255, 255) }, mNor: { value: M.nor || solid(128, 128, 255) }, mEmi: { value: M.emi || white }, mEmiC: { value: V(...M.glow) },
       mLeaf: { value: plant ?? isLeaf(M) ? 1 : 0 }, mBark: { value: crown && !(plant ?? isLeaf(M)) ? 1 : 0 }, crownK: { value: crown ? 1 : 0 }, crownAt: { value: crown ? crown.at : V() }, crownR: { value: crown ? crown.r : V(1, 1, 1) }, mTint: { value: color(tint || '#ffffff') }, mCut: { value: M.cut }, mRough: { value: rough ?? M.rough }, mMetal: { value: metal ?? M.metal }, mNk: { value: M.nor ? M.nk : 0 }, mOcc: { value: M.occ }, mMix: { value: mix ?? (tint ? 1 : 0) }, mSat: { value: sat }, mLift: { value: lift }, mGlow: { value: glow }, mSoft: { value: soft }, mSoftC: { value: color(softTint) }, mCoat: { value: coat }, mThin: { value: thin }, mDet: S.shared[det], mDetR: { value: new THREE.Vector4(...detR) }, mTex: { value: M.base ? 1 : 0 }, mTone: { value: M.base && isLeaf(M) ? toneOf(M) : 1 },   // a tint keeps its strength on leaves whose picture was darkened when the file was read
        mShow: { value: 1 }, sway: { value: sway }, gait: { value: new THREE.Vector4(0, 0, ...FACE[life.face || 'x']) }, body: { value: V(life.hinge ?? .35, life.legs ?? .3, life.four ? 1 : 0) } };
-    const mat = raw(S, FRAG, u, { side: THREE.DoubleSide, ...(many ? { defines: { MANY: 1 } } : {}), ...(M.cut ? { alphaToCoverage: true } : {}), ...(M.glass ? { transparent: true, depthWrite: false } : {}) }, VERT);
+    // closed: true for a solid body without holes (a boulder, a coin): its back faces are never drawn. Lit from behind they leave a dashed white line along the outline.
+    // paint: the shape of the file in another substance, a boulder of ice, a car of chocolate: { glsl, head, uniforms }. glsl runs after the photo was read and before the light falls on it.
+    const P = typeof paint === 'string' ? { glsl: paint } : paint, skin = P ? FRAG.replace('//PAINT', () => '{ ' + P.glsl + '\n }').replace('void main(){', () => Object.entries(P.uniforms || {}).map(([k, v]) => 'uniform ' + (v?.isColor || v?.isVector3 ? 'vec3 ' : v?.isVector2 ? 'vec2 ' : v?.isVector4 ? 'vec4 ' : 'float ') + k + ';').join(' ') + (P.head || '') + '\n    void main(){') : FRAG;
+    if (P) for (const k in P.uniforms) u[k] = { value: P.uniforms[k] };
+    const mat = raw(S, skin, u, { side: closed ? THREE.FrontSide : THREE.DoubleSide, ...(many ? { defines: { MANY: 1 } } : {}), ...(M.cut ? { alphaToCoverage: true } : {}), ...(M.glass ? { transparent: true, depthWrite: false } : {}) }, VERT);
     if (M.glass) { const solid = mat.fragmentShader; mat.fragmentShader = solid.replace('o=vec4(fogged(c,P),a);', 'vec3 toEye=normalize(camPos-P); o=vec4(fogged(c,P),clamp(' + (/glass|window|lens|crystal/i.test(M.name || '') ? '(t.a>.5?.05:t.a)' : 't.a') + '+(.04+.96*pow(1.-abs(dot(n,toEye)),5.))*1.5,0.,1.));'); if (mat.fragmentShader === solid) throw new Error('glass: the line to replace is not in the shader'); }
     for (const t of [M.base, M.arm, M.nor, M.emi]) if (t) assets.pending.push(t.cinemaReady);
     if (Object.keys(life).length) mat.userData.posed = { gait: mat.uniforms.gait, body: mat.uniforms.body, glsl: POSE };   // the shadow bows and walks along
@@ -324,5 +330,14 @@ export function cinemaLibrary(ctx, K) {
         micro=0.; n=normalize(n+vec3(g.x,0.,g.y)); o=vec4(fogged(surf(b,rough,0.,n,wp,glow),wp),1.); }`,
       { ...scanUniforms(T), ...(uniforms.values || {}) });
   }
-  return { model, models, surface, ground, layers, stack, has, SCAN, scanUniforms, readModel: read };
+  // waterline(obj, share): the height at which `share` of the volume of a closed body lies above. Put this height on the water and the picture is right by itself: ice .105, wood .4.
+  function waterline(obj, share) {
+    const T = [], v = V(); obj.updateMatrixWorld(true);
+    obj.traverse(m => { if (!m.isMesh) return; const p = m.geometry.attributes.position, ix = m.geometry.index; for (let i = 0, n = ix ? ix.count : p.count; i < n; i++) { v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(m.matrixWorld); T.push(v.x, v.y, v.z); } });
+    let lo = Infinity, hi = -Infinity; for (let i = 1; i < T.length; i += 3) { lo = Math.min(lo, T[i]); hi = Math.max(hi, T[i]); }
+    // each triangle stands on a column down to the level; columns of the lower side count against those of the upper side
+    const above = h => { let s = 0; for (let i = 0; i < T.length; i += 9) s += ((T[i + 5] - T[i + 2]) * (T[i + 6] - T[i]) - (T[i + 3] - T[i]) * (T[i + 8] - T[i + 2])) * (Math.max(T[i + 1] - h, 0) + Math.max(T[i + 4] - h, 0) + Math.max(T[i + 7] - h, 0)) / 6; return s; };
+    const all = above(lo - 1); let a = lo, b = hi; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (above(m) / all > share) a = m; else b = m; } return (a + b) / 2;
+  }
+  return { model, models, waterline, surface, ground, layers, stack, has, SCAN, scanUniforms, readModel: read };
 }

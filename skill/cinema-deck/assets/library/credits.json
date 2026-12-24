@@ -162,5 +162,21 @@
     "url": "https://polyhaven.com/a/asphalt_02",
     "source": "Poly Haven",
     "size": 3.000000238418579
+  },
+  "berg": {
+    "id": "boulder_01",
+    "name": "Boulder 01",
+    "author": "Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/boulder_01",
+    "source": "Poly Haven"
+  },
+  "trawler": {
+    "id": "649c006b72e748bf84e7cda011faaff2",
+    "name": "Fishing Boat",
+    "author": "masterjack20",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/649c006b72e748bf84e7cda011faaff2",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
   }
 }

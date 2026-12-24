@@ -1,8 +1,8 @@
 // node new-scene.mjs <scene-id> [topic-folder] [template]
 // Copies a kit template (still: a real object in window light, the default; place: a thing outdoors in its surroundings, a day passes; fall: things that come down and pile up; crowd: one, then thousands, then a share of them;
-// valley: fields in a mountain valley at golden hour; mechanism, poster, breakout, montage, sheet: flat print, sorted by claim in references/flat.md;
+// iceberg: what you see is the small part, the lens sinks through the waterline; valley: fields in a mountain valley at golden hour; mechanism, poster, breakout, montage, sheet: flat print, sorted by claim in references/flat.md;
 // traced: a world computed per pixel, for the peak scene of a deck, see references/traced-worlds.md;
-// or one of the worlds, sorted by claim in references/worlds.md: iceberg, coins, scales, snowball, stamps, lanterns, planet, valleys, word, recap, page, homes)
+// or one of the worlds, sorted by claim in references/worlds.md: coins, scales, snowball, stamps, lanterns, planet, valleys, word, recap, page, homes)
 // to <topic-folder>/scenes/<scene-id>.js and prints the entry for the topic JSON.
 import { copyFile, mkdir, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { PLACES, SCHEMES } from './soundbook.mjs';
 
 const [id, folder = '.', template = 'still'] = process.argv.slice(2);
-const worlds = ['iceberg', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page', 'homes'];   // references/worlds.md
-const templates = ['still', 'place', 'fall', 'crowd', 'traced', 'valley', 'mechanism', 'poster', 'breakout', 'montage', 'sheet', ...worlds];
+const worlds = ['coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page', 'homes'];   // references/worlds.md
+const templates = ['still', 'place', 'fall', 'crowd', 'iceberg', 'traced', 'valley', 'mechanism', 'poster', 'breakout', 'montage', 'sheet', ...worlds];
 if (!templates.includes(template)) { console.error('Templates: ' + templates.join(', ') + '.'); process.exit(1); }
 if (!id || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || /-\d+$/.test(id)) {
   console.error('Use a lowercase scene ID like signal-room (no number after the last hyphen).');
@@ -34,7 +34,7 @@ console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this ent
     montage: { word: '<WORD>', words: ['<small word>', '<small word>'], looks: ['wall', 'steps', 'rings', 'rope', 'fill'] },
     sheet: { part: 'wall', labels: ['<left>', '<right>'], note: '<one remark>' },
     traced: { sun: [7, 10.5], mist: 1, quality: .5 },
-    iceberg: { boat: true },
+    iceberg: { share: .105 },
     coins: { metal: 'gold', marks: [{ at: .8, text: '<what this height stands for>' }] },
     scales: { values: ['@<fact id left>', '@<fact id right>'], labels: ['<left>', '<right>'] },
     snowball: { radius: [.04, 1, 9] },
@@ -47,7 +47,7 @@ console.log('Created ' + target + '\nAdd "' + id + '" to "sequence" and this ent
     page: { text: '<the question the room takes home>' },
     homes: { share: '@<fact id of a share, 0 to 1>', kind: 'colour', accent: '#3f8cff' },
   }[template],
-  ...({ homes: { assets: { asphalt: 'library/asphalt.jpg', wall: 'library/wall.jpg' } } }[template]),
+  ...({ iceberg: { assets: { berg: 'library/berg.glb', trawler: 'library/trawler.glb' } }, homes: { assets: { asphalt: 'library/asphalt.jpg', wall: 'library/wall.jpg' } } }[template]),
   beats: [
     { caption: '<what stands here, in one concrete sentence>', notes: '<what you say while this beat plays>', seconds: 5, hold: 4 },
     { figure: '<the number>', unit: '<unit and what it measures>', fact: '<ledger fact id>', say: .4, notes: '<what you point at>', seconds: 6, hold: 4 },

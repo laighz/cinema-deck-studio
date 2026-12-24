@@ -44,7 +44,7 @@ export function cinemaKit(ctx) {
       kP=position*sc+vec3(float(gl_InstanceID%97)*.37,0.,float(gl_InstanceID%89)*.53); kN=normal; kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; vec4 w=m*vec4(position,1.); float ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.21;
       w.xz+=vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))*sway*position.y*position.y; wp=w.xyz; wn=normalize(mat3(m)*normal);
       tint=aTint; glowAmt=aGlow; lh=position.y; part=aPart; gl_Position=projectionMatrix*viewMatrix*w; }`;
-  const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC;
+  const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, camAhead, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC;
     uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod, waterOn, waterLvl, waterClear, waterSplit; uniform vec3 waterC;
     uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
     uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
@@ -88,8 +88,9 @@ ${LX.HEAD}
     vec3 dayC(){ return mix(keyC,vec3(dot(keyC,vec3(.25,.6,.15))),.75); }   // the water has mixed the colour of a low sun with the blue of the sky
     vec2 bent(){ return sunDir.xz/sqrt(max(1.77-dot(sunDir.xz,sunDir.xz),.1)); }
     // Light shafts: four sheets of light at growing distance, long along the way the sun comes from. Sheets instead of steps along the ray: no grain, no bands.
-    vec3 shafts(vec3 d, float len){ vec3 from=vec3(camPos.x,min(camPos.y,waterLvl-.02),camPos.z); vec2 bn=bent(), al=normalize(bn+1e-5), ac=vec2(-al.y,al.x); float sh=0., z=waterClear*.10; for(int k=0;k<4;k++){ vec3 q=from+d*z; float dep=max(waterLvl-q.y,0.); vec2 sp=q.xz+bn*dep, u=vec2(dot(sp,ac),dot(sp,al)*.12);
-        float n1=noise(u*.75+vec2(float(k)*7.,seconds*.06)), n2=noise(u*2.1+vec2(seconds*.09,float(k)*3.)); sh+=pow(n1*.65+n2*.35,4.)*3.*exp(-dep*1.3/waterClear)*smoothstep(z*.75,z*1.15,len); z*=1.9; } return dayC()*mix(waterC,vec3(.6,.9,.85),.12)*sh*.2; }
+    vec3 shafts(vec3 d, float len){ vec3 from=vec3(camPos.x,min(camPos.y,waterLvl-.02),camPos.z); vec2 bn=bent(), al=normalize(bn+1e-5), ac=vec2(-al.y,al.x); float sh=0., z=waterClear*.10, away=1./max(dot(d,camAhead),.3);   // flat sheets: on round ones the beams bend
+      for(int k=0;k<4;k++){ float far=z*away; vec3 q=from+d*far; float dep=max(waterLvl-q.y,0.); vec2 sp=q.xz+bn*dep, u=vec2(dot(sp,ac),dot(sp,al)*.05)*min(1.,24./waterClear);   // a few broad beams with thin ones inside, wherever the waves let more light through; they fade on the way down
+        float n1=noise(u*.55+vec2(float(k)*7.,seconds*.06)), n2=noise(u*2.6+vec2(seconds*.09,float(k)*3.)); sh+=smoothstep(.38,.98,n1*.72+n2*.34)*(.3+1.2*n2*n2)*exp(-dep*3.2/waterClear)*smoothstep(far*.75,far*1.15,len); z*=1.9; } return dayC()*mix(waterC,vec3(.6,.9,.85),.10)*sh*.16; }
     // Height fog: thick low down, thin with altitude (fogFall), coloured by the sky in that direction (fogSky).
     vec3 fogged(vec3 c, vec3 p){ vec3 v=p-camPos; float d=length(v); vec3 dir=v/max(d,1e-4); float dens=fogDensity*d;
       if(fogFall>0.){ float dy=v.y*fogFall; dens*=exp(-fogFall*max(camPos.y,0.))*(abs(dy)>1e-3?(1.-exp(-dy))/dy:1.); }
@@ -115,7 +116,7 @@ ${LX.BODY}`;
     const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
       overlay: ctx.overlay(), ready: false, baseFov: fov, sunLit: key === sun };
     const dir = ([a, e]) => { const az = THREE.MathUtils.degToRad(a), el = THREE.MathUtils.degToRad(e); return V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); };
-    S.shared = { seconds: { value: 0 }, light: { value: 0 }, camPos: { value: V() }, keyC: { value: color(pal.key).multiplyScalar(pal.keyI || 1) }, fillC: { value: color(pal.fill) },
+    S.shared = { seconds: { value: 0 }, light: { value: 0 }, camPos: { value: V() }, camAhead: { value: V(0, 0, -1) }, keyC: { value: color(pal.key).multiplyScalar(pal.keyI || 1) }, fillC: { value: color(pal.fill) },
       fogC: { value: color(pal.fog) }, fogDensity: { value: fog }, accent: { value: color(pal.accent) },
       sunDir: { value: dir(sun) }, keyDir: { value: dir(key) },   // sun = the disc in the sky; key = the light on objects (defaults to the sun)
       sunC: { value: color(pal.sun) }, sky0: { value: color(pal.sky[0]) }, sky1: { value: color(pal.sky[1]) }, sky2: { value: color(pal.sky[2]) },
@@ -357,7 +358,7 @@ ${LX.BODY}`;
   // Open water with sharp crests, sky reflection, a sun glitter path and light through the waves. level can rise.
   // reflect: true mirrors the objects and land above the surface (a half-resolution planar reflection). From below the
   // surface it is a bright, rippled ceiling with Snell's window; everything below the level is tinted by the water and gets caustics.
-  function ocean(S, { level = 0, amp = 1, wind = Math.min(1.1, .18 + .77 * amp), grain = 1, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14, shore = null } = {}) {
+  function ocean(S, { level = 0, amp = 1, wind = Math.min(1.1, .18 + .77 * amp), grain = 1, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14, body, shore = null } = {}) {
     const W = S.pal.water || ['#06121f', '#2a6470'], span = size || S.camera.far * 2, sea = WX.waves({ size: [23 * grain, 5.3 * grain], slope: [.10, .21], dir: .8, spread: .95, fine: .45 });
     const WAVES = `uniform float amp, wspeed, cell;
       // swell: ten long waves with steep crests. foot: how much water one pixel (or one step of the mesh) covers; what is shorter fades out and is handed on as roughness v
@@ -366,7 +367,7 @@ ${LX.BODY}`;
           h+=a*mix(.47,e,k); g+=a*e*cos(ph)*w*k*dir; v+=(1.-k*k)*a*a*w*w*.13; a*=.7; w*=1.36; ang+=2.4; } return h; }`;
     const u = { amp: { value: amp }, wspeed: { value: speed }, cell: { value: span / segments }, wind: { value: wind }, deepC: { value: color(deep || W[0]) }, shallowC: { value: color(shallow || W[1]) }, pan: { value: blankDepth }, panOn: { value: 0 }, ...sea.uniforms,
       reflMap: { value: blankDepth }, reflMat: { value: new THREE.Matrix4() }, reflOn: { value: 0 } };
-    const sh = S.shared; sh.waterOn.value = 1; sh.waterLvl.value = level; sh.waterC.value.copy(u.shallowC.value); sh.waterClear.value = clear;
+    const sh = S.shared; sh.waterOn.value = 1; sh.waterLvl.value = level; sh.waterC.value.copy(body ? color(body) : u.shallowC.value); sh.waterClear.value = clear;
     // shore: { land, at: [x, z], r }: the depth over the land's bed, as a picture of 128 × 128 points round a lake or a stretch of coast
     u.bed = { value: blankDepth }; u.bedAt = { value: V(0, 0, 0) };
     if (shore) { const n = 128, R = shore.r * 1.9, d = new Float32Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[(j * n + i) * 4] = level - shore.land.heightAt(shore.at[0] + ((i + .5) / n * 2 - 1) * R, shore.at[1] + ((j + .5) / n * 2 - 1) * R);
@@ -381,7 +382,7 @@ ${LX.BODY}`;
         vec2 g; float va, vb, h=waveH(wp.xz,max(length(dx),length(dy)),g,va), gust=mix(.45,1.3,smoothstep(.34,.66,noise(wp.xz*.045/${grain.toFixed(3)}+seconds*.02)*.62+noise(wp.xz*.17/${grain.toFixed(3)}-seconds*.03)*.38)); vec2 s=g+ripple(wp.xz,dx,dy,vb)*wind*gust; va+=vb*wind*wind*gust*gust+.0002;
         float dist=length(camPos-wp), det=exp(-dist*.015), sg=sqrt(va); vec3 v=normalize(camPos-wp), n=normalize(vec3(-s.x,1.,-s.y));
         if(camPos.y<wp.y){   // seen from below: Snell's window to the sky, total reflection of the water around it
-          float cosT=dot(-v,vec3(0,1,0)); float win=smoothstep(.62,.7,cosT+(s.x+s.y)*.12); vec3 rf=refract(-v,-n,1.33);
+          float cosT=dot(-v,vec3(0,1,0)); float ww=.04+.9*sg, win=smoothstep(.66-ww,.66+ww,cosT+(s.x+s.y)*.12);   /* what the pixel cannot resolve makes the edge of the window soft, not ragged */ vec3 rf=refract(-v,-n,1.33);
           float rip=noise(wp.xz*1.5+seconds*.3)*.5+noise(wp.xz*4.-seconds*.5)*.5;
           vec3 up=mix(skyBase(normalize(rf+vec3(0,.2,0)))*1.4+sunC*pow(max(dot(normalize(rf),sunDir),0.),40.)*3.,murk(normalize(vec3(-v.x,-abs(v.y)*.8+(s.x+s.y)*.9,-v.z)),0.)*(1.05+.9*rip*rip),1.-win);
           o=vec4(mix(up,murk(-v,max(waterLvl-camPos.y,0.)),1.-exp(-dist/(waterClear*2.)))+shafts(-v,dist)*(1.-smoothstep(.1,.35,-v.y)),1.); return; }   // far away it has the colour of the water behind it, so no edge shows
@@ -607,7 +608,7 @@ ${LX.BODY}`;
   }
   // The 3D library: real objects and scanned surfaces (library.mjs). kit.model, kit.models, kit.surface.
   const LIB = typeof __cinemaLibrary === 'function' ? __cinemaLibrary(ctx, { THREE, gfx, raw, V, color, clamp, mirror }) : {};
-  const { model, models, surface, ground, layers } = LIB;
+  const { model, models, waterline, surface, ground, layers } = LIB;
   const PLANTS = { tree: { lift: .6, sat: 1.3 }, pine: { lift: .9 }, oak: { lift: 1.2 } };   // the built-in plants, matched to each other
   // Geometry helpers: merge simple geometries (non-indexed), lumpy crowns for trees. aPart marks the trunk (1).
   function merge(list) {
@@ -1025,7 +1026,7 @@ ${LX.BODY}`;
   // field kept from the last frame), so the transition holds 60 fps on a laptop GPU.
   function tick(S, state, light = 0) {
     S.cut = (state.enter ?? 1) < .999 || (state.exit ?? 0) > .001; S.shared.lod.value = S.cut ? .5 : (gfx.q ?? 1) < .95 ? .75 : 1;   // a slow frame first costs cloud and shadow steps, then a little resolution
-    S.shared.seconds.value = state.t; if (!ctx.headless) S.shared.jig.value = (S.shared.jig.value + 1) % 64; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); if (S.dust) S.dust.px.value = S.frame.height; if (S.pixels) S.pixels.value = S.frame.height / (2 * Math.tan(THREE.MathUtils.degToRad(S.camera.fov / 2)));
+    S.shared.seconds.value = state.t; if (!ctx.headless) S.shared.jig.value = (S.shared.jig.value + 1) % 64; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); S.camera.getWorldDirection(S.shared.camAhead.value); if (S.dust) S.dust.px.value = S.frame.height; if (S.pixels) S.pixels.value = S.frame.height / (2 * Math.tan(THREE.MathUtils.degToRad(S.camera.fov / 2)));
     if (S.air) { if (S.sunLit) S.shared.keyDir.value.copy(S.shared.sunDir.value); S.air.move(); }   // the sky follows the sun, and so do light and shadow unless the stage has a key of its own
     const c = S.camera.position; (S.lods || []).forEach(f => f(c));
     (S.follow || []).forEach(({ mesh, y, snap }) => { const q = snap || 1; mesh.position.x = Math.round(c.x / q) * q; mesh.position.z = Math.round(c.z / q) * q; if (y) mesh.position.y = c.y; });
@@ -1169,5 +1170,5 @@ ${LX.BODY}`;
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model, models, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model, models, waterline, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }

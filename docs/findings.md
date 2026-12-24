@@ -123,7 +123,7 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
    | World | fps | World | fps |
    |---|---|---|---|
    | rock (traced) | 60 / 60 / **3** | planet | 60 / **31** / 57 |
-   | iceberg | **4** / **3** / 60 | valleys | 56 / 60 / 60 |
+   | iceberg (old, traced) | **4** / **3** / 60 | valleys | 56 / 60 / 60 |
    | scales | 58 / 30 / 30 | sheet | 60 / 60 / 60 |
    | snowball | 30 / 30 / 60 | word | 60 / 60 / 60 |
    | coins | 60 / 60 / 60 | recap | 60 / 60 / 60 |
@@ -131,6 +131,18 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
    | lanterns (old version) | 60 / 60 / 60 | | |
 
    Software rendering does not predict this: `rock` costs 417 ms there and runs at 60, `planet` costs 144 ms and falls to 31. The three beats at 3 to 4 are one stretch of about 18 seconds across two scenes. In software the same beats cost no more than their neighbours. That points to the preparation of later scenes in the background (compiling shaders, first pictures), not to the scenes. **[open]** The preparation has been rebuilt since; whether that removes the stretch has to be measured again on the same machine. While looking for it we found a fault that made such stretches last: both pace controls ignored frames over 200 ms, so at three frames a second nothing was ever turned down. Repaired and seen working in software rendering [measured]; not yet measured on the M4 **[open]**.
+   **Second run on the same M4 [measured], and what the presenter saw [reported with five screenshots].** Every world at 60 except `iceberg` (15 / 15 / 20). But the table also showed the price: rock with a quarter, `scales` and `snowball` with a third to two fifths of the rays per axis, and every scene after `iceberg` at 80 % of the frame's pixels. The presenter called it "mies blurry". Four separate causes, all found in code and repaired:
+
+   | What was seen | Cause | Repair |
+   |---|---|---|
+   | black water, ground, half a sky | `pow()` of a negative number: a value in software, "not a number" on Apple's cards | every shader of a deck gets a safe `pow`; tests play Apple's rule (`metal.mjs`). With the rule and without the repair the old iceberg turns exactly as black as in the screenshot |
+   | a soft world although the card is fast | a few long frames at the start of a scene threw the rays down to a quarter, and they came back too slowly | long frames count less, rays come back after 2.5 s, a unit test runs made-up machines |
+   | every scene soft after a heavy one | the resolution of the frame was kept for the whole talk | every scene has its own step |
+   | blocks of 4 × 4 pixels in water | the filter that turns few rays into a full picture decided yes or no per ray | all weights fall off smoothly, the last frame is read with an edge-keeping filter |
+
+   The names in the table were shifted by three beats from `stamps` on: a click during the run had moved the deck. The run now ignores input and asks the deck for the name. **[open]** Whether the repairs hold on the M4 has to be measured again; here there is no graphics card.
+
+   **A scan beats rays where the thing has one shape [judged, own eyes].** The iceberg as a scanned boulder painted as ice, in the kit's sea, costs about a fortieth of the traced one in software and is sharper. Rays stay worth it for what has no mesh: endless rows, clouds, one thing turning into another.
 3. **Will the agent copy worlds instead of adapting them? [open, but now checked]** `copied.mjs` compares every scene with the templates, without numbers, colours and labels, and the build warns. Thresholds were set on the scenes of rounds 1 to 5 [measured]: scenes with a new motif keep 10 to 55 % of a template, scenes that only moved values 74 to 92 %. In rounds 1 and 2 four of 32 scenes were such copies, and nobody had noticed.
 4. **Motion [measured once], cuts and sound [open].** `motion.mjs` compares the picture every quarter second. Quarter, middle and three quarters over all beats:
 

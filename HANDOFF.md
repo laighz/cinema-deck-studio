@@ -61,7 +61,7 @@ On top of v8 below:
 
 - **Three proofs without context, now four** (`evals/round6`): one sentence in, a finished deck out. Research, storyline, choice of rendering and peak hold. The pictures do not yet reach the reference; the measured reason is the small step from beat to beat (`docs/findings.md`, section 3 item 7 and section 5 item 1).
 - **Steps are planned and measured:** `view` per beat in the storyboard, `small-step` and `standing deck` in `review.mjs`.
-- **Water** (`kit.waves`, `kit.ocean` with `shore`, under water) and `lanterns`, `iceberg`, `valley` rebuilt on it.
+- **Water** (`kit.waves`, `kit.ocean` with `shore`, under water) and `lanterns`, `iceberg`, `valley` rebuilt on it. `iceberg` is a kit scene since round 7: a scan painted as ice, no traced rays.
 - **Objects:** `closeup.mjs` says whether a library object can stand large; `models.mjs get --pose` poses figures from the animation in their file.
 - **Speed:** first run on an Apple M4: 31 of 39 beats of the worlds at 56 to 60 frames a second, five at 30, three at 3 to 4 while later scenes were prepared. That preparation was rebuilt; a second run on the same machine is still missing.
 
@@ -70,7 +70,7 @@ On top of v8 below:
 On top of v6 below:
 
 - **Ways of rendering.** The storyboard decides per scene how it is rendered (`render.how`: traced, scanned, landscape, simulated, crowd, paper, print, type) and which scene is the peak, the shot nobody could film. `board.mjs` checks it, and it looks at the deck as a row of pictures: flat and deep take turns, not everything stands on a table, one scene changes the scale.
-- **A template for every way of rendering.** `still` (scanned object), `fall` (rigid bodies, `kit.tumble`), `crowd` (one, thousands, a share), `valley` (landscape), twelve computed worlds in `scenes/worlds/`, and the flat ones `mechanism`, `poster`, `breakout`, `montage`, `sheet` (`references/flat.md`). `copied.mjs` warns about copies.
+- **A template for every way of rendering.** `still` (scanned object), `fall` (rigid bodies, `kit.tumble`), `crowd` (one, thousands, a share), `valley` (landscape), `iceberg` (split view, a scan as another substance), eleven computed worlds in `scenes/worlds/`, and the flat ones `mechanism`, `poster`, `breakout`, `montage`, `sheet` (`references/flat.md`). `copied.mjs` warns about copies.
 - **Flat marks for 3D scenes** (`marks.mjs`): dimension lines, notes on paper strips, crop marks, numbers that land at their thing.
 - **Own scenes only.** The build refuses the scenes of the reference talk; they stay in the renderer for its tests (`docs/original-scenes.md`).
 - **Objects from the 3D library** (`models.mjs`), physically based light (`light.mjs`), a sound book (`soundbook.mjs`, `references/sound.md`).

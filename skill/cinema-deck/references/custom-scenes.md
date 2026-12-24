@@ -44,7 +44,7 @@ Look at a frame after every step. One step per look, because a wrong light hides
 
 Build a topic file that contains only this scene (`dev.json` with one id in `sequence`) with `--draft`. It builds in seconds and `review.mjs deck.html review/ scene-id` renders only its frames.
 
-`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|place|fall|crowd|traced|<world>|valley|mechanism|poster|breakout|montage|sheet]` copies a working scene to start from:
+`node assets/fidelity/new-scene.mjs <scene-id> <topic-folder> [still|place|fall|crowd|iceberg|traced|<world>|valley|mechanism|poster|breakout|montage|sheet]` copies a working scene to start from:
 
 | Template | What it shows |
 |---|---|
@@ -52,8 +52,9 @@ Build a topic file that contains only this scene (`dev.json` with one id in `seq
 | [`place`](../assets/fidelity/scenes/place.js) | A house on a meadow in front of a wood, near, from afar, and the same place as the day ends: a tree wipes through the picture, the sun sets behind the wood, the crowns turn black, and in the blue hour a light goes on in the house. The white thing stands before a dark wood of its own (`kit.models` in rows), and a tree out of focus frames the second shot: that is what keeps noon from looking flat. For everything that stands outdoors and for time that passes. |
 | [`fall`](../assets/fidelity/scenes/fall.js) | A hundred and ninety stones come down a slope onto a house at dusk. Real rigid bodies (`kit.tumble`), a scanned slope, wide air. For anything that comes down and does not stop. |
 | [`crowd`](../assets/fidelity/scenes/crowd.js) | One tree in a clearing, then five thousand to the horizon, then a share of them turns. For numbers of the same thing and for shares. |
+| [`iceberg`](../assets/fidelity/scenes/iceberg.js) | What you see is the small part. A sea against the sun, the lens sinks until the water cuts the picture in two, then down and round the body. Shows how a scan becomes another substance (`paint`), how a body floats at the right height (`kit.waterline`), and the split view. |
 | [`traced`](../assets/fidelity/scenes/traced.js) | A world computed per pixel for the peak scene, see [traced worlds](traced-worlds.md). |
-| `iceberg`, `coins`, `scales`, `snowball`, `stamps`, `lanterns`, `planet`, `valleys`, `word`, `recap`, `page`, `homes` | One technique each, sorted by claim in [worlds](worlds.md). All use the engine `kit.world`. |
+| `coins`, `scales`, `snowball`, `stamps`, `lanterns`, `planet`, `valleys`, `word`, `recap`, `page`, `homes` | One technique each, sorted by claim in [worlds](worlds.md). All use the engine `kit.world`. |
 | [`valley`](../assets/fidelity/scenes/valley.js) | A valley of fields in low sun. Shares of land: `share` ripens plot after plot, `rise` comes into flower; `shareTint`, `riseTint`, `labels`. Its scale is the lesson: a tree is a tenth of a field wide and throws a long shadow, a hamlet stands in it. With trees a third as wide as a field the same land looked like a board game. |
 | [`mechanism`](../assets/fidelity/scenes/mechanism.js), [`poster`](../assets/fidelity/scenes/poster.js), [`breakout`](../assets/fidelity/scenes/breakout.js), [`montage`](../assets/fidelity/scenes/montage.js), [`sheet`](../assets/fidelity/scenes/sheet.js) | Flat print: a machine that proves a ratio, sheets inside sheets, a chart that leaves its page, one word in five looks, one drawing for two scenes. When and which: [flat scenes](flat.md). |
 
@@ -89,6 +90,9 @@ const drawer = till.part('drawer');            // one node of the file, moves on
 | `tint`, `mix` 0–1, `sat`, `lift` | Recolour it. Without them it keeps its own textures, which is usually better. `lift` multiplies the brightness: 1 leaves it alone, 1.4 brightens, .5 is half as bright, .08 is black. |
 | `rough`, `metal`, `coat` 0–1 | Finish. `coat` is varnish, glaze, a wet film. |
 | `soft` 0–1, `softTint` | Light that sinks in and comes out again: bread, fruit, cheese, skin, wax, snow. |
+| `paint: { glsl, head }` | The shape of the file in another substance: a boulder of ice, a car of chocolate. The GLSL runs after the photo was read and before the light falls on it. You may read `P` (place), `n`, `v`, `l` (brightness of the photo), `ao`, and set `base`, `rough`, `metal`, `soft`, `softC`, `coat` and `shine` (light of its own). Worked example: `iceberg`. |
+| `closed: true` | For a solid body without holes. Its back faces are not drawn; lit from behind they leave a dashed white line along the outline. |
+| `kit.waterline(model, share)` | The height at which this share of the volume lies above. `model.position.y -= kit.waterline(model, .105)` lets ice float at sea level 0. |
 | `hide: /regex/i` | Leaves out parts whose node or material name matches: a pane, a stand, dust. |
 | `.hinge('regex', { at })` | A part that turns on its own axis (with `split: true`): a clock hand, a lid, a door. Returns a group with `.rotation`; `.point(degrees)` sets a hand clockwise from twelve. If the file stores no pivot, the error says so and gives the reach of the part: pass `at: [x, y, z]` in shares of the model's height. |
 | `.bulb()` | Lamps: where the light sits and where the shade opens. `kit.lamps({ in: model })` uses it. |

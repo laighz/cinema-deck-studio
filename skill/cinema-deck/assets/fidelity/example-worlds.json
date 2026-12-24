@@ -47,23 +47,27 @@
     },
     "iceberg": {
       "title": "Below",
-      "module": "./scenes/worlds/iceberg.js",
+      "module": "./scenes/iceberg.js",
+      "assets": {
+        "berg": "library/berg.glb",
+        "trawler": "library/trawler.glb"
+      },
       "transition": "fade",
       "options": {},
       "beats": [
         {
           "caption": "This is the part that makes the news.",
-          "notes": "Gallery of techniques, references/worlds.md: iceberg.",
+          "notes": "Gallery of techniques, scenes/iceberg.js.",
           "seconds": 9
         },
         {
           "caption": "Stay at the waterline for a moment.",
-          "notes": "Gallery of techniques, references/worlds.md: iceberg.",
+          "notes": "Gallery of techniques, scenes/iceberg.js.",
           "seconds": 9
         },
         {
           "caption": "This is the part that sinks ships.",
-          "notes": "Gallery of techniques, references/worlds.md: iceberg.",
+          "notes": "Gallery of techniques, scenes/iceberg.js.",
           "seconds": 9
         }
       ],
