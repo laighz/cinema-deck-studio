@@ -211,7 +211,7 @@ First frame = last frame of beat 2.
 | Sky | far | 0–52 | Open bright sky around the sun; above it the clouds, torn and lit from below |
 
 ### Ground
-A long swell under small steep waves: three waves of 75, 120 and 190 m, together up to 16 m from trough to crest (`swell` 16, `length` 120, `amp` .5, `wind` 1.4). The first one lifts the boat by 4 m and carries it on its slope; boat and lens ride on it (`sea.heightAt`). Where a wave is thin against the sun it shines green. A strip of foam behind the boat.
+A long swell under short steep chop (`length` 120, `amp` 1.2, `wind` 2.2, `mist` .0042). It lifts boat and lens (`sea.heightAt`) and sets them down in a trough: at 6 s the water round the lens is level, and the next crest, 60 m away, stands behind the boat as a hill 5 % of the picture high (`swell` 4.5, `sea.trough` at the last place of the lens). The whole slope of this hill is covered with short bright dashes, because every small wave on it mirrors a piece of the golden sky. Where a wave is thin against the sun it shines green. A strip of foam behind the boat.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
