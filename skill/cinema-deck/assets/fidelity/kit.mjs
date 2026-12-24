@@ -409,9 +409,11 @@ ${LX.BODY}`;
 
   // Land: a valley floor of fields ringed by hills and mountains. heightAt(x, z) places things on it.
   // Fields can change colour (share, shareMix) and light up (rise, riseMix): field ranks are random, so share is a fraction of all fields.
+  // They turn plot after plot, starting at `from`. riseGlow: 1 lights the plots up from inside (a mark), 0 lets riseTint grow on them (a crop in flower).
+  // reach: how far the farmland goes (1 = the middle of the valley, 1.5 = up to the foot of the hills). Trees are a tenth of a field wide or the land looks like a board game.
   // pad: [x, z, radius] a level place at height 0, for things that stand next to each other. farms: false for open meadow without farmland; snow: 0-1 covers the land (1 = winter); snowline: 0-1 of the height where peaks turn white.
   function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, pad = null, farms = true, snow = 0, snowline = .6, bare = 1, erosion = true,
-    grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint } = {}) {
+    grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint, riseGlow = 1, reach = 1, from = [0, 0] } = {}) {
     const hs = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = xf * xf * (3 - 2 * xf), b = yf * yf * (3 - 2 * yf);
       const p = hs(xi, yi), q = hs(xi + 1, yi), r = hs(xi, yi + 1), t = hs(xi + 1, yi + 1); return p + (q - p) * a + (r - p) * b + (p - q - r + t) * a * b; };
@@ -445,12 +447,12 @@ ${LX.BODY}`;
     const hmap = new THREE.DataTexture(hm, N, N, THREE.RGBAFormat, THREE.FloatType); hmap.magFilter = hmap.minFilter = THREE.LinearFilter; hmap.needsUpdate = true;
     const u = { grassC: { value: color(grass) }, rockC: { value: color(rock) }, fieldA: { value: color(fieldA) }, fieldB: { value: color(fieldB) },
       shareC: { value: color(shareTint || '#c46a2c') }, riseC: { value: color(riseTint || S.pal.accent) }, fieldSize: { value: fieldSize },
-      share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, valleyR: { value: valley }, shoreK: { value: pad ? 0 : 1 }, bareK: { value: bare },
+      share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, riseGlow: { value: riseGlow }, farmR: { value: reach }, waveAt: { value: new THREE.Vector2(...from) }, valleyR: { value: valley }, shoreK: { value: pad ? 0 : 1 }, bareK: { value: bare },
       hmap: { value: hmap }, tSeg: { value: segments }, tSize: { value: size }, tMax: { value: hMax }, farms: { value: farms ? 1 : 0 }, snowCover: { value: snow }, snowLine: { value: snowline } };
     // Scanned grounds from the library: 0 meadow, 1 soil, 2 straw, 3 rock face, 4 snow. The palette tints them, the photo gives the rest.
     const T = LIB.stack(['meadow', 'soil', 'crop', 'rock', 'snow', 'pasture']); ctx.cinema.pending.push(T.ready); Object.assign(u, LIB.scanUniforms(T));
     const m = raw(S, LIB.SCAN.replace('LAYERS', '6') + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
-      uniform float bareK, shoreK, tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
+      uniform vec2 waveAt; uniform float riseGlow, farmR, bareK, shoreK, tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
       float terrainShadow(vec3 p){ float t=1.5, sh=1., n=28.*lod, g=lod<.99?1.55:1.24; for(int i=0;i<28;i++){ if(float(i)>=n) break; vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
           if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,(uv*(tSeg)+.5)/(tSeg+1.)).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=g; }
         return sh; }
@@ -473,7 +475,7 @@ ${LX.BODY}`;
         vec3 base=mix(meadow,stone,rocky);
         vec3 white=vec3(.93,.94,.97); if(wp.y>snowLine*HEIGHT*.7){ Scan sw=scan(4,G,dx,dy,6.); white*=mix(vec3(1.),sw.c,.8); slopeG=mix(slopeG,sw.g,.6); } base=mix(base,white,smoothstep(snowLine,snowLine+.14,wp.y/HEIGHT+(fbm(G*.05)-.5)*.3+rh*.3)*(1.-smoothstep(.46,.6,slope+rh*.4)));
         // farmland: follows the valley floor, with a ragged edge where meadow and hedges take over
-        float rim=length(G*vec2(1.,1.25))/valleyR+(fbm(G*.02+9.)-.5)*.45;
+        float rim=length(G*vec2(1.,1.25))/(valleyR*farmR)+(fbm(G*.02+9.)-.5)*.45;
         float flatK=farms*smoothstep(.12,.04,slope)*(1.-smoothstep(.62,.8,rim)), U=fieldSize*2.6;
         vec2 P=mat2(.94,-.34,.34,.94)*G/U; P+=(vec2(fbm(G*.012),fbm(G*.012+5.))-.5)*.7;
         vec2 pc=floor(P), pf=fract(P); float r1=hash(pc), ns=1.+floor(hash(pc+1.3)*3.), along=step(.5,r1);
@@ -491,7 +493,12 @@ ${LX.BODY}`;
         float e=min(min(fc,1.-fc)/ns,min(ot,1.-ot))+md.h*.008, ew=max(rf*.8,.002), edge=smoothstep(.014-ew,.014+ew,e);
         float hedge=(1.-smoothstep(.016-ew,.016+ew,e))*step(.55,hash(pc+4.2));   // some field edges are hedgerows
         float inShare=step(rank,share), inRise=step(rank,rise);
-        crop=mix(crop,shareC*(.78+.34*hash(cell+5.))*(.4+.6*turf),inShare*shareMix);
+        // the share does not fade in everywhere at once: plot after plot turns, starting at waveAt, and every plot keeps its rows and wheel tracks
+        float turn=min(length(G-waveAt)/(valleyR*farmR*1.1),1.)*.62+hash(cell+4.)*.16, on1=inShare*smoothstep(0.,.2,shareMix*.98-turn), on2=inRise*smoothstep(0.,.2,riseMix*.98-turn);
+        if(on1+on2>.001&&flatK>.001){ Scan cr=scan(2,G,dx,dy,1.8); float bb=ridge(across+.3*noise(G*.2),3.2,fw).x, tram=(1.-smoothstep(.1,.16,abs(fract(across/7.)-.5)*3.5))*(1.-smoothstep(.3,1.2,fw)); vec3 grain=pow(cr.c,vec3(1.2))*(.84+.28*bb)*(1.-.45*tram)*(.80+.34*hash(cell+5.));
+          crop=mix(crop,shareC*grain,on1); // a crop in flower: blossoms in drifts over green stems, single ones only where a pixel can show them
+          if(on2>.001){ float drift=fbm(G*.16+cell*3.), seen=1.-smoothstep(.12,.5,px*4.), dots=mix(.62,smoothstep(.34,.62,noise(G*4.)*.6+noise(G*9.+7.)*.4+.16*drift),seen), k=clamp(dots*(.55+.75*drift),0.,1.);
+            crop=mix(crop,mix(fieldA*(.5+.5*turf)*.8,riseC*(.72+.5*drift),k),on2*(1.-riseGlow)); } rowS=mix(rowS,rowS*.4,max(on1,on2)); }
         vec3 farm=mix(mix(grassC*.62+vec3(.05,.035,.015),grassC*.2,hedge)*turf,crop,edge);
         base=mix(base,farm,flatK); slopeG=mix(slopeG,cg,flatK*edge);
         // wet shore around the water
@@ -500,7 +507,7 @@ ${LX.BODY}`;
         float sn=snowCover*smoothstep(.62,.3,slope+(fbm(G*.11)-.5)*.35); if(snowCover>0.){ Scan sw=scan(4,G,dx,dy,4.); sn=clamp(sn*1.15,0.,1.)*smoothstep(-.42,-.1,rh+.35*(1.-smoothstep(.1,.5,slope))); base=mix(base,vec3(.9,.92,.96)*(.84+.12*fbm(G*.03))*sw.c,sn); slopeG=mix(slopeG,sw.g*.7,sn); gloss=max(gloss,sn*.25); }
         n=normalize(n+vec3(slopeG.x,0.,slopeG.y)*(1.-rocky)*.8+rn*rocky*1.2*(1.-.7*sn)-rowDir*rowS*flatK*edge*(1.-sn)*.5);
         float blades=(1.-rocky)*(1.-sn)*(1.-.6*shoreK); dull=blades; thin=.55*blades; thinC=vec3(1.25,1.1,.45);   // grass is no floor: against the light it glows yellow green and does not shine
-        vec3 c=shade(mix(base,riseC*(.35+.65*dot(crop,vec3(1.4))),.6*inRise*riseMix*flatK*edge),n,wp,0.)+riseC*inRise*riseMix*flatK*edge*(.1+.05*sin(seconds*2.+id*6.)+1.1*pow(dot(crop,vec3(.6)),1.2));
+        vec3 c=shade(mix(base,riseC*(.35+.65*dot(crop,vec3(1.4))),.6*on2*riseGlow*flatK*edge),n,wp,0.)+riseC*on2*riseGlow*flatK*edge*(.1+.05*sin(seconds*2.+id*6.)+1.1*pow(dot(crop,vec3(.6)),1.2));
         o=vec4(c,1.); }`.replace(/HEIGHT/g, (height * 1.15).toFixed(1)), u);
     S.shared.snowAll.value = snow;
     const mesh = add(S, geo, m); mesh.userData.noCast = true;
