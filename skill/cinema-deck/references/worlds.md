@@ -99,7 +99,7 @@ Options are in the first comment of every file.
 
 ### Things from the library in a world
 
-Whatever stands in `S.world` (`kit.model`, `kit.models`, `kit.grass`, your own mesh with `kit.surface`) is drawn as well and put in front of or behind what the rays hit, by distance. Use it for the foreground: grass, stones, a railing, a table edge. A traced world without a foreground looks like a model railway. Light the things with `kit.lamps` or the sun of the stage so that both halves agree. Meshes under a traced water surface have to end at the water.
+Whatever stands in `S.world` (`kit.model`, `kit.models`, `kit.grass`, your own mesh with `kit.surface`) is drawn as well and put in front of or behind what the rays hit, by distance. Use it for the foreground: grass, stones, a railing, a table edge. A traced world without a foreground looks like a model railway. Light the things with `kit.lamps` or the sun of the stage so that both halves agree. The lens blurs them by distance like everything else: a small thing near the camera is only sharp when `W.lens.focus` lies on it, so set the focus in every beat that shows one. Meshes under a traced water surface have to end at the water.
 
 ### Water
 

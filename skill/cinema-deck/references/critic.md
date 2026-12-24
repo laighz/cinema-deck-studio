@@ -13,7 +13,7 @@ Three things critics asked about: a 0 is allowed and useful, it means the line f
 1. Every line starts at 1. A 2 needs the name of the target picture it holds next to, on that line.
 2. Look at the contact sheet from the bottom to the top, captions covered with your hand in mind, and write the weakness of every scene down before its grades.
 
-Write the grades and the weaknesses into `review/scores.md`, one round under the other. Fix the lowest scene first, then the weakness that several scenes share. After two rounds stop polishing a scene that still fails: its idea is the problem, not its light. Go back to the storyboard and give the claim another picture: a new hero, not a new light. Do this for at least the lowest scene and for a peak below 12 before you hand over; a new still costs little, a peak that nobody remembers costs the talk. Only then deliver, and say which scenes stay below 12.
+Write the grades and the weaknesses into `review/scores.md`, one round under the other. Fix the lowest scene first, then the weakness that several scenes share. After two rounds stop polishing a scene that still fails: its idea is the problem, not its light. Go back to the storyboard and give the claim another picture: a new hero, not a new light. Do this for at least the lowest scene and for a peak below 12 before you hand over; a new still costs little, a peak that nobody remembers costs the talk. That is one round for two scenes, then stop, whatever the grades say: no fresh author has reached 12 on average so far. Only then deliver, and say which scenes stay below 12.
 
 ## What critics found most often
 
@@ -36,6 +36,8 @@ Write the grades and the weaknesses into `review/scores.md`, one round under the
 | "a smeared, stretched texture" | A surface of your own with one direction: lathe marks, brush strokes, wood grain, strata. Seen low and close, lines that run the same way look like pixels pulled apart, even when the real thing has them. Pits, grain, crust and stains without a direction, and the lines only as a hint in some places. |
 | "a stray rod", "an unidentifiable glow" | The thing that gives the scale is not known to somebody who does not hear the notes. One word beside it (`kit.label`: "a hair"). |
 | "a cluster of dots" | An amount scattered at random. Let the order say what it was: 46 lights in two lanes, where the road went down. |
+| "a floating key" | A thing that touches something in the story does not touch it in the picture. The contact is the picture: put the key into the lock up to its shoulder, show the lock around it, give the pair a shadow, and turn the camera until both read. |
+| "a bullet slide in a lit room" | A list on a sheet, a board or a wall. Let every point happen to a thing the audience knows by now, one after another. |
 | "the cards hide the loaf" | Numbers on cards, tags or plates in front of the hero. The hero is what the frame is for: put the number where the thing carries it anyway (a price rail, a stamp, the edge of the plate), beside it or behind it, never across it. |
 | "clip art", "a children's worksheet" | Flat drawings with one line and one fill each. Give them what a print has: a second plate that is a hair off, halftone in the shadow, weight in the lines, things cut by the edge of the sheet. |
 | "I cannot read what is written on the water" | Labels lying on a floor, a road or a sea are squashed by the low camera and broken by waves. The line may lie there; its words stand upright beside it and face the camera (`kit.label`). |

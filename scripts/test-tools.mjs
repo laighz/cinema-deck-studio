@@ -383,6 +383,12 @@ test('a hero as bright as its surroundings is reported for the deck', () => {
   const deck = (p50, flat) => row(['a', 'b', 'c', 'd'].flatMap(scene => [0, 1].map(() => ({ scene, mean: .5, hero: { flat, area: .2 }, heroLight: { p50, p90: .8, around: .5 } })))).some(w => /lost heroes/.test(w));
   assert.ok(deck(.53)); assert.ok(deck(.46)); assert.ok(!deck(.75)); assert.ok(!deck(.2)); assert.ok(!deck(.53, true));
 });
+test('storyboard: only rooms, a list as a picture', () => {
+  const deck = (worlds, how = 'scanned', frame = 'a key turns') => { const ids = worlds.map((_, i) => 's' + i); return checkBoard({ sequence: ids, facts: [], scenes: Object.fromEntries(ids.map(id => [id, { module: 's.js', beats: [{}] }])), board: Object.fromEntries(ids.map((id, i) => [id, { claim: 'c', hero: { what: 'a brass key', model: 'key', why: 'x' }, world: worlds[i], render: { how: i % 2 ? 'print' : how }, beats: [{ frame, change: 'the lock springs open' }] }])) }).warnings.join('\n'); };
+  const rooms = ['a dark clubhouse wall', 'a sheet', 'a tiled changing room corridor that never ends', 'a bright sky over a pitch', 'the door of the shed at night'];
+  assert.match(deck(rooms), /every scene with depth is a room \(s0, s2, s4\)/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'the pitch under a night sky']), /is a room/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'inside the lock']), /is a room/); assert.match(deck([...rooms.slice(0, 4), 'inside the hall']), /is a room/);
+  assert.match(deck(rooms, 'scanned', 'A sheet beside the board lists of four decisions'), /A list is the slide/); assert.doesNotMatch(deck(rooms, 'scanned', 'a guest listens to the enlisted men'), /A list is/);
+});
 test('events: quiet scenes, a quiet deck and a peak in which little happens are named', () => {
   const deck = (...v) => v.flatMap(([scene, ...p]) => p.map((peak, i) => ({ scene, beat: i + 1, peak }))), say = (rows, summit) => events(rows, summit).say.map(x => x.split(':')[0]);
   const inflation = deck(['bench', .17, .3], ['slice', .06, .68], ['basket', .2, .48], ['tide', .08, .17], ['race', .15, .55], ['close', .12, .31]);   // measured, evals/round6

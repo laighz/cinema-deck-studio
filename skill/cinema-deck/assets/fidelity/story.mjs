@@ -78,7 +78,7 @@ export function checkStory(content) {
 
   if (Number.isFinite(story.minutes) && story.minutes > 0) {
     const est = deckSeconds(content) / 60, want = story.minutes;
-    if (est < want * 0.7 || est > want * 1.3) {
+    if (est < want * 0.8 || est > want * 1.15) {   // too long is worse: somebody else is waiting
       warnings.push('story.minutes: the beats and notes take about ' + est.toFixed(1) + ' min, the talk is ' + want +
         ' min. ' + (est < want ? 'Add beats or notes' : 'Cut beats or notes') + ' (estimate: on-screen time or 140 spoken words a minute, whichever is longer).');
     }
