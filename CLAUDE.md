@@ -25,7 +25,7 @@ Read `HANDOFF.md` first. It has the goal, the current state, known gaps and the 
 - `docs/findings.md`: what works and what fails, each marked as measured, judged or open. Read it before you change a scene, the kit or a rule in the skill.
 - `docs/original-scenes.md`: what the thirteen scenes inside the renderer show and how they are bound. They stay out of finished decks (the build stops); only `example.json` and `example-qualitative.json` use them, to test the renderer.
 - `docs/reference-anatomy.md`: notes on how each reference scene is built (shaders, passes, camera, beats, sound).
-- `scripts/`: helper scripts.
+- `scripts/`: helper scripts and the tests behind `npm test` (`test-tools.mjs` logic, `test-world.mjs` one pixel check, `test-examples.mjs` every built example).
 
 ## Commands
 
