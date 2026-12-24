@@ -12,11 +12,10 @@ Script of a scene that exists, written from its film, its measurement and its co
 | Thing | x, y, z | Size | Note |
 |---|---|---|---|
 | paper wall | 0, 0, 0 | 53.3 × 1410 × 1 | 47 sheets of 53.3 × 30 m, one above the other, front side towards +z. In beat 1 only the lowest one stands, the others are folded away |
-| red line | -23 to 25, 2, .3 | 1 × 1403 × .3 | value v lies 1.94 m + 7.02 m · v above the ground: 4.9 at 36 m, 12 at 86 m, 17.4 at 124 m, 40 at 283 m, 200 at 1405 m; x -23, .3 (end of beat 1), 15.5, 16.9, 17.8, 20.2, 24.9 |
+| red line | -11.4, 1.9, .3 | 23.4 × .5 × .3 | the piece of beat 1. It goes on through (x, y) = (15.5, 36), (16.9, 86), (17.8, 124), (20.2, 283), (24.9, 1405). A value v lies 1.94 m + 7.02 m · v above the ground |
 | ground | -2000 to 2000, 0, -4000 to 120 | 1 × 0 × 1 | level to the horizon, 4 km away for a lens 5 m up |
 | person | -31.5, 0, 9 | .8 × 1.85 × .4 | 5 m left of the wall, 9 m in front of it |
-| birds | -61 to -19, 19 to 27, -46 to 6 | 1.2 × .5 × .5 | 22 in a loose flock, circling; 16 more at -68 to 0, 280 to 288, 4 to 48 |
-| mist | -900 to 900, 0, -420 to 34 | 1 × 9 × 1 | five upright veils: z -420 (16 m high), -150 (9 m), -34 (5 m), 11 (3.4 m), 34 (2.4 m) |
+| birds | -60 to -43, 16 to 23, -52 to -31 | 1.2 × .5 × .5 | 22 in a loose flock at the end of beat 1, circling once in 52 s round (-40, 23, -20); 16 more above the clouds round (-34, 284, 26) |
 | cloud deck | -3000 to 3000, 150, -5000 to 90 | 1 × 122 × 1 | 150 to 272 m, heaps of 200 to 1000 m with gaps |
 
 ## Things
@@ -31,7 +30,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 | person | flat silhouette, under 1 % | upright card turned to the lens, or a small library person in black | 1; 1.85 m, dark with a warm rim at the right | The only known size in beat 1. Without the person the sheet is a card on a table | leaves by camera in beat 2 |
 | birds | flat silhouettes, under 1 % | two triangles for each bird, wings beat in the shader | 22 below, 16 above the clouds; 1.2 m from tip to tip | Second scale and the only movement on the still evening. The upper flock says that there is still air to breathe | leave by camera in beat 4 |
 | hills | flat silhouette at the horizon | two noisy ridges painted into the sky | up to 3.5° high, paler than the sky | They close the plain. Without them the horizon is a seam between two colours. Gone above 170 m | leave by camera in beat 2 |
-| mist | air | five upright veils with moving noise | 2.4 to 16 m high | Puts air between lens, wall, plain and hills, and hides where the paper touches the water | leaves by camera in beat 2 |
+| mist | air | five upright veils with moving noise | at z -420 (16 m high), -150 (9 m), -34 (5 m), 11 (3.4 m), 34 (2.4 m) | Puts air between lens, wall, plain and hills, and hides where the paper touches the water | leaves by camera in beat 2 |
 | cloud deck | air | `kit.clouds`, or a density marched per pixel, once behind the wall and once in front of it | cover .40, from beat 2 to 3 rising to .62 | The one obstacle on the way. Rose from below, blind grey inside, a white sea from above: the height is felt. Inside it the light changes from evening to day without anybody noticing | stays |
 | sky | light | `kit.sky`, three skies mixed by the height of the lens | evening up to 110 m, day from 300 m, black from 420 to 1240 m | Tells the height at one glance: every beat ends under another sky. The sun is never in the picture, it stands at the right behind the lens | stays |
 | streaks | light | 420 thin quads around the lens, stretched along its motion | 1 to 28 m away, 2 px wide, seen only while the lens is fast | Speed. In front of white paper nothing else tells that the lens flies | leave by action whenever the lens slows down |
@@ -45,14 +44,13 @@ This is an ordinary chart, and nearly everything on it lies on the floor. The sc
 |---|---|---|---|---|
 | paper wall, first | 0–100 | 0–100 | #ffffff #f1e7de | the sheet fills the picture exactly, it is the slide that was on screen |
 | paper wall | 24–88 | 14–81 | #f3e8df #e1d0c7 | one sheet; upper edge from y 14 at the left to 19 at the right |
-| chart | 28–86 | 18–80 | #2a2826 #c9c0ba | title x 29–69, y 18–24; lines pale, years at y 78 |
+| chart | 28–86 | 18–80 | #f1e7de #2a2826 | title x 29–69, y 18–24; three pale lines, years at y 78 |
 | red line | 29–58 | 74–77 | #e16042 #aa3224 | flat on the floor of the chart, lifts by 2 % at its end |
-| labels | 45–59 | 70–74 | #5a504a #8a817b | the first name, right-aligned above the tip |
+| labels | 45–59 | 70–74 | #e4ddd7 #5a504a | the first name, right-aligned above the tip |
 | person | 15–16 | 78–83 | #aa8e85 #6e6066 | |
 | birds | 4–16 | 42–52 | #7b7077 #5f5a66 | |
 | hills | 0–24 | 66–70 | #bba1a0 #b69d9b | again right of the wall |
 | ground | 0–100 | 70–100 | #d8bfb5 #9f949a | the sheet mirrored at x 24–89, y 81–100, its red line as a trembling strip at y 85–88 |
-
 The eye goes to the title, then down to the red line, then to the small person.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -71,7 +69,6 @@ Near the lens a net of white salt ridges, 5 to 20 cm wide, fading out until 240 
 | 1.8 | -2.9, 11.4, 66 | -2.3, 14.5, 0 | 30.4° |
 | 3.8 | -12.1, 7.1, 74.1 | -5.1, 14, 0 | 30.7° |
 | 5.8 | -20, 4.9, 81.4 | -6.4, 13.8, 0 | 31° |
-
 One move: back, to the left and down, until the lens stands at 5 m and the sheet towers over it. Then it only breathes: 90 cm to the side, 35 cm up and down, once in 30 s. All of it is sharp.
 ### Light and air
 The sun stands 5° high at the right, a little behind the lens, 72° off the face of the wall. It grazes the paper, so every bulge gets a light and a grey side; shadows fall to the left. Fill from the blue sky, warm light back from the salt. Haze is thick only in the lowest 15 m.
@@ -99,15 +96,13 @@ The line wakes up, bends upwards and leaves the slide through its upper edge. A 
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| paper wall, first | 24–88 | 14–81 | #f3e8df #e1d0c7 | |
 | paper wall | 46–85 | 7–100 | #f5ebe2 #d8cbc5 | narrows upwards; folds at y 64–72 and y 36–46; the top sheet, x 46–66, y 7–28, is half open and leans back |
 | red line | 71–76 | 64–100 | #d75537 #cd3316 | tip at x 72, y 64, just above the first fold |
-| labels | 62–72 | 60–64 | #5a504a #8a817b | name of the second point, left of the tip |
-| chart | 50–70 | 66–73 | #4a4440 #c9c0ba | its title is now a small line under the fold |
+| labels | 62–72 | 60–64 | #e8ddd6 #5a504a | name of the second point, left of the tip |
+| chart | 50–70 | 66–73 | #e8ddd6 #4a4440 | its title is now a small line under the fold |
 | birds | 16–28 | 72–86 | #6e7488 #5f5a66 | small, far below |
 | caption | 5–37 | 29–46 | #d5dde3 | |
-
-The eye climbs along the red line to its tip and jumps to the words.
+First frame = last frame of beat 1. The eye climbs along the red line to its tip and jumps to the words.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
@@ -125,7 +120,6 @@ Out of the picture from 3 s on, the horizon lies under the lower edge. Until the
 | 3 | -31, 4.5, 58.8 | -12.3, 26.2, 0 | 51.2° |
 | 4.5 | -40.7, 5.2, 52.8 | -23, 41.8, 0 | 64.6° |
 | 5 | -42.2, 5.3, 52 | -24.1, 43.4, 0 | 66° |
-
 It walks to the left foot of the wall and looks up, while the angle doubles from 31° to 66°. The wall gets narrow at the top, that is the height. Motion blur while it moves.
 ### Light and air
 As beat 1, the lens now sees another part of the sky: at the upper left, away from the sun, #1c518a, at the lower right, towards it, #ddc39f. Paper #f2e8de, the leaning top sheet darker, #ccc5c3, because light shines through it. The shadow of the line falls to its left.
@@ -155,15 +149,13 @@ It goes on at the same scale: up the wall, into the clouds, blind for two second
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| paper wall, first | 46–85 | 7–100 | #f5ebe2 #d8cbc5 | |
 | paper wall | 59–84 | 0–100 | #eee7e2 #c5bbba | enters below, leaves above; folds at y 10–17, 43 and 73–76 |
 | red line | 81–83 | 61–100 | #c97669 #aa3224 | tip at y 61, close to the right edge of the wall |
-| labels | 62–81 | 28–64 | #82776f #b9b0ab | name at the tip x 67–81; pale number at x 62–67, y 30 |
+| labels | 62–81 | 28–64 | #e4ddd7 #82776f | name at the tip x 67–81; pale number at x 62–67, y 30 |
 | cloud deck | 0–100 | 56–100 | #ede6e0 #9fa7b3 | a white sea to the horizon, a third of it open |
 | ground | 0–58 | 60–100 | #7f9cba #52718e | only blue in the gaps |
 | caption | 5–44 | 13–34 | #e6ecef | |
-
-The eye reads the words, goes along the horizon to the wall and down the line.
+First frame = last frame of beat 2. The eye reads the words, goes along the horizon to the wall and down the line.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
@@ -183,7 +175,6 @@ The cloud deck takes its place: tops as large as hills, close ones 200 m wide, f
 | 5 | -5.2, 224, 25.2 | 9, 244, 0 | 66.6° |
 | 6 | -47.8, 275, 60.9 | -18.8, 285, 0 | 54.8° |
 | 7 | -86.4, 290, 90.8 | -44.7, 293, 0 | 45° |
-
 From 2.5 s on it hangs on the tip, .2 s late: 8 to 14 m under it, 15 to 30 m from the paper, crossing from left to right and back, rolling by 3°. After the clouds it swings 100 m away and stands level. Motion blur, except in the last second.
 ### Light and air
 Below the deck the evening: paper #f2e8de, sky #407cb6 to yellow. Inside it no direction, grey #aea5aa on all sides, the red pales to #d18f7d. Above it the sun, still from the right, 9° high and whiter: paper #ece5e2, sky #3672a8, darkest place the cloud valleys #52718e. The wall throws a shadow to the left over the clouds.
@@ -218,16 +209,14 @@ If it just goes on, it ends here. Look down: all we argued about at the beginnin
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| paper wall, first | 59–84 | 0–100 | #eee7e2 #c5bbba | |
 | paper wall | 44–99 | 8–98 | #f3efec #c8c3c2 | a white wedge: upper edge from x 44 to 99, foot a point at x 51, y 98 |
-| red line | 52–94 | 17–98 | #c52d10 #990d04 | tip a ball at x 93, y 18; dashes that shrink to dots |
-| labels | 45–56 | 11–32 | #a5a19e #cfcbc8 | the last number at the upper left corner of the wall |
+| red line | 52–94 | 17–98 | #c52d10 #990d04 | a diagonal: tip a ball at x 93, y 18, foot at x 52, y 98; dashes that shrink to dots |
+| labels | 45–56 | 11–32 | #e8e4e1 #a5a19e | the last number at the upper left corner of the wall |
 | ground | 0–100 | 8–100 | #707e95 #163c6a | blue sea and dark land with a curved edge from x 0, y 25 over x 45, y 7 to x 100, y 18 |
 | cloud deck | 0–100 | 12–100 | #b8afad #3c3e49 | thousands of flakes, brown grey at the left, white at the right |
 | stars | 0–100 | 0–10 | #64656f #000010 | |
 | caption | 5–41 | 47–63 | #d5d7da | |
-
-The eye falls along the red dashes from the ball to the point at the bottom.
+First frame = last frame of beat 3. The eye falls along the red dashes from the ball to the point at the bottom.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
@@ -247,7 +236,6 @@ A globe with a radius of 28 km under the lens: shallow sea, sandbanks, the same 
 | 6 | -7.3, 1403, 43.6 | -5.9, 1403, 0 | 66° |
 | 8 | -16, 1428, 45.5 | -21.6, 1382, 0 | 73° |
 | 9 | -15.8, 1424, 42.4 | -21.1, 1370, 0 | 76° |
-
 Up along the paper, 12 to 16 m in front of it, up to 390 m per second, passing the last sheet at 5.5 s. From 6 s it hangs 20 m above the end of the line and tips forward until it looks 52° down. Slow at both ends.
 ### Light and air
 Hard white sun from the right, 7° high; the near bulges of the paper cast soft grey bands. No haze in front of the wall. The left half of the globe is almost in the dark, so the words are readable. Lightest place paper #f8f4f1, darkest place sky #02081f; rim #0b3c84.

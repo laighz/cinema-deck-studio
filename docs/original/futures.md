@@ -1,51 +1,57 @@
 # futures
 
-Script of a scene that exists, written from its film and its code. For study and for the rebuild test, never for a deck. The words on screen are stand-ins of about the same length.
+Script of a scene that exists, written from its film, its code and its measurement. For study and for the rebuild test, never for a deck. The words on screen are stand-ins of about the same length.
 
 **Claim:** The same place can end as two different worlds, and it is still open which one.
 **Style:** A painted model, not a photograph. Every thing is one simple shape with one colour and a little hand-made noise: round crowns, box houses with rows of dots for windows, water in horizontal strokes. Soft low sun with a wide glow, blue shade, deep blue sky. The grey world has the same shapes without colour.
 **Place:** One bay, built twice from the same plan. A hill in front with one tree on its edge, water behind it, slopes left and right, mountains, sky. Left of a vertical line the picture shows the grey world, right of it the green one.
 **Units:** 1 unit is 1 m in the plan, but everything is built small: a person is 15 cm tall, the tree 3.8 m. The water of the green world lies at y = 0. x to the right, y up, z towards the lens.
-**Frame:** x and y in percent of the picture, from the left and from the top. `x 20–58, y 34–81` is a box.
-
 ## Plan
-
-| Thing | Where (x, z) | Size |
-|---|---|---|
-| Lens | (0, 34), 7.2 m up, 2.4 m above the grass | looks at (0, 12), 6.6 m up: almost level, 1.6° down; 34° lens |
-| Front hill | from the lens to z = 17 | top 4.4 m at the tree, 4.8 m at the lens, 5.1 m at x = -10, 3.3 m at x = 5, 1.5 m at x = 10; behind z = 17 it drops 8 m within 9 m into the water |
-| Tree | (-1.7, 19.6), 14.4 m from the lens | 3.8 m high, crown 5.9 m wide, trunk .5 m thick, first fork 1.1 m up |
-| Path | (4.6, 28) (3.4, 25.6) (1.6, 23.6) (.1, 21.8) (-.5, 20.4) (.2, 19) (2.2, 18.2) (4.6, 17.6) (7, 16.4) (9, 14.8) | 30 cm wide, a hairpin round the foot of the tree, then along the crest and over it |
-| Island | (9.3, -10) | 4 m across, 1.9 m high |
-| Arched bridge | from the island to (22, -6) | five arches, deck .6 to 1.1 m above the water |
-| Left slope | ridge from (-52, 16) over (-33, -32) to (-60, -95) | 9 to 18 m high; its foot reaches the water at x = -22 |
-| Terraced fields | (-22, -16), 11 by 17 m | steps of 42 cm |
-| Right headland with the town | ridge from (60, -22) over (27, -35) to (4, -42) | 15 m high at the right, 9.5 m, 2 m at its tip in the middle of the picture |
-| Mountains | z from -72 to -118 | 7 to 24 m; a gap in the middle, 30 m wide, where the sun stands |
-| Two paper towers | (7.4, -42) and (7.4, -166) | 66 m high, out of the frame; 1.5 m thick at the foot, .6 m at 10 m, 2.5 m at the top |
+| Thing | x, y, z | Size | Note |
+|---|---|---|---|
+| front hill | -12 to 12, 0, 17 to 34 | 5 | level crest from the lens to z = 17. Height 4.8 at the lens, 4.4 at the tree, 5.1 at x = -10, 3.6 at x = 5, 1.8 at x = 10; behind z = 17 it drops 8 m within 9 m into the water |
+| tree | -1.6, 4.4, 19.9 | 5.3 × 3.8 × 5.3 | trunk .5 m thick, first fork 1.1 m up, on the edge of the hill |
+| glass case | -1.8, 4.3, 19.6 | 6.8 × 3.8 × 3.8 | around the tree, only in the grey world |
+| path | -0.5 to 9, 3 to 4.6, 14.8 to 28 | .3 | through (4.6, 28) (3.4, 25.6) (1.6, 23.6) (.1, 21.8) (-.5, 20.4) (.2, 19) (2.2, 18.2) (4.6, 17.6) (7, 16.4) (9, 14.8): a hairpin round the foot of the tree, then along the crest and over it |
+| people | -6 to 7, 3 to 4.8, 16 to 25 | .15 | 64, half of them on the path, the others in twos and threes, a dozen in the shadow of the tree |
+| lake | -22 to 24, 0, -66 to 8 | .1 | surface at y = 0 |
+| boats | -20 to 22, 0, -36 to 3 | .8 | 40 sailing boats .5 to 1.2 m high, 18 paper boats .4 m, 8 three-masters 1.6 m; none closer to its neighbour than 3 m |
+| island | 9.3, 0, -10 | 4 × 1.9 × 4 | |
+| arched bridge | 15.6, 0, -8 | 13 × 1.1 × .8 | from the island to the headland, five round arches with a clear opening of 1.6 m each |
+| left slope | -60 to -22, 0, -95 to 16 | 18 | ridge from (-52, 16) over (-33, -32) to (-60, -95), 9 to 18 m high; its foot reaches the water at x = -22 |
+| fields | -22, 0, -16 | 11 × 4 × 17 | terraces, steps of 42 cm |
+| headland | 4 to 60, 0, -42 to -22 | 15 | ridge from (60, -22) over (27, -35) to (4, -42): 15 m high at the right, 9.5 m, 2 m at its tip |
+| town | 6 to 36, 1 to 11, -40 to -26 | .6 | 390 houses on the lower two thirds of the headland, in rows that follow the slope |
+| mountains | -80 to 80, 0, -118 to -72 | 24 | 7 to 24 m high; a gap in the middle, 30 m wide, where the sun stands |
+| towers | 7.4, 0, -42 | 1.5 × 66 × 1.5 | the second one at (7.4, 0, -166); 1.5 m thick at the foot, .6 m at 10 m, 2.5 m at the top |
 
 ## Things
 
-| Thing | Body | Made with | Number and size | Why it is there, what fails without it, what it works with | Ends |
+| Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
-| tree | solid | one library tree with a broad crown (`kit.model`), the same file bare for the grey world | 1; 43 % of the picture high | The only thing both worlds share at the same spot in the same shape. Without it the line separates two unrelated pictures. Works with the sun behind it and with its own shadow | stays |
+| tree | solid | one library tree whose leaves and wood are two parts (look at the wood alone in close-up: it needs twigs, not five fat arms), the wood alone for the grey world | 1; 3.8 m high. Crown: an umbrella, 5.3 m wide and 2.6 m high, widest at half its height, loose: one sees sky and light through it in a hundred places; about 30,000 leaves of 5 cm. Wood: four to five main limbs, four orders of branches, the last twigs as thin as a finger is on a child | The only thing both worlds share at the same spot in the same shape. Without it the line separates two unrelated pictures. Works with the sun behind it and with its own shadow | stays |
 | dividing line | light | one plain quad over the picture | full height, 3 px at 1920, a round grip at 55 % of the height | Says that both pictures are one place, and which one is winning. Works with the captions, which keep their distance from it | leaves by action in beat 3: it reaches the left edge |
 | lawn | solid | blades (`kit.grass`) on the front hill | up to 84,000 blades, 4 to 26 cm | The nearest thing to the lens. Without single blades the hill is a green plane and the whole model turns into a wallpaper. Works with the low sun, which makes the blades glow, and with the shadow of the tree | stays |
-| path | flat on the ground | trodden earth on the hill | 30 cm wide | Leads the eye from the lower edge to the tree and on to the town. Without it the lower right is empty | stays |
+| path | flat, trodden into the ground | trodden earth on the hill (`kit.outside` path or `kit.grass` where) | 30 cm wide | Leads the eye from the lower edge to the tree and on to the town. Without it the lower right is empty | stays |
 | people | solid | small library figures, few polygons | 64 of 15 cm, 1.9 % of the picture each, in six clear colours | The scale: through them a tree becomes a giant and a hill a park. Without them the picture is a garden. They work with the path (half of them walk on it) and with the shadow, where their colours light up | stay |
-| lake | solid | `kit.ocean`, small waves | from the foot of the hill to 75 m | A bright middle ground that sets the dark tree off. It carries the glitter of the sun straight to the trunk. Without it the tree stands before dark slopes and drowns | stays |
+| lake | solid | `kit.ocean`, amp .05, wind .5, grain .25, `deep` #1d5a6c, `shallow` #3f93a0, few mirrored clouds | 1; from the foot of the hill to 75 m | A bright middle ground that sets the dark tree off. It carries the glitter of the sun straight to the trunk. Without it the tree stands before dark slopes and drowns | stays |
 | boats | solid | library boats | 40 sailing boats, 18 paper boats, 8 three-masters | Depth: 6 % of the picture near the hill, 1 % at the far shore. Without them the water has no size | stay |
-| island and arched bridge | solid | `kit.terrain`, 40 crowns, library bridge | 45 m away | A stepping stone for the eye between the hill and the town | stay |
-| town | solid | library house in one simple shape (`kit.models`) | about 500 houses, 30 to 70 cm, ivory, sand, rose | The bright accent on the dark right slope. It says that people live well here | stays |
-| woods | solid | round crowns (`kit.models`) | 4,300, 75 cm to 1.5 m, a tenth of them golden | They turn the slopes from ground into land | stay |
+| island | solid | `kit.terrain`, 40 crowns | 1; 4 m across, 1.9 m high | A stepping stone for the eye between the hill and the town | stays |
+| arched bridge | solid | library stone bridge, ivory | 1; five open arches, water seen through each | Ties island and town together; the only long level line in the middle of the picture | stays |
+| left slope | solid | `kit.terrain` ridge under woods | 9 to 18 m high | Closes the picture on the left | stays |
+| fields | solid | terraces in yellow, green, violet | 11 by 17 m, ten houses | The only strict pattern in the land: people work here | stay |
+| headland | solid | `kit.terrain` ridge | 15 m high at the right | The dark ground that makes the town shine | stays |
+| front hill | solid | `kit.terrain` from the plan | 24 by 17 m | The stage of the scene. Its crest is one calm curve that falls to the right and gives the lake free | stays |
+| town | solid | library house in one simple shape (`kit.models`) | 390 houses, 30 to 70 cm, ivory, sand, rose; plain boxes with a roof and rows of dots for windows | The bright accent on the dark right slope. It says that people live well here | stays |
+| woods | solid | round crowns of one simple shape (`kit.models`) | 4,300, 75 cm to 1.5 m, dark blue-green #42525a to #5d6b52, one in twenty a dull ochre | They turn the slopes from ground into land | stay |
 | waterfalls | light | white streaked strips | 4 | Movement in the distance; a white vertical against the horizontal shore | stay |
-| mountains | solid | `kit.terrain` with snow | 100 to 150 m away | Close the picture. Their pale blue is the measure for all the haze | stay |
-| towers | flat paper, twisted into a solid | strips of white paper | 2 | The one thing that does not exist yet: this is a future, not a holiday | stay |
-| kites, gliders, birds | flat paper; birds as silhouettes | small quads | 2, 7 and 74 | Life in the air between tree and mountains | stay |
-| grey floor | solid | slabs in the format 16:9 | some thousand, 40 cm near the lens to 6 m far away | The twin of the lawn | leaves by the line in beat 3 |
-| standing slabs | solid | one box, many copies | .20 × .36 × .03 m, one every .92 m across and .80 m deep, about 150 in the picture | The twins of the people: same place, no faces | leave by the line in beat 3 |
-| glass case | solid | glass with white edges | 6.8 × 3.8 × 3.8 m around the tree | The tree is an exhibit | leaves by the line in beat 3 |
-| ceiling | solid | a grid of dark panels | from edge to edge | The twin of the sky | leaves by the line in beat 3 |
+| mountains | solid | `kit.terrain` with snow | two rows, 100 to 150 m away | Close the picture. Their pale blue is the measure for all the haze | stay |
+| towers | solid, twisted strips of white paper | `kit.shader` on a twisted lattice tube | 2; one sees sky through the lattice | The one thing that does not exist yet: this is a future, not a holiday | stay |
+| birds and gliders | flat, silhouettes under 1 % | small quads | 74 birds, 7 white gliders 1 m wide, 2 kites .5 m high, all smaller than 1.5 % of the picture | Life in the air between tree and mountains; nothing up there asks for attention | stay |
+| grey floor | solid | slabs in the format 16:9 (`kit.field`) | 14,000, 40 cm near the lens to 6 m far away | The twin of lawn and slopes: the same land, built from one stamped shape | leaves by the line in beat 3 |
+| standing slabs | solid | one box, copied (`kit.field`) | 150 in the picture; .20 × .36 × .03 m, one every .92 m across and .80 m deep, in straight rows that run to the horizon | The twins of the people: same place, no faces | leave by the line in beat 3 |
+| glass case | solid | glass with thin white edges, 3 cm | 1; 6.8 × 3.8 × 3.8 m | The tree is an exhibit: one keeps it because there is no second one | leaves by the line in beat 3 |
+| ceiling | solid | a grid of dark panels, level at y = 13 | 2,400 panels of 2.6 × 4.2 m, #152232 to #45586a; the joints are lines one pixel wide, only a fifth brighter than the panels | The twin of the sky, and the calm dark ground for the words. Bright joints would cut the words to pieces | leaves by the line in beat 3 |
 
 ## Beat 1 · 5 s · "Old rota" / "Soil readings"
 
@@ -53,18 +59,24 @@ Script of a scene that exists, written from its film and its code. For study and
 One place, two worlds. The line stands near the middle of the picture, so that neither world has won. The tree is cut in half by it: left bare, right in leaf.
 
 ### First and last frame
-| Thing | x | y | Note |
-|---|---|---|---|
-| dividing line, first | 46 | 0–100 | |
-| dividing line, last | 61 | 0–100 | it wanders slowly, see Seconds |
-| tree | 20–58 | 34–81 | foot of the trunk at x 39, y 80 |
-| glass case | 12–62 | 33–82 | |
-| crest of the hill | 0–100 | 71 at the left edge, 76 in the middle, 95 at the right edge | one calm curve, no bumps |
-| sun, and the lamp of the grey world at the same spot | 48 | 29 | disc 3.5 % of the width in the green world, 1.2 % in the grey one |
-| far shore | 25–100 | 62 | |
-| town | 61–89 | 37–61 | |
-| caption left | 6–25 | 10–17 | |
-| caption right | 67–94 | 10–17 | |
+| Thing | x | y | Colour | Note |
+|---|---|---|---|---|
+| dividing line, first | 46 | 0–100 | | |
+| dividing line | 61 | 0–100 | #bec3ca | it wanders slowly, see Seconds |
+| tree | 21–57 | 34–78 | #838d99 #2a3540 | bare, left of the line; foot of the trunk at x 39, y 78 |
+| glass case | 12–62 | 33–82 | #cfd6dc | thin white edges |
+| grey floor | 0–61 | 60–100 | #c1c6c9 #202a35 | pale tops, dark fronts |
+| standing slabs | 0–61 | 72–100 | #a1acb4 #222a33 | |
+| ceiling | 0–61 | 0–30 | #45586a #152232 | |
+| crest of the hill | 0–100 | 71–95 | | y 71 at the left edge, 76 in the middle, 95 at the right edge; one calm curve |
+| sun, and the lamp of the grey world at the same spot | 46–50 | 27–31 | #fdf6e6 | disc 3.5 % of the width in the green world, 1.2 % in the grey one |
+| far shore of the lake | 25–100 | 48–62 | | |
+| lake | 61–100 | 60–90 | #7fb3bd #1d5a6c | teal, white strokes under the sun |
+| town | 61–89 | 37–61 | #ddd8d0 #7f817c | |
+| lawn | 61–100 | 78–100 | #87832c #10240c | |
+| sky | 61–100 | 0–28 | #2b5e9b #ebe7e5 | deep blue above, pale towards the sun |
+| caption left | 6–25 | 10–17 | #ffffff | |
+| caption right | 67–94 | 10–17 | #ffffff | |
 The eye goes to the tree, then along the line, then to the glitter behind the trunk.
 
 ### Depth
@@ -75,7 +87,7 @@ Green world, right of the line:
 | Front | 6 to 12 m | 84–100 | Lawn. Every blade can be seen as one stroke, in tufts, all leaning to the left. One in thirty carries a flower: ochre, white, red, violet, more of them at the left. The path comes in at x 68 and leaves for the tree |
 | Hero | 14 m | 34–81 | Tree and its shadow: a dark green field to the left and towards the lens, x 0–58, y 72–89. People stand in it as clear dots |
 | Edge | 16 to 18 m | 71–95 | The crest, a row of people on the path along it, blades against the water |
-| Middle | 25 to 45 m | 62–90 | Lake: teal, broken into thousands of short horizontal strokes, white glitter under the sun. Twelve boats in sight, the nearest 6 % high. Island and arched bridge at x 64–97, y 61–75 |
+| Middle | 25 to 45 m | 62–90 | Lake: teal, broken into thousands of short horizontal strokes, white glitter under the sun. Twelve of the 66 boats are in sight, the nearest 6 % high. Island and arched bridge at x 64–97, y 61–75 |
 | Back | 50 to 80 m | 27–66 | Left the wooded slope, x 0–25, highest at the left; at its foot the terraced fields in yellow, green and violet with ten houses. Right the headland, x 61–100, with the town, dark woods and a waterfall at x 83–86. It falls from y 32 at the right edge to y 50 in the middle of the picture |
 | Horizon | 100 to 150 m | 27–46 | Snow mountains, pale blue, with painted strata; the gap in the middle is filled with light. A bank of clouds behind them |
 | Sky | | 0–30 | Deep blue above, light towards the sun, thin smeared clouds at the upper right; two white towers at x 53–61 that run out of the picture |
@@ -93,7 +105,11 @@ Grey world, left of the line: the same plan, every layer replaced by its twin.
 Near the lens there is no surface without something standing on it. In the green world: blades up to 20 m, then the same green as a painted meadow without a visible change, then the crest; behind it the ground is not seen any more, the water begins. In the grey world: joints and height steps every 40 cm.
 
 ### Camera
-2.4 m above the grass, level, 34° lens, on a tripod. It breathes: 10 cm to the side, 5 cm up and down, once a minute. Everything is sharp. The horizon of the lake lies at 48 % of the height.
+| s | Lens at | Looks at | Angle |
+|---|---|---|---|
+| 0 | 0.01, 7.21, 34 | 0, 6.64, 14 | 34° |
+| 5 | 0.07, 7.23, 34 | 0.01, 6.64, 14 | 34° |
+2.4 m above the grass, almost level, on a tripod that breathes 5 cm. Everything is sharp. Eye level lies at y 45, the far shore of the lake just below it at y 48.
 
 ### Light and air
 The sun in the picture and the light on the things are two lights. The visible sun stands low behind the scene at x 48, y 29 and makes the glow, the glitter and the bright gap. The key comes from the right, a little from behind, 31° high: it lights the right side of the crown and throws the shadow of the tree to the left and towards the lens. Warm white key, strong; fill from a blue sky; yellow light through leaves and blades that stand against the sun. Haze begins at 12 m and gets thicker slowly: the island is clear, the town has lost a third of its contrast, the mountains two thirds. Glow around the sun over a fifth of the width.
@@ -104,19 +120,19 @@ Grey world: one white lamp where the sun would be, no warm tone at all. Slabs #a
 | s | What happens |
 |---|---|
 | 0 | Both worlds stand there complete. Nothing is built up |
-| 0–7 | The line wanders from x 46 to 61, slowly, like breathing. It is the only thing that asks for attention |
+| 0–5 | Event: the line wanders from x 46 to 61, slowly, like breathing. It is the only thing that asks for attention |
 | 1.3–2.3 | Left caption rises, letter by letter |
 | 2.0–2.8 | Right caption rises |
-| always | Gusts run over the lawn as lighter bands, boats glide, water glitters, people walk, crown and kites sway, waterfalls run. In the grey world only the last leaf moves, and a wave of light over the slabs |
+| always | The picture stands. Gusts run over the lawn as lighter bands, boats glide, water glitters, people walk, crown and kites sway, waterfalls run. In the grey world only the last leaf moves, and a wave of light over the slabs |
 
 ### Things
 - tree: stays, sways in the wind on the right, stands still on the left
-- dividing line: enters with the first frame, moves
-- lawn, path, people, lake, boats, island and arched bridge, town, woods, waterfalls, mountains, towers, kites, gliders, birds: stay and move a little
+- dividing line: enters by the cut, moves
+- front hill, lawn, path, people, lake, boats, island, arched bridge, left slope, fields, headland, town, woods, waterfalls, mountains, towers, birds and gliders: stay, each one moves a little in its place
 - grey floor, standing slabs, glass case, ceiling: stay
 
 ### Words and sound
-"Old rota" at x 6, y 10–17, 76 px of 1080, white. "Soil readings" right of the line, 56 px away from it, never closer than 40 px to the right edge. Behind them calm sky and calm ceiling. Sound: wind for the green share, a low hum for the grey share; both follow the line.
+"Old rota" at x 6, y 10–17, 76 px of 1080, white. "Soil readings" right of the line, 56 px away from it, never closer than 40 px to the right edge. Each one line. Behind them calm sky and calm ceiling. Sound: wind for the green share, a low hum for the grey share; both follow the line.
 
 ### Not like this
 Two photographs side by side. The same meadow with a grey filter. A tree on a bare green plane. A row of equal trees as the horizon. Houses as white specks without rows of windows. People larger than 3 % of the picture.
@@ -130,24 +146,25 @@ Everything. Beat 2 is the same picture with the line in another place.
 The grey world is winning. The line has moved to the right; three quarters of the picture are grey, and the sentence stands on the grey.
 
 ### First and last frame
-| Thing | x | y | Note |
-|---|---|---|---|
-| dividing line, first | 61 | 0–100 | wherever beat 1 left it |
-| dividing line, last | 71 | 0–100 | |
-| tree, bare | 23–56 | 35–78 | now entirely in the grey world |
-| glass case | 12–62 | 33–82 | seen whole for the first time |
-| town, waterfall, bridge, two boats | 72–100 | 30–80 | the strip that is left of the green world still tells everything |
-| caption | 6–50 | 7–19 | two lines |
-| source line | 6–30 | 23–25 | |
+| Thing | x | y | Colour | Note |
+|---|---|---|---|---|
+| dividing line, first | 61 | 0–100 | | wherever beat 1 left it |
+| dividing line | 71 | 0–100 | #bec3ca | |
+| tree | 21–57 | 34–78 | #79848f #242e39 | bare, now entirely in the grey world |
+| glass case | 12–62 | 33–82 | #cfd6dc | seen whole for the first time |
+| ceiling | 0–71 | 0–30 | #45586a #152232 | |
+| strip of the green world | 71–100 | 0–100 | #87832c #1d5a6c | town, waterfall, bridge, two boats: it still tells everything |
+| caption | 6–50 | 7–19 | #ffffff | two lines, broken after "rain," |
+| source line | 6–30 | 23–25 | #c5ccd3 | |
 
 ### Depth
-As beat 1. New in the picture: the right stands of the grey world, tilted panels in rows between the case and the line, x 62–71.
+As beat 1. New in the picture are the right stands of the grey world: tilted panels in rows between the case and the line, x 62–71.
 
 ### Ground
 As beat 1.
 
 ### Camera
-As beat 1, no move.
+As beat 1.
 
 ### Light and air
 As beat 1. The grey world turns a little bluer while the line moves.
@@ -156,7 +173,7 @@ As beat 1. The grey world turns a little bluer while the line moves.
 | s | What happens |
 |---|---|
 | 0–.8 | Both captions leave upwards, the left one first |
-| 0–3.4 | The line glides from 61 to 71, slow at both ends |
+| 0–3.4 | Event: the line glides from 61 to 71, slow at both ends |
 | .9–2.9 | The new caption rises word by word |
 | 2.2–3.4 | The source line comes in out of a blur |
 | from 3.4 | The picture stands |
@@ -164,11 +181,11 @@ As beat 1. The grey world turns a little bluer while the line moves.
 ### Things
 - tree: stays; its green half is covered by the line
 - dividing line: moves
-- lawn, path, people, lake, boats, island and arched bridge, town, woods, waterfalls, mountains, towers, kites, gliders, birds: stay, partly covered by the line
+- front hill, lawn, path, people, lake, boats, island, arched bridge, left slope, fields, headland, town, woods, waterfalls, mountains, towers, birds and gliders: stay, partly covered by the line
 - grey floor, standing slabs, glass case, ceiling: stay
 
 ### Words and sound
-The caption stands on the ceiling of the grey world, 72 px, two lines. One soft low shimmer when the line starts.
+The caption stands on the ceiling of the grey world, x 6, y 7–19, 72 px, two lines, 44 % wide. One soft low shimmer when the line starts.
 
 ### Not like this
 A new picture for the new sentence. A cut. Anything that builds itself up.
@@ -182,26 +199,36 @@ Everything. The line now takes the whole way back.
 It can still turn out well. The line runs to the left edge, and the grey world is wiped away by the green one. The bare tree gets its leaves at the very moment the line passes over it.
 
 ### First and last frame
-| Thing | x | y | Note |
-|---|---|---|---|
-| dividing line, first | 71 | 0–100 | |
-| dividing line, last | 0 | 0–100 | only its grip is still seen at the edge |
-| tree in full leaf | 20–58 | 34–81 | right half yellow-green against the light, left half dark |
-| shadow of the tree | 0–58 | 72–89 | |
-| sun with its glow | 48 | 29 | glow from x 38 to 60 |
-| towers | 53–61 | 0–51 | |
-| left slope with fields | 0–25 | 27–70 | seen for the first time |
-| three-master | 22–27 | 59–68 | seen for the first time |
-| caption | 6–78 | 11–18 | one line |
+| Thing | x | y | Colour | Note |
+|---|---|---|---|---|
+| dividing line, first | 71 | 0–100 | | |
+| dividing line | 0–2 | 0–100 | #909a9e | only its grip is still seen at the edge |
+| tree | 20–58 | 33–80 | #bebc8f #292c0e | in full leaf; right half yellow-green against the light, left half dark, sky seen through it |
+| shadow of the tree | 0–58 | 72–89 | #2c3a14 #10240c | |
+| sun with its glow | 38–60 | 14–44 | #fdf6e6 #ebe7e5 | centre x 48, y 29 |
+| sky | 0–100 | 0–28 | #2b5e9b #ebe7e5 | |
+| towers | 53–61 | 0–53 | #f6f1e8 #b7b6bb | |
+| left slope | 0–25 | 27–70 | #959785 #3b4951 | seen for the first time |
+| fields | 0–14 | 58–74 | #b9ad6a #6d7a4a | seen for the first time |
+| lawn | 0–100 | 70–100 | #8e914c #12220c | |
+| lake | 16–100 | 48–93 | #d5d6cf #3e6d77 | |
+| town | 57–98 | 36–72 | #d2ccc2 #7f817c | |
+| mountains | 0–100 | 26–46 | #b9c3cf #8a99ad | |
+| three-master | 22–27 | 59–68 | #e5e1d6 #7a7b61 | under the left edge of the crown, beside the trunk; seen for the first time |
+| caption | 6–78 | 11–18 | #ffffff | one line |
 
 ### Depth
-As beat 1, now over the whole width. About thirty people and fifteen boats are in the picture.
+As beat 1, now over the whole width: About thirty people and fifteen boats are in the picture.
 
 ### Ground
 As beat 1.
 
 ### Camera
-Moves 70 cm forward and 12 cm up during the whole beat. Hardly seen, but the tree grows by 5 %.
+| s | Lens at | Looks at | Angle |
+|---|---|---|---|
+| 0 | 0.1, 7.24, 34 | 0.01, 6.64, 14 | 34° |
+| 5 | 0.09, 7.37, 33.3 | 0.01, 6.74, 13.3 | 34° |
+70 cm forward and 12 cm up, slow at both ends. Hardly seen, but the tree grows by 5 %.
 
 ### Light and air
 As beat 1. The picture gets a tenth brighter while the line moves, and the wind half as strong again.
@@ -210,18 +237,18 @@ As beat 1. The picture gets a tenth brighter while the line moves, and the wind 
 | s | What happens |
 |---|---|
 | 0–.9 | The caption leaves |
-| 0–4.6 | The line runs from 71 to 0, slow at both ends, fastest at 2.3 s when it passes the tree. This is the one great event of the scene |
+| 0–4.6 | Event: the line runs from 71 to 0, slow at both ends, fastest at 2.3 s when it passes the tree |
 | 2.3–4.6 | The new caption rises word by word on the green side |
 | from 4.6 | The picture stands; only wind, water and people move |
 
 ### Things
 - tree: changes from bare to leaf where the line passes
-- grey floor, standing slabs, glass case, ceiling: leave by the line, which wipes them out from right to left
+- grey floor, standing slabs, glass case, ceiling: leave by the dividing line, which wipes them out from right to left
 - dividing line: leaves by action, it reaches the left edge
-- lawn, path, people, lake, boats, island and arched bridge, town, woods, waterfalls, mountains, towers, kites, gliders, birds: stay to the end
+- front hill, lawn, path, people, lake, boats, island, arched bridge, left slope, fields, headland, town, woods, waterfalls, mountains, towers, birds and gliders: stay to the end
 
 ### Words and sound
-Caption 90 px, white, in the calm blue left of the sun, above the crown. The hum dies with the grey world, the wind gets louder. A bright shimmer at the start.
+Caption x 6, y 11–18, 90 px, one line, 72 % wide, white, in the calm blue above the crown; its right end passes over the pale sky beside the sun and needs a little shade there. The hum dies with the grey world, the wind gets louder. A bright shimmer at the start.
 
 ### Not like this
 A crossfade from grey to green. Leaves that grow out of the branches one by one. A camera flight over the lake.
