@@ -766,7 +766,7 @@ ${LX.BODY}`;
   // Printed paper in 3D: tickets, pages, labels, maps, receipts. draw(g, w, h, font) paints a canvas (font(name, px) returns a deck
   // font: display, displayBold, text, textMed, mono, anton, serif); the material adds paper fibres, light and shadow. The print stays
   // sharp in close-ups because its resolution is set by `px`, the canvas width. redraw() paints again after a change.
-  const printFont = (name, px) => { const [wt, fam] = FONTS[name] || FONTS.display; return wt + ' ' + px + 'px "' + fam + '", Arial, sans-serif'; };
+  const printFont = (name, px) => { if (!FONTS[name]) throw new Error(`There is no font "${name}". Fonts for drawing: ${Object.keys(FONTS).join(', ')}.`); const [wt, fam] = FONTS[name]; return wt + ' ' + px + 'px "' + fam + '", Arial, sans-serif'; };
   function canvasMap(w, h, draw) {
     const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const g = c.getContext('2d'), t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ctx.headless ? 8 : 16; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
@@ -866,7 +866,9 @@ ${LX.BODY}`;
         let fov = k.f, roll = k.roll, ap = k.aperture;
         if (!i) { pos.copy(k.p); look.copy(k.l); }
         else {
-          look.lerpVectors(prev.l, k.l, t); fov = lerp(prev.f, k.f, t); roll = lerp(prev.roll, k.roll, t); ap = lerp(prev.aperture ?? 0, k.aperture ?? 0, t);
+          // a long zoom: what the camera looks at moves with the distance, not with the clock. Otherwise the target leaves the frame half way down and comes back
+          const D0 = prev.p.distanceTo(prev.l), D1 = k.p.distanceTo(k.l), far = k.log && !curves[i] && Math.abs(D0 - D1) > .05 * Math.max(D0, D1), at = far ? (D0 - Math.exp(lerp(Math.log(Math.max(1e-4, D0)), Math.log(Math.max(1e-4, D1)), t))) / (D0 - D1) : t;
+          look.lerpVectors(prev.l, k.l, at); fov = lerp(prev.f, k.f, t); roll = lerp(prev.roll, k.roll, t); ap = lerp(prev.aperture ?? 0, k.aperture ?? 0, t);
           if (curves[i]) pos.copy(curves[i].getPointAt(t));
           else if (k.log) { o0.subVectors(prev.p, prev.l); o1.subVectors(k.p, k.l); const d0 = Math.max(1e-4, o0.length()), d1 = Math.max(1e-4, o1.length());
             o0.normalize().lerp(o1.normalize(), t).normalize(); pos.copy(look).addScaledVector(o0, Math.exp(lerp(Math.log(d0), Math.log(d1), t))); }
@@ -1091,12 +1093,15 @@ ${LX.BODY}`;
   }
 
   const FONTS = { display: [300, 'Unb'], displayBold: [800, 'Unb'], text: [400, 'Geist'], textMed: [500, 'Geist'], textBold: [650, 'Geist'],
-    mono: [400, 'GeistMono'], monoMed: [500, 'GeistMono'], anton: [400, 'Anton'], serif: [400, 'Newsreader'], pixel: [400, 'Pixel'] };
+    mono: [400, 'GeistMono'], monoMed: [500, 'GeistMono'], anton: [400, 'Anton'], serif: [400, 'Newsreader'], serifIt: ['italic 400', 'Newsreader'], pixel: [400, 'Pixel'] };
   // Your own surface shader with the scene's light: the fragment gets `in vec3 wp, wn; in vec2 suv;`, writes `out vec4 o`,
   // and can call shade(base, normal, wp, glow), fogged(colour, wp), noise(), fbm() and the shared uniforms.
   // your own surface; wp, wn, suv and o are declared for you when the fragment uses them without declaring them
   const shader = (S, fragment, uniforms = {}, extra = {}) => { const body = fragment.replace(/\/\*[\s\S]*?\*\//g, ' '), has = (dir, n) => new RegExp('\\b' + dir + '\\s+vec\\d\\s+[^;]*\\b' + n + '\\b').test(body), uses = n => new RegExp('\\b' + n + '\\b').test(body);
-    return raw(S, [['wp', 'vec3'], ['wn', 'vec3'], ['suv', 'vec2']].filter(([n]) => uses(n) && !has('in', n)).map(([n, t]) => 'in ' + t + ' ' + n + '; ').join('') + (has('out', 'o') ? '' : 'out vec4 o; ') + fragment, uniforms, extra); };
+    // the same small helpers as in kit.world and kit.flat, unless the fragment brings its own
+    const own = (type, n, arg) => new RegExp('\\b' + type + '\\s+' + n + '\\s*\\(\\s*' + arg).test(body) || new RegExp('#define\\s+' + n + '\\b').test(body), help = (uses('sat') && !own('\\w+', 'sat', '') ? '#define sat(x) clamp(x,0.,1.)\n' : '') +
+      (uses('h1') && !own('float', 'h1', '') ? 'float h1(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }\n' : '') + (uses('noise') && !own('float', 'noise', 'vec3') ? 'float noise(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 a=vec4(i.x,i.x+1.,i.x,i.x+1.),b=vec4(i.y,i.y,i.y+1.,i.y+1.); vec4 r[2]; for(int k=0;k<2;k++){ vec4 u=fract(a*.1031),v=fract(b*.1030),w=vec4(fract((i.z+float(k))*.0973)); vec4 d=u*(v.xyzw+33.33)+v*(w+33.33)+w*(u+33.33); u+=d; v+=d; w+=d; r[k]=fract((u+v)*w); } vec4 m=mix(r[0],r[1],f.z); vec2 n=mix(m.xz,m.yw,f.x); return mix(n.x,n.y,f.y); }\n' : '');
+    return raw(S, help + [['wp', 'vec3'], ['wn', 'vec3'], ['suv', 'vec2']].filter(([n]) => uses(n) && !has('in', n)).map(([n, t]) => 'in ' + t + ' ' + n + '; ').join('') + (has('out', 'o') ? '' : 'out vec4 o; ') + fragment, Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, v && typeof v === 'object' && 'value' in v ? v : { value: v }])), extra); };
   // A cut through something flat in the picture: a window, a poster, a page, a phone. portal: kit.portal(S, mesh) in the object the scene returns; then
   // "portal-out" on the next scene lets it grow out of the mesh, "portal-in" on this one lets the last picture shrink onto it.
   const portal = (S, mesh, { width, height } = {}) => { mesh.geometry.computeBoundingBox(); const b = mesh.geometry.boundingBox, w = width || b.max.x - b.min.x, h = height || b.max.y - b.min.y, quad = () => { if (!S.ready && S.rig) S.rig.pose({ p: [], t: 0, enter: 1 }); return ctx.cinema.projectQuad(mesh, S.camera, w, h); };

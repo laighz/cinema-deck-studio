@@ -60,7 +60,7 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanc
     const brush = mk(w, h); { const g = brush.getContext('2d'); let r = 7; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296);
       g.fillStyle = '#000'; for (let i = 0; i < 2600; i++) { const y = rnd() * h, x = rnd() * w, len = 40 + rnd() * 420; g.globalAlpha = .025 + rnd() * .07; g.fillRect(x, y, len, 1 + rnd() * 3); } }
     const api = (g, lv, t) => {
-      const font = (name, size) => { const [wt, fam] = FONTS[name] || FONTS.display; return wt + ' ' + size + 'px "' + fam + '", Arial, sans-serif'; };
+      const font = (name, size) => { if (!FONTS[name]) throw new Error(`There is no font "${name}". Fonts for drawing: ${Object.keys(FONTS).join(', ')}.`); const [wt, fam] = FONTS[name]; return wt + ' ' + size + 'px "' + fam + '", Arial, sans-serif'; };
       const fill = (c, a = 1) => { g.globalAlpha = a; g.fillStyle = col(c); };
       // A card shows the picture of the next sheet. Words nobody could read at that size stay away and come in with the landing.
       const up = lv?.index > 0 && levels[lv.index - 1]?.slot, soon = size => !up || size * up.w / w >= READ ? 1 : clamp(t / .35);
@@ -172,8 +172,8 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanc
         const face = mips => { const c = mk(w, h), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = mips; tex.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; tex.anisotropy = 8; const g = c.getContext('2d'); return { c, g, tex, log: ledger(g), sum: null, res: 1 }; };
         sheet.still = face(true); sheet.live = null; sheet.face = face; add(sheet, slot); return sheet; },
       // a sheet computed per pixel: glsl defines vec3 sheet(vec2 p) and may use the helpers above; uniforms are declared for you
-      shader(glsl, { slot, uniforms = {} } = {}) { const u = Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, v && typeof v === 'object' && 'value' in v ? v : { value: v }]));
-        const sheet = { u, mat: MAT(glsl, u) }; sheet.scene = stageOf(sheet.mat); sheet.tiny = gfx.target({ w: 480, h: 270, mips: true, type: THREE.UnsignedByteType }); add(sheet, slot); return sheet; },
+      shader(glsl, { slot, uniforms = {} } = {}) { const u = Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, v && typeof v === 'object' && 'value' in v ? v : { value: v }])), taken = Object.keys(uniforms).filter(n => /^(uRect|uShade|uEdge|uDark|uU|uT|uGrain|uSeed|uAll|uBorder|uTiny)$/.test(n)); if (taken.length) throw Error(`F.shader: ${taken.join(', ')} belongs to the sheet itself. Give your uniform another name.`);
+        const sheet = { u, mat: MAT((/\bsat\s*\(/.test(glsl) && !/\w+\s+sat\s*\(|#define\s+sat\b/.test(glsl) ? '#define sat(x) clamp(x,0.,1.)\n' : '') + glsl, u) }; sheet.scene = stageOf(sheet.mat); sheet.tiny = gfx.target({ w: 480, h: 270, mips: true, type: THREE.UnsignedByteType }); add(sheet, slot); return sheet; },
       // type printed on a sheet, sharp at every size; it also shows in the card. Returns the text block (ctx.text), so its letters can move.
       // (light type gets a soft shadow over pictures; print has none, see plain())
       print(sheet, text, { x = 960, y = 540, size = 48, font = 'textMed', c = 'ink', align = 'left', valign = 'top', raster = 1.5, ...more } = {}) { const t = plain(text, { x, y, size, font, color: col(c), align, valign, raster, ...more }); const show = t.show.bind(t); t.show = (s, o = {}) => { t.hid = s <= 0 || (o.q || 0) >= 1; return show(s, o); }; t.show(1, { style: 'fade' }); sheet.type.group.add(t.mesh); const k = new THREE.Color(col(c)); sheet.type.texts.push({ t, size, ink: .2126 * k.r + .7152 * k.g + .0722 * k.b }); return t; },

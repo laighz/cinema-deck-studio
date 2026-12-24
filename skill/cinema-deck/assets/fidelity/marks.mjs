@@ -302,7 +302,7 @@ export function cinemaMarks(ctx, { THREE, view, clamp, smooth, color, V, raw, ba
   function atlas(draws, { px: pw = 512, aspect = 1.4 } = {}) {
     const ph = Math.round(pw * aspect), cols = Math.ceil(Math.sqrt(draws.length * aspect)), rows = Math.ceil(draws.length / cols), W_ = cols * pw, H_ = rows * ph, data = new Uint8Array(W_ * H_ * 4);
     const c = document.createElement('canvas'); c.width = pw; c.height = ph; const g = c.getContext('2d', { willReadFrequently: true });
-    const F = { display: [300, 'Unb'], displayBold: [800, 'Unb'], text: [400, 'Geist'], textMed: [500, 'Geist'], textBold: [650, 'Geist'], mono: [400, 'GeistMono'], monoMed: [500, 'GeistMono'], anton: [400, 'Anton'], serif: [400, 'Newsreader'] };
+    const F = { display: [300, 'Unb'], displayBold: [800, 'Unb'], text: [400, 'Geist'], textMed: [500, 'Geist'], textBold: [650, 'Geist'], mono: [400, 'GeistMono'], monoMed: [500, 'GeistMono'], anton: [400, 'Anton'], serif: [400, 'Newsreader'], serifIt: ['italic 400', 'Newsreader'], pixel: [400, 'Pixel'] };
     const font = (name, size) => { const [wt, fam] = F[name] || F.text; return wt + ' ' + size + 'px "' + fam + '", Arial, sans-serif'; };
     draws.forEach((draw, n) => {
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph); g.fillStyle = g.strokeStyle = '#000'; g.textBaseline = 'alphabetic'; draw(g, pw, ph, font, n);
