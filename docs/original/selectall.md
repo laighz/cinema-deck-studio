@@ -26,7 +26,7 @@ Script of a scene that exists, written from its film and its code; the measureme
 | air rim | light | single scattering, 15 steps along the ray, as in `planet` | 1; 1 % of the picture thick, blue, white where the Sun is near, red at its end | Cuts the black globe from the black sky. It says where the Sun stands, behind the Earth at the right, and so prepares beat 3 from the first second on | leaves by light in beat 3 |
 | rocket trails | light | 40 ribbons along computed curves, 1.5 px wide, bright at the head | up to 32 at a time, each climbs 0.12 above the ground in 9 to 20 s | The first thing that leaves the ground. Without it the step from the Earth to the Sun comes from nowhere | leave by light in beat 3 |
 | starry sky | light | points with a random brightness, two sizes (`kit.sky`) | 130, faint | Black gets depth, and the ride back can be felt | stays |
-| selection frame | light | `kit.frame`: thin blue frame, eight round white handles, one on a stalk | 1; line 2.6 px, handles 10 px, 23 px at the Sun | Turns the largest things there are into objects that can be picked up. It carries the subject: first around the Earth, then the same tool around the Sun. It turns the globe with it, as one turns a picture in a drawing program | leaves by light in beat 3 |
+| selection frame | light | drawn per pixel on the glass (`kit.shader`; `kit.frame` has crop marks only): thin blue frame, eight round white handles, a ninth on a stalk | 1; line 2.6 px, handles 10 px in radius, 23 px at the Sun | Turns the largest things there are into objects that can be picked up. It carries the subject: first around the Earth, then the same tool around the Sun. It turns the globe with it, as one turns a picture in a drawing program | leaves by light in beat 3 |
 | Sun | solid | disc per pixel with grain in three sizes, spots in pairs, dark edge, flames on the rim | 1; radius 81, then 330, then 222 px | The source. Its size against the Earth is the number of the scene, so both have to stand in one picture at one moment | hidden behind the light sheets at the end, stays |
 | corona | light | noise along the radius, falls off over three radii; later 14 blurred copies towards the middle as rays | 1 | Announces the Sun before it is seen: the globe becomes an eclipse. At the end it is the only light that gets out | stays |
 | light slit | light | gap in all three shells, sheets in it turn edge on; `kit.beams` through the gap | 1 line from edge to edge, 2 % of the height thick, eight broad rays around it | The end: of the Sun nothing is left but a line. It is also the cut, the next scene begins with a line of light | leaves by the cut |
@@ -89,7 +89,7 @@ The lens goes back until the globe is a thing in front of black. A selection fra
 |---|---|---|---|---|
 | light sheets | 54–91 | 17–83 | #e8e8e6 #b1b3b2 | four fifths of the disc, in blocks with dark joints #0e1015 |
 | Earth | 53–91 | 16–84 | #242220 #05080f | radius 370 px; land and sea only in the gaps |
-| selection frame | 48–100 | 4–95 | #1b378e #ffffff | turned by 17° to the left, 20 px outside the globe |
+| selection frame | 48–100 | 4–95 | #2b5cff #ffffff | turned by 17° to the left, 20 px outside the globe |
 | air rim | 53–92 | 15–85 | #d3d0cd #7b504d | a sickle at the upper right, white, red at its outer end |
 | starry sky | 0–100 | 0–100 | #000000 #8a8f99 | |
 The eye is taken along to the globe, then reads the two lines at the left, then sees how full the globe has become.

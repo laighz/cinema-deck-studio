@@ -25,7 +25,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 | big day | solid, a cell of the sheet | part of the sheet, a mesh of 48 × 40 for this one cell; its 24 hours and their minutes appear in finer print as it grows | 1; 5 % of the width, then 23 %, then 85 % | The proof and the goal. Everybody finds it in beat 1 as one of 365, in beat 3 it is framed, in beat 4 it opens and becomes the ground for the last sentence | stays |
 | small day | solid, a cell of the sheet | part of the sheet | 1; 4 to 5 % of the width | The first station of the reading in beat 3. Without it the big day has no neighbour to be compared with: same paper, same digits, one 17th of the area | leaves by action in beat 4: it is squeezed into the margin |
 | window shadow | light | pattern of the light (`pattern: { kind: 'window' }`), bars at right angles, turned by 20° | a grid of 8.4 × 6.2 units, bars 0.5 wide with soft edges; takes 22 to 44 % of the light | Shows that the paper lies in a room and that its surface is bent: straight on the flat sheet, curved on the swollen day. Without it large white areas are empty | stays |
-| selection frame | light | thin frame with eight round handles and one on a stalk (`kit.frame`), drawn on the glass | 1; line 3 px, handles 9 px, blue on white | The finger that points. It jumps from the small to the big day and turns while it jumps, so the eye makes the comparison that the scene is about | leaves by light in beat 4 |
+| selection frame | light | thin frame with eight round handles and a ninth on a stalk, drawn per pixel on the glass (`kit.shader`; `kit.frame` has crop marks only) | 1; line 3 px, handles 9 px in radius, blue on white | The finger that points. It jumps from the small to the big day and turns while it jumps, so the eye makes the comparison that the scene is about | leaves by light in beat 4 |
 | label strips | flat, cut paper | `kit.note`: warm white strip with fibres and a hard and a soft shadow, 0.3 to 0.5° askew | 3; 78, 100 and 120 px high | Labels as things on the sheet. Dark type directly on the grid could not be read between digits and rules | leave by action in beat 4 |
 | year prints | flat, ink on the paper of the big day | drawn by the shader of the sheet: whole planners of 365 dots in the cells of the hours | up to 17, each 0.5 to 2 years in one hour; a print runs from left to right in 3 s, then the next one over it | Show how much fits: whole years in an hour. Fine as they are, they are read as texture first and as calendars second, so they do not fight the caption | stays |
 
@@ -134,7 +134,7 @@ Two dates to hold on to. On a small day something begins, on the big day it is a
 | wall | 0–22 | 13–63 | #c02c24 #71120e | |
 | small day | 13–18 | 74–84 | #e3e1db | framed from 0.7 to 2.6 s |
 | big day | 68–91 | 32–63 | #fefefb #8d8c89 | |
-| selection frame | 68–94 | 29–69 | #2f55d8 #ffffff | 10 px outside the day, turned by -8° |
+| selection frame | 68–94 | 29–69 | #2b5cff #ffffff | 10 px outside the day, turned by -8° |
 | label strips | 3–94 | 67–97 | #f8f7f2 #cccac7 | three: x 20–76, y 78–85; x 55–94, y 67–76; x 3–50, y 87–97 |
 The eye goes to the small day, reads right, is pulled up to the big day, reads below it.
 ### Depth

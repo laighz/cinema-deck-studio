@@ -161,7 +161,7 @@ The same angle, only farther. The lines never bend, only the place changes. Ther
 | gold line | 71–90 | 45–100 | #fff3dc #493f30 | from the vanishing point to the lower edge, there 5 % thick |
 | aimed line | 0–10 | 57–60 | #ccd1db | short: the star is close |
 | light fan | 0–85 | 45–100 | #322b1e #17140e | rays from the vanishing point to the lower left |
-| goal star | 9–11 | 56–59 | #ff9c5a #634c41 | the selection frame beside it, x 5–11, y 53–66, white and blue #2f55d8 |
+| goal star | 9–11 | 56–59 | #ff9c5a #634c41 | the selection frame beside it, x 5–11, y 53–66, white and blue #2b5cff |
 | starry sky | 0–100 | 0–100 | #413c38 #000000 | the band runs from the upper right to the lower left; double star at (28, 19) |
 The first frame is the last one of beat 2. The places of the stations on the way are in Seconds. The eye holds on to the gold line and is led by it from station to station.
 ### Depth
@@ -251,7 +251,7 @@ As beat 3.
 - selection frame: moves, a new place every 1.2 s
 - gold line, aimed line, light fan, starry sky, goal star: stay
 ### Words and sound
-Menu: "Edit" in the title bar, below it "Undo" in grey, then "Cut", "Copy", "Paste", a thin line, "Select All" in black. Caption at x 26–74, y 74–83, 96 px, cream, centred, on the calm dark of the light fan. 0.2 s: a mouse click. 1.4 to 2.4 s: five ticks. 3 s and 3.7 s: two low ticks with the shaking.
+Menu: the one that every program has for changing things, with its name in the title bar and its five commands: take back, in grey, then cut, copy, insert, a thin line, mark everything, in black. Caption at x 26–74, y 74–83, 96 px, cream, centred, on the calm dark of the light fan. 0.2 s: a mouse click. 1.4 to 2.4 s: five ticks. 3 s and 3.7 s: two low ticks with the shaking.
 ### Not like this
 A red warning sign. A transparent glass menu with rounded corners that fits the stars: it has to be ugly, grey and out of place. A new background for the menu.
 ### Hand-over
