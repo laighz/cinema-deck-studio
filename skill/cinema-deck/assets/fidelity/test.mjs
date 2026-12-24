@@ -138,7 +138,9 @@ try {
         await page.waitForFunction(id => window.__deck.info().scene === id, entry.id, { timeout: PATIENCE });
         await page.evaluate(() => new Promise(done => { let n = 0; const next = () => ++n > 3 ? done() : requestAnimationFrame(next); next(); }));
       }
-      console.log('Live loop: ' + sceneList.length + ' scenes ran.');
+      // The picture changes its size while the deck runs (another window, full screen, the pace control): everything on screen is drawn again without a new frame of the scene.
+      for (const size of [{ width: 800, height: 450 }, { width: 960, height: 540 }]) { await page.setViewportSize(size); await page.evaluate(() => new Promise(done => { let n = 0; const next = () => ++n > 4 ? done() : requestAnimationFrame(next); next(); })); }
+      console.log('Live loop: ' + sceneList.length + ' scenes ran, resized twice.');
     });
     console.log('Offline scene links, overview, notes, stepping and mute passed.');
   }

@@ -48,7 +48,8 @@ export function cinemaType(ctx, { clamp, smooth }) {
       const qx = (ax - a.cx) * sx, qy = (ay - a.cy) * sy, co = Math.cos(rot), si = Math.sin(rot);
       m.dx = tx - a.cx - (qx * co - qy * si); m.dy = ty - a.cy - (qx * si + qy * co); m.sx = sx; m.sy = sy; m.rot = rot;
     };
-    const draw = (set, fn) => { let i = 0; set.block.animate((g, m) => { const a = set.at[i]; fn(m, a, i++); m.r = enc(m.r); m.g = enc(m.g); m.b = enc(m.b); }); };
+    // the renderer keeps this function and runs it again by itself when the picture changes its size: count round and round, never past the last letter
+    const draw = (set, fn) => { let c = 0; set.block.animate((g, m) => { const i = c++ % set.at.length, a = set.at[i]; fn(m, a, i); m.r = enc(m.r); m.g = enc(m.g); m.b = enc(m.b); }); };
     // show only what is above (or below) a line: letters come out of the line instead of being squashed or fading in
     const behind = (m, a, foot) => { a.g.top = -1e5; a.g.bot = foot; m.clip = 1; };
     const tint = (m, c) => { if (c) [m.r, m.g, m.b] = rgb(tone(c)); };
