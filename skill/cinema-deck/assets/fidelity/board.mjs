@@ -151,7 +151,7 @@ export function handMade(id, source) {
   const dim = [...code.matchAll(/kit\.(?:models?|tumble)\([^;]*?\blift\s*:\s*(0?\.\d+|0)\b/g)].map(m => +m[1]).filter(v => v < .45);
   if (dim.length) stray.push('scene ' + id + ': lift: ' + dim.join(', ') + ' on a library object. lift multiplies its brightness: 1 leaves it as it is, 1.4 is brighter, .2 is nearly black.');
   // a remark in the middle of a shader line switches off everything behind it, without an error
-  const cut = String(source).split('\n').map((l, i) => [i + 1, l.match(/^\s*(?!\/\/)\S.*?(?<!:)\/\/(.*)$/)?.[1] || '']).filter(([, l]) => /[;}]\s*(?:if\s*\(|for\s*\(|return\b|(?:float|int|bool|vec[234]|mat[234])\s+\w+\s*[=;,]|\w+(?:\.\w+)*\s*[-+*\/]?=[^=;][^;]*;)/.test(l)).map(([i]) => i);
+  const cut = String(source).split('\n').map((l, i) => [i + 1, l.match(/^\s*(?!\/\/)\S.*?(?<!:)\/\/(.*)$/)?.[1] || '']).filter(([, l]) => /[;}]\s*(?:if\s*\(|for\s*\(|return\b|(?:float|int|bool|vec[234]|mat[234])\s+\w+\s*[=;,]|\w+(?:\.\w+)*\s*[-+*\/]?=[^=;][^;]*;)|\w\s*[-+*\/]=[^=;]+;/.test(l)).map(([i]) => i);
   if (cut.length) stray.push('scene ' + id + ': line ' + cut.join(', ') + ': code stands behind a // on the same line and does not run. Put the remark on its own line or at the end.');
   // a place outdoors that is only a plane: the lawn ends in a white line and the thing on it looks like a paper model
   if (/kit\.sky\(/.test(code) && !/kit\.(?:terrain|outside|ocean|scatter|clouds|field|world|waves)\(/.test(code)) stray.push('scene ' + id + ': there is a sky, but nothing between the ground and the horizon. A thing on a bare plane under a sky looks like a paper model. Put it into kit.outside(S) (lawn, trees, hills in one call) or onto kit.terrain, kit.ocean or kit.clouds.');

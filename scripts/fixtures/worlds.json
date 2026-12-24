@@ -2,7 +2,8 @@
  "title": "Computed worlds",
  "sequence": [
   "opaque",
-  "skins"
+  "skins",
+  "dice"
  ],
  "scenes": {
   "opaque": {
@@ -23,6 +24,18 @@
    "assets": {
     "concrete": "library/concrete.jpg"
    },
+   "beats": [
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "dice": {
+   "title": "Dice",
+   "module": "./scenes/dice.js",
    "beats": [
     {
      "caption": "",

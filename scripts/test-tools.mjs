@@ -389,6 +389,11 @@ test('storyboard: only rooms, a list as a picture', () => {
   assert.match(deck(rooms), /every scene with depth is a room \(s0, s2, s4\)/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'the pitch under a night sky']), /is a room/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'inside the lock']), /is a room/); assert.match(deck([...rooms.slice(0, 4), 'inside the hall']), /is a room/);
   assert.match(deck(rooms, 'scanned', 'A sheet beside the board lists of four decisions'), /A list is the slide/); assert.doesNotMatch(deck(rooms, 'scanned', 'a guest listens to the enlisted men'), /A list is/);
 });
+test('no remark in the middle of a line switches off shader code of the kit', async () => {
+  const { handMade } = await import('../skill/cinema-deck/assets/fidelity/board.mjs'), kit = new URL('../skill/cinema-deck/assets/fidelity/', import.meta.url);
+  const cut = src => handMade('x', src).filter(l => /stands behind a \/\//.test(l)); assert.equal(cut('  n9+=1.; }   // seen from the side best*=.35; }').length, 1);
+  for (const f of ['world', 'library', 'light', 'kit', 'flat', 'marks', 'type', 'bodies']) assert.deepEqual(cut(readFileSync(new URL(f + '.mjs', kit), 'utf8')), [], f + '.mjs');
+});
 test('a computed world of boards and doors wants a scanned skin, and names it when it is missing', async () => {
   const { bareSkin } = await import('../skill/cinema-deck/assets/fidelity/board.mjs'), { unlisted } = await import('../skill/cinema-deck/assets/fidelity/custom.mjs');
   const src = extra => "(ctx, spec) => { /* wooden gate, a post and a door */ const W = kit.world(S, { " + extra + "glsl: { map: `float d=min(box(p,a,.1),min(box(p,b,.1),min(box(p,c,.1),box(p,e,.1))));` } }); }";

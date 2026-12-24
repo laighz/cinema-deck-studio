@@ -213,3 +213,6 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **The storyboard is checked before any scene exists:** `build.mjs topic.json --draft --board`.
 - **The seventh fresh author, second round** (`evals/round6/passwords/round2`): strangers' notes did not lift the grades (9.2 to 8.8, blind unchanged), and lifted the motion to the reference (.64 in the middle scene).
 - Critic guide: cards cut through their sentence, one marked thing in an equal field, a second beat that only moves away, four equal things in a row, props that tell nothing, lamps that light nothing.
+- **Rough mirrors no longer crumble.** Water with one scattered ray per pixel stood in the picture as hard speckle; three critics named it. A world now returns a negative distance where a pixel throws dice, and the engine averages those pixels sideways and over more frames. Used by `lanterns` and the arch bridge; pixel test in `scripts/test-world.mjs`.
+- `lanterns`: single lights up to the horizon. Their mean had looked like a sheet of ice, lilac where two colours mix.
+- The check for code behind a `//` in the middle of a line reads the kit, too, and finds `x*=…` now. It had just cost a black scene.

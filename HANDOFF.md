@@ -19,6 +19,7 @@ On top of v12 below:
 
 - **Computed worlds have material.** `kit.world(S, { skins: ['timber'] })` puts scanned surfaces on computed shapes; `shine`, `gloss` and `edge` light them ([guide](skill/cinema-deck/references/worlds.md#skins-what-people-built-needs-a-scan)). The bridges example wears them. The build warns when a world of boards, doors or roads has none. Their price in frames a second is not measured on a real graphics card.
 - **`pairs.mjs`**: old and new frames as blind pairs with swapped sides. Two critics agreed on eight of eight, while their grades differ by one to three points. Use it for every question "is this better".
+- **Rough mirrors are averaged**: a world returns a negative distance where a pixel throws dice ([water](skill/cinema-deck/references/worlds.md#water)). `lanterns` and the arch bridge use it.
 - **`whitecaps`** in the water of computed worlds, a check for a number that stands twice in the picture, and the storyboard can be checked before any scene exists (`--draft --board`).
 - **The seventh author after one round of strangers' notes**: grades did not rise (9.2 to 8.8 with targets), the motion reached the reference (.64).
 - **Next, in this order:** a fresh session of a stronger model with one sentence (the user has to allow it: the order says Sonnet for all subagents); the second run of the worlds on the M4 (the file is with the user), now with skins; daylight templates `crowd` and `sheet`.

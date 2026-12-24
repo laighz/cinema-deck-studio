@@ -55,8 +55,8 @@
     // light of all lanterns too small to draw, for a ray that crosses their layer at distance t: a fine grain whose dots stay in their place on
     // the lake and are about a pixel wide at every distance. Mean 1.
     float grain(vec2 p,vec2 w,out float who){ vec2 g=exp2(ceil(log2(max(w*vec2(2.1,1.5),vec2(C*.5))))), i=floor(p/g); float k=h1(dot(i,vec2(1.7,57.3))+g.x*3.1); vec2 q=(fract(p/g)-.5-(h2(i+g.x)-.5)*.55)*g/w; who=h1(dot(i,vec2(7.9,31.1))+g.y); return exp(-dot(q,q)*1.3)*k*k*k*k*g.x/w.x*g.y/w.y/(2.42*.2); }
-    vec3 mass(vec3 p,vec3 rd,float t,float px){ float r=length(p.xz), up=max(abs(rd.y),.004); float on=smoothstep(0.,1.,(uReach-r)/(.3+uReach*.05))*density(p.xz); float tau=.136/(C*C)*TOP/up, who; float g=mix(1.,min(grain(p.xz,px*t*vec2(1.,1./up),who),9.),smoothstep(.055,.12,up)); float w=mix(uShare*uTurn,step(who,uShare*uTurn),.8*smoothstep(.055,.12,up));
-      return mix(uGlow,uOther,w)*LAMP*.42*(1.-exp(-tau*.8))*on*(.16+.84*g)*(.75+.5*nz(vec3(p.xz*.13,uT*.3)).x)*exp(-t*.0012); }
+    vec3 mass(vec3 p,vec3 rd,float t,float px){ float r=length(p.xz), up=max(abs(rd.y),.004); float on=smoothstep(0.,1.,(uReach-r)/(.3+uReach*.05))*density(p.xz); float tau=.136/(C*C)*TOP/up, who; float see=.55+.45*smoothstep(.055,.12,up); /* even at the horizon single lights stay: their mean is a pale sheet of ice, and lilac where two colours mix */ float g=mix(1.,min(grain(p.xz,px*t*vec2(1.,1./up),who),9.),see); float w=mix(uShare*uTurn,step(who,uShare*uTurn),.95*see);
+      return mix(uGlow,uOther,w)*LAMP*.42*(1.-exp(-tau*.8))*on*(.16+.84*g)*(.75+.5*nz(vec3(p.xz*.13,uT*.3)).x)*exp(-t*.0012)*mix(.30,1.,smoothstep(.02,.11,up)); }
     // what lies under the first metres: pebbles on the lake bed, lit through the moving surface by the lanterns above. Water swallows red first
     vec3 floorOf(vec3 p,vec3 d,float fx){ float dp=max(.03,(shore(p.x)-p.z)*.24+.02); float s=dp/max(-d.y,.2); vec3 q=p+d*s; dp=max(.03,(shore(q.x)-q.z)*.24+.02); s=dp/max(-d.y,.2); q=p+d*s; if(s>3.) return vec3(0.);
       vec3 al=vec3(.20,.155,.11),nn=vec3(0.,1.,0.); float ao=.45; vec2 u=q.xz*9.; for(int o=0;o<2;o++){ vec2 b=floor(u); float best=9.; vec2 bi=b,bd=vec2(0.); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 k=b+vec2(x,y),h=h2(k+float(o)*31.); vec2 e=(u-k-.15-.7*h)*rot(h.x*6.)*mix(vec2(1.),vec2(1.35,.85),h.y)/(.46+.30*h1(k.x*3.1+k.y*17.)); float r=dot(e,e); if(r<best){ best=r; bi=k; bd=e; } }
@@ -64,18 +64,18 @@
       vec2 w=q.xz*1.25; float a=textureLod(tWb,w*.31,1.5).x-textureLod(tWb,WR*w*.23+.3,1.5).x; float net=.35+1.5*pow(1.-sat(abs(a)*70.),3.)+.5*pow(1.-sat(abs(a)*20.),2.);
       vec3 li=vec3(0.); vec2 id=cellAt(q.xz); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 k=cellAt(q.xz+C*vec2(x,y)); vec2 e=seat(k); vec3 l=vec3(e.x,.22,e.y)-q; float r=dot(l,l); float cover=smoothstep(.16,.36,length(q.xz-e)); li+=light(k)*max(dot(nn,l)/sqrt(r),0.)/(r*3.2+.25)*mix(.05,1.,cover)*exp(-(dp+s)*vec3(1.5,.62,.80)); }
       return al*ao*(li*net*1.9+vec3(.002,.0045,.006)*exp(-(dp+s)*2.)); }
-    vec4 world(vec3 ro,vec3 rd,float px,float j){ float far=430.; float tw=rd.y<-1e-4?-ro.y/rd.y:1e6; bool wet=tw<far; vec3 mi,c; vec4 h=crowd(ro,rd,.05,min(tw,far),px,54,mi); float t; 
+    vec4 world(vec3 ro,vec3 rd,float px,float j){ float far=430.; float tw=rd.y<-1e-4?-ro.y/rd.y:1e6; bool wet=tw<far; vec3 mi,c; vec4 h=crowd(ro,rd,.05,min(tw,far),px,54,mi); float t, dice=1.; 
       if(h.w>0.){ c=h.rgb; t=h.w; }
       else if(wet){ t=tw; vec3 p=ro+rd*t; float fx=px*t, lod=smoothstep(.02,.5,fx), v; vec2 e=normalize(rd.xz+vec2(1e-6)); vec2 s=ripple(p.xz,vec2(-e.y,e.x)*fx,e*fx/max(-rd.y,.015),v);
         float gust=mix(.30,1.25,smoothstep(.32,.66,nz(vec3(p.xz*vec2(.06,.17)+uT*.012,4.)).x)); s*=gust; v*=gust*gust; vec2 q=p.xz-seat(cellAt(p.xz)); float rr=length(q); s+=q/max(rr,.05)*sin(rr*34.-uT*2.2)*.020*exp(-rr*3.2)*(1.-lod);      // calm and ruffled water side by side, and slow rings from the raft
-        vec2 rough=(h2(gl_FragCoord.xy+uFr*7.)+h2(gl_FragCoord.yx+uFr*11.)-1.)*sqrt(v)*1.7; vec3 n=normalize(vec3(-s.x,1.,-s.y)),nr=normalize(vec3(-s.x-rough.x,1.,-s.y-rough.y)); float co=max(dot(-rd,n),.02); float f=.025+.975*pow(1.-co,5.); f=mix(f,.30,.10);
+        vec2 rough=(h2(gl_FragCoord.xy+uFr*7.)+h2(gl_FragCoord.yx+uFr*11.)-1.)*sqrt(v)*1.7; if(sqrt(v)>px*1.5) dice=-1.; /* a rough mirror throws dice: the engine averages these pixels longer */ vec3 n=normalize(vec3(-s.x,1.,-s.y)),nr=normalize(vec3(-s.x-rough.x,1.,-s.y-rough.y)); float co=max(dot(-rd,n),.02); float f=.025+.975*pow(1.-co,5.); f=mix(f,.30,.10);
         vec3 r=reflect(rd,nr); r.y=abs(r.y)+.003; r=normalize(r); vec3 m2; vec4 g=crowd(p+vec3(0.,.002,0.),r,.0,60.,.0022+lod*.01,16,m2); c=(g.w>0.?g.rgb:sky(r)+m2)*f;
         vec2 id=cellAt(p.xz); vec3 w=vec3(0.); if(fx<.12) for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 k=cellAt(p.xz+C*vec2(x,y)); vec2 e=p.xz-seat(k); w+=light(k)/(dot(e,e)*7.+.32); } float vary=nz(vec3(p.xz*1.15,uT*.12)).z;
         if(fx<.03) c+=floorOf(p,refract(rd,n,.75),fx)*(1.-f)*(1.-smoothstep(.012,.03,fx)); c+=w*vec3(.016,.015,.012)*(.7+.6*vary)+vec3(.0005,.0016,.0024);
-        float k=smoothstep(.12,.33,px*t); c=mix(c,mass(p,rd,t,px)*(1.+f*1.0)+sky(r)*f*.6,k); }
+        float k=smoothstep(.12,.33,px*t); if(k>.35) dice=1.; /* from here on dots, not dice */ c=mix(c,mass(p,rd,t,px)*(1.+f*1.0)+sky(r)*f*.6,k); }
       else { t=far; c=sky(rd); }
       // breath of mist over the water, lit by the crowd
-      float L=min(t,far); float lay=abs(rd.y)>1e-4?min(L,3.5/abs(rd.y)):L; float on=smoothstep(8.,300.,uReach); if(h.w<0.) c=mix(c,vec3(.0085,.0125,.021)+mix(uGlow,uOther,uShare*uTurn*.35)*.022*on,(1.-exp(-max(lay-6.,0.)*.0050))*.8); c+=mi; return vec4(c,t); }` } });
+      float L=min(t,far); float lay=abs(rd.y)>1e-4?min(L,3.5/abs(rd.y)):L; float on=smoothstep(8.,300.,uReach); if(h.w<0.) c=mix(c,vec3(.0085,.0125,.021)+mix(uGlow,uOther,uShare*uTurn*.35)*.022*on,(1.-exp(-max(lay-6.,0.)*.0050))*.8); c+=mi; return vec4(c,dice*t); }` } });
   W.sun(180, 30);
   // the bank: scanned soil, wet where the lake reaches it, with grass and stones. 1 unit = 1 m
   const bumps = (x, z) => .035 * Math.sin(x * 3.1 + z * 1.7) + .025 * Math.sin(x * 7.3 - z * 5.1) + .05 * Math.sin(x * 1.3 + 2) * Math.sin(z * 1.1), land = { heightAt: (x, z) => { const d = z - shore(x); return d * .2 / (1 + Math.max(0, d) * .16) + bumps(x, z) * kit.clamp(d * 1.4 + .3); } };

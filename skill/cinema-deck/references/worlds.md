@@ -163,7 +163,15 @@ c = mix(c, vec3(.055,.235,.235), fo.y*.62);             /* bubbles make the wate
 c = mix(c, vec3(.80,.86,.86), fo.x*.85);                /* foam is matt: no mirror in it */
 ```
 
-`v` is the spread of slopes inside one pixel: scatter the mirrored ray by `sqrt(v)`, and far lights stretch into columns the way they do on a real lake. Multiply `s` with a slow, wide noise: smooth and ruffled patches side by side make it a lake and not a pattern.
+`v` is the spread of slopes inside one pixel: scatter the mirrored ray by `sqrt(v)`, and far lights stretch into columns the way they do on a real lake. One scattered ray per pixel is a throw of dice, and it stays visible as hard crumbs ("pixelated speckle", said three critics). Tell the engine which pixels throw dice by returning their distance with a minus sign; it averages those over more neighbours of their kind, sideways as waves lie, and over more frames:
+
+```glsl
+vec2 rough = (h2(gl_FragCoord.xy+uFr*7.) + h2(gl_FragCoord.yx+uFr*11.) - 1.) * sqrt(v) * 1.6;      /* added to the slope before reflect() */
+if (sqrt(v) > px*1.5) dice = -1.;                                                                  /* wider than a pixel or two */
+… return vec4(c, dice * t);
+```
+
+The same works for any rough mirror and for light that is scattered at random. Do not mark pixels whose detail is meant: dots, foam, stones. In the slope, ask `ripple` for a little less width than the pixel has (`fx*.6` across, `fx*.4` along the view), or the water turns into watercolour. Multiply `s` with a slow, wide noise: smooth and ruffled patches side by side make it a lake and not a pattern.
 
 Build order: silhouette in grey, then light, then material, then air. Look at a still after each step. The order and the reasons are in [traced worlds](traced-worlds.md#build-order-for-a-new-traced-scene).
 

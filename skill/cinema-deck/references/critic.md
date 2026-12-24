@@ -66,6 +66,7 @@ A change stays when both choose it. When both choose the old frame, take the cha
 | "what is the football doing there?" | A prop that names the place and tells nothing. If it does not touch the hero or the story, it goes. |
 | "the lamps light nothing" | A lamp that can be seen has to throw light on something in the frame: the ground under it, one side of the hero, the mist. Otherwise leave it out of the picture. |
 | "toy plastic", "smooth like clay" | Noise on a smooth box. A scanned skin and an edge that is worn ([skins](worlds.md#skins-what-people-built-needs-a-scan)). |
+| "pixelated speckle", "grainy sparkle" on water | One scattered ray per pixel. Mark those pixels, the engine averages them ([water](worlds.md#water)). |
 | "paint scraps on the water" | Foam made of large noise. Whitecaps are two to eight metres long, sharp in front, a veil behind ([water](worlds.md#water)). |
 | "it says 27.7 ft twice" | The headline is the number, and the dimension line says it again. Leave the words off the line. |
 | "two headlines on top of each other" | Every cut dissolves. Let something in the picture make the cut ([choreography](choreography.md)). |
