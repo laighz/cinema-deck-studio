@@ -1,0 +1,980 @@
+{
+ "title": "The wall under your floor",
+ "locale": "en",
+ "facts": [
+  {
+   "id": "us-75",
+   "claim": "Share of the U.S. that could experience damaging earthquake shaking (2023 National Seismic Hazard Model)",
+   "source": "U.S. Geological Survey",
+   "year": 2024,
+   "url": "https://www.usgs.gov/news/national-news-release/new-usgs-map-shows-where-damaging-earthquakes-are-most-likely-occur-us",
+   "checked": "2026-12-24",
+   "quote": "Nearly 75 percent of the U.S. could experience damaging earthquake shaking",
+   "value": 75,
+   "unit": "%"
+  },
+  {
+   "id": "us-37",
+   "claim": "U.S. states with an earthquake above magnitude 5 in the last 200 years",
+   "source": "U.S. Geological Survey",
+   "year": 2024,
+   "url": "https://www.usgs.gov/news/national-news-release/new-usgs-map-shows-where-damaging-earthquakes-are-most-likely-occur-us",
+   "checked": "2026-12-24",
+   "quote": "37 U.S. states have experienced earthquakes exceeding magnitude 5 during the last 200 years",
+   "display": [
+    "37",
+    "5",
+    "200",
+    "magnitude 5"
+   ],
+   "value": 37,
+   "unit": "states"
+  },
+  {
+   "id": "fold",
+   "claim": "Unbraced crawlspace walls of older houses can rack sideways and collapse",
+   "source": "PEER and California Earthquake Authority",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "Older houses supported by short wood-framed walls (“crawlspaces”) can collapse when the unbraced crawlspace walls rack sideways",
+   "qualitative": true
+  },
+  {
+   "id": "slide",
+   "claim": "Houses that are not well anchored can slide off their foundations",
+   "source": "PEER and California Earthquake Authority",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "houses that are not well-anchored can slide off their concrete foundations as the ground shakes",
+   "qualitative": true
+  },
+  {
+   "id": "old",
+   "claim": "Houses built before this year are more likely to have these weaknesses",
+   "source": "PEER and California Earthquake Authority",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "Houses built before 1970, and especially before 1945, are more likely to have these vulnerabilities",
+   "display": [
+    "1970",
+    "1945"
+   ],
+   "value": 1970,
+   "unit": "year"
+  },
+  {
+   "id": "retrofit",
+   "claim": "A typical crawlspace retrofit: plywood on the cripple walls, more anchors or bolts",
+   "source": "PEER and California Earthquake Authority",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "A typical crawlspace retrofit adds plywood to the inner side of the cripple walls",
+   "qualitative": true
+  },
+  {
+   "id": "cost",
+   "claim": "Typical cost of a retrofit completed through the California Brace and Bolt program",
+   "source": "PEER and California Earthquake Authority",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "retrofits have been completed through the CEA Brace and Bolt Program, at a typical cost of $3,000 to $7,000",
+   "display": [
+    "3,000",
+    "7,000",
+    "$3,000–7,000"
+   ],
+   "value": 3000,
+   "unit": "dollars"
+  },
+  {
+   "id": "heavy",
+   "claim": "Secure heavy items, water heaters among them",
+   "source": "Ready.gov",
+   "year": 2026,
+   "url": "https://www.ready.gov/earthquakes",
+   "checked": "2026-12-24",
+   "quote": "Secure heavy items in your home like bookcases, refrigerators, water heaters, televisions",
+   "qualitative": true
+  },
+  {
+   "id": "lines",
+   "claim": "After an earthquake, leaking gas and water lines can be a hazard",
+   "source": "Ready.gov",
+   "year": 2026,
+   "url": "https://www.ready.gov/earthquakes",
+   "checked": "2026-12-24",
+   "quote": "There can be serious hazards after an earthquake, such as damage to the building, leaking gas and water lines",
+   "qualitative": true
+  },
+  {
+   "id": "flex",
+   "claim": "Advice to replace rigid pipes with flexible connectors",
+   "source": "Washington State Department of Health",
+   "year": 2008,
+   "url": "https://www.doh.wa.gov/Emergencies/BePreparedBeSafe/GetReady/WaterHeatersHowtosecurethem",
+   "checked": "2026-12-24",
+   "quote": "Replace all copper and metal piping with flexible natural gas and water line connectors.",
+   "qualitative": true
+  },
+  {
+   "id": "straps",
+   "claim": "California: straps within the upper and the lower third of a water heater",
+   "source": "California Code of Regulations, Title 25, § 4100",
+   "year": 2026,
+   "url": "https://www.law.cornell.edu/regulations/california/25-CCR-4100",
+   "checked": "2026-12-24",
+   "quote": "shall be installed at points within the upper one-third (1/3) and lower one-third (1/3) of the vertical dimension of the appliance",
+   "qualitative": true
+  },
+  {
+   "id": "not-covered",
+   "claim": "A standard homeowners policy does not cover earthquake damage",
+   "source": "Ready.gov",
+   "year": 2026,
+   "url": "https://www.ready.gov/earthquakes",
+   "checked": "2026-12-24",
+   "quote": "A standard homeowner’s insurance policy does not cover earthquake damage.",
+   "qualitative": true
+  },
+  {
+   "id": "fire",
+   "claim": "California: fire is the exception to the earthquake exclusion",
+   "source": "California Department of Insurance",
+   "year": 2026,
+   "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/03-res/eq-ins.cfm",
+   "checked": "2026-12-24",
+   "quote": "Your homeowners insurance does not cover earthquake damage (except fire",
+   "qualitative": true
+  },
+  {
+   "id": "deductible",
+   "claim": "Deductibles offered by the California Earthquake Authority, as a share of the coverage limit",
+   "source": "California Department of Insurance",
+   "year": 2026,
+   "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/03-res/eq-ins.cfm",
+   "checked": "2026-12-24",
+   "quote": "CEA offers deductibles of 5%, 10%, 15%, 20%, and 25%, with two exceptions",
+   "display": [
+    "5",
+    "10",
+    "15",
+    "20",
+    "25",
+    "5% to 25%"
+   ],
+   "value": 15,
+   "unit": "%"
+  },
+  {
+   "id": "example-house",
+   "claim": "An example house insured for 400,000 dollars",
+   "value": 400000,
+   "unit": "dollars",
+   "illustration": true
+  },
+  {
+   "id": "share",
+   "claim": "15 percent deductible on the example house",
+   "value": 60000,
+   "unit": "dollars",
+   "derivedFrom": [
+    "deductible",
+    "example-house"
+   ],
+   "formula": "15 % of 400,000 = 60,000",
+   "display": [
+    "60,000",
+    "$60,000",
+    "400,000",
+    "15"
+   ]
+  },
+  {
+   "id": "repairs",
+   "claim": "Damage repair bills owners of older houses can face after a major earthquake",
+   "source": "PEER and California Earthquake Authority",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "$10,000 to $200,000 or more after a major earthquake",
+   "display": [
+    "10,000",
+    "200,000"
+   ],
+   "spoken": true,
+   "value": 10000,
+   "unit": "dollars"
+  },
+  {
+   "id": "saving",
+   "claim": "Average reduction in modelled repair costs after retrofit, wood-sided houses",
+   "source": "PEER and California Earthquake Authority",
+   "year": 2020,
+   "url": "https://peer.berkeley.edu/sites/default/files/task7.3_lay-audience-report_20201016.pdf",
+   "checked": "2026-12-24",
+   "quote": "Post-earthquake repair costs were reduced on average by 75% in the wood-sided buildings modeled",
+   "spoken": true,
+   "value": 75,
+   "unit": "%"
+  },
+  {
+   "id": "tape",
+   "claim": "Plumbers tape straps have failed; use heavy-gauge strapping",
+   "source": "Washington State Department of Health",
+   "year": 2008,
+   "url": "https://www.doh.wa.gov/Emergencies/BePreparedBeSafe/GetReady/WaterHeatersHowtosecurethem",
+   "checked": "2026-12-24",
+   "quote": "Use heavy-gauge metal strapping rather than plumbers' tape.",
+   "qualitative": true
+  },
+  {
+   "id": "drop",
+   "claim": "Drop, cover, hold on",
+   "source": "Ready.gov",
+   "year": 2026,
+   "url": "https://www.ready.gov/earthquakes",
+   "checked": "2026-12-24",
+   "quote": "Drop where you are onto hands and knees.",
+   "qualitative": true
+  },
+  {
+   "id": "stay",
+   "claim": "If inside, stay and do not run outside",
+   "source": "Ready.gov",
+   "year": 2026,
+   "url": "https://www.ready.gov/earthquakes",
+   "checked": "2026-12-24",
+   "quote": "If you are inside, stay and do not run outside; avoid doorways.",
+   "qualitative": true
+  }
+ ],
+ "story": {
+  "thesis": "Most earthquake damage to an older house can be reduced by a small job under the floor, and your insurance will probably not pay if you skip it.",
+  "audience": "Homeowners in the United States, no building knowledge, at a neighbourhood or HOA meeting",
+  "minutes": 6,
+  "action": "This weekend, look under your house for bolts and braces, strap the water heater and ask your insurer what is covered.",
+  "arc": {
+   "hook": "house.1",
+   "shock": "quarters.2",
+   "why": "under.1",
+   "escalation": [
+    "under.2",
+    "under.3",
+    "policy.3"
+   ],
+   "turn": "braced.2",
+   "act": "look.1"
+  },
+  "callback": {
+   "detail": "the bolt where wood meets concrete",
+   "plant": "house.3",
+   "return": "look.1",
+   "first": "a question nobody has checked",
+   "last": "the thing you go and find this weekend"
+  }
+ },
+ "sequence": [
+  "house",
+  "quarters",
+  "under",
+  "policy",
+  "braced",
+  "drop",
+  "heater",
+  "look"
+ ],
+ "scenes": {
+  "house": {
+   "title": "Built to stand",
+   "module": "./scenes/house.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "dread",
+    "place": "night"
+   },
+   "beats": [
+    {
+     "notes": "This is a house at the end of an ordinary day. The lights are on, and nobody is thinking about the ground. Almost everything in it was built to carry weight straight down: the roof sits on the walls, and the walls sit on the foundation.",
+     "say": 0.3,
+     "caption": "Your house is built to carry weight straight down.",
+     "seconds": 6,
+     "hold": 3
+    },
+    {
+     "notes": "(Let the jolt play before you speak.) An earthquake moves the ground sideways. The foundation goes with the ground. The house is heavy and wants to stay where it was, so the joint between the two has to do the work.",
+     "fact": "slide",
+     "seconds": 7,
+     "say": 0.55,
+     "caption": "An earthquake pushes it sideways.",
+     "hold": 3
+    },
+    {
+     "notes": "Here is a question I want you to keep for the next six minutes. Right down here, where the wood meets the concrete: is there a bolt? Have you ever looked?",
+     "say": 0.45,
+     "caption": "Down here: is it bolted?",
+     "seconds": 6,
+     "hold": 3
+    }
+   ],
+   "assets": {
+    "home": "models/home.glb"
+   }
+  },
+  "quarters": {
+   "title": "Not only one state",
+   "module": "./scenes/quarters.js",
+   "transition": "line",
+   "sound": {
+    "scheme": "climb",
+    "place": "office"
+   },
+   "beats": [
+    {
+     "notes": "Some of you are thinking that this is a California talk. Picture the whole United States as this one field. It is not a map. It is only here to show how big the share is.",
+     "caption": "Think this is only California?",
+     "seconds": 6,
+     "hold": 3
+    },
+    {
+     "notes": "The U.S. Geological Survey looked at all fifty states. Nearly three quarters of the country could experience damaging shaking. (Point at the quarter that stays still.)",
+     "figure": "75%",
+     "unit": "of the U.S.",
+     "fact": "us-75",
+     "say": 0.5,
+     "ink": "dark",
+     "caption": "could see damaging shaking.",
+     "seconds": 6,
+     "hold": 3
+    },
+    {
+     "notes": "This has already happened. In the last two hundred years, thirty-seven states have had an earthquake above magnitude five. If you do not know whether yours is one of them, look it up this week.",
+     "fact": "us-37",
+     "ink": "light",
+     "seconds": 7,
+     "caption": "37 states have had a quake above magnitude 5 in 200 years.",
+     "hold": 3
+    }
+   ]
+  },
+  "under": {
+   "title": "The short wall",
+   "module": "./scenes/crawl.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "trial",
+    "place": "cave"
+   },
+   "beats": [
+    {
+     "notes": "Now we go under the floor. In many older houses, especially those built before 1970, the ground floor does not sit on the concrete. It stands on a short wooden wall. Builders call it a cripple wall.",
+     "facts": [
+      "fold",
+      "old"
+     ],
+     "seconds": 8,
+     "caption": "Many older houses stand on a short wooden wall.",
+     "hold": 3
+    },
+    {
+     "notes": "(Say nothing while it falls.) Without plywood these studs are a row of hinges. When the wall racks sideways, the whole house comes down with it, and the gas and water lines can break with it.",
+     "facts": [
+      "fold",
+      "lines"
+     ],
+     "seconds": 9,
+     "hold": 4,
+     "say": 0.72,
+     "caption": "Unbraced, it can fold and drop the house."
+    },
+    {
+     "notes": "This is the second way it fails. The wall holds its shape, but nothing ties it to the concrete, and the house walks off its own foundation. Owners can face repair bills from ten thousand to two hundred thousand dollars or more after a major quake.",
+     "facts": [
+      "slide",
+      "repairs"
+     ],
+     "seconds": 8,
+     "say": 0.62,
+     "caption": "Unbolted, a house can slide off its foundation.",
+     "hold": 3
+    }
+   ],
+   "assets": {
+    "timber": "models/timber.jpg",
+    "concrete": "models/concrete.jpg",
+    "ply": "models/ply.jpg",
+    "siding": "models/siding.jpg"
+   },
+   "options": {
+    "part": "under"
+   }
+  },
+  "policy": {
+   "title": "Who pays",
+   "module": "./scenes/policy.js",
+   "transition": "slam",
+   "sound": {
+    "scheme": "deadline",
+    "place": "library"
+   },
+   "beats": [
+    {
+     "notes": "Suppose it happens. You call your insurer. A standard homeowners policy does not cover earthquake damage. Fire after a quake is usually a different matter, but the shaking itself is excluded.",
+     "facts": [
+      "not-covered",
+      "fire"
+     ],
+     "seconds": 7,
+     "say": 0.6,
+     "caption": "Standard home insurance excludes earthquake damage.",
+     "hold": 3
+    },
+    {
+     "notes": "You can buy earthquake cover separately. It has its own deductible, and it is a percentage, not a flat fee. The California Earthquake Authority offers five to twenty-five percent.",
+     "fact": "deductible",
+     "say": 0.45,
+     "caption": "Quake cover has its own deductible: 5% to 25%.",
+     "seconds": 6,
+     "hold": 3
+    },
+    {
+     "notes": "Take an example house insured for four hundred thousand dollars. At fifteen percent, the first sixty thousand is yours. (Pause.) So the wall under the floor is worth a Saturday of your time.",
+     "facts": [
+      "share",
+      "example-house"
+     ],
+     "illustration": true,
+     "seconds": 7,
+     "say": 0.55,
+     "caption": "On an example house, the first $60,000 is yours.",
+     "hold": 3
+    }
+   ]
+  },
+  "braced": {
+   "title": "Brace and bolt",
+   "module": "./scenes/crawl.js",
+   "transition": "daybreak",
+   "sound": {
+    "scheme": "dawn",
+    "place": "cave"
+   },
+   "beats": [
+    {
+     "notes": "Here is the good news. Plywood nailed to those studs turns a row of hinges into a stiff wall. Bolts tie the wooden sill to the concrete. Same house, same crawlspace.",
+     "fact": "retrofit",
+     "seconds": 9,
+     "say": 0.7,
+     "caption": "Plywood on the studs. Bolts into the concrete.",
+     "hold": 3
+    },
+    {
+     "notes": "Now the same shaking again. (Let it run.) Dust comes down and the lamp jumps, but the wall stays where it is. A retrofit cannot promise no damage. In one California modelling study, retrofitted houses with wood siding had repair costs about 75 percent lower on average.",
+     "facts": [
+      "retrofit",
+      "saving"
+     ],
+     "illustration": true,
+     "seconds": 8,
+     "say": 0.7,
+     "caption": "The same shaking. The wall stands.",
+     "hold": 3
+    },
+    {
+     "notes": "Now the price. In California's Brace and Bolt program, the typical job cost three to seven thousand dollars. Set that beside the deductible we just saw.",
+     "figure": "$3,000–7,000",
+     "unit": "typical brace and bolt",
+     "fact": "cost",
+     "seconds": 8,
+     "say": 0.5,
+     "caption": "California program figure.",
+     "hold": 3
+    }
+   ],
+   "assets": {
+    "timber": "models/timber.jpg",
+    "concrete": "models/concrete.jpg",
+    "ply": "models/ply.jpg",
+    "siding": "models/siding.jpg"
+   },
+   "options": {
+    "part": "braced"
+   }
+  },
+  "drop": {
+   "title": "When it shakes",
+   "module": "./scenes/drop.js",
+   "transition": "flaps",
+   "sound": {
+    "scheme": "work",
+    "place": "office"
+   },
+   "beats": [
+    {
+     "notes": "One thing costs nothing and you can practise it with your family tonight. Drop to your hands and knees before the shaking throws you down.",
+     "fact": "drop",
+     "ink": "light",
+     "seconds": 4,
+     "say": 0.4,
+     "caption": "Drop to your hands and knees.",
+     "hold": 3
+    },
+    {
+     "notes": "Cover your head and neck. Get under a sturdy table if one is close. Stay inside, and do not run out through falling things.",
+     "facts": [
+      "drop",
+      "stay"
+     ],
+     "ink": "light",
+     "seconds": 4,
+     "say": 0.4,
+     "caption": "Cover your head. Stay inside.",
+     "hold": 3
+    },
+    {
+     "notes": "Hold on until the shaking stops. If your table moves, you move with it.",
+     "fact": "drop",
+     "ink": "dark",
+     "seconds": 4,
+     "say": 0.4,
+     "caption": "Hold on until it stops.",
+     "hold": 3
+    }
+   ]
+  },
+  "heater": {
+   "title": "The heavy thing in the garage",
+   "module": "./scenes/heater.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "miss",
+    "place": "machine"
+   },
+   "beats": [
+    {
+     "notes": "One more job while you are at it. The heavy things inside need holding too. In many garages that means the water heater: a full tank, standing on its own, with a gas or power line attached.",
+     "facts": [
+      "heavy"
+     ],
+     "say": 0.2,
+     "caption": "A full water tank, standing on its own.",
+     "seconds": 6,
+     "hold": 3
+    },
+    {
+     "notes": "When the floor jerks, a tall tank tips. It tears its connections, and now you can have water on the floor and gas in the air. Flexible connectors give the pipes room to move.",
+     "facts": [
+      "lines",
+      "flex"
+     ],
+     "seconds": 8,
+     "say": 0.65,
+     "caption": "It can topple and break the gas line.",
+     "hold": 3
+    },
+    {
+     "notes": "The fix is two heavy metal straps, one in the upper third and one in the lower third, screwed into the studs. Hardware stores sell them as a kit. Do not use thin plumber's tape.",
+     "facts": [
+      "straps",
+      "heavy",
+      "tape"
+     ],
+     "seconds": 8,
+     "say": 0.6,
+     "caption": "Two straps, top and bottom, into the studs.",
+     "hold": 3
+    }
+   ],
+   "assets": {
+    "heater": "models/heater.glb"
+   }
+  },
+  "look": {
+   "title": "Go and look",
+   "module": "./scenes/crawl.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "open",
+    "place": "night"
+   },
+   "beats": [
+    {
+     "notes": "So back to the question from the start. This weekend, take a flashlight, open the hatch or the vent, and find the place where wood meets concrete. You are looking for this: a washer and a nut.",
+     "seconds": 8,
+     "say": 0.5,
+     "caption": "This weekend, go find this bolt.",
+     "hold": 3
+    },
+    {
+     "notes": "If you see bolts and plywood, good. If you see bare studs and no bolts, call a contractor who does seismic retrofits. Then strap the water heater and ask your insurer what you are covered for.",
+     "seconds": 8,
+     "say": 0.7,
+     "caption": "Is yours there?",
+     "hold": 3
+    }
+   ],
+   "assets": {
+    "timber": "models/timber.jpg",
+    "concrete": "models/concrete.jpg",
+    "ply": "models/ply.jpg",
+    "siding": "models/siding.jpg"
+   },
+   "options": {
+    "part": "look"
+   }
+  }
+ },
+ "board": {
+  "running": "bolt",
+  "house": {
+   "claim": "A house is built to hold weight, and a quake pushes it sideways.",
+   "asks": "Is that really my problem, or only California?",
+   "hero": {
+    "what": "a family house on its foundation",
+    "model": "home",
+    "why": "a family house stands on its concrete exactly as the audience own house does"
+   },
+   "world": "a lawn with trees at dusk, one lit window",
+   "medium": "rendered outdoors",
+   "light": "low warm sun and blue sky",
+   "scale": "house",
+   "render": {
+    "how": "scanned",
+    "why": "a real house model splits from its own foundation, so the failure is seen on a thing they know"
+   },
+   "onlyHere": "The house slides on its own foundation and the question under it is whether there is a bolt.",
+   "fact": "slide",
+   "beats": [
+    {
+     "frame": "The house stands on its foundation at dusk with one window lit",
+     "view": "across the lawn, eye height",
+     "change": "the evening light holds on a quiet house"
+    },
+    {
+     "frame": "The house sits shifted off its foundation, the porch hanging past the concrete edge",
+     "view": "closer and lower, the house fills the frame",
+     "change": "the ground jerks and the house slides sideways",
+     "fact": "slide"
+    },
+    {
+     "frame": "Close on the corner where wood meets concrete, where a bolt should be",
+     "view": "on the ground, at the joint",
+     "change": "the joint fills the frame and asks for a bolt"
+    }
+   ]
+  },
+  "quarters": {
+   "claim": "Damaging shaking is possible across most of the country.",
+   "asks": "If it can happen to me, what gives way in my house?",
+   "hero": {
+    "what": "a field that stands for the whole country",
+    "made": "print",
+    "why": "a share of land is a ratio and a flat field shows a ratio honestly"
+   },
+   "world": "a printed sheet with a ground field and a seismograph line",
+   "medium": "flat print",
+   "light": "flat paper light",
+   "scale": "country",
+   "render": {
+    "how": "print",
+    "why": "the claim is a share, which a flat shape shows better than a render",
+    "proves": "ratio"
+   },
+   "onlyHere": "Three quarters of one field break into jagged strata while one quarter lies still.",
+   "fact": "us-75",
+   "beats": [
+    {
+     "frame": "One quiet dark field of ground under a flat seismograph line, beside the house question",
+     "view": "the whole sheet",
+     "change": "the sheet lies still"
+    },
+    {
+     "frame": "Three quarters of the field broken into red jagged strata, the line wild above them",
+     "view": "the whole sheet",
+     "change": "a front sweeps across and shakes three quarters of the field",
+     "fact": "us-75"
+    },
+    {
+     "frame": "Fifty squares on a dark sheet, thirty-seven of them orange",
+     "view": "a new sheet of squares",
+     "change": "thirty-seven squares jolt and turn orange",
+     "fact": "us-37"
+    }
+   ],
+   "link": {
+    "word": "but",
+    "carries": "house",
+    "line": "You think your house is safe, but most of the country can shake."
+   }
+  },
+  "under": {
+   "claim": "The weak spot of many older houses is under the floor.",
+   "asks": "What else moves when the ground does?",
+   "hero": {
+    "what": "the short wall under the floor of a house",
+    "made": "world",
+    "why": "it is the part nobody sees and it decides whether the house stays up"
+   },
+   "world": "a crawlspace with joists, studs, dirt floor and a torch, then the same house from outside under the moon",
+   "medium": "traced world",
+   "light": "one torch beam in the dark, then moonlight",
+   "scale": "room",
+   "render": {
+    "how": "traced",
+    "why": "the camera has to stand inside the wall and then see the whole house drop onto it, with dust in the light",
+    "effect": "a short stud wall computed per pixel that racks and drops, with dust lit inside the torch beam"
+   },
+   "onlyHere": "You stand in the crawlspace of your own house, then watch from the lawn as its short wall folds and drops it.",
+   "fact": "fold",
+   "beats": [
+    {
+     "frame": "A torch beam on a row of short studs that carry the floor of the house",
+     "view": "low in the dark, along the wall",
+     "change": "the torch comes on and finds the short wall",
+     "fact": "old"
+    },
+    {
+     "frame": "Outside under the moon the bare short wall folds flat and the whole house drops and lurches",
+     "view": "outside, the whole house, short wall bare",
+     "change": "the wall racks sideways and drops the house",
+     "fact": "fold"
+    },
+    {
+     "frame": "Outside under the moon the house hangs past the corner of its concrete, no bolt holding it",
+     "view": "outside at the corner, from the ground",
+     "change": "the house slides off its foundation",
+     "fact": "slide"
+    }
+   ],
+   "link": {
+    "word": "because",
+    "carries": "house",
+    "line": "The house moves because of what is or is not under it."
+   },
+   "peak": true,
+   "unfilmable": "Standing in the crawlspace under your own house, then seeing that whole house drop as its short wall folds.",
+   "surprise": "The whole house drops onto its folded wall, and then it walks off its foundation."
+  },
+  "policy": {
+   "claim": "Standard insurance does not pay, and quake cover has a large deductible.",
+   "asks": "Is there anything that actually stops the damage?",
+   "hero": {
+    "what": "one house cut out of paper",
+    "made": "print",
+    "why": "the money at stake is a share of the house, so the house itself is what gets filled"
+   },
+   "world": "a printed sheet with one large cut-out house on dark ground",
+   "medium": "flat print",
+   "light": "flat paper light",
+   "scale": "house",
+   "render": {
+    "how": "print",
+    "why": "a share of a house reads at once when the house itself fills from the ground up",
+    "proves": "ratio"
+   },
+   "onlyHere": "A red stamp slams across the house, then your own share of that same house fills red from the ground.",
+   "fact": "not-covered",
+   "beats": [
+    {
+     "frame": "A large paper house with a red not covered stamp across it",
+     "view": "the house on the right",
+     "change": "a stamp slams across the house and it jolts",
+     "fact": "not-covered"
+    },
+    {
+     "frame": "The same house filled from the ground, five percent solid and twenty-five percent striped",
+     "view": "low on the house, bands and their labels",
+     "change": "two bands rise inside the house",
+     "fact": "deductible"
+    },
+    {
+     "frame": "A yellow sheet, the house close up with its bottom fifteen percent cut off and sixty thousand dollars on the slice",
+     "view": "a new sheet, close on the house",
+     "change": "the bottom slice turns red and comes away from the house",
+     "fact": "share"
+    }
+   ],
+   "link": {
+    "word": "therefore",
+    "carries": "house",
+    "line": "Therefore the bill for the house can land on you."
+   }
+  },
+  "braced": {
+   "claim": "Plywood and bolts hold the house, at a price far below the loss.",
+   "asks": "What do I do while it is shaking?",
+   "hero": {
+    "what": "the braced short wall with bolts in the sill",
+    "made": "world",
+    "why": "it is the same wall that fell, now fixed, so the change is visible"
+   },
+   "world": "the same crawlspace with plywood and bolts",
+   "medium": "traced world",
+   "light": "one torch beam, warmer",
+   "scale": "room",
+   "render": {
+    "how": "traced",
+    "why": "the same camera and place shows that only the plywood and bolts changed"
+   },
+   "onlyHere": "The plywood slides onto the studs and each bolt drops into the sill of the same crawlspace that just collapsed.",
+   "fact": "retrofit",
+   "beats": [
+    {
+     "frame": "Plywood panels on the studs and a nut on every bolt in the sill",
+     "view": "the crawlspace again, along the wall",
+     "change": "panels slide into place and bolts drop in",
+     "fact": "retrofit"
+    },
+    {
+     "frame": "The braced wall upright while dust falls in the torch beam",
+     "view": "the same view, shaking",
+     "change": "the shaking returns and the wall stands",
+     "fact": "retrofit"
+    },
+    {
+     "frame": "Outside under the moon the house stands square on its foundation, the price above",
+     "view": "outside at the corner",
+     "change": "the same house stands where it stood, its window lit",
+     "fact": "cost"
+    }
+   ],
+   "link": {
+    "word": "but",
+    "carries": "house",
+    "line": "But the house can be tied down for far less than the bill."
+   },
+   "surprise": "The wall that just fell does not move at all."
+  },
+  "drop": {
+   "claim": "While it shakes: drop, cover, hold on.",
+   "asks": "And what do I do on Saturday?",
+   "hero": {
+    "what": "three large words that act out what they say",
+    "made": "type",
+    "why": "each word falls covers or stays exactly as the body should during shaking"
+   },
+   "world": "three coloured sheets",
+   "medium": "flat print",
+   "light": "flat paper light",
+   "scale": "word",
+   "render": {
+    "how": "type",
+    "why": "three words are the whole instruction and nothing else should be on screen",
+    "proves": "word"
+   },
+   "onlyHere": "The word drop falls, a table slab comes over cover, and two nuts bolt hold on in place.",
+   "fact": "drop",
+   "beats": [
+    {
+     "frame": "The word DROP landed at the bottom of a red sheet",
+     "view": "a red sheet",
+     "change": "the word falls and lands",
+     "fact": "drop"
+    },
+    {
+     "frame": "The word COVER under a yellow table slab on a blue sheet, stay inside the house",
+     "view": "a blue sheet",
+     "change": "a slab comes down over the word",
+     "fact": "stay"
+    },
+    {
+     "frame": "The words HOLD ON between two nuts, the same shape as a bolt, on yellow",
+     "view": "a yellow sheet",
+     "change": "the words shake and stay while the nuts turn on",
+     "fact": "drop"
+    }
+   ],
+   "link": {
+    "word": "so",
+    "carries": "bolt",
+    "line": "So while the bolt holds the house, you hold on to something too."
+   }
+  },
+  "heater": {
+   "claim": "Heavy things inside the house fall and break lines.",
+   "asks": "And if it breaks anyway, who pays?",
+   "hero": {
+    "what": "a water heater in a garage",
+    "model": "heater",
+    "why": "it is the heaviest loose thing most homeowners have, with pipes on it"
+   },
+   "world": "a garage corner with studs, concrete floor and a work lamp",
+   "medium": "rendered room",
+   "light": "one warm work lamp",
+   "scale": "hand to man",
+   "render": {
+    "how": "scanned",
+    "why": "the tipping of a real tank shows what a strap is for"
+   },
+   "onlyHere": "The tank tips off its stand and tears the brass gas line beside it.",
+   "fact": "lines",
+   "beats": [
+    {
+     "frame": "A white water tank on a low stand by the studs, gas line attached, no bolt",
+     "view": "eye height, a few steps away",
+     "change": "the lamp shows the tank standing alone"
+    },
+    {
+     "frame": "The tank lies on its side, the brass gas line torn",
+     "view": "wider, lower down to the floor",
+     "change": "the floor jerks and the tank topples and tears the line",
+     "fact": "lines"
+    },
+    {
+     "frame": "The tank upright again with two dark straps, each bolt screwed into a stud",
+     "view": "closer, on the straps",
+     "change": "two straps close around the tank and it holds through a jolt",
+     "fact": "straps"
+    }
+   ],
+   "link": {
+    "word": "so",
+    "carries": "bolt",
+    "line": "So while you hold on, the tank holds by its own bolt."
+   }
+  },
+  "look": {
+   "claim": "Go and look for the bolt this weekend.",
+   "asks": "Nothing further: it is your turn.",
+   "hero": {
+    "what": "one bolt on the sill of the house",
+    "made": "world",
+    "why": "it is the detail planted at the start and now the action"
+   },
+   "world": "the crawlspace of the braced house, one torch",
+   "medium": "traced world",
+   "light": "one torch in full dark",
+   "scale": "hand",
+   "render": {
+    "how": "traced",
+    "why": "the torch finds one nut, which is what the audience will do themselves"
+   },
+   "onlyHere": "A torch comes on in the dark and finds one washer and nut at the foot of the plywood.",
+   "fact": "retrofit",
+   "beats": [
+    {
+     "frame": "One bolt with washer and nut in the torch light",
+     "view": "very close to the sill",
+     "change": "the torch comes on and finds the bolt",
+     "fact": "retrofit"
+    },
+    {
+     "frame": "The whole braced wall of the house with its row of bolts",
+     "view": "stepped back, the whole wall",
+     "change": "the torch spreads from one bolt over the whole braced wall",
+     "fact": "retrofit"
+    }
+   ],
+   "link": {
+    "word": "therefore",
+    "carries": "bolt",
+    "line": "Therefore go and find your own bolt."
+   },
+   "returns": "the talk comes back to the crawlspace so the audience goes where the wall failed, now with bolts"
+  }
+ }
+}

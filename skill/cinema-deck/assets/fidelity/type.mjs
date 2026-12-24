@@ -32,7 +32,7 @@ export function cinemaType(ctx, { clamp, smooth }) {
       const block = ctx.text(str, { x: 0, y: 0, size: sz, font: face, color: tint, tracking: track, raster: res });
       block.mat.uniforms.uLinear.value = 1;
       if (on) { on.type.group.add(block.mesh); on.type.texts.push({ t: block, size: sz, always: true }); } else S.overlay.add(block);
-      block.animate((g, m) => { m.alpha = 0; });
+      block.animate((g, m) => { m.alpha = 0; }); block.hid = true;
       const at = block.glyphs.map(g => { const m = measure(face, g.ch, sz), r = g.rect;
         return { g, box: [g.top, g.bot], l: g.x - m.l, r: g.x + m.r, top: g.y - m.up, bot: g.y + m.down, cx: r[0] + r[2] / 2, cy: r[1] + r[3] / 2 }; });
       return { block, at, size: sz };
@@ -49,11 +49,11 @@ export function cinemaType(ctx, { clamp, smooth }) {
       m.dx = tx - a.cx - (qx * co - qy * si); m.dy = ty - a.cy - (qx * si + qy * co); m.sx = sx; m.sy = sy; m.rot = rot;
     };
     // the renderer keeps this function and runs it again by itself when the picture changes its size: count round and round, never past the last letter
-    const draw = (set, fn) => { let c = 0; set.block.animate((g, m) => { const i = c++ % set.at.length, a = set.at[i]; fn(m, a, i); m.r = enc(m.r); m.g = enc(m.g); m.b = enc(m.b); }); };
+    const draw = (set, fn) => { let c = 0; set.block.hid = true; set.block.animate((g, m) => { const i = c++ % set.at.length, a = set.at[i]; fn(m, a, i); if (m.alpha > .02) set.block.hid = false; m.r = enc(m.r); m.g = enc(m.g); m.b = enc(m.b); }); };
     // show only what is above (or below) a line: letters come out of the line instead of being squashed or fading in
     const behind = (m, a, foot) => { a.g.top = -1e5; a.g.bot = foot; m.clip = 1; };
     const tint = (m, c) => { if (c) [m.r, m.g, m.b] = rgb(tone(c)); };
-    const blank = set => set.block.animate((g, m) => { m.alpha = 0; });
+    const blank = set => { set.block.hid = true; set.block.animate((g, m) => { m.alpha = 0; }); };   // hid: the check for words that touch passes over it
     // letters that are stretched need more pixels, or their edges go soft
     const sharpen = (set, s) => { const want = Math.min(Math.max(base, 900 / set.size), Math.ceil(s * base * 2) / 2); if (want > set.block.o.raster) set.block.o.raster = want; };
     const others = () => extra.forEach(v => v.sets.forEach(blank));

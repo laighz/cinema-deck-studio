@@ -7,7 +7,7 @@ import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
 import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity/script.mjs';
-import { events, judge, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
+import { events, judge, planes, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
@@ -409,6 +409,14 @@ test('the storyboard is checked before any scene is written', async () => {
     assert.match(run, /Storyboard checked, \d+ remarks\. No deck yet: one has no scene file/); assert.match(run, /board\.one\.beats[^:]*change/); await access(join(at, 'storyboard.md'));
   } finally { await rm(at, { recursive: true, force: true }); }
 });
+test('depth: how many distances things stand in, and a deck in which nothing stands behind anything', () => {
+  // 16 x 9: a floor running into the distance (no edge side by side), then a post at 2 m, a wall at 8 m, hills at 200 m
+  const w = 16, floor = Array.from({ length: w * 9 }, (_, i) => 5 - Math.floor(i / w) * .4), scene = floor.map((_, i) => { const x = i % w; return x < 3 ? 1.2 : x < 8 ? 3.1 : 7.6; });
+  assert.equal(planes(floor, w), 0); assert.equal(planes(scene, w), 2); assert.equal(planes(scene, w, 10), 0);
+  const deck = (...n) => row(n.map((planes, i) => ({ scene: 's' + i, mean: .5, planes }))).find(x => /shallow deck/.test(x));
+  assert.match(deck(1, 2, 3), /in none of the 3 scenes/); assert.match(deck(4, 2, 2, 1, 0), /in only one of the 5/); assert.equal(deck(9, 7, 6, 3, 1), undefined); assert.equal(deck(1, 2), undefined);
+});
+
 test('events: quiet scenes, a quiet deck and a peak in which little happens are named', () => {
   const deck = (...v) => v.flatMap(([scene, ...p]) => p.map((peak, i) => ({ scene, beat: i + 1, peak }))), say = (rows, summit) => events(rows, summit).say.map(x => x.split(':')[0]);
   const inflation = deck(['bench', .17, .3], ['slice', .06, .68], ['basket', .2, .48], ['tide', .08, .17], ['race', .15, .55], ['close', .12, .31]);   // measured, evals/round6

@@ -1,6 +1,7 @@
 // Pixel checks of computed worlds. 1: things from the library that stand in one are solid, however much light falls on them.
 // They once turned see-through in lamplight, because alpha held the share of ambient light and the world read it as coverage.
 // 2: a scanned skin lies on a computed shape, with detail and without changing how bright the surface is. 3: pixels that throw dice (a negative distance) come out calm.
+// 4: at a click the picture does not jump: the shade behind the type stays and the old caption leaves in its own time.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -22,7 +23,7 @@ try {
   assert.ok(green[0] > .3, 'the striped wall is missing: ' + green); assert.ok(green[1] < .01, 'the wall shines through the roof: ' + green); assert.ok(green[2] < .01, 'the wall shines through the front: ' + green);
   console.log('world: things from the library are solid in full light');
   // mean and spread of the brightness left and right of the middle
-  const halves = async scene => { await page.evaluate(id => window.__deck.test.seek(id, 0, 3.4), scene); const shot = (await page.screenshot()).toString('base64');
+  const halves = async (scene, beat = 0, t = 3.4) => { await page.evaluate(([id, b, t]) => window.__deck.test.seek(id, b, t), [scene, beat, t]); const shot = (await page.screenshot()).toString('base64');
     return page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(960, 540).getContext('2d'); g.drawImage(im, 0, 0);
       return [[80, 200, 340, 220], [540, 200, 340, 220]].map(b => { const d = g.getImageData(...b).data; let n = 0, m = 0, q = 0; for (let i = 0; i < d.length; i += 4) { const l = .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; n++; m += l; q += l * l; } m /= n; return { mean: m, spread: Math.sqrt(Math.max(q / n - m * m, 0)) }; }); }, shot); };
   const [scan, plain] = await halves('skins');
@@ -31,4 +32,11 @@ try {
   const [calm, raw] = await halves('dice');
   assert.ok(calm.mean > 40 && Math.abs(calm.mean / raw.mean - 1) < .15 && calm.spread < raw.spread * .6, 'rough mirrors are not averaged: ' + JSON.stringify([calm, raw]));
   console.log('world: pixels that throw dice are averaged (' + calm.spread.toFixed(1) + ' against ' + raw.spread.toFixed(1) + ')');
+  // the same words at the end of one step and at the start of the next: the whole frame, headline included, has to be the same picture
+  const frame = async (beat, t) => { await page.evaluate(([b, t]) => window.__deck.test.seek('steps', b, t), [beat, t]); const shot = (await page.screenshot()).toString('base64');
+    return page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(96, 54).getContext('2d'); g.drawImage(im, 0, 0, 96, 54); const d = g.getImageData(0, 0, 90, 50).data; return Array.from({ length: d.length / 4 }, (_, i) => d[i * 4 + 1]); }, shot); };
+  const gap = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length, open = await frame(0, .05), old = await frame(0, 5), click = await frame(1, .02), later = await frame(1, .75);
+  assert.ok(gap(old, click) < 1, 'the picture jumps at the click: ' + gap(old, click)); assert.ok(gap(old, later) > 1, 'the old caption is still there after .75 s');
+  const low = f => f.slice(90 * 22).reduce((a, b) => a + b, 0) / (f.length - 90 * 22); assert.ok(Math.abs(low(open) / low(old) - 1) < .04, 'the picture gets darker when the caption arrives: ' + [low(open), low(old)]);
+  console.log('world: a click moves nothing by itself (' + gap(old, click).toFixed(2) + '), the caption darkens nothing (' + low(open).toFixed(0) + ' and ' + low(old).toFixed(0) + ')');
 } finally { await browser.close(); await rm(dir, { recursive: true, force: true }); }

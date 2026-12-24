@@ -3,7 +3,8 @@
  "sequence": [
   "opaque",
   "skins",
-  "dice"
+  "dice",
+  "steps"
  ],
  "scenes": {
   "opaque": {
@@ -41,6 +42,24 @@
      "caption": "",
      "notes": "Test scene.",
      "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "steps": {
+   "title": "Steps",
+   "module": "./scenes/steps.js",
+   "beats": [
+    {
+     "caption": "The first line stands here.",
+     "notes": "Test scene.",
+     "seconds": 4,
+     "hold": 1
+    },
+    {
+     "caption": "The second line comes later.",
+     "notes": "Test scene.",
+     "seconds": 4,
      "hold": 1
     }
    ]

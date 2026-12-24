@@ -113,6 +113,12 @@ const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
 
 /** Measure image files with an existing Playwright page, or launch a browser when none is given. */
 /** The deck as a row of pictures. frames: the end frames in order, with scene, mean, hero. Measured on the reference: ten of its thirteen scenes have a mean above .4. */
+// In how many distances do things stand? Counted from the depth of the end frame (kit.gauge): every place where a near thing covers something farther away
+// (side by side, so that a floor running into the distance does not count), sorted by the distance of the near thing in steps of a factor of two.
+export function planes(depth, w = 160, need = 8) {
+  const count = new Map(); for (let i = 0; i < depth.length - 1; i++) { if (i % w === w - 1) continue; const a = depth[i], b = depth[i + 1]; if (Math.abs(a - b) > .25) { const k = Math.floor(Math.min(a, b)); count.set(k, (count.get(k) || 0) + 1); } }
+  return [...count.values()].filter(n => n >= need).length;
+}
 export function row(frames) {
   const scenes = new Map(); for (const f of frames) if (!f.cut) (scenes.get(f.scene) || scenes.set(f.scene, []).get(f.scene)).push(f);
   const out = [], light = [...scenes].map(([id, l]) => [id, l.reduce((t, f) => t + f.mean, 0) / l.length]), bright = light.filter(([, v]) => v >= .4);
@@ -122,6 +128,9 @@ export function row(frames) {
   if (off.length > 5 && far < .1) out.push('lost heroes: in the scenes with depth the main thing is as bright as what surrounds it (middle difference ' + far.toFixed(2) + ' of the full range; in the reference 0.20). Lowest: ' + [...scenes].map(([id, l]) => [id, l.filter(f => deep.includes(f)).map(f => Math.abs(f.heroLight.p50 - f.heroLight.around))]).filter(([, l]) => l.length).map(([id, l]) => [id, Math.max(...l)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ') + '. Put the light thing in front of shade or the dark thing in front of light: a shadow behind it, a lamp on it, a darker floor, evening instead of noon.');
   const steps = frames.map(f => f.moved).filter(v => v !== undefined).sort((a, b) => a - b), mid = steps[steps.length >> 1];
   if (steps.length > 5 && mid < .16) out.push('standing deck: from click to click the composition changes by ' + mid.toFixed(2) + ' (middle value of ' + steps.length + ' beats). In the reference it is 0.24, and in half of its beats more than that. The deck will feel like a row of stills with changing words: take the scenes with the smallest steps (' + [...scenes].map(([id, l]) => [id, Math.max(0, ...l.map(f => f.moved ?? 0)), l.length]).filter(([, , n]) => n > 1).sort((a, b) => a[1] - b[1]).slice(0, 3).map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ') + ') and give each one beat that turns the picture over.');
+  // a thing on an empty plane, a tank before a wall. Measured on six decks: the worked example has 8, 7 and 6 in its three large scenes, the weakest fresh deck one scene with 4 and the rest below
+  const rooms = [...scenes].map(([id, l]) => [id, Math.max(-1, ...l.filter(f => f.planes !== undefined).map(f => f.planes))]).filter(([, n]) => n >= 0);
+  const wide = rooms.filter(([, n]) => n > 3).length; if (rooms.length > 2 && wide < 2) out.push('shallow deck: in ' + (wide ? 'only one' : 'none') + ' of the ' + rooms.length + ' scenes with depth things stand in four or more distances (' + rooms.map(([id, n]) => id + ' ' + n).join(', ') + '; a step is a factor of two). One thing on an empty plane or before a wall reads as a model on a table. Give at least two scenes a foreground at arm\'s length, the hero, neighbours behind it and something far away, with haze between them.');
   const last = [...scenes.values()].at(-1) || [], end = last.at(-1)?.hero, most = Math.max(0, ...last.map(f => f.hero?.area || 0));
   if (scenes.size > 3 && end?.area && end.area < .08 && end.area < most * .7) out.push('ending: the last picture of the talk shows its hero small (' + (end.area * 100).toFixed(1) + ' % of the frame, before that ' + (most * 100).toFixed(1) + ' %). This frame stays on the wall while people ask: end close.');
   return out;
@@ -174,7 +183,7 @@ export function judge(m, look) {
   // Hero (from kit.hero): declared, on screen, big enough, not hidden under the caption block.
   if (m.hero) {
     const h = m.hero;
-    if (h.none) misses.push({ key: 'hero', why: 'no hero declared: call kit.hero(S, object) with the one object this frame is about' });
+    if (h.none) misses.push({ key: 'hero', why: 'no hero declared: call ' + (h.flat ? 'kit.hero(S, () => ({ x, y, w, h })) with the frame around the shape this sheet is about, in frame units (0-1920, 0-1080); T.box of a kit.type word fits as it is' : 'kit.hero(S, object) with the one object this frame is about') });
     else if (!h.onscreen) misses.push({ key: 'hero', why: 'the hero is not in the frame at the end of this beat' });
     else {
       if (h.area < .012) misses.push({ key: 'hero-small', why: 'the hero covers ' + (h.area * 100).toFixed(1) + ' % of the frame; bring the camera closer or make it bigger (reference heroes fill a tenth to a third)' });

@@ -42,7 +42,7 @@ F.print(a, 'one turn', { x: 200, y: 700, size: 36 });
 
 A sheet is 1920 × 1080 units, y points down. `slot` is where the next sheet waits as a card (16:9). Every sheet has its own clock: `t` and `T` are seconds since the camera landed on it, 0 before, so nothing happens while nobody looks.
 
-**`F.shader(glsl, { slot, uniforms })`** computes the sheet per pixel. It is sharp at every distance and costs no upload when it moves, so everything that moves for longer than two seconds belongs here. Uniforms are declared for you; set them with `sheet.u.uName.value`. Plain values are enough (`uniforms: { uOn: 0 }`). The sheet itself uses `uRect uShade uEdge uDark uU uT uGrain uSeed uAll uBorder uTiny`; the build stops if you take one of these names. Available: the palette in capitals (`RED BLUE YELLOW INK WHITE PAPER MINT PINK SKY ORANGE GREEN GREY`), `U` (one screen pixel in sheet units), `T`, `TAU`, `PI`; shapes that return a distance: `circle(p,r)`, `rect(p,halfsize,radius)`, `seg(p,a,b,halfwidth)`, `ngon`, `sector`, `cog(p,teeth,r,rot)`; `ink(distance)` = coverage, `line(distance,width)` = outline, `dash(x,step,share)`, `put(c, coverage, colour)`; motion: `ease(x)`, `ease(a,b,x)`, `turn(p,angle)`, `meshed(rot,n1,n2,direction)` for the second of two wheels, `crank(angle,radius,rod)`, `elbow`; `h1`, `h2`, `noise`.
+**`F.shader(glsl, { slot, uniforms })`** computes the sheet per pixel. It is sharp at every distance and costs no upload when it moves, so everything that moves for longer than two seconds belongs here. Uniforms are declared for you; set them with `sheet.u.uName.value`. Plain values are enough (`uniforms: { uOn: 0 }`). The sheet itself uses `uRect uShade uEdge uDark uU uT uGrain uSeed uAll uBorder uTiny`; the build stops if you take one of these names. Available: the palette in capitals (`RED BLUE YELLOW INK WHITE PAPER MINT PINK SKY ORANGE GREEN GREY`), `U` (one screen pixel in sheet units), `T`, `TAU`, `PI`; shapes that return a distance: `circle(p,r)`, `rect(p,halfsize,radius)`, `seg(p,a,b,halfwidth)`, `ngon(p,corners,r)` (a corner points up; `r` to the corner), `sector(p,a0,a1)` (the wedge between two angles, 0 is right, positive is down; cut it with a `circle`), `cog(p,teeth,r,rot)`; `ink(distance)` = coverage, `line(distance,width)` = outline, `dash(x,step,share)`, `put(c, coverage, colour)`; motion: `ease(x)`, `ease(a,b,x)`, `turn(p,angle)`, `meshed(rot,n1,n2,direction)` for the second of two wheels, `crank(angle,radius,rod)`, `elbow(a,b,l1,l2)` (the joint of an arm between two points); `h1(float)`, `h2(vec2)`, `noise(vec2)`, each 0 to 1. Colours are in capitals only inside GLSL; `F.print` and `F.poster` want them small (`'ink'`), and stop at a name they do not know.
 
 **`F.poster(draw, { slot })`** paints with a small canvas API. It is painted again only while the picture changes. Good for shapes that pop in and then stand.
 
@@ -89,7 +89,7 @@ The path is one smooth curve through all sheets with motion blur, so nothing jol
 
 ## Words as pictures
 
-`const T = kit.type(S, 'TIDES', { size: 520, font: 'anton', color, x, y, on: sheet })` gives access to the letters. Call one recipe per frame.
+`const T = kit.type(S, 'TIDES', { size: 520, font: 'anton', color, x, y, on: sheet })` gives access to the letters. Call one recipe per frame. `x, y` is the **centre of the ink** of the word, not its baseline: a word 300 high at `y: 930` stands from 780 to 1080 and is cut by the frame. `T.box` says where it stands.
 
 | Recipe | The word | Says |
 |---|---|---|
@@ -158,6 +158,7 @@ A hundred small heads of which 36 are red is the first idea for every share, and
 | so many fail, leave, are lost | a rope, a bridge, a sentence | the strands, planks or words that are missing |
 | two groups differ | the same object twice, large, side by side | the one property that differs (length, fill, light) |
 | one in five | five things, each a fifth of the sheet | the one that is turned, broken or empty |
+| a count of known things (37 of 50 states) | all of them for one moment, then the 37 leave the sheet | the 13 that stay, now large enough to be named |
 
 Five large things can be seen at a glance. Up to about seven works; from ten on it is a texture. If the number itself is the shock, set the number (`type`). If the audience should stand among all of them, use depth and the template `crowd`.
 

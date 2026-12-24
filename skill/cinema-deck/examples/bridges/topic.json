@@ -347,7 +347,7 @@
     {
      "frame": "Straight down on the lanes: the road stands beside a dashed line, a white measure between them",
      "view": "from straight above, the lanes fill the frame",
-     "change": "the road slides sideways away from the dashed line and stays there",
+     "change": "the fog swallows the picture and gives the road back from above; then the road slides sideways away from the dashed line and stays there",
      "fact": "gg-side"
     }
    ]
@@ -569,7 +569,7 @@
     {
      "frame": "The two arches from the river, the light of the sun where they meet, cars run again",
      "view": "from the water, the whole bridge",
-     "change": "the sun comes up between the arches and the lights move again",
+     "change": "one night goes by: the red sky turns black, the sun comes up between the arches and the lights move again",
      "fact": "reopened"
     }
    ]
@@ -663,9 +663,9 @@
      "fact": "gg-side",
      "ink": "light",
      "hold": 4,
-     "say": 0.38,
+     "say": 0.42,
      "notes": "This is the middle of the bridge from straight above. The engineers allowed for almost twenty-eight feet to the side. The dashed line is where the edge of the road was. You know this from work: a number can move a long way and the patient is fine. The hard part is knowing which movement matters.",
-     "seconds": 8
+     "seconds": 9
     }
    ],
    "assets": {
@@ -879,9 +879,9 @@
      "caption": "The bridge is still standing.",
      "fact": "reopened",
      "hold": 5,
-     "say": 0.2,
+     "say": 0.46,
      "notes": "The crack had been there for two years or more. Then came one phone call. The bridge was repaired, and on August 2 the last lanes opened again.",
-     "seconds": 7
+     "seconds": 8
     }
    ]
   },

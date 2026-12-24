@@ -35,18 +35,20 @@ for (const deck of args) {
   console.log(`\n${basename(deck)}\n${'scene'.padEnd(14)}beat  peak   rest  over after`);
   const lost = (only || []).filter(id => !scenes.some(s => s.id === id)); if (lost.length) { console.error(`No scene ${lost.join(', ')}. The deck has: ${scenes.map(s => s.id).join(', ')}`); process.exit(1); }
   for (const s of scenes) { if (only && !only.includes(s.id)) continue;
-    for (const [i, b] of s.beats.entries()) { const end = b.delay + b.dur + 1.5, n = Math.min(60, Math.ceil(end / STEP)), step = end / n, curve = [], white = [], light = [];
-      for (let k = 0; k <= n; k++) { await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [s.id, i, k * step]); const [v, w, m] = await eye.evaluate(([x, first]) => window.diff(x, first), [(await page.screenshot()).toString('base64'), !k]); white.push(w); light.push(m); if (k) curve.push(+(v / step).toFixed(5)); }
+    for (const [i, b] of s.beats.entries()) { const end = b.delay + b.dur + 1.5, n = Math.min(60, Math.ceil(end / STEP)), step = end / n, curve = [], white = [], light = [], shoot = async t => { await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [s.id, i, t]); return (await page.screenshot()).toString('base64'); };
+      const jump = i ? (await eye.evaluate(x => window.diff(x), await shoot(.1)))[0] : 0;   // a tenth of a second after the click against the last frame before it (reference: middle .002 at the click itself, never more than .06 a tenth later)
+     
+      for (let k = 0; k <= n; k++) { const [v, w, m] = await eye.evaluate(([x, first]) => window.diff(x, first), [await shoot(k * step), !k && !i]); white.push(w); light.push(m); if (k) curve.push(+(v / step).toFixed(5)); }
       const c = curve.slice(1), peak = [...c].sort((a, b) => b - a)[1] ?? 0, rest = middle(c.slice(-4)), big = c.map((v, k) => v > rest + .25 * (peak - rest) ? k : -1).filter(k => k >= 0), acts = peak > .05;   // the first sample is the cut into the beat
       // moments between the end frames; the first half second belongs to the cut
       const from = Math.ceil(.5 / step), top = Math.max(...white.slice(from)), flash = top > Math.max(white[from], white.at(-1)) + .06 ? white.indexOf(top, from) * step : 0;
       const holes = light.slice(from, -1).filter(m => m < .012).length * step, hole = light[from] > .02 && light.at(-1) > .02 && holes >= .5 ? holes : 0;
-      const odd = [flash && `flash at ${flash.toFixed(1)} s: ${Math.round(top * 100)} % of the frame is pure white, at the end ${Math.round(white.at(-1) * 100)} %`, hole && `black for ${hole.toFixed(1)} s in between`].filter(Boolean).join(', ');
-      const row = { scene: s.id, beat: i + 1, step, curve, peak, rest, odd, over: acts ? (big.at(-1) + 2) * step : 0, share: acts ? big.length / c.length : 0 }; rows.push(row);
+      const odd = [jump > .1 && !await page.evaluate(() => globalThis.__cinemaHero?.flat) && `the picture jumps at the click (${jump.toFixed(2)}): a cut inside the scene, or something is switched instead of moved`, flash && `flash at ${flash.toFixed(1)} s: ${Math.round(top * 100)} % of the frame is pure white, at the end ${Math.round(white.at(-1) * 100)} %`, hole && `black for ${hole.toFixed(1)} s in between`].filter(Boolean).join(', ');
+      const row = { scene: s.id, beat: i + 1, step, curve, peak, rest, jump, odd, over: acts ? (big.at(-1) + 2) * step : 0, share: acts ? big.length / c.length : 0 }; rows.push(row);
       console.log(`${s.id.padEnd(14)}${String(i + 1).padEnd(6)}${peak.toFixed(3)}  ${rest.toFixed(3)}  ${(acts ? row.over.toFixed(1) + ' s' : 'stands still').padEnd(14)}${odd}`); } }
   const act = rows.filter(r => r.peak > .05), line = (name, v, d = 3) => console.log(name.padEnd(30) + quart(v).map(x => x.toFixed(d)).join('  '));
   console.log(`\n${rows.length} beats, ${rows.length - act.length} without a main action. Quarter, middle, three quarters:`);
-  line('peak (change per second)', rows.map(r => r.peak)); line('what is left at the end', rows.map(r => r.rest)); line('main action over after (s)', act.map(r => r.over), 1); line('share of the beat in action', act.map(r => r.share), 2);
+  line('peak (change per second)', rows.map(r => r.peak)); line('what is left at the end', rows.map(r => r.rest)); line('jump at the click', rows.filter(r => r.beat > 1).map(r => r.jump)); line('main action over after (s)', act.map(r => r.over), 1); line('share of the beat in action', act.map(r => r.share), 2);
   // one event per scene: in the reference eleven of thirteen scenes have a beat that reaches .5 or more, after a quiet first beat (middle .08)
   const found = events(rows, peakOf(topic || join(dirname(resolve(deck)), 'topic.json'))); console.log(`\nlargest event of every scene (reference: middle .64)       ${found.list.map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ')}`); found.say.forEach(x => console.log(x));
   if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, basename(deck, '.html') + '-motion.json'), JSON.stringify(rows)); }

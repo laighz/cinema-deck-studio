@@ -1,11 +1,11 @@
 // Morning on the Golden Gate Bridge. 1 unit = 1 metre: towers 1,280 m apart and 227 m high, road 27.4 m wide and 75 m above the water.
-// Beat 1: on the walkway, inside the fog. Beat 2: up through it, two towers stand in a sea of cloud. Beat 3: straight down on the middle
-// of the road, which swings to the side by `swing` feet; a dashed line stays where its edge was. The swing is drawn to scale.
+// Beat 1: on the walkway, inside the fog. Beat 2: up through it, two towers stand in a sea of cloud. Beat 3: the camera falls into the
+// fog, everything goes white, and it comes out under it straight above the middle of the road, which swings to the side by `swing` feet; a dashed line stays where its edge was. The swing is drawn to scale.
 (ctx, spec) => {
   const { kit, THREE } = ctx, o = spec.options || {}, S = kit.stage({ palette: 'dawn' }), caps = kit.captions(S, spec.beats), FT = .3048, SWING = (o.swing || 27.7) * FT;
-  const U = { uSwing: 0, uUp: 0, uTop: 0, uMark: 0, uFar: 0 };
+  const U = { uSwing: 0, uUp: 0, uTop: 0, uMark: 0, uFar: 0, uVeil: 0 };
   const W = kit.world(S, { quality: .6, skins: ['asphalt', 'flaked', 'concrete'], uniforms: U, glsl: { map: `
-    uniform float uSwing,uUp,uTop,uMark,uFar; const float DECK=75.,HALF=13.7,TOWER=640.,PITCH=15.24; float gM;
+    uniform float uSwing,uUp,uTop,uMark,uFar,uVeil; const float DECK=75.,HALF=13.7,TOWER=640.,PITCH=15.24; float gM;
     float sway(float z){ float k=z/TOWER; return uSwing*max(1.-k*k,0.); }
     float cableY(float z){ float a=abs(z); float k=a/TOWER; return a<TOWER?DECK+4.+(227.-DECK-4.)*k*k:mix(227.,DECK,(a-TOWER)/343.)-10.*sin(sat((a-TOWER)/343.)*3.14159); }
     float tower(vec3 p,float px,bool fine){ vec3 q=vec3(abs(p.x),p.y,abs(abs(p.z)-TOWER)); float bb=length(max(q-vec3(20.,230.,9.),0.)); if(bb>12.) return bb+1.;
@@ -61,19 +61,22 @@
         if(uUp>.2){ float a=ro.y>172.&&rd.y<0.?(172.-ro.y)/rd.y:0.; if(ro.y<=172.||rd.y<0.){ float b=rd.y<0.?min(t,(ro.y-52.)/-rd.y):min(t,900.); b=min(b,3000.); a=max(a,0.); if(b>a){ const int N=44; float dt=(b-a)/float(N); dt=min(dt,26.); float X=a; for(int i=0;i<N;i++){ float st=dt*(1.+float(i)*.045), x=X+st*j; X+=st; if(x>b||T<.02) break; vec3 q=ro+rd*x;   /* the dice cover the whole step, or the steps show as bands */ float dn=cloud(q,x<700.); if(dn>.004){ float up=cloud(q+uSun*16.,false)+.7*cloud(q+uSun*44.,false); float lit=exp(-up*1.35)*behind(q); float ph=.55+1.1*pow(s,4.); vec3 e=SUNC*vec3(1.,.96,.98)*.46*lit*ph+mix(vec3(.16,.25,.42),vec3(.46,.55,.72),sat((q.y-92.)/62.))*.66; float ex=exp(-dn*dt*.050); L+=T*(1.-ex)*e; T*=ex; } } } } float ok=smoothstep(.22,.5,uUp); c=mix(c,c*T+L,ok); }
         float hz=1.-exp(-max(t-300.,0.)*.00042); c=mix(c,sky(normalize(vec3(rd.x,max(rd.y,.012),rd.z)))*.92,hz*sunK*T); }
       else { float w=0.; for(int i=0;i<6;i++){ float x=(float(i)+j)*4.2; vec3 q=ro+rd*x; w+=smoothstep(.56,.86,nz(q*vec3(.045,.06,.045)+vec3(uT*.05,0.,uT*.03)).x*.7+nz(q*.13).y*.3); } c=mix(c,vec3(.92,.88,.86),sat(w*.075)*.8); }
+      // inside the cloud: rags of it rush past the lens. While it is thick the picture changes from the wide shot to the plan view
+      if(uVeil>.001){ float rag=nz(rd*2.6+vec3(0.,uT*1.7,0.)).x*.6+nz(rd*7.+vec3(0.,uT*3.1,2.)).y*.4; c=mix(c,vec3(.96,.92,.95)*(.62+.74*rag),smoothstep(0.,1.,uVeil*(1.+.8*(rag-.5)*(1.-uVeil)*2.))); }
       return vec4(max(c,0.),t); }` }, waves: kit.waves({ size: [17, 3.3], slope: [.10, .13], dir: .9, spread: .8 }) });
   W.sun(118, 13);
   const gauge = kit.measure(S, { from: () => [-13.7, 75.4, -.2], to: () => [-13.7 + W.u.uSwing.value, 75.4, -.2], text: '', offset: 0, ends: 'arrow', color: '#ffffff', size: 36 });
   const cue = kit.cues(), e = (p, a, b) => kit.ease(kit.clamp((p - a) / (b - a))), V = (...a) => new THREE.Vector3(...a), pos = V(), look = V();
   return { enter() { cue.reset(); }, resize() { W.reset(); },
     update(state) {
-      const p0 = state.p[0] ?? 0, p1 = state.p[1] ?? 0, p2 = state.p[2] ?? 0, up = e(p1, 0, .92), top = p2 > 0, t = state.t;
+      const p0 = state.p[0] ?? 0, p1 = state.p[1] ?? 0, p2 = state.p[2] ?? 0, up = e(p1, 0, .92), CUT = .2, top = p2 > CUT, dive = kit.clamp(p2 / CUT), fall = dive * dive, t = state.t;
       if (!top) { pos.set(11.6, 76.95, -775 - 6 * (1 - kit.ease(p0))); look.set(37, 86.5, -680);
-        pos.lerp(V(176, 240, -930), up); pos.x += 60 * Math.sin(up * Math.PI); look.lerp(V(20, 176, -400), kit.smooth(kit.clamp((p1 - .1) / .75))); W.camera(pos, look, 58 - 16 * up); pos.x += Math.sin(t * .13) * .15; }
-      else { const k = e(p2, 0, .34); pos.set(-14.6, 75 + 60 - 21 * k, 2); look.set(-14.6, 75, -1.4); W.camera(pos, look, 56); }
-      W.u.uUp.value = top ? 1 : up; W.u.uTop.value = top ? 1 : 0; W.u.uSwing.value = SWING * e(p2, .34, .84); W.u.uMark.value = e(p2, .22, .34); W.u.uFar.value = !top && up > .2 ? 1 : 0; W.sun(top ? 118 : 146, top ? 24 : 8.5);
-      caps.update(state); gauge.update(state, kit.clamp((p2 - .4) / .1));
-      cue.update(state, [[p1 > .1, 'rise', { gain: .35 }], [p2 > .03, 'gust', { gain: .5 }], [p2 > .36, 'creak', { gain: .7, pitch: .5 }], [p2 > .82, 'thud', { gain: .3 }]]);
+        pos.lerp(V(176, 240, -930), up); pos.x += 60 * Math.sin(up * Math.PI); look.lerp(V(20, 176, -400), kit.smooth(kit.clamp((p1 - .1) / .75))); 
+        pos.lerp(V(40, 112, -330), fall); look.lerp(V(0, 70, -170), kit.smooth(dive)); W.camera(pos, look, 58 - 16 * up + 14 * fall); pos.x += Math.sin(t * .13) * .15; }
+      else { const k = 1 - Math.pow(1 - kit.clamp((p2 - CUT) / .3), 3); pos.set(-14.6, 75 + 104 - 65 * k, 2); look.set(-14.6, 75, -1.4); W.camera(pos, look, 56); }
+      W.u.uUp.value = top ? 1 : up; W.u.uTop.value = top ? 1 : 0; W.u.uSwing.value = SWING * e(p2, .46, .88); W.u.uMark.value = e(p2, .36, .46); W.u.uVeil.value = top ? 1 - kit.smooth(kit.clamp((p2 - CUT - .01) / .15)) : kit.smooth(kit.clamp((dive - .45) / .5)); W.u.uFar.value = !top && up > .2 ? 1 : 0; W.sun(top ? 118 : 146, top ? 24 : 8.5);
+      caps.update(state); gauge.update(state, kit.clamp((p2 - .52) / .1));
+      cue.update(state, [[p1 > .1, 'rise', { gain: .35 }], [p2 > .03, 'gust', { gain: .5 }], [p2 > .47, 'creak', { gain: .7, pitch: .5 }], [p2 > .86, 'thud', { gain: .3 }]]);
       if (state.dt > 0) { ctx.audio.param('wind', .25 + .35 * up); } },
-    render(target, state) { const up = W.u.uUp.value, top = W.u.uTop.value; W.render(target, state, { shafts: top ? 0 : .10 * up, post: { exposure: top ? 1.05 : .92, contrast: 1.08 + .10 * up * (1 - top), saturation: 1.12, bloom: .35, threshold: 1.2, vignette: .2, halation: .3 } }); } };
+    render(target, state) { const up = W.u.uUp.value, top = W.u.uTop.value || kit.clamp((state.p[2] ?? 0) / .2); W.render(target, state, { shafts: .10 * up * (1 - top), post: { exposure: .92 + .13 * top, contrast: 1.08 + .10 * up * (1 - top), saturation: 1.12, bloom: .35, threshold: 1.2, vignette: .2, halation: .3 } }); } };
 }

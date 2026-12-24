@@ -193,11 +193,13 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
     // Library objects need their credit: every .glb must be listed in models/credits.json; CC BY credits go into the scene's last notes
     const creditsOf = async file => { try { return JSON.parse(await readFile(file, 'utf8')); } catch { return {}; } };
     const own = await creditsOf(resolve(dirname(input), 'models/credits.json')), builtIn = await creditsOf(new URL('../library/credits.json', import.meta.url));
+    const credited = [];
     for (const [id, { files }] of customFiles) { const lines = [];
       for (const [, f] of files) { if (!/\.glb$/i.test(f)) continue; const c = (f.startsWith('library/') ? builtIn : own)[f.replace(/^.*\/|\.glb$/gi, '')];
         if (!c) throw new Error('Model ' + f + ' has no entry in models/credits.json. Download models with models.mjs get, which records the credit.');
         if (c.licence !== 'CC0') lines.push('3D model: "' + c.name + '" by ' + c.author + ', ' + c.licence + ', ' + c.url); }
-      const last = conf.scenes[id].beats.at(-1); if (lines.length && !String(last.notes || '').includes(lines[0])) last.notes = (last.notes ? last.notes + '\n\n' : '') + lines.join('\n'); }
+      const last = conf.scenes[id].beats.at(-1); if (lines.length && !String(last.notes || '').includes(lines[0])) last.notes = (last.notes ? last.notes + '\n\n' : '') + lines.join('\n');  if (lines.length) credited.push(...lines.map(l => id + ': ' + l.replace(/^3D model: /, '').replace(/, https.*/, ''))); }
+    if (credited.length) console.log('Credits in the notes of the last beat (they have to stay when the file is passed on): ' + [...new Set(credited)].join('; ') + (credited.some(l => /BY-SA/.test(l)) ? '. BY-SA asks that a changed model is passed on under the same licence: prefer a CC0 or CC BY object where there is one' : ''));
     let research = null;
     if (typeof conf.research === 'string') { try { research = await readFile(resolve(dirname(input), conf.research), 'utf8'); } catch {} }
     const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research });

@@ -125,7 +125,7 @@ ${LX.BODY}`;
       ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
     S.shared.coolMax.value = pal.cool ?? 1.3; S.shared.skyI.value = pal.fillI ?? 1; S.shared.groundI.value = pal.bounce ?? 1; S.pattern = { ...LX.pattern(pattern, S.shared.keyDir.value), on: !!pattern }; Object.assign(S.shared, S.pattern.uniforms);
     Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S); else (gfx.fresh ||= []).push({ scene: S.world, camera: S.camera });   // test tools turn the light live
-    S.present = (img, target, grade) => present(S, img, target, grade);
+    S.present = (img, target, grade) => present(S, img, target, grade); S.gauge = (texture, world) => gauge(S, texture, world);
     // library objects inside a computed world (world.mjs): what stands in S.world, with nothing behind it; the world puts it in front of or behind what it traced
     S.things = state => { if (!S.world.children.length) return null; const c = S.camera; c.near = S.thingsNear ?? .05; c.far = S.thingsFar ?? 400; c.updateProjectionMatrix(); tick(S, state); if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; } LX.capture(S, state);
       S.shared.shareOn.value = 0; gfx.draw(S.world, c, S.frame, { color: 0, alpha: 0 }); S.shared.shareOn.value = 1; return S.frame; };   // here alpha is coverage: a thing full of lamplight must not turn see-through
@@ -951,10 +951,20 @@ ${LX.BODY}`;
       items.ink = lum(ink); items.lines = lines.map((l, k) => ({ ...l, ink: k === 0 || (figure && unit && k === 1) ? items.ink : lum(muted) })); return items;
     });
     S.captionInk = rows[0]?.ink ?? 1; S.scrim = scrim;
-    return { update(state) { S.captionBox = null; S.captionVis = 0; rows.forEach((items, i) => { const dur = beats[i].seconds ?? 4, say = clamp((beats[i].say ?? 0) + (beats[i].wait ?? delay) / dur + (i ? 0 : arriving(state) / dur), 0, .9), soft = (beats[i].entry || style) === 'blur' ? 1.35 : 1, t = i === state.beat ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37 * soft, 1 - say))) : 0;
-      if (t > .02 && items.length) { S.captionBox = items.box; S.captionVis = t; S.captionInk = items.ink; }
-      if (i === state.beat) globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: items.ink, lines: items.lines } : null;
-      const stays = i === state.beat ? leaving(state) : 1; items.forEach(([text, style], k) => { text.alpha = stays; text.show(stays > .001 ? smooth(Math.min(1, t * 1.4 - k * .12)) : 0, { style }); }); }); } };
+    // Every caption has an exit, as in the reference: at the next step the old line leaves upwards within .7 s while the picture already moves, and the new one waits
+    // for it. The shade behind the type belongs to the scene, not to the letters: it stands from the first frame and slides to the next block just before the new line comes.
+    // Tied to the letters it made the whole picture a third brighter at every click.
+    const QUIT = .7, has = i => i >= 0 && !!rows[i]?.length;
+    return { update(state) { const b = state.beat, now = (state.p[b] ?? 0) * (beats[b]?.seconds ?? 4), begin = (i, dur) => clamp(Math.max(has(i - 1) ? QUIT * .6 / dur : 0, (beats[i].say ?? 0) + (beats[i].wait ?? delay) / dur + (i ? 0 : arriving(state) / dur)), 0, .9);
+      const u = b ? smooth(clamp((now - (has(b) ? Math.max(0, begin(b, beats[b].seconds ?? 4) * (beats[b].seconds ?? 4) - 1) : 0)) / 1.2)) : 1; let shown = 0;
+      rows.forEach((items, i) => { const dur = beats[i].seconds ?? 4, say = begin(i, dur), soft = (beats[i].entry || style) === 'blur' ? 1.35 : 1, t = i === b ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37 * soft, 1 - say))) : 0;
+        if (i === b) { shown = t; globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: items.ink, lines: items.lines } : null; }
+        const q = i === b - 1 ? clamp(now / QUIT) : 0, goes = i === b - 1 && q < 1, stays = i === b ? leaving(state) : 1;
+        items.forEach(([text, style], k) => { text.alpha = stays; if (goes) text.show(1, { style, q }); else text.show(stays > .001 ? smooth(Math.min(1, t * 1.4 - k * .12)) : 0, { style }); }); });
+      const A = rows[b - 1], B = rows[b], a = has(b - 1), c = has(b), same = a && c && (A.ink > .5) === (B.ink > .5), mix = (x, y, k) => x.map((v, n) => v + (y[n] - v) * k);
+      const box = a && c ? mix(A.box, B.box, u) : c ? B.box : a && u < .98 ? A.box : null;
+      S.captionBox = c && !a && shown <= .02 ? null : box; S.captionVis = !box ? 0 : a && c ? 1 : c ? shown : 1 - u; S.captionInk = c && (same || !a || u > .5) ? B.ink : a ? A.ink : 1;
+      S.shade = box && { box, ink: S.captionInk, vis: a && c ? (same ? 1 : Math.abs(1 - 2 * u)) : c ? u : 1 - u }; } };
   }
 
   // A label pinned to a point in 3D. It slides below the visible caption block instead of running into it.
@@ -1052,7 +1062,7 @@ ${LX.BODY}`;
     if (S.water?.mesh.visible) { const W = S.water, t = panorama(S); W.sea.update(state.t); W.u.panOn.value = t ? 1 : 0; if (t) W.u.pan.value = t; }   // here and not in tick(): a jump into a beat runs through many ticks but draws once
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     LX.capture(S, state); if (S.mirror) mirrorPass(S);
-    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
+    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg }); gauge(S, S.frame.depthTexture, false);
     let img = S.frame;
     if (S.ao && !S.cut) img = LX.occlude(S, img);
     if (S.beams && !S.cut) img = LX.shine(S, img, state);
@@ -1070,10 +1080,20 @@ ${LX.BODY}`;
     }
     present(S, img, target, { ...S.pal.post, ...post, time: state.t });
   }
+  // For the review only: a small map of how far away everything in the frame is (log2 of the distance), read back once per end frame.
+  let far = null;
+  function gauge(S, texture, world) {
+    if (!globalThis.__cinemaGauge) return; const w = 160, h = 90;
+    far ||= { t: gfx.target({ w, h, type: THREE.UnsignedByteType }), b: new Uint8Array(w * h * 4), p: gfx.pass(`uniform sampler2D tA; uniform vec3 uN;
+      void main(){ vec4 s=texelFetch(tA,ivec2(vUv*vec2(textureSize(tA,0))),0); float t=uN.z>.5?abs(s.a):uN.x*uN.y/(uN.y-s.r*(uN.y-uN.x)); float v=clamp((log2(max(t,1e-3))+10.)/27.,0.,1.)*255.; o=vec4(floor(v)/255.,fract(v),0.,1.); }`, { tA: null, uN: V() }) };
+    far.p.u.tA.value = texture; far.p.u.uN.value.set(S.camera.near, S.camera.far, world ? 1 : 0); far.p.render(far.t); gfx.r.readRenderTargetPixels(far.t, 0, 0, w, h, far.b);
+    globalThis.__cinemaDepth = Array.from({ length: w * h }, (_, i) => +((far.b[i * 4] + far.b[i * 4 + 1] / 255) / 255 * 27 - 10).toFixed(3));
+  }
   // The last step of every frame: the grade, the shade behind the caption (as far as the picture needs it), then type and labels.
   // A scene that computes its picture itself ends with S.present(img, target, { exposure, contrast, …, time: state.t }).
   function present(S, img, target, grade) {
-    if (S.captionBox && S.captionVis > 0 && (S.scrim ?? 1) > 0) {
+    const shade = S.shade || (S.captionBox && { box: S.captionBox, vis: S.captionVis, ink: S.captionInk });
+    if (shade && shade.vis > 0 && (S.scrim ?? 1) > 0) {
       if (!S.scrimPass) { S.scrimT = gfx.target({}); S.scrimLow = gfx.target({ scale: .25, mips: true });
         S.scrimPre = gfx.pass(`uniform sampler2D tA; void main(){ vec3 c=texture(tA,vUv).rgb; float l=dot(c,vec3(.2126,.7152,.0722)); o=vec4(l,l*l,0.,1.); }`, { tA: null });
         S.scrimPass = gfx.pass(`uniform sampler2D tA, tL; uniform vec4 uBox; uniform float uK, uInk;
@@ -1087,7 +1107,7 @@ ${LX.BODY}`;
           o=vec4(c,1.); }`, { tA: null, tL: null, uBox: new THREE.Vector4(), uK: 1, uInk: 1 }); }
       gfx.post(img, S.scrimT, grade);
       S.scrimPre.u.tA.value = S.scrimT.texture; S.scrimPre.render(S.scrimLow);
-      const P = S.scrimPass.u; P.tA.value = S.scrimT.texture; P.tL.value = S.scrimLow.texture; P.uBox.value.set(...S.captionBox); P.uK.value = S.scrim * S.captionVis; P.uInk.value = S.captionInk > .5 ? 1 : 0;
+      const P = S.scrimPass.u; P.tA.value = S.scrimT.texture; P.tL.value = S.scrimLow.texture; P.uBox.value.set(...shade.box); P.uK.value = S.scrim * shade.vis; P.uInk.value = shade.ink > .5 ? 1 : 0;
       S.scrimPass.render(target); S.overlay.render(target); return;
     }
     gfx.post(img, target, grade); S.overlay.render(target);

@@ -153,7 +153,7 @@ One entry per scene, in deck order:
 
 The build prints what the checker finds:
 
-- **Errors:** a scene without an entry, a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts.
+- **Errors:** a scene without an entry, a beat without a frame and a change, a missing link, a carried object that appears in only one of the two scenes, a hero without a library model or `made`, a scene without `render.how` and `render.why`, a `why` (hero or render) with fewer than four words that carry meaning, a deck with four or more own scenes and no peak, a peak without `unfilmable` or `render.effect`, `onlyHere` without a ledger fact in a deck with facts.
 - **Warnings:** beats without a `view` or a scene that keeps one view, words from the world of presentations (bars, chart, cube, plinth, network, glowing, icon), a change that is only a camera move, two worlds that read alike, neighbours with the same medium, light or scale, the same link word three times in a row, no surprise in the deck, no running thing in three scenes, more than three traced worlds, a scene file that is still its template, a flat scene that proves nothing (`render.proves`), more than three deep or two flat scenes in a row, more than a third of the scenes on a table, no scene outside the range from a hand to a house.
 
 ## Before you build

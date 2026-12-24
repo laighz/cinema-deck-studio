@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { resolve, join, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { measure, judge, row, changed } from './metrics.mjs';
+import { measure, judge, row, changed, planes } from './metrics.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -100,7 +100,7 @@ try {
       }
       await page.evaluate(async ([id, i]) => {
         const d = window.__deck, e = d.scenes.find(s => s.id === id).beats[i];
-        globalThis.__cinemaLabels = undefined; globalThis.__cinemaHero = undefined; globalThis.__cinemaCaption = null;   // kit scenes set it again while rendering; reference scenes leave it empty
+        globalThis.__cinemaGauge = true; globalThis.__cinemaDepth = undefined; globalThis.__cinemaLabels = undefined; globalThis.__cinemaHero = undefined; globalThis.__cinemaCaption = null;   // kit scenes set it again while rendering; reference scenes leave it empty
         await d.test.seek(id, i, (e.delay || 0) + e.dur + .4);
       }, [scene.id, beat]);
       const name = scene.id + '-' + (beat + 1) + '.png'; await keep(name);
@@ -108,7 +108,8 @@ try {
       if (strips) film.get(scene.id).push({ file: name, label: 'beat ' + (beat + 1) + ' · end' });
       const [cap, look, hero, labels] = await page.evaluate(([id, i]) => { const h = globalThis.__cinemaHero;
         return [globalThis.__cinemaCaption ?? null, window.__deck.scenes.find(s => s.id === id).beats[i].look ?? null, h ?? null, Object.entries(globalThis.__cinemaLabels || {}).filter(([, l]) => l).map(([text, l]) => ({ text, ...l }))]; }, [scene.id, beat]);
-      shots.push({ file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap && { box: cap.box, ink: cap.ink }, look, hero, labels: [...labels.filter(l => l.text.trim()).map(l => { const same = (cap?.lines || []).find(c => c.text === l.text); return same && l.box && same.box && Math.abs(l.box[0] - same.box[0]) + Math.abs(l.box[1] - same.box[1]) > 60 ? { ...l, twice: true } : same ? null : l; }).filter(Boolean), ...(cap?.lines || []).map(l => ({ ...l, line: true }))] });
+      const depth = await page.evaluate(() => { const d = globalThis.__cinemaDepth; globalThis.__cinemaGauge = false; return d ?? null; });
+      shots.push({ ...(depth ? { planes: planes(depth) } : {}), file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap && { box: cap.box, ink: cap.ink }, look, hero, labels: [...labels.filter(l => l.text.trim()).map(l => { const same = (cap?.lines || []).find(c => c.text === l.text); return same && l.box && same.box && Math.abs(l.box[0] - same.box[0]) + Math.abs(l.box[1] - same.box[1]) > 60 ? { ...l, twice: true } : same ? null : l; }).filter(Boolean), ...(cap?.lines || []).map(l => ({ ...l, line: true }))] });
     }
   }
   const boxes = shots.map(s => s.caption ? [s.caption.box[0] / 1920, s.caption.box[1] / 1080, s.caption.box[2] / 1920, s.caption.box[3] / 1080] : null);
@@ -117,7 +118,8 @@ try {
   report = shots.map((s, i) => { const m = { ...metrics[i], ...(s.caption ? { ink: s.caption.ink, captionBox: s.caption.box } : {}), ...(s.hero ? { hero: s.hero } : {}) }; return { ...s, ...m, misses: s.cut ? [] : judge(m, s.look) }; });
   await writeFile(join(out, 'metrics.json'), JSON.stringify(report, null, 2) + '\n');
   const tag = r => plain ? '' : r.misses.length ? ' <b>' + r.misses.map(m => m.key).join(', ') + '</b>' : '';
-  await sheet('contact', report.map(r => `<figure><img src="${r.file}"><figcaption>${r.label}${tag(r)}</figcaption></figure>`).join(''), 3, 480);
+  const broken = errors.length ? `<h2 style="color:#ff6b5e">This deck has errors, so pictures below may be missing something or show an older state: ${[...new Set(errors)].map(e => e.replace(/[<&]/g, ' ').slice(0, 220)).slice(0, 3).join(' · ')}</h2>` : '';
+  await sheet('contact', broken + report.map(r => `<figure><img src="${r.file}"><figcaption>${r.label}${tag(r)}</figcaption></figure>`).join(''), 3, 480);
   // Squint test: small, blurred, grey. The hero must still read as one clear shape, away from the caption corner.
   await sheet('squint', report.filter(r => !r.cut).map(r => `<figure><img src="${r.file}" style="filter:grayscale(1) blur(3px) contrast(1.1)"><figcaption>${r.label}</figcaption></figure>`).join(''), 6, 220);
 

@@ -78,7 +78,8 @@ Fresh sessions got the skill folder and one sentence. They did the research, the
 | `inflation` | "… about inflation for apprentices." | 15, all | 10.3 | 9.0 to 10.8 (five critics) | 0.23 |
 | `passwords` | "… about passwords for the board of a sports club." | 17, all | 9.2 | 9.5 / 10.7 | 0.28 |
 | `passwords/round2`, the same author after one round of strangers' notes | | 17, all | 8.8 | 9.0 / 10.7 | |
-| `bridges`, **not a fresh author**: built by the lead session, six rounds | bridges, for nurses | 22, all | 10.3 to 12.0 (six rounds) | 11.1 to 12.3 (eight critics) | 0.35 |
+| `quakes` | "… about earthquakes for homeowners." | 21, all | 8.1 | 7.4 | |
+| `bridges`, **not a fresh author**: built by the lead session, six rounds | bridges, for nurses | 22, all | 10.3 to 12.0 (six rounds) | 11.1 to 12.3 (eight critics), 11.0 beside `quakes` | 0.35 |
 | the reference | | | | 10.4 (11.9 without its two boring slides) | 0.25 |
 
 Critics are generous or strict by a point or more: later blind critics gave the reference 9.0 to 10.8 and `sleep` 9.6 to 10.2. Compare decks only within one comparison. `round6/bridges/scores.md` lists what such a comparison cannot show.

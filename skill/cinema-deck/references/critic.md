@@ -10,7 +10,7 @@ Three things critics asked about: a 0 is allowed and useful, it means the line f
 
 **When you cannot** (many hosts do not let an agent start another one), do it yourself with two rules against your own eye:
 
-1. Every line starts at 1. A 2 needs the name of the target picture it holds next to, on that line.
+1. Every line starts at 1. A 2 needs the name of the target picture it holds next to, on that line. The motif does not matter (the targets show other subjects), the craft does: is the light as directed, the material as real, the space as deep, the hero as large? Graded like this, few scenes reach 12. That is intended: the grades tell you what to repair first, they are no licence to deliver and no ban.
 2. Look at the contact sheet from the bottom to the top, captions covered with your hand in mind, and write the weakness of every scene down before its grades.
 
 Write the grades and the weaknesses into `review/scores.md`, one round under the other. Fix the lowest scene first, then the weakness that several scenes share. After two rounds stop polishing a scene that still fails: its idea is the problem, not its light. Go back to the storyboard and give the claim another picture: a new hero, not a new light. Do this for at least the lowest scene and for a peak below 12 before you hand over; a new still costs little, a peak that nobody remembers costs the talk. That is one round for two scenes, then stop, whatever the grades say: no fresh author has reached 12 on average so far. Only then deliver, and say which scenes stay below 12.
@@ -37,7 +37,8 @@ A change stays when both choose it. When both choose the old frame, take the cha
 |---|---|
 | "one dim room after another" | One bright picture between them: coloured paper, snow, a window wide open (`dark deck`). |
 | "washed-out daylight", "toy trees", "a paper model" | The hero is as bright as the place around it (`lost heroes`). Shade behind it, a darker ground, a lower sun, or move the claim to a place with a lamp or a window. |
-| "a thing in front of a wall" | Something behind the hero and something in front of it: a street outside the window, a row of the same things, weather, a hand's breadth of foreground. |
+| "a thing in front of a wall", "a toy box on a flat disc", "a model on a table" | Something behind the hero and something in front of it: a street outside the window, a row of the same things, weather, a hand's breadth of foreground. A house needs its street: the neighbour's lit window, a fence and grass at the lens, trees, a hill, haze between them. The review counts the distances things stand in (`shallow deck`). |
+| "the house breaks into slabs, a geometry bug" | A model was cut apart to show it fail. Library houses are hollow shells: move them whole, or compute the part that fails in a world of its own. |
 | "a dashboard widget dropped into a film" | One statement per beat, three colours, the shape so large that it leaves the frame, a coloured field instead of black. |
 | "the hero is a soft lump" | The model is good from afar only. `closeup.mjs` tells before you build; take another one. |
 | "endless blank floor" | `kit.ground` with stains, puddles and lines, or a lower camera that shows less of it. |

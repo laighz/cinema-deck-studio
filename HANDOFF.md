@@ -18,6 +18,8 @@ The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `r
 On top of v12 below:
 
 - **Computed worlds have material.** `kit.world(S, { skins: ['timber'] })` puts scanned surfaces on computed shapes; `shine`, `gloss` and `edge` light them ([guide](skill/cinema-deck/references/worlds.md#skins-what-people-built-needs-a-scan)). The bridges example wears them. The build warns when a world of boards, doors or roads has none. Their price in frames a second is not measured on a real graphics card.
+- **Nothing jumps at a click**: old captions leave, the shade behind the type stands still, `motion.mjs` measures the moment after the click. The bridges example has no hard cut inside a scene any more.
+- **An eighth fresh author** (`evals/round6/quakes`): 8.1, blind 7.4, the weakest of the eight. Both critics name one thing at one distance; `review.mjs` now counts the distances (`shallow deck`). Nobody has tried the check on a new topic yet.
 - **`pairs.mjs`**: old and new frames as blind pairs with swapped sides. Two critics agreed on eight of eight, while their grades differ by one to three points. Use it for every question "is this better".
 - **Rough mirrors are averaged**: a world returns a negative distance where a pixel throws dice ([water](skill/cinema-deck/references/worlds.md#water)). `lanterns` and the arch bridge use it.
 - **`whitecaps`** in the water of computed worlds, a check for a number that stands twice in the picture, and the storyboard can be checked before any scene exists (`--draft --board`).
