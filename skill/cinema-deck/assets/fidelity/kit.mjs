@@ -127,7 +127,8 @@ ${LX.BODY}`;
     Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S); else (gfx.fresh ||= []).push({ scene: S.world, camera: S.camera });   // test tools turn the light live
     S.present = (img, target, grade) => present(S, img, target, grade);
     // library objects inside a computed world (world.mjs): what stands in S.world, with nothing behind it; the world puts it in front of or behind what it traced
-    S.things = state => { if (!S.world.children.length) return null; const c = S.camera; c.near = S.thingsNear ?? .05; c.far = S.thingsFar ?? 400; c.updateProjectionMatrix(); tick(S, state); if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; } LX.capture(S, state); gfx.draw(S.world, c, S.frame, { color: 0, alpha: 0 }); return S.frame; };
+    S.things = state => { if (!S.world.children.length) return null; const c = S.camera; c.near = S.thingsNear ?? .05; c.far = S.thingsFar ?? 400; c.updateProjectionMatrix(); tick(S, state); if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; } LX.capture(S, state);
+      S.shared.shareOn.value = 0; gfx.draw(S.world, c, S.frame, { color: 0, alpha: 0 }); S.shared.shareOn.value = 1; return S.frame; };   // here alpha is coverage: a thing full of lamplight must not turn see-through
     return S;
   }
   // The baked detail maps: strokes drawn on a canvas (fibres, brushed lines, wood grain, blades) or noise (stone, weave), then

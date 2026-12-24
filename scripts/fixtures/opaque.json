@@ -1,0 +1,1 @@
+{ "title": "Opaque things in a world", "sequence": ["opaque"], "scenes": { "opaque": { "title": "Opaque", "module": "./scenes/opaque.js", "beats": [{ "caption": "Test", "notes": "Test scene.", "seconds": 3, "hold": 1 }] } } }
