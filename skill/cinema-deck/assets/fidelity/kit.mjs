@@ -769,6 +769,22 @@ ${LX.BODY}`;
     p.frustumCulled = false; p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); return { mesh: p, set: k => { u.amount.value = clamp(k); p.visible = k > .001; } };
   }
 
+  // Water thrown up where something hits it or breaks out of it. set(t): seconds since the hit, nothing before 0 and after the last drop has fallen back. 1 unit = 1 m, so the drops fall like water.
+  // size: how wide the thing is that hits, height: how high the highest drops fly, lean: [x, z] metres per second to one side, drop: size of a drop in metres.
+  function splash(S, { at = [0, 0, 0], size = 1, height = size, count = 4200, lean = [0, 0], tint = '#ffffff', drop = .012, seed = 3 } = {}) {
+    if (!(size > 0 && height > 0)) throw new Error('kit.splash: size and height are metres above 0, got ' + size + ' and ' + height + '.');
+    const pts = new Float32Array(count * 3), seeds = new Float32Array(count); for (let i = 0; i < count; i++) { const r = k => { const s = Math.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453; return s - Math.floor(s); }; pts.set([r(1), r(2), r(3)], i * 3); seeds[i] = r(4); }
+    const g = new THREE.BufferGeometry(), last = 2 * Math.sqrt(2 * height / 9.8) + .5; g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1)); const u = { ...LX.sunSet(S), keyC: S.shared.keyC, fillC: S.shared.fillC, sunC: S.shared.sunC, sunDir: S.shared.sunDir, camPos: S.shared.camPos, px: S.pixels ||= { value: 1000 }, age: { value: -1 }, tint: { value: color(tint) }, from: { value: V(...at) }, k: { value: new THREE.Vector4(size, height, drop, last) }, lean: { value: new THREE.Vector2(...lean) } };
+    const p = new THREE.Points(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false,
+      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 viewMatrix, projectionMatrix; uniform float px, age; uniform vec3 from, keyC, fillC, sunC, camPos; uniform vec4 k; uniform vec2 lean; out float a; out vec3 lc; out vec2 run; ${LX.sunCode(S)}
+        void main(){ float mist=step(.985,seed), t=max(age-.28*fract(seed*3.7),0.), w=position.x*6.2831853; vec2 d=vec2(cos(w),sin(w)); float up=sqrt(19.6*k.y)*mix(.18,1.,pow(position.z,1.25))*(1.-.5*mist);   // few drops fly high, most stay low
+          vec3 v=vec3(d.x*k.x*(.15+.75*seed)+lean.x*(.5+position.y),up,d.y*k.x*(.15+.75*seed)+lean.y*(.5+position.y)), q=from+vec3(d.x,0.,d.y)*k.x*.5*(.35+.65*sqrt(position.y))+v*t*(1.-.10*t)-vec3(0.,4.9*t*t,0.);
+          vec4 e=viewMatrix*vec4(q,1.); float s=px*mix(k.z*(.35+2.4*pow(fract(seed*7.3),3.)),k.x*.34*(1.+t),mist)/max(.3,-e.z), fwd=pow(max(dot(normalize(q-camPos),sunDir),0.),5.);
+          lc=min(fillC*.65+keyC*.5*sunShade(q)+sunC*(.10+.55*fwd)+.06,vec3(3.)); a=step(1e-4,t)*smoothstep(from.y-.04,from.y+.02,q.y)*smoothstep(k.w,k.w*.7,age)*min(1.,s)*mix(1.,.05*exp(-t*2.),mist); vec3 now=v-vec3(0.,9.8*t,0.); run=(mat3(viewMatrix)*now).xy; float fast=(1.-mist)*clamp(length(run)*.35,0.,2.2); run=normalize(run+1e-4)*fast; gl_PointSize=clamp(s*(1.+fast),1.,220.); gl_Position=projectionMatrix*e; }`,
+      fragmentShader: `precision highp float; in float a; in vec3 lc; in vec2 run; uniform vec3 tint; out vec4 o; void main(){ vec2 q=(gl_PointCoord-.5)*2.; q.y=-q.y; float f=length(run); vec2 d=f>1e-3?run/f:vec2(0,1); float along=dot(q,d), side=dot(q,vec2(-d.y,d.x))*(1.+f); o=vec4(tint*lc,(1.-smoothstep(.3,1.,length(vec2(along,side))))*a); }` }));
+    p.frustumCulled = false; p.visible = false; p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); return { mesh: p, last, at(...q) { u.from.value.set(...q); }, set(t) { u.age.value = t; p.visible = t > 0 && t < last; } };
+  }
+
   // A glowing line through points: paths, connections, trajectories. reveal 0..1 draws it.
   function line(S, points, { tint, width = .03 } = {}) {
     const curve = new THREE.CatmullRomCurve3(points.map(p => V(...p)));
@@ -1009,13 +1025,15 @@ ${LX.BODY}`;
   // Caption grammar of the reference: one statement top left in the display face, a source line under it.
   // A beat with `figure` leads with the number itself, very large, then its `unit`, then the caption smaller.
   // scrim (0-1, default 1): bright or busy picture under light type is pulled down locally (dark type: lifted), only as far as needed.
-  function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1, style = 'rise', delay = 0, ink: inkAll } = {}) {
+  function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1, style = 'rise', delay = 0, ink: inkAll, places = [] } = {}) {
     // style: how the headline comes: 'rise' (up out of the line), 'blur' (letter by letter into focus: quiet scenes, night, water), 'track'
     // (closes up), 'fade'. delay: seconds before it starts, so the picture speaks first. Per beat: `entry` and `wait` overrule both,
-    // ink ('dark', 'light' or a colour; also as an option for the whole scene) for type on a bright or dark picture, say (0-1) starts the caption at that share of the beat.
+    // places: [null, { x, y, size, maxWidth }, …]: another place for the words of single beats, as the script has it. ink ('dark', 'light' or a colour; also as an option for the whole scene) for type on a bright or dark picture, say (0-1) starts the caption at that share of the beat.
     const INK = { dark: ['#15181d', '#2d343d'], light: ['#fbf7ef', '#e6dfd3'] };
     const lum = v => (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(v));
-    const rows = beats.map(({ caption, source, figure, unit, ink: inkOf = inkAll, entry = style }) => {
+    const rows = beats.map(({ caption, source, figure, unit, ink: inkOf = inkAll, entry = style }, at) => { const own = places[at] || {}; for (const k of Object.keys(own)) if (!['x', 'y', 'size', 'maxWidth', 'figureSize'].includes(k) || !Number.isFinite(own[k])) throw new Error('kit.captions: places[' + at + '].' + k + ' is ' + own[k] + '. Known are x, y, size, maxWidth and figureSize, in pixels of 1920 × 1080.');
+      return words({ caption, source, figure, unit, inkOf, entry }, { x, y, size, maxWidth, figureSize, ...own }); });
+    function words({ caption, source, figure, unit, inkOf, entry }, { x, y, size, maxWidth, figureSize }) {
       const items = [], lines = []; let top = y; const [ink, soft] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted], muted = '#' + color(soft).clone().lerp(color(ink), lum(ink) < .18 ? .7 : .6).getHexString();   // a grey source line on a grey floor or on lit wood cannot be read: small type stays close to the ink, its size alone makes it quiet
       const put = (text, opts, style) => { if (!text) return null; opts = { maxWidth, ...opts }; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, ...opts, maxWidth: balanced(String(text), opts, opts.maxWidth) }); S.overlay.add(t); items.push([t, style]); lines.push({ text: String(text), size: opts.size, rows: Math.max(1, Math.round((t.height ?? 0) / (opts.size * (opts.leading ?? 1.15)))), box: [opts.x ?? x, top + opts.size * .09, (opts.x ?? x) + (t.width ?? 0), top + (t.height ?? 0) - opts.size * .11] }); top += (t.height ?? 0); return t; };
       if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, entry); top += 4;
@@ -1025,7 +1043,7 @@ ${LX.BODY}`;
       top += 22; put(source, { font: 'text', color: muted, size: 28, x: x + 4, maxWidth: 1000 }, 'fade');
       items.box = [x - 24, y - 24, x + Math.max(0, ...items.map(([t]) => t.width ?? maxWidth)) + 24, top + 8];
       items.ink = lum(ink); items.lines = lines.map((l, k) => ({ ...l, ink: k === 0 || (figure && unit && k === 1) ? items.ink : lum(muted) })); return items;
-    });
+    }
     S.captionInk = rows[0]?.ink ?? 1; S.scrim = scrim;
     // Every caption has an exit, as in the reference: at the next step the old line leaves upwards within .7 s while the picture already moves, and the new one waits
     // for it. The shade behind the type belongs to the scene, not to the letters: it stands from the first frame and slides to the next block just before the new line comes.
@@ -1247,5 +1265,9 @@ ${LX.BODY}`;
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model, models, waterline, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy };
+  // Every part knows what it is: xray.mjs and script.mjs compare read these names. A scene gives the names of its script: kit.name('boat', mesh, …) returns the first one.
+  const name = (what, ...parts) => { if (typeof what !== 'string' || !what.trim() || !parts.length) throw new Error("kit.name('boat', mesh, …): the name of the thing in the script first, then its parts."); for (const p of parts) { const o = p?.isObject3D ? p : p?.mesh; if (!o?.isObject3D) throw new Error('kit.name(' + JSON.stringify(what) + ', …): that is no part of the scene.'); o.userData.thing = what; } return parts[0]; };
+  const known = (kind, f) => (S, ...a) => { const n = S.world?.children.length ?? 0, r = f(S, ...a); for (const c of S.world?.children.slice(n) || []) c.userData.kind ??= typeof kind === 'function' ? kind(...a) : kind; return r; };
+  sky = known('sky', sky); ocean = known('sea', ocean); terrain = known('ground', terrain); clouds = known('clouds', clouds); room = known('room', room); scatter = known((l, o) => o?.model || o?.shape || 'pine', scatter); dust = known('dust', dust); flakes = known('flakes', flakes); splash = known('splash', splash); line = known('line', line); print = known('print', print);
+  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy };
 }

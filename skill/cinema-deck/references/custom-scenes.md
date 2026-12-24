@@ -165,8 +165,22 @@ Numbers on real things beat labels in the air: a price on a till roll, a mark on
 | `terrain(S, { valley, height, farms, snow, lake, pad, … })`, `heightAt(x, z)` | A valley with eroded mountains and scanned grounds. `pad: [x, z, radius]` is a level place in it at height 0. |
 | `grass(S, land, { height, wild, flowers, … })`, `scatter(…)` | Blades on any ground, [see below](#grass); trees, rocks and houses on a terrain. |
 | `panes(S, model, [{ at, size, face, bars, who }])`, `.set(0..1)` | Light in the windows of a library house whose windows are only painted: behind each pane lies a computed room with a lamp and curtains. `at` and `size` in shares of the height of the model. Put a `kit.lamps` in front of the glass for the light on the ground. |
+| `splash(S, { at, size, height, lean })`, `.set(seconds)` | Water thrown up where something hits it or breaks out of it: drops on real curves with the sun in them. `size`: how wide the thing is, `height`: how high they fly, both in metres |
+| `name('boat', mesh, …)` | Gives a part the name it has in the [script](script.md), so that `script.mjs compare` can measure whether it stands where it was planned. Parts without a name are called after the function that made them |
 | `flakes(S, { count, area, fall, size })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. |
 | `rays(S)`, `line(S, points)`, `screen(S)`, `card(S)` | Sun rays through gaps; a line that draws itself; a wall screen or a card that shows the previous slide for portal cuts. |
+
+### The sea: three numbers decide how it looks
+
+`amp` is the swell in metres, `wind` how steep the short waves are, `grain` how small. How broad the path of the sun is follows from `wind`: steep small waves throw it wide, a calm sea draws a thin line.
+
+| You see | `amp` | `wind` | `grain` |
+|---|---|---|---|
+| a sheet of water at dawn, the sun as a thin line | .12 | .3 | .5 |
+| an evening sea, the sun as a broad path of broken pieces | .3 | 1.1 | .25 |
+| rough water, sparks up to the horizon | .35 | 1.8 | .25 |
+
+Write the three numbers into the script. "A calm evening sea" was built as a mirror with a white stripe.
 
 ### Grass, woods, a path, a lake
 
@@ -236,7 +250,7 @@ const rig = kit.shots(S, [
 
 `kit.hero(S, object | () => THREE.Box3)` names what the scene is about. In a `kit.world` scene give it a `THREE.Box3` around your thing; there it is checked only when you declare it. The camera focuses on it, and the review checks at every beat's end that it is on screen, big enough and clear of the caption. Return another box per beat if the hero changes.
 
-`kit.captions(S, spec.beats)` sets the type and `captions.update(state)` shows it. Beats with `figure` and `unit` lead with a very large number. The picture behind the text is darkened only as far as needed (`scrim`); that shade stands from the first frame of the scene, so do not light the picture brighter to make up for it. At the next step the old caption leaves within .7 s and the new one waits for it, both without your help. A bright world wants dark type: `kit.captions(S, spec.beats, { ink: 'dark' })`. White type on a bright sky needs so much shade behind it that the sky turns to mud. A single beat can set `ink: 'dark' | 'light'` for type on a bright picture and `say: .5` to start the caption in the middle of the beat, after the thing has happened.
+`kit.captions(S, spec.beats)` sets the type and `captions.update(state)` shows it. `{ places: [null, { x: 115, y: 650, size: 82, maxWidth: 1250 }] }` puts the words of single beats somewhere else, for example into calm water when the sky gets bright. Beats with `figure` and `unit` lead with a very large number. The picture behind the text is darkened only as far as needed (`scrim`); that shade stands from the first frame of the scene, so do not light the picture brighter to make up for it. At the next step the old caption leaves within .7 s and the new one waits for it, both without your help. A bright world wants dark type: `kit.captions(S, spec.beats, { ink: 'dark' })`. White type on a bright sky needs so much shade behind it that the sky turns to mud. A single beat can set `ink: 'dark' | 'light'` for type on a bright picture and `say: .5` to start the caption in the middle of the beat, after the thing has happened.
 
 `kit.label(S, text, { size: 34, tint, font })` pins a short label to a 3D point: `label.place([x, y, z], show)`. It takes the muted colour of the palette; on a bright picture give it a dark `tint` (`'#10222e'`). The review reports `label` when it cannot be read. Dimension lines, notes on paper strips and crop marks: [marks](flat.md#marks-in-a-3d-scene).
 

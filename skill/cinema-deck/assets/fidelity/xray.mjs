@@ -25,7 +25,7 @@ function probe() {
   const num = v => +Number(v).toPrecision(4), vec = (v, n = 3) => { const a = v?.toArray ? v.toArray() : v; return a && [...a].slice(0, n).map(num); };
   const copies = o => o.isInstancedMesh ? o.count : o.geometry.isInstancedBufferGeometry ? (Number.isFinite(o.geometry.instanceCount) ? o.geometry.instanceCount : Math.min(...Object.values(o.geometry.attributes).filter(a => a.isInstancedBufferAttribute).map(a => a.count))) : 1;
   const tris = o => { const q = o.geometry, n = q.index ? q.index.count : q.attributes.position?.count || 0, k = q.drawRange.count; return Math.round(Math.min(n, Number.isFinite(k) ? k : n) / (o.isPoints ? 1 : 3)); };
-  const name = o => { for (let p = o; p; p = p.parent) { const n = p.userData?.thing || p.name; if (n) return n; } return ''; };
+  const name = o => { for (let p = o; p; p = p.parent) if (p.userData?.thing) return p.userData.thing; for (let p = o; p; p = p.parent) { const n = p.userData?.kind || p.name; if (n) return n; } return ''; };   // the name the scene gave it, else what the kit made it as
   // the moment: every draw that builds the picture (perspective camera, large target), newest state
   X.look = async (id, beat, t, { parts = 60, tiles = false } = {}) => {
     X.draws = []; X.on = true; await d.test.seek(id, beat, t); X.on = false;
