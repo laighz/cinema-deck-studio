@@ -53,6 +53,7 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanc
     // text without the soft shadow that light type carries over pictures: the text shader leaves it out for "linear light" blocks and then
     // decodes the colour, so the colour is handed over encoded once more
     const plain = (text, o = {}) => { const e = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055)), k = col(o.color || P.ink); const t = ctx.text(text, { ...o, color: '#' + [1, 3, 5].map(i => e(parseInt(k.slice(i, i + 2), 16) / 255).toString(16).padStart(2, '0')).join('') }); t.mat.uniforms.uLinear.value = 1; return t; };
+    const lum = c => { const k = new THREE.Color(col(c)); return .2126 * k.r + .7152 * k.g + .0722 * k.b; };
     const rgb = c => { const k = col(c); return new THREE.Vector3(...[1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16) / 255)); };
     const mk = (cw, ch) => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; return c; };
     const levels = [], READ = 20;   // READ: the smallest type on a card, in units of the sheet that carries it
@@ -112,9 +113,15 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanc
           const n = 48, cw = w / n; for (let i = 0; i < n; i++) { fill(colors[i % colors.length]); g.fillRect(i * cw, y, cw + .5, hgt); }
           for (const cx of [w * .14, w * .52, w * .9]) { d.circle(cx, y + hgt / 2, hgt * .6, 'white'); d.circle(cx, y + hgt / 2, hgt * .32, null, { stroke: 'ink', lw: 2 });
             d.line(cx - hgt * .55, y + hgt / 2, cx + hgt * .55, y + hgt / 2, 'ink', { lw: 2 }); d.line(cx, y, cx, y + hgt, 'ink', { lw: 2 }); } },
-        text(str, x, y, { size = 72, font: f = 'display', c = 'ink', align = 'left', base = 'alphabetic', maxWidth, alpha = 1, leading = 1.1 } = {}) {
-          const seen = soon(size); if (!seen) return; g.font = font(f, size); fill(c, alpha * seen); g.textAlign = align; g.textBaseline = base;
-          String(str).split('\n').forEach((line, i) => g.fillText(line, x, y + i * size * leading, maxWidth)); },
+        text(str, x, y, { size = 72, font: f = 'display', c = 'ink', align = 'left', base = 'alphabetic', maxWidth, alpha = 1, leading = 1.1, mark = null, swipe = 1 } = {}) {
+          const seen = soon(size); if (!seen) return; g.font = font(f, size); g.textAlign = align; g.textBaseline = base; const rows = String(str).split('\n');
+          // a highlighter that fits its line: mark: 'yellow', swipe 0..1 runs along the first row, then the next
+          if (mark) rows.forEach((line, i) => { const q = g.measureText(line), full = q.actualBoundingBoxLeft + q.actualBoundingBoxRight + size * .24, k = clamp(swipe * rows.length - i), m = g.measureText('Hx'); if (k > 0) d.block(x - q.actualBoundingBoxLeft - size * .12, y + i * size * leading - m.actualBoundingBoxAscent - size * .13, full * k, m.actualBoundingBoxAscent + size * .3, mark); });
+          fill(c, alpha * seen);
+          rows.forEach((line, i) => { const Y = y + i * size * leading; g.fillText(line, x, Y, maxWidth);
+            if (d.words && alpha * seen > .3 && line.trim()) { const q = g.measureText(line), M = g.getTransform(), z = maxWidth ? Math.min(1, maxWidth / Math.max(1, q.width)) : 1, at = (X, Y) => [M.a * X + M.c * Y + M.e, M.b * X + M.d * Y + M.f].map(v => v / d.res);   // the review asks: does something run through it?
+              const e = [[-q.actualBoundingBoxLeft * z, -q.actualBoundingBoxAscent], [q.actualBoundingBoxRight * z, -q.actualBoundingBoxAscent], [-q.actualBoundingBoxLeft * z, q.actualBoundingBoxDescent], [q.actualBoundingBoxRight * z, q.actualBoundingBoxDescent]].map(([X, W]) => at(x + X, Y + W)), xs = e.map(v => v[0]), ys = e.map(v => v[1]);
+              d.words.push({ text: line, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], ink: c, size }); } }); },
         // a number whose digits roll like a mechanical counter; value can be fractional while it counts
         counter(value, x, y, { size = 190, font: f = 'displayBold', c = 'ink', digits = 0, align = 'left', suffix = '', prefix = '' } = {}) {
           const seen = soon(size); if (!seen) return; const whole = Math.max(0, value), str = (prefix || '') + Math.floor(whole).toLocaleString('en-US'), frac = whole - Math.floor(whole);
@@ -183,7 +190,7 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanc
       u.uAll.value = 1; u.uTiny.value = 0; u.uU.value = 4 * v.k; u.uT.value = 0; u.uGrain.value = 0; R.setRenderTarget(sheet.tiny); R.render(sheet.scene, view.cam); };
     const paint = (sheet, face, t) => { const res = clamp(Math.ceil(ppu * 4 - .05) / 4, 1, 2); if (face.res !== res) { face.res = res; face.c.width = w * res; face.c.height = h * res; face.tex.dispose(); face.sum = null; }
       face.log.start(); sheet.draw(api(face.log.g, sheet, t), t); if (face.log.sum() === face.sum) return; face.sum = face.log.sum();
-      const g = face.g; g.setTransform(res, 0, 0, res, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.setLineDash([]); sheet.draw(api(g, sheet, t), t); face.tex.needsUpdate = true; F.uploads = (F.uploads || 0) + 1; };
+      const g = face.g; g.setTransform(res, 0, 0, res, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.setLineDash([]); const d = api(g, sheet, t); if (ctx.headless) { d.res = res; d.words = face.words = []; } sheet.draw(d, t); face.tex.needsUpdate = true; F.uploads = (F.uploads || 0) + 1; };
     F.uploads = 0;
 
     // ----- the path. Knots are the sheets. Between two sheets the log of the scale and the turn follow a cubic curve whose slope at
@@ -270,10 +277,13 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanc
         u.uM.value.set(m[0], m[1], b[0], b[1]); u.uView.value.copy(V4); u.uU.value = px; u.uT.value = c; u.uGrain.value = .035 * paper; u.uSeed.value = at(i); u.uAll.value = up ? 0 : 1; u.uBorder.value = edge; u.uRect.value.set(hx, hy); u.uHalf.value.set(...(up ? [hx + edge + 40 * inner, hy + edge + 40 * inner] : [24000, 24000]));
         if (slot) { const q = mul([12, 16], [Math.cos(slot.tilt), -Math.sin(slot.tilt)]); u.uShade.value.set(q[0] * inner, q[1] * inner, 9 * inner, slot.shadow); u.uEdge.value = slot.ink ||= rgb(slot.edge); }
         R.setRenderTarget(out); R.render(sheet.scene, view.cam);
-        const { group, scene, texts } = sheet.type; if (!group.children.length) continue; texts.forEach(({ t: text, size }) => { text.mesh.visible = !text.hid && text.alpha > .001 && size * (text.scale || 1) * k * ppu > 5 && !(up && c <= 0 && size * (text.scale || 1) * k < READ); });
-        const x0 = 960 + b[0] - (m[0] * 960 - m[1] * 540), y0 = 540 + b[1] - (m[0] * 540 + m[1] * 960); group.matrix.set(m[0], -m[1], 0, x0, m[1], m[0], 0, y0, 0, 0, 1, 0, 0, 0, 0, 1); group.matrixWorldNeedsUpdate = true;
+        const { group, scene, texts } = sheet.type, spot = (x, y) => [x0 + m[0] * x - m[1] * y, y0 + m[1] * x + m[0] * y], x0 = 960 + b[0] - (m[0] * 960 - m[1] * 540), y0 = 540 + b[1] - (m[0] * 540 + m[1] * 960);
+        if (ctx.headless && !up && !moving && sheet.draw) for (const o of ((c > 0 && sheet.live) || sheet.still).words || []) { const e = [spot(o.box[0], o.box[1]), spot(o.box[2], o.box[1]), spot(o.box[0], o.box[3]), spot(o.box[2], o.box[3])], xs = e.map(v => v[0]), ys = e.map(v => v[1]);
+          (globalThis.__cinemaLabels ||= {})[o.text] = { box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], ink: lum(o.ink), size: Math.round(o.size * k), print: true }; }
+        if (!group.children.length) continue; texts.forEach(({ t: text, size }) => { text.mesh.visible = !text.hid && text.alpha > .001 && size * (text.scale || 1) * k * ppu > 5 && !(up && c <= 0 && size * (text.scale || 1) * k < READ); });
+        group.matrix.set(m[0], -m[1], 0, x0, m[1], m[0], 0, y0, 0, 0, 1, 0, 0, 0, 0, 1); group.matrixWorldNeedsUpdate = true;
         // the review reads where printed words stand on the sheet that fills the screen
-        if (ctx.headless && !up && !moving) for (const { t: text, size, ink } of texts) { const o = text.box; if (!o || !text.mesh.visible) continue; const s = text.scale || 1, X = text.x + o.x * s, Y = text.y + o.y * s, at = (x, y) => [x0 + m[0] * x - m[1] * y, y0 + m[1] * x + m[0] * y], a = at(X, Y + o.h * s * .1), z2 = at(X + o.w * s, Y + o.h * s * .88);   // without the leading above and below
+        if (ctx.headless && !up && !moving) for (const { t: text, size, ink } of texts) { const o = text.box; if (!o || !text.mesh.visible) continue; const s = text.scale || 1, X = text.x + o.x * s, Y = text.y + o.y * s, a = spot(X, Y + o.h * s * .1), z2 = spot(X + o.w * s, Y + o.h * s * .88);   // without the leading above and below
           (globalThis.__cinemaLabels ||= {})[text.text] = { box: [Math.min(a[0], z2[0]), Math.min(a[1], z2[1]), Math.max(a[0], z2[0]), Math.max(a[1], z2[1])], ink, size: Math.round(size * s * k), print: true }; }
         // headlines belong to the visit, not to the card: only the sheet that has landed shows them
         const card = c <= 0 && i > now.base; group.children.forEach(o => { if (!texts.some(e => e.t.mesh === o)) o.userData.hush = card; }); const hushed = group.children.filter(o => o.userData.hush && o.visible); hushed.forEach(o => { o.visible = false; }); R.render(scene, view.cam); hushed.forEach(o => { o.visible = true; }); }

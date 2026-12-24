@@ -55,6 +55,8 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 | Sound check passes, build fails | A test handed the code over in the wrong form and never looked at it | Let a check fail once on purpose before you trust it |
 | Blank cards in `recap` during tests | `test.seek` creates no snapshots | Visit scenes with `__deck.test.trans(id, .01)` first |
 
+- **Water that crackles is not too rough, it is read too sharply** [measured]. On the new iceberg 3.2 % of the pixels in the worst field jumped back and forth. A calmer sea (wind .6 instead of 1.1) did not help: 3.0 %. The normals were smooth, the mirrored sky was not: from one pixel to the next the mirrored ray skipped several points of the sky picture. Reading a coarser copy where the slope changes fast gives .6 to .7 % and the same edges. The way there: put out each term of the colour on its own before you repair anything. Two repairs made from guesses (a softer fold at the horizon, stronger filtered ripples) had missed it.
+
 ## 4b. Tried and dropped
 
 - **A measured rule "these two scenes look alike".** Compared end frames as a coarse grid of colours, on the reference and on a deck whose scenes a critic called the same tabletop five times. The reference scenes are as close to each other as those of the weak deck (least distance .10 to .12 against .12 to .13) [measured]. Sameness is in the place and the kind of picture, not in colour and layout. The board therefore reads the words of the storyboard (table, desk, shelf) instead.

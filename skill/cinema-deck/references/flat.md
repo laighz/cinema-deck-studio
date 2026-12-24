@@ -52,7 +52,7 @@ A sheet is 1920 × 1080 units, y points down. `slot` is where the next sheet wai
 | `circle(x,y,r,c,{stroke})` `ring(x,y,r0,r1,c,{from,to})` `pie(x,y,r,share,c,{base})` `fan(x,y,r,{n,lit,spread,open})` | discs, rings, shares |
 | `gear(x,y,r,c,{teeth,rot})` `wheel(one,c)` with `F.mesh(one, teeth, direction)` | wheels whose teeth really fit |
 | `line(…,{dash})` `arc(…,{dash})` `dots` `stripes` `weave` `halftone` `cards` | strokes, rhythms, patterns |
-| `text(str,x,y,{size,font,c,align})` `counter(value,x,y,{size,prefix,suffix})` | type inside the drawing; digits that roll |
+| `text(str,x,y,{size,font,c,align,base,mark,swipe})` `counter(value,x,y,{size,prefix,suffix})` | type inside the drawing; digits that roll. **`y` is the baseline here**, the letters stand above it (`base: 'top'` hangs them below, as in `F.print`). `mark: 'yellow', swipe: d.k(1, 2)` runs a highlighter over exactly these words |
 | `k(from, to)` | eased progress between two moments of the sheet's clock |
 
 **`F.print(sheet, text, { x, y, size, font, c, align })`** lays real type on a sheet. `y` is the top of the text, not its baseline. It flies with the sheet and stays sharp. Use it for every word that is not drawn as a shape. It returns the text: `label.show(p, { style: 'fade' })` brings it in with its beat (0 hides it), `label.set('…')` changes it.
