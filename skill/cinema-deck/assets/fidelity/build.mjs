@@ -16,7 +16,7 @@ import { patchSharp } from './sharp.mjs';
 import { lintCaptions, placeholders } from './lint.mjs';
 import { applyFacts, checkFacts } from './facts.mjs';
 import { checkStory, deckSeconds } from './story.mjs';
-import { bareSkin, checkBoard, handMade, boardText } from './board.mjs';
+import { bareSkin, checkBoard, cutNeeds, handMade, boardText } from './board.mjs';
 import { copied } from './copied.mjs';
 import { closeUp, restPose } from './closeup.mjs';
 import { checkSound, patchSound, soundConf } from './sounddeck.mjs';
@@ -64,6 +64,7 @@ function normalized(value) {
     if (!original && (typeof src.module !== 'string' || !src.module.trim())) {
       throw new Error('Specify a local scene module for ' + id + '.');
     }
+    if (src.transition === 'fold' && !Object.hasOwn(beatCounts, id)) throw new Error('scene ' + id + ': the cut "fold" is gone. It folded the last picture into a paper boat, whatever the talk was about. Use "carry" (a thing stays and the next world grows around it), "portal-in" (the last picture hangs or lies in the next place) or "tear" (a printed sheet rips). references/choreography.md#which-cut-for-which-hand-over');
     if (src.transition !== undefined && !transitions.includes(src.transition)) throw new Error('scene ' + id + ': there is no transition "' + src.transition + '". Choose one of: ' + transitions.join(', ') + '.');
     if (!Array.isArray(src.beats) || (original ? src.beats.length !== beatCounts[id] : src.beats.length === 0)) {
       throw new Error(original ? 'Add ' + beatCounts[id] + ' beats to scenes.' + id + '.'
@@ -122,7 +123,8 @@ export function checkContent(content, { draft = false, research = null, customFi
   const models = customFiles?.size ? new Map([...customFiles].map(([id, c]) => [id, (c.files || []).map(([, f]) => f).filter(f => /\.glb$/i.test(f)).map(f => f.replace(/^.*\/|\.glb$/gi, ''))])) : null;
   const facts = checkFacts(applyFacts(content), research), story = checkStory(content), board = checkBoard(content, { models }), sound = checkSound(content, customFiles || new Map());
   const missing = [...(customFiles || [])].flatMap(([id, c]) => unlisted(c.expression, c.assets || {}).map(name => 'scenes.' + id + '.assets: the scene asks for "' + name + '", but it is not listed. Add "' + name + '": "' + (Object.values(content.scenes || {}).map(s => s.assets?.[name]).find(f => typeof f === 'string') || 'models/' + name + '.glb') + '" (or the file it is); without it the deck stops in this scene. A module shared by several scenes needs its files in every one of them, also where the options skip that line.'));
-  const errors = [...missing, ...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
+  const cuts = customFiles?.size ? cutNeeds(content, id => customFiles.get(id)?.expression) : [];
+  const errors = [...missing, ...cuts, ...facts.errors.map(e => 'fact ' + e), ...story.errors, ...board.errors, ...sound.errors];
   const warnings = [...facts.warnings.map(e => 'fact ' + e), ...story.warnings, ...board.warnings, ...sound.warnings, ...[...(customFiles || [])].flatMap(([id, c]) => [...handMade(id, c.expression), ...(content.gallery ? [] : [...bareSkin(id, c.expression), ...copied(id, c.expression, content.board?.[id], content.title)])])];
   for (const [id, c] of customFiles || []) for (const [name, data] of Object.entries(c.assets || {})) if (/^data:model/.test(data) && restPose(Buffer.from(data.split(',')[1], 'base64'))) warnings.push('scene ' + id + ': the figure "' + name + '" stands with its arms stretched out, the rest pose of 3D software. A row of them looks like an unfinished placeholder. Fetch it again (models.mjs get takes a pose from the animation of the file, --pose .6 another one), or show people by what they leave behind: shoes, coats, tickets, empty chairs.');
   // the thing that carries a scene is seen large, unless the storyboard says that there are many small ones ("many": 51)

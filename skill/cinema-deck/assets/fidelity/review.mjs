@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { resolve, join, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { measure, judge, row, changed, planes } from './metrics.mjs';
+import { measure, judge, row, changed, planes, ground } from './metrics.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -85,10 +85,10 @@ try {
   for (const scene of active) {
     const index = scenes.findIndex(s => s.id === scene.id);
     if (index > 0) {
-      await page.evaluate(id => window.__deck.test.trans(id, .5), scene.id);
+      const carried = await page.evaluate(async id => { globalThis.__cinemaCarried = undefined; globalThis.__cinemaGauge = true; await window.__deck.test.trans(id, .5); globalThis.__cinemaGauge = false; return globalThis.__cinemaCarried ?? null; }, scene.id);
       const name = 'cut-' + scene.id + '.png'; await keep(name);
       await page.screenshot({ path: join(out, name) });
-      shots.push({ file: name, label: 'cut into ' + scene.id, scene: scene.id, cut: true });
+      shots.push({ file: name, label: 'cut into ' + scene.id, scene: scene.id, cut: true, ...(carried ? { carried } : {}) });
     }
     if (strips) { await mkdir(join(out, 'strips'), { recursive: true }); film.set(scene.id, []); }
     for (let beat = 0; beat < scene.beats; beat++) {
@@ -108,8 +108,8 @@ try {
       if (strips) film.get(scene.id).push({ file: name, label: 'beat ' + (beat + 1) + ' · end' });
       const [cap, look, hero, labels] = await page.evaluate(([id, i]) => { const h = globalThis.__cinemaHero;
         return [globalThis.__cinemaCaption ?? null, window.__deck.scenes.find(s => s.id === id).beats[i].look ?? null, h ?? null, Object.entries(globalThis.__cinemaLabels || {}).filter(([, l]) => l).map(([text, l]) => ({ text, ...l }))]; }, [scene.id, beat]);
-      const depth = await page.evaluate(() => { const d = globalThis.__cinemaDepth; globalThis.__cinemaGauge = false; return d ?? null; });
-      shots.push({ ...(depth ? { planes: planes(depth) } : {}), file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap && { box: cap.box, ink: cap.ink }, look, hero, labels: [...labels.filter(l => l.text.trim()).map(l => { const same = (cap?.lines || []).find(c => c.text === l.text); return same && l.box && same.box && Math.abs(l.box[0] - same.box[0]) + Math.abs(l.box[1] - same.box[1]) > 60 ? { ...l, twice: true } : same ? null : l; }).filter(Boolean), ...(cap?.lines || []).map(l => ({ ...l, line: true }))] });
+      const [depth, view] = await page.evaluate(() => { const d = globalThis.__cinemaDepth; globalThis.__cinemaGauge = false; return [d ?? null, globalThis.__cinemaView ?? null]; });
+      shots.push({ ...(depth ? { planes: planes(depth) } : {}), ...(depth && view ? { ground: ground(depth, view) } : {}), file: name, label: scene.id + ' · beat ' + (beat + 1), scene: scene.id, caption: cap && { box: cap.box, ink: cap.ink }, look, hero, labels: [...labels.filter(l => l.text.trim()).map(l => { const same = (cap?.lines || []).find(c => c.text === l.text); return same && l.box && same.box && Math.abs(l.box[0] - same.box[0]) + Math.abs(l.box[1] - same.box[1]) > 60 ? { ...l, twice: true } : same ? null : l; }).filter(Boolean), ...(cap?.lines || []).map(l => ({ ...l, line: true }))] });
     }
   }
   const boxes = shots.map(s => s.caption ? [s.caption.box[0] / 1920, s.caption.box[1] / 1080, s.caption.box[2] / 1920, s.caption.box[3] / 1080] : null);
@@ -161,6 +161,7 @@ try {
   }
 } finally { await browser.close(); }
 if (!only.length) for (const w of row(report)) console.warn('look: ' + w);
+for (const r of report) if (r.carried && (r.carried.size > 1.5 || r.carried.off > .4)) console.warn('look: ' + r.label + ': the thing that is carried over stands elsewhere in the next picture (' + (r.carried.size > 1.5 ? r.carried.size + ' times the size' : '') + (r.carried.size > 1.5 && r.carried.off > .4 ? ', ' : '') + (r.carried.off > .4 ? 'moved by ' + Math.round(r.carried.off * 50) + ' % of the frame height' : '') + '). Set the first camera key of ' + r.scene + ' so that it has the same place and size as in the last frame before the cut.');
 console.log(shots.length + ' frames, contact.png and metrics.json in ' + out);
 if (old.size) console.log(moved.length ? 'changed since the last review: ' + moved.map(m => m.label + ' (' + m.d.toFixed(2) + ')').join(', ') + '. Did you mean to change every one of them? Look at before.png' : 'nothing looks different from the last review');
 for (const r of report) for (const m of r.misses) console.warn('look: ' + r.label + ': ' + m.why);

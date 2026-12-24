@@ -4,11 +4,11 @@ import { readFile, readdir } from 'node:fs/promises';
 import { readFileSync, readdirSync } from 'node:fs';
 import { numbersIn, matches, checkFacts, applyFacts, states } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
-import { checkBoard, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
+import { checkBoard, cutNeeds, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
 import { brief, count, mix, shots } from '../skill/cinema-deck/assets/fidelity/ideas.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
 import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity/script.mjs';
-import { events, judge, planes, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
+import { events, ground, judge, planes, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
@@ -377,6 +377,36 @@ test('a bar chart under another name, a wave without a sea', () => {
   const cut = frame => { const x = d(frame); x.sequence.push('b'); x.scenes.b = { ...x.scenes.a, transition: 'wash' }; x.board.b = { ...structuredClone(x.board.a), link: { word: 'so', line: 'l', carries: 'house' } }; return checkBoard(x).warnings.some(w => /white foam/.test(w)); };
   assert.ok(cut('A hangar floor with a hundred bags')); assert.ok(!cut('The beach in the evening with a hundred bags'));
 });
+test('a cut is made of something that is in the two scenes', () => {
+  const deck = (transition, last, first, how = 'landscape', carries = 'house') => ({ sequence: ['a', 'b'], scenes: { a: { module: 'a.js', beats: [{}] }, b: { module: 'b.js', transition, beats: [{}] } }, board: { a: { claim: 'c', hero: { what: 'a farm house', made: 'terrain', why: 'x' }, world: 'w', render: { how }, beats: [{ frame: last, change: 'the light goes' }] }, b: { claim: 'c', hero: { what: 'the farm house', made: 'terrain', why: 'x' }, world: 'w', render: { how: 'landscape' }, link: { word: 'so', line: 'l', carries }, beats: [{ frame: first, change: 'the light comes' }] } } });
+  const odd = (...x) => checkBoard(deck(...x)).warnings.filter(w => /made of something/.test(w)).length;
+  assert.equal(odd('flaps', 'the house in rain', 'the house in snow'), 1); assert.equal(odd('flaps', 'the house in rain', 'the timetable beside the house'), 0);
+  assert.equal(odd('slam', 'the house in rain', 'the house in snow'), 1); assert.equal(odd('slam', 'the house in rain', 'the house, its roof collapsed'), 0);
+  assert.equal(odd('line', 'the house in rain', 'the house in snow'), 1); assert.equal(odd('line', 'the house in rain', 'the house small on the horizon'), 0);
+  assert.equal(odd('tear', 'the house in rain', 'the house in snow'), 1); assert.equal(odd('tear', 'the house on a poster', 'the house in snow'), 0); assert.equal(odd('tear', 'the house in ink', 'the house in snow', 'print'), 0); assert.equal(odd('fade', 'the house in rain', 'the house in snow'), 0);
+  const lost = (...x) => checkBoard(deck(...x)).warnings.filter(w => /^hand-over/.test(w)).join(); assert.match(lost('fade', 'the house in rain', 'an empty field', 'landscape', 'the house'), /missing in the first frame of b\./); assert.equal(lost('fade', 'the house in rain', 'the house in snow', 'landscape', 'the house'), '');
+});
+test('a cut needs what it is made of in the scene files', () => {
+  const need = (transition, a, b) => cutNeeds({ sequence: ['a', 'b'], scenes: { a: {}, b: { transition } } }, id => ({ a, b })[id]).join(), plain = 'return { render() {} };';
+  assert.match(need('portal-in', plain, plain), /hang in the air/); assert.equal(need('portal-in', plain, 'return { render() {}, portal: kit.portal(S, screen) };'), ''); assert.equal(need('portal-in', plain, 'return { ...frame, portal };'), '');
+  assert.match(need('portal-out', plain, 'return { portal: x };'), /out of a surface of a/); assert.equal(need('portal-out', 'return { portal: x };', plain), ''); assert.match(need('portal-out', '// portal: later\n' + plain, plain), /names none/);
+  assert.match(need('carry', plain, plain), /a and b does not say/); assert.match(need('carry', 'return { carry: kit.carry(S, stone) };', plain), /and b does not say/); assert.equal(need('carry', 'return { carry: kit.carry(S, stone) };', 'return { carry: kit.carry(S, stone) };'), ''); assert.equal(need('fade', plain, plain), ''); assert.equal(need('portal-in', undefined, undefined), '');
+});
+test('the cut that folded a paper boat is refused with a way out', () => {
+  assert.throws(() => makeReferenceDeck(readFileSync(dir + 'source.html', 'utf8'), { title: 'T', sequence: ['a', 'b'], scenes: { a: { title: 'A', module: './a.js', beats: [{ caption: 'c', notes: 'n' }] }, b: { title: 'B', module: './b.js', transition: 'fold', beats: [{ caption: 'c', notes: 'n' }] } } }), /paper boat.*"carry"/);
+});
+test('grass by number, blades by count: what the old kit took for something else', () => {
+  const old = code => handMade('x', code).filter(w => /Grass is not counted/.test(w)).join();
+  assert.match(old("const o = kit.outside(S, { room: 20, grass: 14000, trees: 300 });"), /grass: 14000/); assert.match(old("kit.grass(S, land, { center: [0, 0], count: 9000, blade: .22 });"), /count: 9000, blade: \.22/);
+  assert.equal(old("kit.outside(S, { grass: { flowers: .05 } }); kit.grass(S, land, { height: .2 });"), ''); assert.equal(old("kit.outside(S, { grass: false, trees: 300 });"), ''); assert.equal(old("kit.models(S, 'grass', tufts, { height: .5 });"), '');
+});
+test('a lawn that is only a colour is reported, blades, water and the far view are not', () => {
+  // the depth a camera at 1.6 m sees over a plane, straight ahead; bump: something stands on it at every second point
+  const w = 160, h = 90, tan = Math.tan(25 * Math.PI / 180), map = (eye, bump = 0) => Array.from({ length: w * h }, (_, k) => { const y = ((Math.floor(k / w) + .5) / h * 2 - 1) * tan, z = y < -.004 ? eye / -y : 5000; return Math.log2(Math.min(z, 5000) * (bump && (k + Math.floor(k / w)) % 3 === 0 ? 1 - bump : 1)); });
+  const view = (eye, more) => ({ tan, aspect: 16 / 9, ray: false, water: null, m: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, eye, 0, 1], ...more }), bare = (eye, bump, more) => judge({ mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3, ground: ground(map(eye, bump), view(eye, more)) }).map(x => x.key).includes('bare-ground');
+  assert.equal(ground(map(1.6), view(1.6)).bare, 1); assert.ok(Math.abs(ground(map(1.6), view(1.6)).eye - 1.6) < .05); assert.ok(bare(1.6)); assert.ok(!bare(1.6, .08)); assert.ok(!bare(9), 'from a tower a lawn may be a colour'); assert.ok(!bare(1.6, 0, { water: 0 }), 'water is no lawn');
+  assert.ok(!judge({ mean: .5, contrast: .7, p5: .1, p95: .9, haze: .1, clip: 0, saturation: .3, ground: ground(map(1.6), view(1.6)) }, 'bare').some(x => x.key === 'bare-ground'));
+});
 test('number words in a quote', () => { assert.ok(states('Test your well at least once every year', 1)); assert.ok(states('about a fifth of the wells', .2)); });
 test('a bare plane under a sky is reported', () => {
   const bare = code => handMade('yard', code).some(w => /paper model/.test(w));
@@ -405,7 +435,7 @@ test('storyboard: only rooms, a list as a picture', () => {
 test('no remark in the middle of a line switches off shader code of the kit', async () => {
   const { handMade } = await import('../skill/cinema-deck/assets/fidelity/board.mjs'), kit = new URL('../skill/cinema-deck/assets/fidelity/', import.meta.url);
   const cut = src => handMade('x', src).filter(l => /stands behind a \/\//.test(l)); assert.equal(cut('  n9+=1.; }   // seen from the side best*=.35; }').length, 1);
-  for (const f of ['world', 'library', 'light', 'kit', 'flat', 'marks', 'type', 'bodies']) assert.deepEqual(cut(readFileSync(new URL(f + '.mjs', kit), 'utf8')), [], f + '.mjs');
+  for (const f of ['world', 'library', 'light', 'kit', 'flat', 'marks', 'type', 'bodies', 'meadow', 'cuts']) assert.deepEqual(cut(readFileSync(new URL(f + '.mjs', kit), 'utf8')), [], f + '.mjs');
 });
 test('a computed world of boards and doors wants a scanned skin, and names it when it is missing', async () => {
   const { bareSkin } = await import('../skill/cinema-deck/assets/fidelity/board.mjs'), { unlisted } = await import('../skill/cinema-deck/assets/fidelity/custom.mjs');

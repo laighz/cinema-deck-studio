@@ -27,6 +27,8 @@ export const RULES = [
     why: 'no highlight: the brightest 5 % stay under 0.50 although the frame is not a night scene; give the key light a hot spot or rim' },
   { key: 'blown', test: m => m.clip > 0.15 && m.mean < 0.9,
     why: 'blown out: over 15 % of pixels above 0.97; lower exposure or bloom, keep pure white for the sun and the hero rim' },
+  { key: 'bare-ground', test: m => m.ground && m.ground.far > .08 && m.ground.eye < 4 && m.ground.bare > .5,
+    why: 'bare ground: outdoors, and more than half of the lower part of the frame is a painted surface with nothing standing on it. A lawn that is only a colour looks like a carpet. Put real blades where the camera looks (kit.outside plants them, kit.grass(S, land, …) works on a terrain and in a computed world), or stones, leaves, a kerb, tracks; or go lower and let something stand in front. If the ground is empty on purpose (ice, a salt lake), give the beat "look": "bare"' },
   { key: 'exposure', test: m => m.mean < 0.03 || (m.mean > 0.85 && m.saturation > 0.02),
     why: 'exposure: mean luminance outside 0.03-0.85' },
   { key: 'soft', test: m => m.crisp !== undefined && m.crisp < .7,
@@ -120,6 +122,18 @@ export function planes(depth, w = 160, need = 8) {
   const count = new Map(); for (let i = 0; i < depth.length - 1; i++) { if (i % w === w - 1) continue; const a = depth[i], b = depth[i + 1]; if (Math.abs(a - b) > .25) { const k = Math.floor(Math.min(a, b)); count.set(k, (count.get(k) || 0) + 1); } }
   return [...count.values()].filter(n => n >= need).length;
 }
+// Bare ground: outdoors, how much of the lower part of the frame is a surface without anything standing on it? Read from the depth of the end frame: one over the distance runs straight
+// over a plane, however it is painted; blades, stones and roots break it at every second point. view: where the camera stands (kit.gauge). Water does not count.
+export function ground(depth, view, w = 160) {
+  const h = depth.length / w, m = view.m, Q = new Float64Array(w * h), P = new Float64Array(w * h * 3), top = Math.round(h * .42); let far = 0, flat = 0, n = 0; const ys = [];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i, x = ((i + .5) / w * 2 - 1) * view.tan * view.aspect, y = ((j + .5) / h * 2 - 1) * view.tan, len = Math.hypot(x, y, 1), t = 2 ** depth[k], z = view.ray ? t / len : t;
+    if (t > 150) far++; Q[k] = 1 / z; for (let c = 0; c < 3; c++) P[k * 3 + c] = (m[c] * x + m[4 + c] * y - m[8 + c]) * z + m[12 + c]; }
+  const d = (a, b) => [P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]];
+  for (let j = 2; j < top; j++) for (let i = 2; i < w - 2; i++) { const k = j * w + i, q = Q[k], bend = Math.max(Math.abs(Q[k - 1] - 2 * q + Q[k + 1]), Math.abs(Q[k - w] - 2 * q + Q[k + w])) / q; n++; if (bend > .008 || q < 1 / 60) continue;
+    const a = d(k + 1, k - 1), b = d(k + w, k - w), N = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], up = Math.abs(N[1]) / (Math.hypot(...N) || 1), y = P[k * 3 + 1];
+    if (up < .8 || (view.water !== null && view.water !== undefined && Math.abs(y - view.water) < .5)) continue; flat++; ys.push(y); }
+  ys.sort((a, b) => a - b); return { far: +(far / (w * h)).toFixed(3), bare: +(flat / n).toFixed(3), eye: ys.length ? +(m[13] - ys[ys.length >> 1]).toFixed(2) : null };
+}
 export function row(frames) {
   const scenes = new Map(); for (const f of frames) if (!f.cut) (scenes.get(f.scene) || scenes.set(f.scene, []).get(f.scene)).push(f);
   const out = [], light = [...scenes].map(([id, l]) => [id, l.reduce((t, f) => t + f.mean, 0) / l.length]), bright = light.filter(([, v]) => v >= .4);
@@ -168,7 +182,7 @@ export async function changed(pairs) {
 }
 
 // A beat can declare its intended look ("look": "dark" | "bright" | "even" | "still") so the rules that a deliberate choice breaks are skipped.
-const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same', 'small-step'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
+const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same', 'small-step'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'], bare: ['bare-ground'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
 // what motion.mjs says about the events of a deck. rows: [{ scene, beat, peak }], peak: change of the whole picture per second at the fastest moment
 // of the beat. summit: the scene the storyboard calls the peak. Reference: middle of the largest events .64, one scene of thirteen below .25
