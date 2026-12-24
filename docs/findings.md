@@ -111,13 +111,13 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
    | | Reference, 43 beats | Bridges, 19 beats |
    |---|---|---|
-   | peak, change per second | .07 / .30 / .47 | .12 / .37 / .52 |
-   | what is left at the end | .016 / .028 / .057 | .010 / .021 / .037 |
-   | main action over after | 3.8 / 6.2 / 8.2 s | 3.1 / 5.3 / 6.1 s |
-   | share of the beat in motion | 33 / 45 / 69 % | 24 / 41 / 51 % |
-   | beats without a main action | 6 | 2 |
+   | peak, change per second | .10 / .39 / .63 | .19 / .42 / .67 |
+   | what is left at the end | .022 / .035 / .068 | .014 / .029 / .043 |
+   | main action over after | 4.0 / 5.8 / 7.7 s | 2.5 / 5.0 / 5.8 s |
+   | share of the beat in motion | 31 / 43 / 69 % | 24 / 35 / 51 % |
+   | beats without a main action | 5 | 1 |
 
-   So the pattern is the same: one clear action, then the picture stands. The reference takes a little longer and leaves more life at the end. This says how much moves, not how well.
+   So the pattern is the same: one clear action, then the picture stands. The reference takes a little longer and leaves a little more life at the end. The check for flashes finds one in the reference (`pile`, beat 1, a flash of light that is meant) and none in the finished bridges deck. This says how much moves, not how well.
 
    Cuts and sound were not compared. Single stills come close to it, whole scenes do not yet [judged blind, item 1].
 

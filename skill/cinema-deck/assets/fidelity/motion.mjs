@@ -4,7 +4,7 @@
 // each sample is compared with the one before (mean change of the picture per second, 0 to 1). Prints per beat how fast the picture changes at its
 // peak, how much is left at the end and when the main action is over, and per deck the middle values. It also names moments that no end frame
 // shows: a flash (much more pure white than at the start and at the end of the beat) and a hole (the picture is black in between). The reference deck:
-// middle of 43 beats: peak .30, .03 left at the end, main action over after 6 s, in motion for 45 % of the beat. Software rendering is fine: the clock is set by hand.
+// middle of 43 beats: peak .39, .035 left at the end, main action over after 6 s, in motion for 43 % of the beat. Software rendering is fine: the clock is set by hand.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
