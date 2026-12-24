@@ -28,6 +28,7 @@ for (const deck of args) {
   await page.goto(pathToFileURL(resolve(deck)).href + '?headless'); await page.waitForFunction(() => window.ready === true);
   const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.map(b => ({ dur: b.dur, delay: b.delay || 0 })) }))), rows = [];
   console.log(`\n${basename(deck)}\n${'scene'.padEnd(14)}beat  peak   rest  over after`);
+  const lost = (only || []).filter(id => !scenes.some(s => s.id === id)); if (lost.length) { console.error(`No scene ${lost.join(', ')}. The deck has: ${scenes.map(s => s.id).join(', ')}`); process.exit(1); }
   for (const s of scenes) { if (only && !only.includes(s.id)) continue;
     for (const [i, b] of s.beats.entries()) { const end = b.delay + b.dur + 1.5, n = Math.min(60, Math.ceil(end / STEP)), step = end / n, curve = [], white = [], light = [];
       for (let k = 0; k <= n; k++) { await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [s.id, i, k * step]); const [v, w, m] = await eye.evaluate(([x, first]) => window.diff(x, first), [(await page.screenshot()).toString('base64'), !k]); white.push(w); light.push(m); if (k) curve.push(+(v / step).toFixed(5)); }
@@ -41,6 +42,11 @@ for (const deck of args) {
   const act = rows.filter(r => r.peak > .05), line = (name, v, d = 3) => console.log(name.padEnd(30) + quart(v).map(x => x.toFixed(d)).join('  '));
   console.log(`\n${rows.length} beats, ${rows.length - act.length} without a main action. Quarter, middle, three quarters:`);
   line('peak (change per second)', rows.map(r => r.peak)); line('what is left at the end', rows.map(r => r.rest)); line('main action over after (s)', act.map(r => r.over), 1); line('share of the beat in action', act.map(r => r.share), 2);
+  // one event per scene: in the reference eleven of thirteen scenes have a beat that reaches .48 or more, after a quiet first beat (middle .08)
+  const events = scenes.filter(s => rows.some(r => r.scene === s.id)).map(s => [s.id, Math.max(...rows.filter(r => r.scene === s.id).map(r => r.peak))]), mid = middle(events.map(e => e[1])), still = events.filter(e => e[1] < .25);
+  console.log(`\nlargest event of every scene (reference: middle .64)       ${events.map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ')}`);
+  if (still.length) console.log(`no event: ${still.map(e => e[0]).join(', ')}. Nothing in the scene moves enough to be felt from the back row (below .25). Give each one thing that happens: it breaks, falls, opens, floods, lights up rank after rank, or the camera travels from one place to another (references/choreography.md, "One event per scene").`);
+  if (events.length > 3 && mid < .4) console.log(`quiet deck: the events of the scenes reach ${mid.toFixed(2)} in the middle, those of the reference .64.`);
   if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, basename(deck, '.html') + '-motion.json'), JSON.stringify(rows)); }
   await page.close();
 }

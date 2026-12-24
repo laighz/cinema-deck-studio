@@ -10,6 +10,24 @@ What a cut does to the argument, and how long things take. How to set a cut in c
 - To compare two states, hold camera and place still. Only the thing you talk about changes.
 - After every beat the picture has to be readable without sound, and the caption without the picture moving behind it.
 
+## One event per scene
+
+A talk is remembered for what happened in it. Measured with `motion.mjs` (change of the whole picture per second, at the fastest moment of a beat):
+
+| | Middle of the largest events | Scenes without an event (below .25) | First beat of a scene, middle |
+|---|---:|---:|---:|
+| Reference | .64 | 1 of 13, the dull slide at the end | .08 |
+| The example deck (bridges) | .64 | none of 7 | .18 |
+| Two decks by fresh authors | .21 and .39 | 4 of 5 and 1 of 6, there the peak itself | .03 and .14 |
+
+So the reference is not busy. A scene opens almost still, and then **one** thing happens that nobody can miss: the anchor chain lets go, one lit desk becomes a city, an arrow leaves the hall for the stars. After about six seconds it is over, and the picture stands while the presenter talks.
+
+- Write the event of every scene into the storyboard, as `change` of one beat, with a verb that has a before and an after: breaks, falls, opens, floods, lights up rank after rank, is pulled away, shrinks to a point. "The light gets warmer", "a second card appears", "the camera moves closer" are no events.
+- Take it from the claim. In the example deck: a chain snaps, film goes on rank after rank, the camera falls into a crack and its walls part, 54 of 64 pages light up.
+- Let the event use the whole frame. A number that counts up in a corner moves nothing for the back row.
+- The peak of the talk has the largest event. If `motion.mjs` finds it in another scene, the peak is in the wrong place or too tame.
+- Do not repair a quiet scene with more small motion (drifting dust, a swaying camera). That raises what is left at the end, not the event.
+
 ## Which cut for which hand-over
 
 Pick the cut from what the storyboard carries over (`link.carries`), never from its looks. Give a physical cut time to finish before the next click.
