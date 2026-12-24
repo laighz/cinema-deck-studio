@@ -73,10 +73,12 @@ export function cinemaWorld(ctx) {
       for (const [a, b] of [['pRo', 'uRo'], ['pX', 'uX'], ['pY', 'uY'], ['pZ', 'uZ']]) prev[a].value.copy(cam[b].value); };
     // keeping pace on a slower computer: a frame that takes too long first costs rays, not sharpness of type and objects. Half a second over the limit takes one
     // step down, eight smooth seconds one step up again (twice at most, so it cannot swing)
-    const LEAN = [1, .86, .74, .64]; let lean = 0, seen = 0, pace = 15, held = 0, ups = 0;
+    // A single long frame is a hitch and does not count; several in a row do, or a computer at three frames a second would never get fewer rays. While the next
+    // scenes are being prepared it takes four seconds of them, because then the scene itself may not be to blame. Far over the limit it goes straight down.
+    const LEAN = [1, .86, .74, .64, .5]; let lean = 0, seen = 0, pace = 15, held = 0, ups = 0, stall = 0, from = 0;
     const thin = n => { lean = n; pace = 15; held = 0; low._scale = quality * LEAN[lean]; if (!low._parked) low.setSize(Math.max(1, Math.round(gfx.W * low._scale)), Math.max(1, Math.round(gfx.H * low._scale))); };
-    const keepPace = () => { const now = performance.now(), d = now - seen; seen = now; if (ctx.headless || gfx.still || d > 200) return; pace += (d - pace) * .12; held += d; gfx.trace = low._scale;
-      if (pace > 19.5 && held > 500 && lean < LEAN.length - 1) thin(lean + 1); else if (pace < 17.4 && held > 8000 && lean && ups < 2) { ups++; thin(lean - 1); } };
+    const keepPace = () => { const now = performance.now(), raw = now - seen, d = Math.min(raw, 600); seen = now; if (ctx.headless || gfx.still || document.hidden) return; if (raw <= 200) stall = 0; else if ((stall += raw) < (gfx.busy ? 4000 : 800)) return; pace += (d - pace) * .12; held += d; gfx.trace = low._scale;
+      const end = LEAN.length - (pace > 30 ? 1 : 2); if (pace > 19.5 && held > 500 && lean < end) { from = lean; thin(pace > 45 ? end : lean + 1); } else if (pace < 17.4 && held > 8000 && lean && ups < 2) { ups++; thin(Math.min(from, lean - 1)); from = lean; } };
     const pos = V(), look = V(), a = V(), b = V();
     const W = {
       u: U, lens: { focus: 5, aperture: 0, max: .02 },

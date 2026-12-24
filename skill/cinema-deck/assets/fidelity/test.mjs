@@ -132,6 +132,13 @@ try {
       assert.equal(await page.evaluate(() => window.__deck.muted), true);
       await page.keyboard.press('m');
       assert.equal(await page.evaluate(() => window.__deck.muted), false);
+      // Every scene once in the live loop, the way the audience gets it: pace control and background loading do not run in the test mode above, so a mistake there would show nowhere else.
+      for (const entry of sceneList) {
+        await page.evaluate(id => window.__deck.jump(id, 0), entry.id);
+        await page.waitForFunction(id => window.__deck.info().scene === id, entry.id, { timeout: PATIENCE });
+        await page.evaluate(() => new Promise(done => { let n = 0; const next = () => ++n > 3 ? done() : requestAnimationFrame(next); next(); }));
+      }
+      console.log('Live loop: ' + sceneList.length + ' scenes ran.');
     });
     console.log('Offline scene links, overview, notes, stepping and mute passed.');
   }
