@@ -1,0 +1,151 @@
+# office
+
+Script of a scene that exists, written from its film, its measurement and its code. For study, never for a deck. The words on screen are stand-ins of about the same length.
+
+**Claim:** The most ordinary slide there is takes itself apart before the audience and builds itself anew: from here on every picture is allowed.
+**Style:** First, for 13 s, an untouched office template: white, Arial, black and grey, one blue bar. Then ten posters in ten printing styles, one ground colour each, hard edges. At the end a quiet white chart with one red line.
+**Place:** A flat sheet, 16:9, seen square from the front, as on a screen in a meeting room. No depth, except in word pictures 8 and 10, where the letters have a body and paper flies at the lens.
+**Units:** Percent of the sheet, x from the left, y from the top. Letter sizes in px of a picture 1920 px wide.
+## Plan
+| Thing | Where | Size | Note |
+|---|---|---|---|
+| headline | beat 1: middle at x 50, y 42. Beat 2 and 3: left edge at x 7, middle at y 14 | 96 px, then 80 px | at the end 54 px at x 6, y 10 |
+| bullets | x 8–38, y 29–72 | five lines, 46 px | 10 % from line to line |
+| line chart | x 57–93, y 28–70 | 36 × 42 % | the line from 59, 62 to 92, 40 |
+| template bar | x 0–100, y 97–100 | 22 px blue, over it 5 px light blue | page number at x 97, y 94 |
+| data chart | x 6–95, y 20–98 | 89 × 78 % | the red line from 7, 93.5 to 51, 92 |
+## Things
+| Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
+|---|---|---|---|---|---|
+| headline | flat, type | `F.print`, for the typing `label.set` with more or fewer letters; cursor 4 × 76 px that blinks | 1 line, Arial, black; in beat 1 a second line under it, 44 px, grey #7f7f7f, that adds nothing | The hero, the only thing in all three beats. It is typed as if by a hand, so the audience believes that somebody works on this slide. It grows into the word pictures and ends as the heading of the chart | stays |
+| sheet | flat, white field | `F.poster` with `field` | 1, the full picture | Everybody knows this emptiness. It is boring on purpose, and only against it ten colours have force | stays |
+| bullets | flat, type | `F.print`, each line with its own x | 5 lines | Everybody has written them. They are deleted first, and the room is relieved | leave by action in beat 3 |
+| line chart | flat, chart | `F.poster` with `line`, painted again while the line bends | 1 line of 5 px, 6 hairlines, a legend with its default name | A chart that says nothing. Its line survives the slide for 1.6 s and becomes the curve that the whole talk is about | leaves by action in beat 3 |
+| template bar | flat, bar and page number | `F.poster` with `rect` | 2 stripes | The mark of the template. The number stays when the bar goes, and counts 4 to 13 in the word pictures as if each were a slide | leaves by the cut in beat 3 |
+| selection frame | light, blue line | eight handles of 9 px and a knob, line 2.4 px, #2b5cff | 1; 24 px of air round the thing | The hand of the scene: it touches a thing and the thing changes. It is the only thing that survives all ten cuts and holds the eye | leaves by light in beat 3 |
+| word pictures | flat, posters | template `montage`; `kit.type` with `each`, `fill`, `stepped`, `wall`, `rings`; number 8 and 9 computed per pixel with `F.shader` | 10, each the full picture, 1.05 to 2.6 s | Proof instead of promise: one word, ten worlds. They wake the room, and after them a white chart gets full attention | leave by the cut |
+| paper bits | flat, paper | `kit.prints`; the places are drawn from the pixels of the word | 7,000, each 1/100 to 1/60 of the width of the word | The way out. A word made of sheets can burst, and one of the sheets can be the next slide: the loudest moment ends in the quietest picture | leave by action |
+| data chart | flat, chart | `F.poster` with `line` and `dots`, words with `F.print` | 3 hairlines, 9 marks, a red line of 9 px, 4 dots | The first real information. The line lies on the floor of the sheet; the empty field above it is the question for the next scene | stays |
+## Beat 1 · 0.5 s · "The Feedback Garden"
+### Says
+The presenter reads the title in a flat voice and waits. The audience thinks: one of those talks.
+### First and last frame
+| Thing | x | y | Colour | Note |
+|---|---|---|---|---|
+| sheet | 0–100 | 0–97 | #ffffff #ffffff | |
+| headline | 25–75 | 38–45 | #000000 | centred, the grey second line under it at y 53–57; in the film x 32–68, its words are shorter |
+| template bar | 0–100 | 97–100 | #a9c0e2 #3f6fb5 | the number 1, grey, over its right end |
+The eye finds the title, then nothing.
+### Depth
+None. Everything lies in one plane, like a file opened on a screen. That is the joke: ten pictures later there is a world behind this glass.
+### Ground
+Pure white to the edges. No grain, no shadow, no margin: this is a screen and not paper.
+### Camera
+Stands square before the sheet and does not move at all, not even breathe.
+### Light and air
+None. White is #ffffff, black is #000000, no shadow to the left or to the right.
+### Seconds
+| s | What happens |
+|---|---|
+| 0–.7 | The picture fades in |
+| from .7 | Event: nothing happens. The slide stands for 4 s, or as long as the presenter can bear it |
+### Things
+- headline, sheet, template bar: stay
+### Words and sound
+Title x 25–75, y 38–45, second line y 53–57, both centred, Arial. No sound: the first one is kept for beat 3.
+### Not like this
+A title slide a little better than the template, with an own font or a photo: then nobody sees what is repaired. A parody with clip art: the audience has to recognise its own last slide.
+### Hand-over
+Sheet and bar stay, the words are exchanged square by square.
+## Beat 2 · 4.2 s · "Agenda"
+### Says
+The presenter reads the bullets aloud, slowly, presses the button and stops talking.
+### First and last frame
+| Thing | x | y | Colour | Note |
+|---|---|---|---|---|
+| sheet | 0–100 | 0–97 | #ffffff #ffffff | |
+| headline | 7–21 | 11–19 | #000000 | "Agenda" |
+| bullets | 8–38 | 29–72 | #262626 | left, one line each |
+| line chart | 57–93 | 28–70 | #cfcfcf #3f6fb5 | a straight line from the lower left to the upper right |
+| template bar | 0–100 | 97–100 | #a9c0e2 #3f6fb5 | the number 2 |
+First frame = last frame of beat 1. The eye reads from the upper left to the lower right and finds nothing larger than the rest.
+### Depth
+As beat 1.
+### Ground
+As beat 1.
+### Camera
+As beat 1.
+### Light and air
+As beat 1.
+### Seconds
+| s | What happens |
+|---|---|
+| 0–1.1 | Ten by six squares turn over, first every other one, then the rest: the cheapest transition of all, as a joke |
+| 1.3–4 | Event: the bullets fly in from the left edge, one every .55 s, each in .45 s |
+| from 4 | All stands |
+### Things
+- headline: changes its words, loses the second line and moves to the upper left
+- bullets: enter by action, fly in from the left
+- line chart: enters by the cut, with the squares
+- sheet, template bar: stay
+### Words and sound
+Headline x 7–21, y 11–19, 80 px. Bullets x 8–38, y 29–72, 46 px. No sound.
+### Not like this
+Good bullets and a chart with a message: the slide has to be empty of sense, or its end hurts. A soft fade of the bullets: flying in is what everybody has seen too often.
+### Hand-over
+The finished slide stands. Beat 3 begins with the tool that touches it.
+## Beat 3 · 25.8 s · "Beds ready to plant, weeks 1 to 4"
+### Says
+Nobody touches anything and nobody talks. The slide deletes its heading, says what it thinks of itself, repairs itself. The presenter picks up again when the chart stands.
+### First and last frame
+| Thing | x | y | Colour | Note |
+|---|---|---|---|---|
+| sheet | 0–100 | 0–100 | #ffffff #ffffff | without the bar |
+| headline | 6–69 | 7–12 | #15181d | the heading of the chart, under it a grey source line, x 6–31, y 14–18 |
+| data chart | 6–95 | 20–98 | #dfe2e6 #d4331a | hairlines at y 23, 47 and 70, the axis at 93.5; red line x 7–51 with four black dots; one label over the last dot, x 31–52, y 85–90 |
+First frame = last frame of beat 2. The eye reads the heading, falls through the empty chart and finds the red line on the floor.
+### Depth
+As beat 1. Only in word picture 10 there is depth: the word is 8 m wide, the lens 9 m before it, the sheet with the chart, 16 × 9 m, comes from 150 m away to 15.7 m.
+### Ground
+As beat 1. The word pictures bring their own ground, one flat colour each.
+### Camera
+As beat 1. In word picture 8 the lens goes round the letters by 27°, in number 10 it slides 3 m to the right.
+### Light and air
+As beat 1. Word pictures 8 to 10 have light, from the upper left; in number 8 the shadow is as long as the letters are high.
+### Seconds
+| s | What happens |
+|---|---|
+| .85–1.15 | The selection frame snaps round the headline: the first sign that somebody is there |
+| 1.9–4.4 | The cursor deletes "Agenda", 12 letters a second, and types "This slide tells us very little.", 17 a second. The first laugh |
+| 4.75–6 | The frame jumps round the bullets; its upper edge comes down and deletes line after line, .13 s apart |
+| 5.6–7 | The frame flies to the end of the chart line and pulls it up out of the picture, from 92, 40 to 77, -18. The straight line bends: long flat, then steep |
+| 6.9–7.35 | Axes and numbers fade, the bent line stays until 8.6 |
+| 7.4–8.9 | The headline is deleted again, 34 letters a second, and typed new: "Start with bed 4." |
+| 9.1–11 | Event: the tool takes the whole slide. Picture 1: white, a grey grid of 133 × 120 px drawn from the middle outwards, the sentence bold in 170 px at x 7–50, y 42–58. In by a diagonal wipe of .6 s |
+| 11–12.35 | 2: light grey #f1f2f2, a red disc #e51e16 a third of the width at 72, 37, "Measure." in black, 400 px, letter by letter over it. In as a circle that grows from the place of the disc |
+| 12.35–13.6 | 3: pale blue #cfe0ee, italic serif #0b2346, 560 px, between two double lines. In as nine blinds from the left |
+| 13.6–14.7 | 4: yellow #ffd21f, black capitals from edge to edge whose widths swing by half, like a wave. In as nine stripes from above and below |
+| 14.7–15.75 | 5: mint #8fe0b8, pixel letters that hop in 14 steps a second, blocks run along the lower edge. In as coarse pixels from the middle |
+| 15.75–16.8 | 6: blue #2347d9, white typewriter letters in a wall of 19 lines of the same word. In as five turning rays. The selection frame is white here |
+| 16.8–17.85 | 7: pink #ff9db8, ten rings of the word, neighbours turn against each other. In as a wave from the left |
+| 17.85–19.1 | 8: orange #ff9d4a, thick block letters with a shadow. In as a hole in the middle of the rings |
+| 19.1–20.6 | 9: liquid chrome letters, the ground blurred, blue #75a9d1 above, peach #d9a28d below. In as a circle from the upper right |
+| 20.6–22.1 | 10: blue #b0c8e0, paper bits whirl in from all sides within 1.1 s and are the word |
+| 22.1–23.6 | The word bursts towards the lens. From its middle one sheet comes, turns over and fills the picture: the data chart |
+| from 23.6 | The picture stands, white and silent |
+### Things
+- headline: changes four times by typing, then grows into the word pictures and ends as the heading of the chart
+- sheet: changes its colour with every word picture and is white again
+- selection frame: enters by light, jumps to every new word in .34 s, leaves by light at 22 s
+- bullets: leave by action, deleted
+- line chart: leaves by action, pulled out of the picture
+- template bar: leaves by the cut to word picture 1
+- word pictures: enter by the cut at 9.1 s, leave by the cut
+- paper bits: enter by action, leave by action past the lens
+- data chart: enters by action, as one of the paper bits
+### Words and sound
+Heading of the chart x 6–69, y 7–12, 54 px. A click for every letter and every jump of the frame, a rising tone while the line bends, a pop for every word picture, each 5 % higher and louder, a boom from number 8 on, a shimmer when the chart stands.
+### Not like this
+Ten different words: a list. Cross-fades: every picture needs an edge that moves. Equal lengths: the rhythm goes from 1.9 down to 1.05 s and back up to 2.6 s. Posters without the frame: a screen saver. A presenter who talks over it.
+### Hand-over
+The white sheet with the red line on its floor, unchanged. The next scene takes hold of the end of this line.
