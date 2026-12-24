@@ -1,15 +1,17 @@
 // Copy check: is a scene still the template it started from? The templates in scenes/ and scenes/worlds/ show a technique with
 // a motif of their own. A deck keeps the technique and brings its own motif (references/worlds.md#use-it-as-it-is-or-change-the-motif).
 // node copied.mjs scenes/x.js ...   prints the nearest template of each file and how much of it is left
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const here = new URL('./scenes/', import.meta.url), read = u => readFileSync(u, 'utf8');
+const here = new URL('./scenes/', import.meta.url), decks = new URL('../../examples/', import.meta.url), read = u => readFileSync(u, 'utf8');
 // These take their motif from the topic by themselves: the deck's own word, its earlier pictures, its closing question
 const OWN = ['word', 'recap', 'page', 'breakout'];
 let shelf = null;
 const templates = () => shelf ||= [...readdirSync(here).filter(f => f.endsWith('.js')).map(f => [f.slice(0, -3), new URL(f, here)]),
-  ...readdirSync(new URL('worlds/', here)).filter(f => f.endsWith('.js')).map(f => [f.slice(0, -3), new URL('worlds/' + f, here)])].map(([name, u]) => ({ name, world: u.href.includes('/worlds/') || name === 'traced', ...parts(read(u)) }));
+  ...readdirSync(new URL('worlds/', here)).filter(f => f.endsWith('.js')).map(f => [f.slice(0, -3), new URL('worlds/' + f, here)]),
+  // the finished decks in examples/: their scenes are there to learn from, and they belong to their topic
+  ...(existsSync(decks) ? readdirSync(decks).flatMap(d => { const at = new URL(d + '/scenes/', decks); return existsSync(at) ? readdirSync(at).filter(f => f.endsWith('.js')).map(f => ['examples/' + d + '/' + f.slice(0, -3), new URL(f, at)]) : []; }) : [])].map(([name, u]) => { const code = read(u); return { name, world: u.href.includes('/worlds/') || name === 'traced' || (name.includes('/') && /kit\.world\(/.test(code)), ...parts(code) }; });
 
 // Code without comments, numbers and quoted text: moving a slider, a colour or a label is no new motif
 const tokens = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1 ').replace(/'[^'\n]*'|"[^"\n]*"/g, ' S ').match(/[A-Za-z_]\w*|(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?|[^\s\w]/g)?.map(t => /^[.\d]/.test(t) && /\d/.test(t) ? '#' : t) || [];
@@ -27,8 +29,9 @@ export function nearest(source) {
 }
 
 /** Warnings for the build. board.render.unchanged is the author's reason why the template's own motif is the claim. A topic with "gallery": true shows the templates themselves. */
-export function copied(id, source, board = {}) {
-  const n = nearest(source); if (OWN.includes(n.name)) return [];
+export function copied(id, source, board = {}, title = '') {
+  const n = nearest(source); if (OWN.includes(n.name) ) return [];
+  const deck = n.name.match(/^examples\/([^/]+)\//)?.[1]; if (deck && title && JSON.parse(read(new URL(deck + '/topic.json', decks))).title === title) return [];   // the example itself
   // Measured on earlier decks: scenes with a new motif keep 10-55 % of a template, the ones that only moved values 74-92 %
   const same = n.world ? n.all > .85 || n.shape > .8 : n.all > .7; if (!same) return [];
   const why = String(board?.render?.unchanged || '').trim(); if (why.split(/\s+/).length > 5) return [];
