@@ -141,6 +141,20 @@ export async function measure(files, page, boxes = [], before = [], labels = [],
   } finally { await browser?.close(); }
 }
 
+/** How much each pair of pictures differs: the largest mean difference of any of 16 x 9 fields, 0 to 1. Grain and sway stay under .04, a lamp that went out does not. */
+export async function changed(pairs) {
+  const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+  const browser = await chromium.launch({ chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 });
+  try {
+    const page = await (await browser.newContext({ offline: true })).newPage(); await page.setContent('<!DOCTYPE html><title>changed</title>');
+    const src = async f => 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64');
+    return await page.evaluate(async pairs => { const W = 160, H = 90, N = 10, out = [];
+      const px = async s => { const img = new Image(); img.src = s; await img.decode(); const g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; };
+      for (const [a, b] of pairs) { const p = await px(a), q = await px(b), f = new Float32Array((W / N) * (H / N)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; f[(y / N | 0) * (W / N) + (x / N | 0)] += Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]); } out.push(Math.max(...f) / (N * N * 765)); }
+      return out; }, await Promise.all(pairs.map(async ([a, b]) => [await src(a), await src(b)])));
+  } finally { await browser.close(); }
+}
+
 // A beat can declare its intended look ("look": "dark" | "bright" | "even" | "still") so the rules that a deliberate choice breaks are skipped.
 const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same', 'small-step'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */

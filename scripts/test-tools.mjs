@@ -133,13 +133,15 @@ test('storyboard and review: daylight, cuts, endings, lamps', () => {
   const scene = (world, i) => ({ claim: 'x', hero: { what: 'a red kettle ' + i, made: 'print', why: 'a b c d e f' }, world, render: { how: ['scanned', 'print', 'landscape'][i % 3], why: 'x', proves: 'ratio' }, link: { word: 'so', carries: 'kettle' }, beats: [{ frame: 'x', change: 'it falls' }] });
   const told = (worlds, cut) => checkBoard({ sequence: worlds.map((_, i) => 's' + i), facts: [], scenes: Object.fromEntries(worlds.map((_, i) => ['s' + i, { module: 's.js', beats: [{}], ...(cut && i === 2 ? { transition: cut } : {}) }])), board: Object.fromEntries(worlds.map((w, i) => ['s' + i, scene(w, i)])) }).warnings.join('\n');
   const night = 'a street at night', day = 'a beach at noon';
-  assert.match(told([night, night, 'a dark hall', day]), /3 of 4 scenes are set in the dark/); assert.doesNotMatch(told([night, day, night, day]), /set in the dark/);
+  assert.match(told([night, day, 'a dark hall', night]), /3 of 4 scenes are set in the dark/); assert.doesNotMatch(told([night, night, day, night]), /set in the dark/, 'a printed sheet with a lamp on it is no dark room'); assert.doesNotMatch(told([night, day, night, day]), /set in the dark/);
   assert.match(told([day, day, day, day]), /all 3 cuts only dissolve/); assert.doesNotMatch(told([day, day, day, day], 'slam'), /cuts:/);
   const window = scene('a street at noon', 0); window.beats = [{ frame: 'a lit window with a head at a desk', change: 'x' }]; assert.doesNotMatch(checkBoard({ sequence: ['a', 'b', 'c', 'd'], facts: [], scenes: Object.fromEntries(['a', 'b', 'c', 'd'].map(k => [k, { module: 's.js', beats: [{}] }])), board: { a: window, b: window, c: window, d: window } }).warnings.join('\n'), /things on a table/, 'a desk behind a window is no tabletop scene');
   const frame = (s, mean, area) => ({ scene: s, mean, hero: { area } });
   assert.match(row(['a', 'b', 'c', 'd'].map(s => frame(s, .2, .3))).join(), /dark deck: none of 4/); assert.deepEqual(row(['a', 'b', 'c', 'd'].map((s, i) => frame(s, i < 2 ? .5 : .2, .3))), []);
   assert.match(row([frame('a', .5, .3), frame('b', .5, .3), frame('c', .5, .3), frame('d', .5, .2), frame('d', .5, .04)]).join(), /ending/);
   assert.match(handMade('x', "const m = kit.model(S, 'desk-lamp', {}); kit.lamps(S, [{ at: [0, 1, 0] }]);").join(), /placed by hand/); assert.deepEqual(handMade('x', "const m = kit.model(S, 'desk-lamp', {}); kit.lamps(S, [{ in: m }]);"), []);
+  assert.deepEqual(handMade('x', "const m = kit.model(S, 'torch', {}), L = kit.lamps(S, [{ at: [0, 1, 0] }]); L.set(0, { at: m.position.toArray() });"), [], 'the light goes where the lamp goes');
+  assert.match(handMade('x', 'u.uGap.value = gap; u.uLit.value = 1;   // the light comes on u.uCold.value = sm(.4, .8, p); u.uSnow.value = sm(1, 2, d);').join(), /code stands behind/, 'also with two dots');
 });
 
 test('a quote states its number', () => {
@@ -193,6 +195,7 @@ test('sound: loudness is measured like a meter does', () => {
 });
 
 const worldNames = (await readdir(dir + 'scenes/worlds')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
+const fogFile = await readFile('skill/cinema-deck/examples/bridges/scenes/fog.js', 'utf8');
 const worldCode = new Map(); for (const w of worldNames) worldCode.set(w, await readFile(dir + 'scenes/worlds/' + w + '.js', 'utf8'));
 const guide = await readFile(dir + '../../references/worlds.md', 'utf8'), maker = await readFile(dir + 'new-scene.mjs', 'utf8');
 test('flat: every template is documented, offered and in the gallery', () => {
@@ -215,6 +218,7 @@ test('copies: a template with other values is found, a new motif is not', () => 
   assert.deepEqual(copied('pile', moved, { render: { unchanged: 'the claim is a sum of money and coins are that money' } }), []);
   assert.equal(copied('pile', moved, { render: { unchanged: 'looks nice' } }).length, 1);
   const map = coins.match(/map\s*:\s*`([\s\S]*?)`/)[1], other = coins.replace(map, worldCode.get('scales').match(/map\s*:\s*`([\s\S]*?)`/)[1]);
+  assert.match(copied('mist', fogFile)[0], /examples\/bridges\/fog/); assert.deepEqual(copied('fog', fogFile, {}, 'The smallest thing you saw'), [], 'the example deck itself');
   assert.deepEqual(copied('pile', other), [], 'same light, other thing'); assert.deepEqual(copied('end', worldCode.get('page')), [], 'the page prints the topic\'s own question');
 });
 

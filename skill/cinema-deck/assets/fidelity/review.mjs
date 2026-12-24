@@ -11,13 +11,15 @@
 //                                                 also point at any folder of JPEG or PNG files.
 //   --compare all=path/to/targets                 one sheet per reviewed scene against every image in the folder
 //
+// A second review into the same folder names the beats that look different from the first one and shows them side by side in before.png.
+//
 // Look at contact.png, squint.png (is there one hero shape per frame?) and every compare-*.png before you call a scene finished. metrics.json lists, per frame,
 // the value range, dark anchor, highlights and haze, and the rules a frame misses (see metrics.mjs).
 import { createRequire } from 'node:module';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { resolve, join, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { measure, judge, row } from './metrics.mjs';
+import { measure, judge, row, changed } from './metrics.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -48,6 +50,10 @@ async function expand(pattern) {
 
 const out = resolve(folder);
 await mkdir(out, { recursive: true });
+// The pictures of the last review move to last/, and every beat is compared with its earlier self: a repair in one beat must not
+// quietly break another one (a light that went out, an object that no longer arrives).
+const last = join(out, 'last'), old = new Set(); if (!plain) { await rm(last, { recursive: true, force: true }); await mkdir(last, { recursive: true }); }
+const keep = async name => { if (!plain) try { await rename(join(out, name), join(last, name)); old.add(name); } catch {} };
 const sandbox = process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0;
 const args = process.env.CINEMA_TEST_WEBGL === 'gpu' ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const browser = await chromium.launch({ chromiumSandbox: sandbox, args });
@@ -64,7 +70,7 @@ async function sheet(name, body, cols, w) {
   await page.screenshot({ path: join(out, name + '.png'), fullPage: true });
   await page.close();
 }
-let report = [], how = {};
+let report = [], how = {}, moved = [];
 try {
   const page = await (await browser.newContext({ offline: true, viewport: { width: size[0], height: size[1] } })).newPage(); page.setDefaultTimeout(1000 * (+process.env.CINEMA_TEST_PATIENCE || 300));   // software rendering is slow
   page.on('pageerror', error => errors.push(error.message));
@@ -80,7 +86,7 @@ try {
     const index = scenes.findIndex(s => s.id === scene.id);
     if (index > 0) {
       await page.evaluate(id => window.__deck.test.trans(id, .5), scene.id);
-      const name = 'cut-' + scene.id + '.png';
+      const name = 'cut-' + scene.id + '.png'; await keep(name);
       await page.screenshot({ path: join(out, name) });
       shots.push({ file: name, label: 'cut into ' + scene.id, scene: scene.id, cut: true });
     }
@@ -97,7 +103,7 @@ try {
         globalThis.__cinemaLabels = undefined; globalThis.__cinemaHero = undefined; globalThis.__cinemaCaption = null;   // kit scenes set it again while rendering; reference scenes leave it empty
         await d.test.seek(id, i, (e.delay || 0) + e.dur + .4);
       }, [scene.id, beat]);
-      const name = scene.id + '-' + (beat + 1) + '.png';
+      const name = scene.id + '-' + (beat + 1) + '.png'; await keep(name);
       await page.screenshot({ path: join(out, name) });
       if (strips) film.get(scene.id).push({ file: name, label: 'beat ' + (beat + 1) + ' · end' });
       const [cap, look, hero, labels] = await page.evaluate(([id, i]) => { const h = globalThis.__cinemaHero;
@@ -114,6 +120,10 @@ try {
   await sheet('contact', report.map(r => `<figure><img src="${r.file}"><figcaption>${r.label}${tag(r)}</figcaption></figure>`).join(''), 3, 480);
   // Squint test: small, blurred, grey. The hero must still read as one clear shape, away from the caption corner.
   await sheet('squint', report.filter(r => !r.cut).map(r => `<figure><img src="${r.file}" style="filter:grayscale(1) blur(3px) contrast(1.1)"><figcaption>${r.label}</figcaption></figure>`).join(''), 6, 220);
+
+  // What looks different from the last review: before.png shows each of these pairs, the earlier picture on the left
+  const again = shots.filter(s => old.has(s.file)); if (again.length) { const d = await changed(again.map(s => [join(last, s.file), join(out, s.file)])); moved = again.map((s, i) => ({ ...s, d: d[i] })).filter(s => s.d > .04).sort((a, b) => b.d - a.d);
+    if (moved.length) await sheet('before', moved.map(m => `<figure><img src="last/${m.file}"><figcaption>${m.label} · last review</figcaption></figure><figure><img src="${m.file}"><figcaption>${m.label} · now, changed by ${m.d.toFixed(2)}</figcaption></figure>`).join(''), 2, 640); }
 
   const cells = list => list.map(f => `<figure><img src="${f.file}"><figcaption>${f.label}</figcaption></figure>`).join('');
   for (const [id, list] of film) await sheet('strip-' + id, '<h2>' + id + '</h2>' + cells(list), 4, 400);
@@ -150,5 +160,6 @@ try {
 } finally { await browser.close(); }
 if (!only.length) for (const w of row(report)) console.warn('look: ' + w);
 console.log(shots.length + ' frames, contact.png and metrics.json in ' + out);
+if (old.size) console.log(moved.length ? 'changed since the last review: ' + moved.map(m => m.label + ' (' + m.d.toFixed(2) + ')').join(', ') + '. Did you mean to change every one of them? Look at before.png' : 'nothing looks different from the last review');
 for (const r of report) for (const m of r.misses) console.warn('look: ' + r.label + ': ' + m.why);
 if (errors.length) { console.error('Page errors:\n' + [...new Set(errors)].join('\n')); process.exitCode = 1; }
