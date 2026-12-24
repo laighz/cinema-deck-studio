@@ -1,7 +1,7 @@
 // Unit checks for the authoring tools: facts ledger, storyline, script export/import, frame metrics rules.
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, readdirSync } from 'node:fs';
 import { numbersIn, matches, checkFacts, applyFacts, states } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, cutNeeds, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
@@ -164,9 +164,17 @@ test('script: a complete one passes, every kind of gap is found', () => {
   // what the cut carries stands in the first beat of the next scene
   const next = boat.replace('# boat', '# harbour'); assert.ok(!checkScript('boat', boat, { next }).errors.length); assert.ok(checkScript('boat', boat.replace('The boat gets smaller and becomes the first of forty small boats in the next scene (portal).', 'The mood of the evening.'), { next }).errors.some(e => /Hand-over.*None of it stands in the first beat of harbour/.test(e)));
 });
+test('script: every script of the reference holds the rules', () => {
+  const sheets = new Set(['office', 'loop', 'questions']), all = readdirSync('docs/original').filter(f => /\.md$/.test(f) && f !== 'scheme.md').map(f => f.slice(0, -3)); assert.ok(all.length >= 12, all.join());
+  for (const id of all) assert.deepEqual(checkScript(id, readFileSync('docs/original/' + id + '.md', 'utf8'), { flat: sheets.has(id), last: true }).errors, [], id);
+});
 test('script: names, bodies, the lens as arithmetic', () => {
   assert.equal(bodyOf('a chain of steel bars, two to a link'), 'chain'); assert.equal(bodyOf('the map of a bridge'), null); assert.equal(bodyOf('a photo of two men'), null); assert.equal(bodyOf('one word'), null); assert.equal(bodyOf('a drawing of a bridge'), 'bridge', 'a drawing is no excuse'); assert.equal(bodyOf('a suspension bridge with labels'), 'bridge'); assert.equal(bodyOf('shadow of the tree'), null);
   const [l] = readStates('- the cup, spoons: leave by the camera', [{ thing: 'cup' }, { thing: 'spoon' }]); assert.deepEqual([l.names, l.verb, l.how], [['cup', 'spoon'], 'leaves', 'camera']);
+  // the leaves of a tree are no way out of the picture; and the head of a sheet is paper
+  const say = t => readStates('- tree: ' + t, [{ thing: 'tree' }])[0]; for (const t of ['changes from bare to leaf, small leaves come out of the twigs', 'stays, its leaves turn', 'changes: leaves fall from the crown']) assert.equal(say(t).gone, false, t);
+  for (const [t, how] of [['moves to the right and leaves by the camera', 'camera'], ['changes colour, then leaves', null], ['stays until 4 s, leaves with the cut', 'cut'], ['moves; leaves by action at 3 s', 'action']]) assert.deepEqual([say(t).gone, say(t).goneHow], [true, how], t);
+  assert.equal(bodyOf('head of the sheet'), null); assert.equal(bodyOf('foot of the page'), null); assert.equal(bodyOf('head of a hammer'), 'head');
   const cam = { at: [0, 0, 10], look: [0, 0, 0], angle: 90 }; assert.deepEqual(project([0, 0, 0], cam).map(Math.round), [50, 50, 10]); assert.ok(Math.abs(project([0, 10, 0], cam)[1]) < 1e-6); assert.ok(Math.abs(project([16 / 9 * 10, 0, 0], cam)[0] - 100) < 1e-6);
   const b = boxOf({ from: [0, 0, 0], to: [0, 0, 0], size: [2, 2, 0] }, cam); assert.deepEqual(b.y.map(Math.round), [40, 50]); assert.equal(boxOf({ from: [0, 0, 20], to: [0, 0, 20], size: [1, 1, 1] }, cam).out, true);
 });
