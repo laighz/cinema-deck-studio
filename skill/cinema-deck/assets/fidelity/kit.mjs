@@ -926,7 +926,7 @@ ${LX.BODY}`;
   function balanced(text, opts, max) {
     const t = ctx.text(text, { ...opts, maxWidth: max }), n = t.lines.length; let lo = max / 4, hi = Math.min(max, t.width + 1);
     if (n > 1) for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; t.o.maxWidth = m; t.text = null; t.set(text); if (t.lines.length > n || t.width > m) lo = m; else hi = m; }
-    t.dispose(); return n > 1 ? hi : max;
+    t.dispose(); return n > 1 ? Math.min(max, hi + .02 * (opts.size || 60)) : max;   // a hair wider than exact: the same words measure a little differently at another size
   }
 
   // Caption grammar of the reference: one statement top left in the display face, a source line under it.
@@ -940,7 +940,7 @@ ${LX.BODY}`;
     const lum = v => (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(v));
     const rows = beats.map(({ caption, source, figure, unit, ink: inkOf = inkAll, entry = style }) => {
       const items = [], lines = []; let top = y; const [ink, soft] = inkOf ? INK[inkOf] || [inkOf, inkOf] : [S.pal.ink, S.pal.muted], muted = lum(ink) < .18 ? '#' + color(soft).clone().lerp(color(ink), .7).getHexString() : soft;   // a grey source line on a grey floor cannot be read: small dark type stays close to the ink
-      const put = (text, opts, style) => { if (!text) return null; opts = { maxWidth, ...opts }; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, ...opts, maxWidth: balanced(String(text), opts, opts.maxWidth) }); S.overlay.add(t); items.push([t, style]); lines.push({ text: String(text), size: opts.size, rows: Math.max(1, Math.round((t.height ?? 0) / (opts.size * (opts.leading ?? 1.15)))), box: [opts.x ?? x, top + (t.height ?? 0) * .08, (opts.x ?? x) + (t.width ?? 0), top + (t.height ?? 0) * .9] }); top += (t.height ?? 0); return t; };
+      const put = (text, opts, style) => { if (!text) return null; opts = { maxWidth, ...opts }; const t = (S.flat?.plain || ctx.text)(text, { x, y: top, ...opts, maxWidth: balanced(String(text), opts, opts.maxWidth) }); S.overlay.add(t); items.push([t, style]); lines.push({ text: String(text), size: opts.size, rows: Math.max(1, Math.round((t.height ?? 0) / (opts.size * (opts.leading ?? 1.15)))), box: [opts.x ?? x, top + opts.size * .09, (opts.x ?? x) + (t.width ?? 0), top + (t.height ?? 0) - opts.size * .11] }); top += (t.height ?? 0); return t; };
       if (figure) { const deep = /[gjpqy,;]/.test(figure); put(String(figure), { font: 'display', color: ink, size: figureSize, leading: deep ? 1.16 : .95 }, entry); top += 4;
         put(unit, { font: 'display', color: ink, size: Math.round(size * .62), leading: 1.1 }, entry); top += 18;
         put(caption, { font: 'textMed', color: muted, size: Math.round(size * .5), leading: 1.2, maxWidth: Math.min(maxWidth, 1000) }, 'fade'); }
