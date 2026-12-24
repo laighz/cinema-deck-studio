@@ -1,0 +1,93 @@
+# The script of a scene
+
+The storyboard says what a scene claims. The script says what stands in the picture: where, how large, in which colour, why, and what happens to it second by second. It is written after the storyboard and before the first line of code, one file per scene: `script/<scene>.md` beside the topic JSON.
+
+Why it exists: a builder who has to guess invents the ground, forgets the distance and lets things vanish when the next beat does not need them. Two scenes were rebuilt by agents who had never seen them and knew only such a script. Frame, order of events and light came back; everything that was wrong was wrong in the text, or not in it.
+
+```bash
+node assets/fidelity/script.mjs new topic.json              # script/<scene>.md for every scene, filled with what the storyboard knows
+node assets/fidelity/script.mjs check topic.json fog        # gaps, contradictions, things that vanish, bodies planned flat
+node assets/fidelity/script.mjs draw topic.json fog         # script/fog.png: every first and last frame drawn from the numbers alone
+node assets/fidelity/script.mjs gaps topic.json fog         # the question for a stranger: what would you have to guess?
+node assets/fidelity/script.mjs brief topic.json fog        # one page for the builder
+node assets/fidelity/script.mjs compare topic.json deck.html fog   # the built scene, measured against its script
+```
+
+## Order of work
+
+1. **See it first.** Close the tools and look at the last frame of every beat in your head, or at photos of the real place. What is at your feet? What is at the horizon? What is moving although nobody asked it to?
+2. **Plan of the ground.** Put everything on the ground in metres, the lens too. Everything that any later beat needs gets its place now.
+3. **Frames.** `draw` and look at the picture. Is the hero the first thing you see? Is a third of the frame empty? Do the words stand on something calm? Move numbers until it holds, that costs seconds here and hours in the code.
+4. **Seconds and fates.** One event per beat. Follow every thing from the first to the last beat.
+5. **Colours.** Take them from a photo or from a target frame with a colour picker, as they look in the picture, the light side and the dark side.
+6. **`check`** until it is clean, then **`gaps`**: give the text it prints to an agent that knows nothing else. Put its answer into `script/<scene>.gaps.md`, add a column `Closed by`, and close every gap with a large or medium effect in the script itself. A gap that changes the picture is a missing sentence. Done when a new stranger finds no large one.
+
+The script fixes the picture and names the technique for every thing. How the code does it is up to the builder.
+
+## The head
+
+```markdown
+# fog
+
+**Claim:** one sentence, what the audience knows afterwards.
+**Style:** how it is painted: close to a photograph, painted, printed; how soft or blocky the shapes are, how saturated the colours, how much haze and glow.
+**Place:** where we are, at what time, in what weather. What is there from the first second although the lens does not see it yet.
+**Units:** 1 unit is 1 m. x to the right, y up, z towards the lens. The ground lies at y = 0.
+```
+
+## Plan
+
+```markdown
+## Plan
+| Thing | x, y, z | Size | Note |
+|---|---|---|---|
+| house | 6, 0, -12 | 7 × 6 × 9 | gable to the lens, turned 15° |
+| pines | -40 to 45, 0, -60 to -25 | 9 | 60, in loose groups, never in a row |
+```
+
+`x, y, z` is the middle of the foot of a thing. `Size` is width × height × depth, or one number for something as wide as it is high. A field of many things gets ranges (`-40 to 45`). A thing the library does not have, or that must have a certain outline, gets its shape in the table of things: the four to eight numbers a carpenter would ask for.
+
+## Things
+
+```markdown
+## Things
+| Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
+|---|---|---|---|---|---|
+| house | solid | library "farm house", tinted | 1; white boards, dark roof, one door in the middle of the gable | The hero, the only straight lines in the picture. The path leads to its door, the low sun stands behind it | stays |
+```
+
+- The first row is the hero.
+- **Body** is `solid`, `flat`, `light` or `air`. Flat is only what is flat in reality: paper, a map, a poster, type, a chart, a photo. A house, a tool, a machine or a person is solid. The build stops on a drawn body.
+- **Made with** names the technique: a model of the 3D library, a function of the kit ([custom scenes](custom-scenes.md)), a world computed per pixel ([worlds](worlds.md)).
+- **Why** answers three questions. A thing without an answer goes out of the scene.
+- **Use the same word everywhere.** The checker follows a thing by its name.
+
+## A beat
+
+Every beat starts with `## Beat 1 · 5 s · "caption"` and has these eleven fields. Depth, Ground, Camera and Light may say `As beat 1.` when nothing changes.
+
+| Field | What it holds |
+|---|---|
+| Says | What is said, and why the picture shows exactly this |
+| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Then one sentence: where does the eye go? |
+| Depth | Table `Layer \| From the lens \| y in the picture \| What stands there`: front, hero, middle, back, horizon, sky. Every layer has things in it |
+| Ground | What stands up from it at the feet of the lens, how it goes over into the distance, what hides its edge |
+| Camera | Table `s \| Lens at \| Looks at \| Angle`, first and last second and every turning point between; the angle is measured from the lower to the upper edge of the picture. Then how it moves and what is sharp |
+| Light and air | Where the light comes from, where the shadows fall, what fills them, haze, glow; the lightest and the darkest colour |
+| Seconds | Table `s \| What happens`. Exactly one row starts with `Event:`. One row says from when the picture stands |
+| Things | One line per thing: `- house: stays`. The verb is stays, enters, moves, changes or leaves. Entering and leaving happens `by camera`, `by action`, `by light` or `by the cut`; nothing just disappears |
+| Words and sound | Place of the words (x, y), size, width, the calm ground behind them; every sound with its second |
+| Not like this | The obvious cheap solution, so that nobody builds it by accident |
+| Hand-over | What the next beat takes over. In the last beat: what stands in the first frame of the next scene too |
+
+## What the pictures of good scenes have in common
+
+Measured on thirteen scenes that work, part by part ([xray.mjs](../assets/fidelity/xray.mjs) takes any running scene apart):
+
+- **The world is complete at second 0.** What a later beat needs already stands there, small, in shade or under water. Beats change light, camera and state, not the inventory.
+- **One event per beat, two to four seconds long**, then the picture stands and only wind, water and light move.
+- **Number beats detail.** A house of 20 triangles is enough at 200 m. The richness comes from hundreds of simple copies in three sizes, in groups with gaps, all in the same light.
+- **Every layer is populated and set apart by air:** front, hero, middle, back, horizon, each one paler than the one before.
+- **Something small and known gives the scale:** a person, a door, a boat, a blade of grass.
+- **The sun you see and the light that models need not be the same.** A low sun behind the scene gives glow and rims, a second soft light from the side gives the shapes.
+- **The words have their own calm, dark place** in the picture from the first second on.
