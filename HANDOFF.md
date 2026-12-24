@@ -13,7 +13,18 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v13, material)
+## Current state (v14, what has to change next)
+
+**Start here:** [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German) holds the user's latest criticism, the causes found so far and the order of work. The pictures beside it show the evidence.
+
+- **The user's verdict on our decks:** things vanish between beats, solid objects are drawn flat and look cheap, the paper boat cut appears without water, lawns are bare. None of this is repaired yet.
+- **New way of working, asked for by the user, not started:** write the reference deck down backwards as a very detailed script, let a fresh agent rebuild a scene from the text alone, change the format until the picture comes out, then make every author write that script first.
+- **New tool `film.mjs`:** a deck in steps of half a second, one sheet per scene. Its list "something happens" also counts snow, wind and water, so read the pictures and not the list.
+- **Repaired and pushed since v13:** black areas on Apple graphics, blocky and crackling water, the iceberg, faults reported by the ninth fresh author. `npm run check` was green before `film.mjs` was added; `film.mjs` has run on two scenes but has no test.
+- **Two fresh earthquake authors:** `evals/round6/quakes2` (the smaller model as before) got 9.7 of 14 from a critic with the targets, no scene passes. `evals/round6/quakes3` (a stronger model) was stopped before its report and has only its own grades, 10.6. The blind comparison of the three earthquake decks was not run, so nobody knows yet whether the stronger model helps.
+- **Open with the user:** the frame rates of `worlds-bench-5.html` on the M4, the only real graphics card in the project.
+
+## State v13, material
 
 On top of v12 below:
 
@@ -28,7 +39,6 @@ On top of v12 below:
 - **Rough mirrors are averaged**: a world returns a negative distance where a pixel throws dice ([water](skill/cinema-deck/references/worlds.md#water)). `lanterns` and the arch bridge use it.
 - **`whitecaps`** in the water of computed worlds, a check for a number that stands twice in the picture, and the storyboard can be checked before any scene exists (`--draft --board`).
 - **The seventh author after one round of strangers' notes**: grades did not rise (9.2 to 8.8 with targets), the motion reached the reference (.64).
-- **Next, in this order:** a fresh session of a stronger model with one sentence (the user has to allow it: the order says Sonnet for all subagents); the second run of the worlds on the M4 (the file is with the user), now with skins and `homes`.
 
 ## State v12, a worked example
 
