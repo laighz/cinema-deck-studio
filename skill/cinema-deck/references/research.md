@@ -7,7 +7,8 @@ Ask the user before research only when the answer changes the deck. Ask at most 
 1. **Audience and setting.** Who listens, where (lecture hall, meeting, conference stage), and what they already believe about the topic. Changes tone, which facts are news and how much to explain.
 2. **Length.** Minutes on stage. Sets the number of scenes and beats (see [storyline](storyline.md#length)).
 3. **Thesis or desired action.** What should the audience think or do afterwards? For a persuasive talk this is the single most important answer; for an explainer it is the one idea they should be able to repeat.
-4. **Must-use material.** Data, sources, a brand, a story or an image the deck has to include, or a source the user does not want.
+4. **Country, if the facts depend on it.** Prices, wages, laws and school systems differ. If nobody can answer, take the country and currency the wording points to ("apprentices" and "pounds", a place name, the user's own spelling), else the one with the best official data for the claim, and say so in the assumptions and in the first notes.
+5. **Must-use material.** Data, sources, a brand, a story or an image the deck has to include, or a source the user does not want.
 
 If the request already answers a question, do not ask it. If the user wants no questions, or the answers are obvious, write the assumptions in one short list, say that you proceed with them, and proceed. Never ask about visual style, transitions or scene choice: those are yours.
 

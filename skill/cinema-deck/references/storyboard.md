@@ -99,7 +99,7 @@ Three questions find the peak:
 2. At which scale does it become visible? Go there: into the grain, or so far out that the start is a dot.
 3. What is hidden at the start and has been there all along? Light it last. Night to sunrise, fog to clear air and near to far are the same move: the world does not change, the audience sees more of it.
 
-If a scene is `traced`, look first at [worlds](worlds.md#which-world-for-which-claim): twelve finished techniques sorted by what the claim says, from an iceberg to a planet. Take the technique, change the motif to your topic, and write the world's name into `render.world`. For rock, layers and mist read [traced worlds](traced-worlds.md) and start from `new-scene.mjs <id> <folder> traced`. [example-traced.json](../assets/fidelity/example-traced.json) shows the whole way from claim to shot: Earth's age, a column of rock, and a layer too thin to see.
+If a scene is `traced`, look first at [worlds](worlds.md#which-world-for-which-claim): thirteen techniques sorted by what the claim says, from an iceberg to a planet. Take the technique, change the motif to your topic, and write the world's name into `render.world`. For a world you write yourself leave `render.world` out and say in `render.why` what it does. For rock, layers and mist read [traced worlds](traced-worlds.md) and start from `new-scene.mjs <id> <folder> traced`. [example-traced.json](../assets/fidelity/example-traced.json) shows the whole way from claim to shot: Earth's age, a column of rock, and a layer too thin to see.
 
 ## 8. Take the models from the library
 
@@ -143,7 +143,7 @@ One entry per scene, in deck order:
 
 `hero.many`: the number of them when the scene shows a dozen or more small ones (51 figures on a field); the checker then does not ask for a file that survives a close-up.
 
-`link.carries` must be visible in both scenes; the checker compares words, so name the thing with the same noun in `carries`, in a frame of the previous scene and in a frame of this one. `link.word` is one of *but, so, therefore, because*. The first scene has no link.
+`link.carries` must be visible in both scenes; the checker compares words, so name the thing with the same noun in `carries`, in a frame of the previous scene and in a frame of this one. The words are only the claim. The proof is `cut-<scene>.png` in the review folder: point at the thing in both halves. If you cannot, change a picture, not the word. `link.word` is one of *but, so, therefore, because*. The first scene has no link.
 
 **Neighbours stand on different ground.** Two deep scenes in a row on the same concrete, sand or table read as one scene, whatever happens on them. Change ground, height of the camera and time of day together. Open with at most two deep scenes, then a flat one.
 

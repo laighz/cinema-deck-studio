@@ -141,8 +141,10 @@ A measured number on such a mark is a number on screen: it needs a ledger fact o
 - **Labels keep away from each other and from the edge.** Leave 60 units to every edge and the lower right corner (x > 1780, y > 980) free: the page number stands there. `review.mjs` reports `label-overlap` and `label-cut`.
 - **All of them first, then the few.** For a share, fill the sheet with the whole, let it stand for a moment, then take the few away or turn them. Growing only the share leaves nobody a feeling for the whole.
 - **Without a `slot` there is no flight:** the next sheet follows with a hard cut. That is right for a contradiction and wrong for a chain of steps.
-- **Headline ink is chosen for you** (dark or light, whichever reads on the field). `ink` on a beat overrules it.
+- **Headline ink is chosen for you** (dark or light, whichever reads on the field, on painted and on shader sheets). A field that changes its colour while the scene runs is read as it starts: there, set `"ink": "light"` or `"dark"` on the beat.
 - **Free paper for the headline.** Keep x 80 to 1100, y 80 to 420 clear of shapes; a headline with `figure`, `unit`, caption and source line needs it down to y 560. A `figure` holds about nine characters in one line (seven with `maxWidth: 900`): write "2" and put "weeks" into `unit`, or it breaks and pushes the source line into your drawing. `headline-cross` in `review.mjs` names the line that is hit.
+- **One world to the end.** The last beat of a flat scene is the place where a second, simpler drawing slips in (a rule on a plain sheet, two boxes with a sign between them). Stay in the drawing of the beats before and go closer: same background, same line width, same objects.
+- **Words keep together.** A word that is too long for the size gets smaller or gets the whole frame for itself; it is never broken into two lines. Fill the rest with its echo, not with a hyphen.
 - **Own motifs.** No icons with arrows between them, no light bulbs, no gears that drive nothing.
 
 ## Amounts

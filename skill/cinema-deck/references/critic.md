@@ -32,5 +32,9 @@ Write the grades and the weaknesses into `review/scores.md`, one round under the
 | "a toy bar chart", "anonymous pegs" | A height or a count drawn as posts, tubes or blocks. Show the amount where it is: the water missing in the shaft, the old line on the wall, the heap of the thing itself. |
 | "stickers on the ground" | A share marked with rings or discs. Colour, light or topple the things themselves. |
 | "neon game texture" | A pure hue at full brightness in a shader of your own. Real water, stone and leaves lie between .05 and .4 and lose colour with depth. |
+| "the cards hide the loaf" | Numbers on cards, tags or plates in front of the hero. The hero is what the frame is for: put the number where the thing carries it anyway (a price rail, a stamp, the edge of the plate), beside it or behind it, never across it. |
+| "clip art", "a children's worksheet" | Flat drawings with one line and one fill each. Give them what a print has: a second plate that is a hair off, halftone in the shadow, weight in the lines, things cut by the edge of the sheet. |
+| "I cannot read what is written on the water" | Labels lying on a floor, a road or a sea are squashed by the low camera and broken by waves. The line may lie there; its words stand upright beside it and face the camera (`kit.label`). |
+| "the ending is the opening again" | Coming back to the first place is right, coming back to its picture is not. Something in it has changed, or the camera shows the side nobody saw. |
 | "three unrelated layouts" | Every beat has its own drawing. One thing has to turn into the next. |
 | "two headlines on top of each other" | Every cut dissolves. Let something in the picture make the cut ([choreography](choreography.md)). |

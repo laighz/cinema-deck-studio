@@ -53,7 +53,7 @@ The rock world has no 3D model and no image. It has one formula for the shape, 3
 - Expensive erosion is only computed close to a surface.
 - Shadow and occlusion use a coarse version of the shape.
 
-Eleven more techniques built on the same method (water, clouds, window light, growth, crowds of lights, a planet, two futures, solid type) are in [worlds](worlds.md), together with the engine `kit.world` that saves you the camera, accumulation, lens and shafts. Start new worlds from it.
+More techniques built on the same method (water, clouds, window light, growth, crowds of lights, a planet, two futures, solid type) are in [worlds](worlds.md), together with the engine `kit.world` that saves you the camera, accumulation, lens and shafts. Start new worlds from it.
 
 ## The example: traced.js
 
