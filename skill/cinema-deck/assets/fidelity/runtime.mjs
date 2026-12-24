@@ -7,6 +7,8 @@ import { cinemaFlat } from './flat.mjs';
 import { cinemaType } from './type.mjs';
 import { cinemaMarks } from './marks.mjs';
 import { cinemaTumble, cinemaBodies } from './bodies.mjs';
+import { cinemaMeadow } from './meadow.mjs';
+import { cinemaCarry } from './cuts.mjs';
 import { customScene } from './custom.mjs';
 
 const refs = Object.freeze({
@@ -17,7 +19,7 @@ export const beatCounts = Object.freeze({
   office: 3, tower: 4, boat: 3, loop: 4, swarm: 4, dominoes: 3, calendar: 4,
   lamp: 3, selectall: 3, aim: 4, futures: 3, pile: 2, questions: 3,
 });
-export const transitions = ['fade', 'portal-in', 'portal-out', 'fold', 'wash', 'flaps',
+export const transitions = ['fade', 'portal-in', 'portal-out', 'carry', 'wash', 'flaps',
   'slam', 'daybreak', 'line', 'tear'];
 
 const FOCUS = `uniform sampler2D tA,tB; uniform float p;
@@ -134,7 +136,7 @@ function customBindings(content, files) {
     sound.push([id, scene.soundBed ?? '__cinema_generic_scene__']);
   });
   const custom = declarations.length
-    ? 'const __cinemaAssets=' + script(shared) + ';\nconst __cinemaLight=' + cinemaLight.toString() + ';\nconst __cinemaWorld=' + cinemaWorld.toString() + ';\nconst __cinemaFlat=' + cinemaFlat.toString() + ';\nconst __cinemaType=' + cinemaType.toString() + ';\nconst __cinemaMarks=' + cinemaMarks.toString() + ';\nconst __cinemaTumble=' + cinemaTumble.toString() + ';\nconst __cinemaBodies=' + cinemaBodies.toString() + ';\nconst __cinemaLibrary=' + cinemaLibrary.toString() + ';\nconst __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
+    ? 'const __cinemaAssets=' + script(shared) + ';\nconst __cinemaLight=' + cinemaLight.toString() + ';\nconst __cinemaWorld=' + cinemaWorld.toString() + ';\nconst __cinemaFlat=' + cinemaFlat.toString() + ';\nconst __cinemaType=' + cinemaType.toString() + ';\nconst __cinemaMarks=' + cinemaMarks.toString() + ';\nconst __cinemaTumble=' + cinemaTumble.toString() + ';\nconst __cinemaBodies=' + cinemaBodies.toString() + ';\nconst __cinemaLibrary=' + cinemaLibrary.toString() + ';\nconst __cinemaMeadow=' + cinemaMeadow.toString() + ';\nconst __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCarry=' + cinemaCarry.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
       declarations.join('\n') + '\n'
     : '';
   const transitionOverrides = content.sequence.filter(id => Object.hasOwn(refs, id) && content.scenes[id].transition)
@@ -164,6 +166,9 @@ function patchCustomHooks(source) {
   // The plain cut is a pull of focus: the old picture goes soft while the new one comes into focus. A cross dissolve would lay two readable pictures on each other.
   html = occurrence(html, 'P3={dur:.7,create(i){let t=i.gfx.pass("uniform sampler2D tA,tB; uniform float p; void main(){ o=mix(texture(tA,vUv),texture(tB,vUv),smoothstep(0.,1.,p)); }"',
     'P3={dur:.85,create(i){let t=i.gfx.pass(' + JSON.stringify(FOCUS.replace(/\s*\n\s*/g, ' ')) , 'plain cut');
+  // the cut that keeps a thing (cuts.mjs) opens like a morning, so it takes that sound
+  html = occurrence(html, 'h.audio.emit("transition",{name:D,', 'h.audio.emit("transition",{name:D==="carry"?"daybreak":D,', 'sound of the carry cut');
+  html = occurrence(html, 'transitions:{fade:P3,', 'transitions:{fade:P3,carry:__cinemaCarry(),', 'carry cut');
   return occurrence(html, 'O3(M,y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)',
     'O3(M,__cinemaSoundBeds.get(y)??y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)', 'custom audio bed');
 }

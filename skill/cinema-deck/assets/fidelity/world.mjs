@@ -132,8 +132,8 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
         U.uT.value = state.t; U.uP.value.set(state.p[0] ?? 0, state.p[1] ?? 0, state.p[2] ?? 0, state.p[3] ?? 0); S.shared.seconds.value = state.t; sea?.update(state.t);
         const jump = Math.abs(state.t - last) > .13 || state.t < last || fresh; last = state.t; if (jump) fresh = true; for (let i = 0; i < (!jump ? 1 : ctx.headless ? warm : gfx.still ? 6 : 2); i++) step();   // live, the frames after a cut finish the picture; stills and tests get it at once
 
-        let h = hist[cur]; const things = S.things?.(state); if (things) { const u = join3.u; u.tA.value = h.texture; u.tB.value = things.texture; u.tD.value = things.depthTexture; u.uNF.value.set(S.camera.near, S.camera.far); join3.render(mixed); h = mixed; }
-        S.gauge?.(h.texture, true);
+        let h = hist[cur]; S.traced = h.texture; const things = S.things?.(state); if (things) { const u = join3.u; u.tA.value = h.texture; u.tB.value = things.texture; u.tD.value = things.depthTexture; u.uNF.value.set(S.camera.near, S.camera.far); join3.render(mixed); h = mixed; }
+        S.sight = { texture: h.texture, ray: true }; S.gauge?.(h.texture, true);
         if (lens && W.lens.aperture > 0) { const u = lens.u; u.tA.value = h.texture; u.uFocus.value = W.lens.focus; u.uAp.value = W.lens.aperture; u.uMax.value = W.lens.max; lens.render(soft); h = soft; }
         const s = W.project(U.uSun.value.clone().multiplyScalar(1e4).add(cam.uRo.value)), k = s ? shafts : 0;
         if (k > 0) { shaft.u.tA.value = h.texture; shaft.u.uS.value.set(s[0] * .5 + .5, s[1] * .5 + .5); shaft.render(ray); }

@@ -3,10 +3,10 @@
   "locale": "en",
   "sequence": [
     "still",
-    "place",
     "fall",
     "crowd",
     "valley",
+    "place",
     "winter"
   ],
   "scenes": {
@@ -118,13 +118,14 @@
       "options": {
         "snow": 1,
         "kind": "pine",
-        "hours": 0.7
+        "hours": 0.7,
+        "arrive": true
       },
       "sound": {
-        "scheme": "gather",
+        "scheme": "dawn",
         "place": "field"
       },
-      "transition": "fade",
+      "transition": "carry",
       "beats": [
         {
           "caption": "Snow makes the ground bright.",

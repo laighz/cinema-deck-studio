@@ -24,6 +24,11 @@ export function cinemaKit(ctx) {
       ink: '#10182a', muted: '#3a4456', accent: '#d4331a', cool: 1.18, post: { tone: 'aces', exposure: 1.05, bloom: .3, threshold: 1.1, radius: .9, vignette: .2, grain: .02, halation: .2, contrast: 1.06, saturation: 1.05 } },
     sunset: { sky: ['#0b1430', '#4a4470', '#ff9a52'], far: '#5d6596', sun: '#fff0cc', key: '#ffb46e', fill: '#4e5f94', ground: '#1a1420', fog: '#b97a72', bg: 0x101a36,
       ink: '#fff7ee', muted: '#f1dccb', accent: '#ffc778', water: ['#030b16', '#1f5964'], cool: 1.35, fillI: 1.4, bounce: 1.5, post: { tone: 'aces', exposure: 1.08, bloom: .42, threshold: 1.15, radius: 1.1, vignette: .36, grain: .03, halation: .45, contrast: 1.14, saturation: 1.12, lift: [-.004, -.001, .003] } },
+    // the bright day of a better future: a low soft sun in the picture, deep blue above it, warm haze at the horizon, olive greens, white walls. The light on things
+    // comes from the side (key), the glow from ahead (sun), and a warm shimmer lies on everything that faces the lens (face), so nothing against the light turns black.
+    // rise: how high the haze of the horizon and the pale blue reach (sine of the height), and how narrow the warm part around the sun is. disc: radius of the sun in degrees and its brightness.
+    solar: { sky: ['#2a5a94', '#6ca0d4', '#f6ead8'], far: '#9fbcd8', sun: '#ffd6a0', key: '#ffe2bc', keyI: 3.1, fill: '#b3d1ff', fillI: 1.5, face: '#786a50', ground: '#6b7569', fog: '#b4cbe0', bg: 0x6ca0d4, rise: [.10, .36, 12], disc: [1.15, 3.4],
+      ink: '#ffffff', muted: '#f6f1e6', accent: '#ffb347', water: ['#0b4356', '#2fa7a0'], cool: 1.32, bounce: 1, stage: { near: .08, far: 2600, fog: .0011, fogFall: .011, haze: 'sky', sun: [188, 8], key: [112, 34] }, post: { tone: 'aces', exposure: .92, bloom: .34, threshold: 1.02, radius: 1.05, vignette: .16, grain: .016, halation: .16, contrast: 1.05, saturation: 1.05 } },
     gold: { sky: ['#1f4f92', '#7fa6d6', '#f7d6a4'], far: '#7d93c4', sun: '#fff3d8', key: '#ffd9a0', fill: '#7d9ccc', ground: '#46523a', fog: '#a9b8d2', bg: 0x86acd8,
       ink: '#ffffff', muted: '#f4f1ea', accent: '#ffb347', water: ['#082234', '#357f8a'], cool: 1.12, fillI: 1.1, post: { tone: 'aces', exposure: 1.02, bloom: .38, threshold: 1.15, radius: 1, vignette: .3, grain: .025, halation: .35, contrast: 1.12, saturation: 1.12, lift: [-.003, -.001, .002] } },
     hall: { sky: ['#3b3530', '#8c7a66', '#f2cf9e'], far: '#6d6a72', sun: '#fff0d6', key: '#ffdcae', keyI: 2.6, fill: '#7088b4', ground: '#4a3a2c', fog: '#2b231d', bg: 0x1a1512,
@@ -44,7 +49,7 @@ export function cinemaKit(ctx) {
       kP=position*sc+vec3(float(gl_InstanceID%97)*.37,0.,float(gl_InstanceID%89)*.53); kN=normal; kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; vec4 w=m*vec4(position,1.); float ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.21;
       w.xz+=vec2(sin(seconds*1.1+ph),cos(seconds*.8+ph*1.3))*sway*position.y*position.y; wp=w.xyz; wn=normalize(mat3(m)*normal);
       tint=aTint; glowAmt=aGlow; lh=position.y; part=aPart; gl_Position=projectionMatrix*viewMatrix*w; }`;
-  const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, camAhead, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC;
+  const LIGHT = `uniform vec3 keyC, fillC, fogC, camPos, camAhead, sunDir, keyDir, accent, sunC, sky0, sky1, sky2, farC, groundC, faceC, sunDisc; uniform vec3 skyRise;
     uniform float fogDensity, fogFall, fogSky, seconds, light, snowAll, lod, waterOn, waterLvl, waterClear, waterSplit; uniform vec3 waterC;
     uniform float cloudOn, cH, cCover, cScale; uniform vec2 cWind;
     uniform sampler2D shadowMap; uniform mat4 shadowMat; uniform float shadowOn, shadowSoft;
@@ -73,9 +78,9 @@ ${LX.HEAD}
     float seam(float d, float w, float fw){ float e=max(fw,1e-5)*.75; return (1.-smoothstep(max(w,e)-e,max(w,e)+e,abs(d)))*min(1.,w/e); }
     ${LX.NOISE}
     // Horizon colour: warm toward the sun, blue-violet away from it. Haze takes this colour, so distance reads as air, not as beige.
-    vec3 horizonC(vec3 d){ if(skyOn>.5) return skyT(vec3(d.x,length(d.xz)*.035,d.z)); vec2 a=normalize(d.xz+1e-5), b=normalize(sunDir.xz+1e-5); float t=.5+.5*dot(a,b); return mix(farC,sky2,pow(t,2.2)); }
-    vec3 skyBase(vec3 d){ float h=d.y; vec3 c; if(skyOn>.5) c=skyT(vec3(d.x,max(h,.003),d.z)); else { c=mix(horizonC(d),sky1,smoothstep(0.,.24,h)); c=mix(c,sky0,smoothstep(.22,.8,h));
-      float s=max(dot(d,sunDir),0.); c+=sunC*(pow(s,60.)*.35+pow(s,8.)*.12+pow(s,2.5)*.08*exp(-abs(h)*5.)); }
+    vec3 horizonC(vec3 d){ if(skyOn>.5) return skyT(vec3(d.x,length(d.xz)*.035,d.z)); vec2 a=normalize(d.xz+1e-5), b=normalize(sunDir.xz+1e-5); float t=.5+.5*dot(a,b); return mix(farC,sky2,pow(t,skyRise.z)); }
+    vec3 skyBase(vec3 d){ float h=d.y; vec3 c; if(skyOn>.5) c=skyT(vec3(d.x,max(h,.003),d.z)); else { c=mix(horizonC(d),sky1,smoothstep(0.,skyRise.x,h)); c=mix(c,sky0,smoothstep(skyRise.x*.92,skyRise.y,h));
+      float s=max(dot(d,sunDir),0.); if(sunDisc.z<9.) c+=vec3(1.,.93,.83)*(pow(s,60.)*.34+pow(s,9.)*.10+pow(s,2.5)*.05*exp(-abs(h)*7.)); else c+=sunC*(pow(s,60.)*.35+pow(s,8.)*.12+pow(s,2.5)*.08*exp(-abs(h)*5.)); }
       if(h<0.) c=mix(c,mix(fogC,horizonC(d),fogSky)*.9,smoothstep(0.,-.12,h)); return c; }
     // What shiny surfaces reflect: the sky outdoors (ground below the horizon), a room with a bright window indoors.
     vec3 envC(vec3 r){ if(fogSky>.5) return r.y>0.?skyBase(r):mix(groundC*.5+fillC*.08,skyBase(vec3(r.x,-r.y,r.z))*.35,.3);
@@ -94,7 +99,7 @@ ${LX.HEAD}
     // Height fog: thick low down, thin with altitude (fogFall), coloured by the sky in that direction (fogSky).
     vec3 fogged(vec3 c, vec3 p){ vec3 v=p-camPos; float d=length(v); vec3 dir=v/max(d,1e-4); float dens=fogDensity*d;
       if(fogFall>0.){ float dy=v.y*fogFall; dens*=exp(-fogFall*max(camPos.y,0.))*(abs(dy)>1e-3?(1.-exp(-dy))/dy:1.); }
-      float f=1.-exp(-dens); kDir=mix(kDir,1.,f); vec3 hd=normalize(vec3(dir.x,max(dir.y,0.)*.35+.015,dir.z)); vec3 hz=mix(horizonC(hd),sky1,.25)+sunC*pow(max(dot(dir,sunDir),0.),12.)*.25;
+      float f=1.-exp(-dens); kDir=mix(kDir,1.,f); vec3 hd=normalize(vec3(dir.x,max(dir.y,0.)*.35+.015,dir.z)); vec3 hz=mix(horizonC(hd),sky1,.25)+sunC*pow(max(dot(dir,sunDir),0.),12.)*(sunDisc.z<9.?.12:.25);
       c=mix(c,mix(fogC,hz,fogSky),f);
       if(waterOn>.5&&min(camPos.y,p.y)<waterLvl){   // light travelling through water: absorbed to the water colour, darker with depth
         float a=camPos.y-waterLvl, b=p.y-waterLvl; float under=(a<0.&&b<0.)?1.:(a<0.?a/(a-b):b/(b-a)); float wd=d*clamp(under,0.,1.);
@@ -110,9 +115,10 @@ ${LX.BODY}`;
   // probe: { at: [x, y, z], near } where shiny things look from (default: just above the hero), box: [[x, y, z], [x, y, z]] the walls of the room (two corners),
   // so tables and floors mirror the right spot; window: false when the room has a real one.
   // pattern: what the sun has to pass on its way: { kind: 'window', at, facing, size, bars }, { kind: 'leaves', height, scale, density } or your own GLSL (light.mjs).
-  function stage({ palette = 'night', fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4, probe, window, pattern } = {}) {
+  function stage({ palette = 'night', ...opts } = {}) {
     // palette: a name, or your own mood on top of one: { base: 'hall', key: '#dfe8ff', keyI: 1.8, fill: …, sky: [top, middle, horizon], post: { exposure: .8 } }
-    const own = typeof palette === 'object' ? palette : null, root = PALETTES[own ? own.base : palette] || PALETTES.night, pal = own ? { ...root, ...own, post: { ...root.post, ...own.post } } : root; if (typeof pal.post.lift === 'number') pal.post.lift = [pal.post.lift, pal.post.lift, pal.post.lift];
+    const own = typeof palette === 'object' ? palette : null, root = PALETTES[own ? own.base : palette] || PALETTES.night, pal = own ? { ...root, ...own, post: { ...root.post, ...own.post } } : root;
+    const { fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4, probe, window, pattern } = { ...pal.stage, ...(opts.sun && !opts.key ? { key: opts.sun } : {}), ...opts }; if (typeof pal.post.lift === 'number') pal.post.lift = [pal.post.lift, pal.post.lift, pal.post.lift];
     const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
       overlay: ctx.overlay(), ready: false, baseFov: fov, sunLit: key === sun };
     const dir = ([a, e]) => { const az = THREE.MathUtils.degToRad(a), el = THREE.MathUtils.degToRad(e); return V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); };
@@ -121,6 +127,7 @@ ${LX.BODY}`;
       sunDir: { value: dir(sun) }, keyDir: { value: dir(key) },   // sun = the disc in the sky; key = the light on objects (defaults to the sun)
       sunC: { value: color(pal.sun) }, sky0: { value: color(pal.sky[0]) }, sky1: { value: color(pal.sky[1]) }, sky2: { value: color(pal.sky[2]) },
       groundC: { value: color(pal.ground) }, farC: { value: color(pal.far || pal.fog) }, fogFall: { value: fogFall },
+      faceC: { value: pal.face ? color(pal.face) : new THREE.Color(0, 0, 0) }, skyRise: { value: V(...(pal.rise || [.24, .8, 2.2])) }, sunDisc: { value: new THREE.Vector3(...(pal.disc ? [Math.cos(pal.disc[0] * 1.35 / 57.29578), Math.cos(pal.disc[0] * .85 / 57.29578), pal.disc[1]] : [.99955, .9999, 10])) },
       fogSky: { value: (haze ?? (far > 1000 ? 'sky' : 'flat')) === 'sky' ? 1 : 0 },
       snowAll: { value: 0 }, lod: { value: 1 }, waterOn: { value: 0 }, waterLvl: { value: -1e5 }, waterC: { value: new THREE.Color('#1f5964') }, waterClear: { value: 14 }, waterSplit: { value: -2 }, cloudOn: { value: 0 }, cH: { value: 1e5 }, cCover: { value: 0 }, cScale: { value: .01 }, cWind: { value: new THREE.Vector2(1, .35) },
       ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
@@ -284,19 +291,27 @@ ${LX.BODY}`;
   // real: true (or { haze, key, open }) computes the air itself: the height of the sun decides every colour of sky, light and haze.
   // The whole sky as one function: the gradient of the mood, the sun, high streaks (cirrus) and a ceiling of cloud that stops above the horizon and is
   // lit from below on the side of the sun. The dome draws it sharp; water mirrors a picture of it, blurred as far as its waves are rough.
-  const SKY = `uniform float cirrus; uniform vec3 deck;
+  const SKY = `uniform float cirrus, puffs; uniform vec3 deck;
+    // white clouds in loose rows above the horizon, flat below and round on top, bright on the side of the sun
+    float puffB(vec2 q){ return abs(2.*noise(q)-1.); }
+    float puffAt(vec2 q, float base, float tall){ base+=.030*(noise(vec2(q.x*2.1+9.,base*31.))-.5); float up=clamp((q.y-base)/tall,-1.,2.), bank=noise(vec2(q.x*1.15+base*40.,base*7.)), top=max(up,0.)/(.25+1.05*smoothstep(.30,.78,bank));
+      vec2 p=vec2(q.x*5.2,q.y*11.); p+=(vec2(noise(p*1.3+3.),noise(p*1.3+17.))-.5)*.5; float n=noise(p)*.60+puffB(p*1.9+5.)*.30+puffB(p*4.1+9.)*.19+puffB(p*8.7+2.)*.11;   // heads like cauliflower: round lumps with creases between them
+      return n*1.05-.22-top*top*.46-1.3*smoothstep(.16,-.10,up)-.55*(1.-smoothstep(.26,.50,bank)); }
     float ceilN(vec2 q){ float w=fbm(q*.31+11.); q+=vec2(w*1.5,w*.8); return fbm(q*vec2(.5,1.05)+seconds*.005)*.66+fbm(q*vec2(1.6,3.1)+w*2.)*.34; }
-    vec3 skyFull(vec3 d, float disc){ vec3 c=skyBase(d); float s=max(dot(d,sunDir),0.), k=0.; c+=sunC*(smoothstep(.99955,.9999,s)*10.*disc+pow(s,900.)*2.5);
+    vec3 skyFull(vec3 d, float disc){ vec3 c=skyBase(d); float s=max(dot(d,sunDir),0.), k=0.; c+=sunC*(smoothstep(sunDisc.x,sunDisc.y,s)*sunDisc.z*disc+pow(s,900.)*2.5*min(sunDisc.z*.1,1.)+(sunDisc.z<9.?pow(s,420.)*.75:0.));
       if(d.y>0.&&cirrus>0.){ vec2 q=d.xz/(d.y+.12); float w=fbm(vec2(q.x*1.1,q.y*4.2)+seconds*.004+3.); vec2 cq=vec2(q.x*.55+q.y*.12,q.y*2.1)+w*.35; float fl=.5*textureLod(dMetal,cq*.21,0.).g+.3*textureLod(dMetal,vec2(q.y*.5+w*.2,q.x*.35)*.8,1.).r+.2*textureLod(dMetal,cq*.9,1.).r; k=smoothstep(.5,.86,w*.72+fl*.36)*cirrus*smoothstep(0.,.2,d.y);
         c=mix(c,mix(sky1*.9,sunC*1.2,.35+.65*pow(s,3.)),k*.55); }
+      if(puffs>0.&&d.y>0.&&d.y<.42){ float az=atan(d.x,-d.z)*1.6+seconds*.0009, sx=sign(sin(atan(sunDir.x,-sunDir.z)-atan(d.x,-d.z)));
+        for(int i=0;i<2;i++){ float base=i==0?.05:.13, tall=i==0?.10:.16; vec2 q=vec2(az*(i==0?1.5:1.)+float(i)*7.3,d.y); float a=puffAt(q,base,tall), b=puffAt(q+vec2(sx*.03,.018),base,tall), e=i==0?.10:.13, cov=smoothstep(0.,e,a)*puffs*(i==0?.9:.8); if(cov<=0.) continue;
+          float lit=clamp(.22+(a-b)*2.6+.95*clamp((d.y-base)/tall,0.,1.),0.,1.15); vec3 cl=mix(mix(sky1,vec3(.62,.70,.80),.6)*.82,vec3(1.,.985,.96)*1.28,lit)+sunC*.35*pow(s,6.); c=mix(c,mix(horizonC(d),cl,smoothstep(0.,.07,d.y)*.7+.25),cov*(1.-.5*smoothstep(.985,1.,s))); } }
       if(d.y>0.&&deck.x>0.){ vec2 b=normalize(sunDir.xz+1e-5); float near=pow(.5+.5*dot(normalize(d.xz+1e-5),b),3.); vec2 q=d.xz/(d.y+.055)*deck.z; float n=ceilN(q), m=ceilN(q+b*.4);   // a second look one step towards the sun: the difference is light on the flank
         float edge=deck.y*(.45+1.1*fbm(vec2(atan(d.x,-d.z)*2.3,d.y*4.+3.))), cover=smoothstep(edge*.4,edge*1.7,d.y)*smoothstep(1.-deck.x,1.30-deck.x,n+.34), lit=clamp(.42+(n-m)*3.4,0.,1.), low=exp(-max(d.y-edge,0.)*6.5);
         vec3 belly=mix(sky0,sky1,.3); belly=mix(belly,vec3(.92,1.,1.1)*dot(belly,vec3(.3,.55,.15)),.7);   // the underside of a cloud is grey, the colour comes from the horizon
         vec3 under=belly*(.16+.62*n)*(.55+.6*lit)+mix(sky1*.5,sky2*.8+sunC*.22,near)*low*(.10+lit*lit*.95); c=mix(c,under,cover*.97); }
       return c; }`;
-  function sky(S, { cirrus = .35, real = false, ceiling = 0 } = {}) {
+  function sky(S, { cirrus = S.pal.rise ? .25 : .35, puffs = S.pal.rise ? .9 : 0, real = false, ceiling = 0 } = {}) {
     if (real) LX.realSky(S, real === true ? {} : real);
-    const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, deck: { value: V(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5) } };
+    const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, puffs: { value: real ? 0 : puffs }, deck: { value: V(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5) } };
     const m = raw(S, `${SKY} in vec3 wp, wn; in vec2 suv; out vec4 o;
       void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyFull(d,1.);
         if(waterOn>.5&&(camPos.y<waterLvl||(waterSplit>-1.5&&d.y<0.))) { c=murk(d,max(waterLvl-camPos.y,0.)); if(d.y<.35) c+=shafts(d,1e3)*(1.-smoothstep(.1,.35,d.y)); }   // from under water the world fades into the water colour
@@ -415,7 +430,7 @@ ${LX.BODY}`;
   // They turn plot after plot, starting at `from`. riseGlow: 1 lights the plots up from inside (a mark), 0 lets riseTint grow on them (a crop in flower).
   // reach: how far the farmland goes (1 = the middle of the valley, 1.5 = up to the foot of the hills). Trees are a tenth of a field wide or the land looks like a board game.
   // pad: [x, z, radius] a level place at height 0, for things that stand next to each other. farms: false for open meadow without farmland; snow: 0-1 covers the land (1 = winter); snowline: 0-1 of the height where peaks turn white.
-  function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, pad = null, farms = true, snow = 0, snowline = .6, bare = 1, erosion = true,
+  function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, pad = null, path = null, farms = true, snow = 0, snowline = .6, bare = 1, erosion = true,
     grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint, riseGlow = 1, reach = 1, from = [0, 0] } = {}) {
     const hs = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = xf * xf * (3 - 2 * xf), b = yf * yf * (3 - 2 * yf);
@@ -436,7 +451,7 @@ ${LX.BODY}`;
       const r = Math.hypot(x, z * 1.25) / valley, m = smooth((r - .75) / 1.1);
       const ridge = rd(x * .0035, z * .0035), peaks = erosion ? ridge * (.45 + 1.1 * eroded(x * .006 + 3, z * .006 + 1)) : ridge;   // ridged peaks, eroded flanks
       let h = 1.6 + 1.4 * fb(x * .012, z * .012, 3) + m * (height * .25 * fb(x * .004, z * .004, 3) + height * peaks * m);
-      if (lake) { const d = Math.hypot(x - lake[0], z - lake[1]) / (lake[2] * (.75 + .5 * fb(x * .03 + 7, z * .03, 3))); h -= 4.5 * Math.exp(-d * d * 1.6); }
+      if (lake) { const r = lake[2], bend = lake[3] ? r * 1.7 : 0, d = Math.hypot(x - lake[0] + bend * (fb(x * 1.25 / r + 3, z * 1.25 / r, 4) - .5), z - lake[1] + bend * (fb(x * 1.25 / r + 31, z * 1.25 / r + 9, 4) - .5)) / (r * (lake[3] ? 1 : .75 + .5 * fb(x * .03 + 7, z * .03, 3))); h -= (lake[3] ?? 4.5) * Math.exp(-d * d * 1.6); }
       if (pad) h *= smooth((Math.hypot(x - pad[0], z - pad[1]) - pad[2]) / (pad[2] * .9 + 12));
       return h;
     };
@@ -452,10 +467,22 @@ ${LX.BODY}`;
       shareC: { value: color(shareTint || '#c46a2c') }, riseC: { value: color(riseTint || S.pal.accent) }, fieldSize: { value: fieldSize },
       share: { value: share }, shareMix: { value: 0 }, rise: { value: rise }, riseMix: { value: 0 }, riseGlow: { value: riseGlow }, farmR: { value: reach }, waveAt: { value: new THREE.Vector2(...from) }, valleyR: { value: valley }, shoreK: { value: pad ? 0 : 1 }, bareK: { value: bare },
       hmap: { value: hmap }, tSeg: { value: segments }, tSize: { value: size }, tMax: { value: hMax }, farms: { value: farms ? 1 : 0 }, snowCover: { value: snow }, snowLine: { value: snowline } };
+    // A trodden way: how far each point lies inside its edge, in metres, as a picture of the ground. The shader draws the edge from it, ragged and as sharp as a pixel allows.
+    const lines = path ? (path.points || path) : null, trail = lines && lines.length ? (() => {
+      const list = typeof lines[0][0] === 'number' ? [lines] : lines, half = (path.width ?? 1.4) / 2, P = [];
+      for (const l of list) { if (l.length < 2 || l.some(q => q.length !== 2 || q.some(v => !Number.isFinite(v)))) throw new Error('kit.terrain: path needs a list of points [[x, z], [x, z], …], at least two, or several such lists.');
+        const c = new THREE.CatmullRomCurve3(l.map(([x, z]) => V(x, 0, z)), false, 'centripetal'), n = Math.max(8, Math.min(160, Math.round(c.getLength() / 1.5))); let a = c.getPoint(0); for (let i = 1; i <= n; i++) { const b = c.getPoint(i / n); P.push([a.x, a.z, b.x - a.x, b.z - a.z]); a = b; } }
+      const box = P.reduce((q, [x, z, u, v]) => [Math.min(q[0], x, x + u), Math.min(q[1], z, z + v), Math.max(q[2], x, x + u), Math.max(q[3], z, z + v)], [1e9, 1e9, -1e9, -1e9]), edge = half + 5, side = Math.max(box[2] - box[0], box[3] - box[1]) + edge * 2, x0 = (box[0] + box[2] - side) / 2, z0 = (box[1] + box[3] - side) / 2, n = 512, d = new Float32Array(n * n);
+      const inside = (x, z) => { let m = 1e9; for (const [ax, az, u, v] of P) { const t = clamp(((x - ax) * u + (z - az) * v) / (u * u + v * v || 1)), p = x - ax - u * t, q = z - az - v * t, e = p * p + q * q; if (e < m) m = e; } return half - Math.sqrt(m); };
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[j * n + i] = Math.max(inside(x0 + (i + .5) / n * side, z0 + (j + .5) / n * side), -5);
+      const t = new THREE.DataTexture(Uint16Array.from(d, v => THREE.DataUtils.toHalfFloat(v)), n, n, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+      return { t, at: new THREE.Vector4(x0, z0, side, 1), depth: (x, z) => { const i = Math.floor((x - x0) / side * n), j = Math.floor((z - z0) / side * n); return i < 0 || j < 0 || i >= n || j >= n ? -5 : d[j * n + i]; } }; })() : null;
+    Object.assign(u, { wayT: { value: trail ? trail.t : blankDepth }, wayAt: { value: trail ? trail.at : new THREE.Vector4(0, 0, 1, 0) }, wayC: { value: color(path?.tint || '#a59c88') }, turfK: { value: 0 }, turfNear: { value: 0 }, shoreY: { value: new THREE.Vector2(0, 1) } });   // shoreY: level of the water and how high its wet band reaches
     // Scanned grounds from the library: 0 meadow, 1 soil, 2 straw, 3 rock face, 4 snow. The palette tints them, the photo gives the rest.
     const T = LIB.stack(['meadow', 'soil', 'crop', 'rock', 'snow', 'pasture']); ctx.cinema.pending.push(T.ready); Object.assign(u, LIB.scanUniforms(T));
     const m = raw(S, LIB.SCAN.replace('LAYERS', '6') + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
-      uniform vec2 waveAt; uniform float riseGlow, farmR, bareK, shoreK, tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap;
+      uniform vec2 waveAt; uniform float riseGlow, farmR, bareK, shoreK, tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap, wayT; uniform vec4 wayAt; uniform vec3 wayC; uniform float turfK, turfNear; uniform vec2 shoreY;
+      float tuft(vec2 p, float px){ return noise(p*.62)*.5+noise(p*1.45+4.)*.32*(1.-smoothstep(.25,.7,px))+noise(p*3.6+9.)*.18*(1.-smoothstep(.1,.3,px)); }   // the lumps of a meadow, without the ones a pixel cannot show
       float terrainShadow(vec3 p){ float t=1.5, sh=1., n=28.*lod, g=lod<.99?1.55:1.24; for(int i=0;i<28;i++){ if(float(i)>=n) break; vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
           if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.||q.y>tMax) break; float h=texture(hmap,(uv*(tSeg)+.5)/(tSeg+1.)).r; sh=min(sh,clamp((q.y-h)/(t*.06)+.35,0.,1.)); if(sh<.01) break; t*=g; }
         return sh; }
@@ -467,6 +494,8 @@ ${LX.BODY}`;
         float g1=fbm(G*.012), g2=fbm(G*.07+3.); Scan md=scan2(0,2.6,5,16.,G,dx,dy); float ml=min(dot(md.c,vec3(.2126,.7152,.0722)),1.7); vec3 turf=pow(min(md.c,vec3(ml*1.12)),vec3(1.25));   // the photo has gravel in it: against its yellow mean that turned into pale blue patches
        
         vec3 meadow=mix(grassC*vec3(.82,.92,.78),grassC*vec3(1.22,1.12,.82),smoothstep(.35,.7,g1+md.h*.4))*(.78+.4*g2)*turf; vec2 slopeG=md.g*1.1;
+        // far away nobody sees blades, but tufts: lumps with a bright side towards the light and a dark one behind. Close up, where real blades stand, the ground under them lies in shade.
+        if(turfK>0.){ float pm=sqrt(length(dx)*length(dy)), k1=turfK*(1.-smoothstep(.5,2.2,pm)); vec2 L2=normalize(keyDir.xz+1e-4)*.55; if(k1>.01){ float h0=tuft(G,pm), h1=tuft(G+L2,pm); meadow*=1.+k1*((h0-.5)*.75+(h0-h1)*1.5); } meadow*=mix(1.,mix(mix(.52,.98,smoothstep(1.5,9.,turfNear)),1.08,smoothstep(8.,60.,dist)),turfK); }   // seen from high up the blades stand thinner, so the ground keeps its own brightness
         // rock: an aerial photo of real rock faces, projected from the side the face looks to, with a finer copy for close shots
         vec3 stone=rockC, rn=vec3(0.); float rh=0.;
         if(slope>.07||wp.y>tMax*.22){ vec3 w=pow(abs(n),vec3(5.)); w/=w.x+w.y+w.z; vec3 rc=vec3(0.); Scan r;
@@ -505,16 +534,19 @@ ${LX.BODY}`;
         vec3 farm=mix(mix(grassC*.62+vec3(.05,.035,.015),grassC*.2,hedge)*turf,crop,edge);
         base=mix(base,farm,flatK); slopeG=mix(slopeG,cg,flatK*edge);
         // wet shore around the water
-        base=mix(base,base*.45+vec3(.05,.06,.05),shoreK*smoothstep(1.6,.6,wp.y)*(1.-flatK*.5));
+        base=mix(base,base*.45+vec3(.05,.06,.05),shoreK*smoothstep(1.6,.6,(wp.y-shoreY.x)/shoreY.y)*(1.-flatK*.5));
+        // the trodden way: pale earth with grit, worn deeper in the middle, its edge eaten by grass
+        float way=0.; if(wayAt.w>.5){ vec2 wq=(G-wayAt.xy)/wayAt.z; if(min(wq.x,wq.y)>.002&&max(wq.x,wq.y)<.998){ float wd=texture(wayT,wq).r, ws=max(px*.6,.06); wd+=(noise(G*1.3)-.5)*.36+(noise(G*4.7+2.)-.5)*.22; way=smoothstep(-ws,ws,wd)*(1.-rocky*.6);
+          if(way>.001){ Scan so=scan(1,G*1.7,dx*1.7,dy*1.7,2.2); float worn=.5+.5*noise(G*.45+7.); base=mix(base,wayC*mix(vec3(1.),so.c,.55)*(.80+.26*worn)*(.9+.2*smoothstep(0.,.5,wd)),way); slopeG=mix(slopeG,so.g*1.1,way); } } }
         // snow cover: drifts settle on flat ground first, steep rock stays dark; a blue cast in shadow
         float sn=snowCover*smoothstep(.62,.3,slope+(fbm(G*.11)-.5)*.35); if(snowCover>0.){ Scan sw=scan(4,G,dx,dy,4.); sn=clamp(sn*1.15,0.,1.)*smoothstep(-.42,-.1,rh+.35*(1.-smoothstep(.1,.5,slope))); base=mix(base,vec3(.9,.92,.96)*(.84+.12*fbm(G*.03))*sw.c,sn); slopeG=mix(slopeG,sw.g*.7,sn); gloss=max(gloss,sn*.25); }
         n=normalize(n+vec3(slopeG.x,0.,slopeG.y)*(1.-rocky)*.8+rn*rocky*1.2*(1.-.7*sn)-rowDir*rowS*flatK*edge*(1.-sn)*.5);
-        float blades=(1.-rocky)*(1.-sn)*(1.-.6*shoreK); dull=blades; thin=.55*blades; thinC=vec3(1.25,1.1,.45);   // grass is no floor: against the light it glows yellow green and does not shine
+        float blades=(1.-rocky)*(1.-sn)*(1.-.6*shoreK*step(.9,shoreY.y))*(1.-way); dull=blades; thin=.55*blades; thinC=vec3(1.25,1.1,.45);   // grass is no floor: against the light it glows yellow green and does not shine
         vec3 c=shade(mix(base,riseC*(.35+.65*dot(crop,vec3(1.4))),.6*on2*riseGlow*flatK*edge),n,wp,0.)+riseC*on2*riseGlow*flatK*edge*(.1+.05*sin(seconds*2.+id*6.)+1.1*pow(dot(crop,vec3(.6)),1.2));
         o=vec4(c,1.); }`.replace(/HEIGHT/g, (height * 1.15).toFixed(1)), u);
     S.shared.snowAll.value = snow;
     const mesh = add(S, geo, m); mesh.userData.noCast = true;
-    return { mesh, uniforms: u, heightAt, set(k, v) { u[k].value = v; } };
+    return { mesh, uniforms: u, heightAt, path: trail, set(k, v) { u[k].value = v; } };
   }
 
   // Scatter instanced objects (trees, rocks, people) over a terrain: where(x, z, h) decides, return false to skip.
@@ -532,57 +564,36 @@ ${LX.BODY}`;
     return f;
   }
 
-  // A place outdoors with a front, a middle and a back, in one call: a level lawn at y = 0 with grass at the feet, trees in loose groups behind it and
-  // hills on the horizon. A thing on an endless flat plane under an empty sky looks like a paper model. 1 unit = 1 m.
-  // room: radius of the level place. hills: their height. trees: how many, kind: 'tree' | 'pine' | 'shrub', tall: metres. grass: radius of the tufts around the place
-  // (0: none). open: the direction [x, z] that stays free of trees, for a view into the distance.
-  function outside(S, { room = 18, hills = 62, trees = 900, kind = 'tree', tall = { shrub: 1.7, wheat: .9, pine: 12 }[kind] || 9, grass: turf = 8, blade = .11, seed = 2, open = null, sky: heaven = {}, ...land0 } = {}) {
-    if (heaven && !S.skyU?.real) sky(S, { real: true, cirrus: .4, ...heaven });
-    const land = terrain(S, { farms: false, valley: 150, height: hills, seed, pad: [0, 0, room], snowline: 9, bare: .25, grass: '#4d5636', rock: '#565a44', ...land0 }), at = [], wild = k => { const v = Math.sin(k + seed * 7.13) * 43758.5453; return v - Math.floor(v); }, od = open && Math.hypot(...open);
-    const clump = (x, z) => Math.sin(x * .061 + Math.sin(z * .033 + seed) * 2) * Math.sin(z * .053 + Math.cos(x * .027) * 2);
-    for (let k = 1; at.length < trees && k < trees * 30; k++) { const a = wild(k * 1.37) * Math.PI * 2, d = room * 1.35 + 300 * wild(k * 2.71) ** 1.5, x = Math.cos(a) * d, z = Math.sin(a) * d, n = d < room * 2 ? .3 : -.05; if (clump(x, z) < n) continue;
-      if (open && (x * open[0] + z * open[1]) / (d * od) > .93) continue; const y = land.heightAt(x, z); if (y > hills * .8) continue; at.push([x, y - .15, z, wild(k * 3.1) * 6.283, .7 + .55 * wild(k * 5.3)]); }
-    const wood = at.length ? models(S, kind, at, { height: tall, vary: 0, variants: true, sway: .02 }) : null;
-    const lawn = turf ? grass(S, land, { center: [0, 0], radius: turf, count: 14 * 3600, height: blade, seed, wind: .3, near: .75, tint: '#66803c' }) : null;
-    return { land, heightAt: land.heightAt, trees: wood, places: at, grass: lawn };
+  // A place outdoors with a front, a middle and a back, in one call: a level lawn at y = 0 with real blades wherever the camera looks, woods that are thick on the slopes and
+  // loose on the level, hills on the horizon. A thing on an endless flat plane under an empty sky looks like a paper model. 1 unit = 1 m. Made for kit.stage({ palette: 'solar' }).
+  // room: radius of the level place, free of woods. hills: their height. trees: how many, kind: 'tree' | 'pine' | 'shrub', tall: metres, autumn: share of them in gold and rust.
+  // grass: true, false or the options of kit.grass ({ height: .11, wild: .5, flowers: .2, where: (x, z) => … }). path: { points: [[x, z], …], width: 1.4, tint } trodden earth, no blades on it.
+  // lake: [x, z, radius] or { at: [x, z], r, level: -.7, deep: 9 } open water with a shore; it lies lower than the lawn. open: the direction [x, z] that stays free of trees, for a view into the distance.
+  function outside(S, { room = 18, hills = 62, trees = 2600, kind = 'tree', tall = { shrub: 1.7, wheat: .9, pine: 12 }[kind] || 9, grass: turf = true, path = null, lake = null, autumn = .05, seed = 2, open = null, sky: heaven = {}, ...land0 } = {}) {
+    if (typeof turf === 'number' && turf !== 0) throw new Error(`kit.outside: grass is ${turf}. It is not a radius and not a number of blades: blades grow wherever the camera looks. Write true, false or { height: .11, wild: .5, flowers: .2, where: (x, z) => … }.`);
+    if (heaven && !S.skyU?.real) sky(S, { real: !S.pal.rise, ...(S.pal.rise ? {} : { cirrus: .4 }), ...heaven });
+    const L = lake ? { level: -.7, deep: 9, ...(Array.isArray(lake) ? { at: [lake[0], lake[1]], r: lake[2] } : lake) } : null; if (L && !(L.r > 0 && L.at?.length === 2)) throw new Error('kit.outside: lake needs a place and a radius in metres: [x, z, radius] or { at: [x, z], r: 60, level: -.7 }.');
+    const cold = (land0.snow ?? 0) > .3, land = terrain(S, { farms: false, valley: 150, height: hills, seed, pad: [0, 0, room], snowline: 9, bare: .25, grass: S.pal.rise ? '#666d39' : '#414c2b', rock: '#5a5a48', path, lake: L && [...L.at, L.r, L.deep], ...land0 });
+    // woods: where a slow noise is high. On a slope the bar is low (thick wood), on the level it is high (loose groups); close to the bar stand young trees and shrubs, so a wood has an edge.
+    const wild = i => { const v = Math.sin(i * 12.9898 + seed * 7.13) * 43758.5453; return v - Math.floor(v); }, cell = (x, z) => wild(x * 157.31 + z * 311.7), od = open && Math.hypot(...open);
+    const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return lerp(lerp(cell(i, j), cell(i + 1, j), a), lerp(cell(i, j + 1), cell(i + 1, j + 1), a), b); };
+    const cover = (x, z) => vn(x * .012, z * .012) * .56 + vn(x * .034 + 9, z * .034) * .29 + vn(x * .11, z * .11 + 5) * .15, at = [], low = [], taken = new Set(), step = tall * (kind === 'pine' ? .42 : .5);
+    for (let i = 1; at.length < trees && i < trees * 26; i++) { const a = wild(i * 1.37) * Math.PI * 2, d = room * 1.15 + 430 * wild(i * 2.71) ** 1.25, gx = Math.round(Math.cos(a) * d / step), gz = Math.round(Math.sin(a) * d / step), x = (gx + .8 * (wild(gx * 3.7 + gz * 91.3) - .5)) * step, z = (gz + .8 * (wild(gx * 57.1 + gz * 5.9) - .5)) * step, key = gx + ',' + gz;
+      if (taken.has(key)) continue; taken.add(key); const y = land.heightAt(x, z), up = clamp((y - 3) / 16), over = cover(x, z) - lerp(.60, .42, up); if (over < -.035 || y > hills * .92 || (L && y < L.level + 1)) continue;
+      if (open && (x * open[0] + z * open[1]) / (Math.hypot(x, z) * od) > .93) continue; if (land.path && land.path.depth(x, z) > -2.2) continue; if (Math.hypot(x, z) < room * 1.1) continue;
+      const rim = over < .03, w = wild(i * 5.3); if (rim && w < .55) { if (low.length < 420) low.push([x, y - .05, z, wild(i * 3.1) * 6.283, .6 + .8 * wild(i * 7.7)]); continue; }
+      at.push([x, y - .15, z, wild(i * 3.1) * 6.283, rim ? .3 + .35 * w : w < .6 ? .85 + .4 * wild(i * 9.1) : w < .85 ? .6 + .25 * wild(i * 9.1) : 1.2 + .3 * wild(i * 9.1)]); }
+    // every tree has its own green, a few have turned
+    const greens = ['#38501f', '#446024', '#51682c', '#5f7032', '#3f5a30', '#4b6538'], turned = ['#8a6a22', '#94702a', '#7f4a20', '#8c5a24'], hue = i => cold ? {} : { tint: wild(i * 17.3) < autumn ? turned[Math.floor(wild(i * 2.3) * 4)] : greens[Math.floor(wild(i * 23.9) * 6)] };
+    const wood = at.length ? models(S, kind, at, { height: tall, vary: 0, variants: true, sway: .02, ...(PLANTS[kind] || {}) }) : null; if (wood && kind !== 'pine') wood.apply(hue);
+    const bush = low.length && kind !== 'shrub' && LIB.has?.('shrub') ? models(S, 'shrub', low, { height: 1.7, vary: .2, variants: true, sway: .02 }) : null; bush?.apply(hue);
+    const water = L ? ocean(S, { level: L.level, amp: .10, wind: .55, grain: .5, clear: 5, shore: { land, at: L.at, r: L.r * 1.25 }, ...L.water }) : null; if (L) { land.uniforms.shoreY.value.set(L.level, .28); land.uniforms.shoreK.value = 1; }
+    const own = turf && turf !== true ? turf : {}, on = land.path || L ? (x, z, y) => { const k = own.where ? own.where(x, z, y) : 1, d = land.path ? -land.path.depth(x, z) : 9, h = L ? land.heightAt(x, z) - L.level : 9; return (k === true ? 1 : Number(k) || 0) * smooth(clamp((d + .12) / .5)) * (1 + .35 * Math.exp(-((d - .7) ** 2) * 4)) * smooth(clamp((h - .12) / .3)) * (1 + 1.1 * Math.exp(-(((h - .34) / .16) ** 2))); } : own.where;   // none on the path, a little taller where nobody steps, none in the water, tall at the shore
+    const lawn = turf && !cold ? grass(S, land, { seed, ...(S.pal.rise ? { tint: '#838d42', dry: '#a5985f' } : {}), ...own, where: on, ...(on ? { reach: own.reach ?? 110 } : {}) }) : null; if (lawn) { land.uniforms.turfK.value = 1; land.uniforms.turfNear = land.mesh.material.uniforms.turfNear = lawn.uniforms.gNear; }
+    return { land, heightAt: land.heightAt, trees: wood, shrubs: bush, places: at, grass: lawn, water, path: land.path };
   }
 
-  // Grass: tens of thousands of curved blades around `center` (denser near it), bending in the wind, lit through when backlit.
-  // land: a terrain (or null for flat ground at y = 0). Use it in the foreground of low shots; far away terrain colour is enough.
-  function grass(S, land, { center = [0, 0], radius = 40, count = 60000, height = .6, width = .05, tint = '#6d8a3a', dry = '#b9a860', wind = .18, seed = 5, near = .8, where = () => true } = {}) {
-    if (LIB.has?.('grass')) {   // scanned tufts from the library; count stays in blades (a tuft carries about forty)
-      let r = seed * 9973 + 1; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296), pts = [], N = Math.round(count / 14);
-      for (let k = 0; k < N * 3 && pts.length < N; k++) { const a = rnd() * Math.PI * 2, d = radius * Math.pow(rnd(), near), x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d, y = land ? land.heightAt(x, z) : 0, rim = smooth((d / radius - .4) / .6);   // thinner and shorter towards the rim, so that the patch has no edge
-        if (rnd() > rim * .9 && where(x, z, y)) pts.push([x, y - .03 * height, z, rnd() * 6.283, (.6 + .9 * rnd()) * (1 - .6 * rim)]); }
-      const g = models(S, 'grass', pts, { height: height * 1.5, vary: 0, sway: wind * .5, variants: true, tint, mix: .55, lift: 1.25 }); g.mesh.traverse(o => { o.userData.noCast = true; });
-      return { mesh: g.mesh, count: pts.length, set wind(v) { g.set({ sway: v * .5 }); } };
-    }
-    const seg = 4, P = [], N = [];
-    for (let i = 0; i <= seg; i++) { const y = i / seg, w = (1 - y) * .5; P.push(-w, y, 0, w, y, 0); }
-    const idx = []; for (let i = 0; i < seg; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    const base = new THREE.InstancedBufferGeometry(); base.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); base.setIndex(idx);
-    const off = new Float32Array(count * 4), sc = new Float32Array(count * 4); let r = seed * 9973 + 1, n = 0;
-    const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296);
-    for (let k = 0; k < count * 3 && n < count; k++) {
-      const a = rnd() * Math.PI * 2, d = radius * Math.pow(rnd(), 1.6), x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d;
-      const y = land ? land.heightAt(x, z) : 0; if (!where(x, z, y)) continue;
-      off.set([x, y - .02, z, rnd() * Math.PI * 2], n * 4); sc.set([height * (.55 + .9 * rnd()), width * (.7 + .6 * rnd()), rnd(), rnd()], n * 4); n++;
-    }
-    base.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4)); base.setAttribute('aSc', new THREE.InstancedBufferAttribute(sc, 4)); base.instanceCount = n;
-    const vertex = `precision highp float; in vec3 position; in vec4 aOff, aSc; uniform mat4 viewMatrix, projectionMatrix; uniform float seconds, gWind;
-      out vec3 wp, wn; out vec2 suv; out vec3 kP, kN; flat out vec3 kX, kY, kZ;
-      void main(){ kP=vec3(0.); kN=vec3(0.,1.,0.); kX=vec3(1.,0.,0.); kY=vec3(0.,1.,0.); kZ=vec3(0.,0.,1.); float h=position.y; float c=cos(aOff.w), s=sin(aOff.w); vec3 p=vec3(position.x*aSc.y,h*aSc.x,0.);
-        float gust=gWind*(.55+.45*sin(seconds*1.4+aOff.x*.23+aOff.z*.19))+.25*(aSc.z-.5);
-        vec3 q=vec3(c*p.x,p.y,s*p.x); q.x+=gust*h*h*aSc.x*.8; q.y-=abs(gust)*h*h*aSc.x*.25;
-        wp=aOff.xyz+q; wn=normalize(vec3(-s,.35,c)); suv=vec2(aSc.w,h); gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`;
-    const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 gTint, gDry;
-      void main(){ vec3 n=normalize(wn); vec3 v=normalize(camPos-wp); if(dot(n,v)<0.) n=-n; float t=suv.y;
-        vec3 b=mix(gTint,gDry,smoothstep(.55,1.,suv.x)*.7)*(.35+.75*t); vec3 c=shade(b,normalize(n+vec3(0,.6,0)),wp,0.);
-        c+=b*keyC*pow(max(dot(-v,keyDir),0.),3.)*.6*t*occl;   // light through the blades when backlit
-        o=vec4(c,1.); }`, { gTint: { value: color(tint) }, gDry: { value: color(dry) }, gWind: { value: wind } }, { side: THREE.DoubleSide }, vertex);
-    const mesh = new THREE.Mesh(base, m); mesh.frustumCulled = false; mesh.userData.noCast = true; S.world.add(mesh);
-    return { mesh, count: n, set wind(v) { m.uniforms.gWind.value = v; } };
-  }
+  const { grass } = __cinemaMeadow(ctx, { THREE, gfx, raw, color, LX, clamp, smooth });   // meadow.mjs: blades wherever the camera looks
 
   // Light shafts from the sun through gaps (clouds, columns, terrain). Applied in finish().
   function rays(S, { strength = .55, decay = .965 } = {}) {
@@ -1095,7 +1106,7 @@ ${LX.BODY}`;
     if (S.water?.mesh.visible) { const W = S.water, t = panorama(S); W.sea.update(state.t); W.u.panOn.value = t ? 1 : 0; if (t) W.u.pan.value = t; }   // here and not in tick(): a jump into a beat runs through many ticks but draws once
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     LX.capture(S, state); if (S.mirror) mirrorPass(S);
-    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg }); gauge(S, S.frame.depthTexture, false);
+    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg }); S.sight = { texture: S.frame.depthTexture, ray: false }; gauge(S, S.frame.depthTexture, false);
     let img = S.frame;
     if (S.ao && !S.cut) img = LX.occlude(S, img);
     if (S.beams && !S.cut) img = LX.shine(S, img, state);
@@ -1118,8 +1129,12 @@ ${LX.BODY}`;
   function gauge(S, texture, world) {
     if (!globalThis.__cinemaGauge) return; const w = 160, h = 90;
     far ||= { t: gfx.target({ w, h, type: THREE.UnsignedByteType }), b: new Uint8Array(w * h * 4), p: gfx.pass(`uniform sampler2D tA; uniform vec3 uN;
-      void main(){ vec4 s=texelFetch(tA,ivec2(vUv*vec2(textureSize(tA,0))),0); float t=uN.z>.5?abs(s.a):uN.x*uN.y/(uN.y-s.r*(uN.y-uN.x)); float v=clamp((log2(max(t,1e-3))+10.)/27.,0.,1.)*255.; o=vec4(floor(v)/255.,fract(v),0.,1.); }`, { tA: null, uN: V() }) };
+      float q(ivec2 c){ vec4 s=texelFetch(tA,clamp(c,ivec2(0),textureSize(tA,0)-1),0); return 1./max(uN.z>.5?abs(s.a):uN.x*uN.y/(uN.y-s.r*(uN.y-uN.x)),1e-3); }
+      // one over the distance runs straight over a plane, so a point between two texels can be read exactly; at an edge the texel itself counts
+      void main(){ vec2 u=vUv*vec2(textureSize(tA,0)); ivec2 c=ivec2(u); vec2 d=u-vec2(c)-.5; float a=q(c), l=q(c-ivec2(1,0)), r=q(c+ivec2(1,0)), b=q(c-ivec2(0,1)), t=q(c+ivec2(0,1));
+        if(abs(l-2.*a+r)<a*.004) a+=d.x*(r-l)*.5; if(abs(b-2.*q(c)+t)<q(c)*.004) a+=d.y*(t-b)*.5; float v=clamp((10.-log2(max(a,1e-6)))/27.,0.,1.)*255.; o=vec4(floor(v)/255.,fract(v),0.,1.); }`, { tA: null, uN: V() }) };
     far.p.u.tA.value = texture; far.p.u.uN.value.set(S.camera.near, S.camera.far, world ? 1 : 0); far.p.render(far.t); gfx.r.readRenderTargetPixels(far.t, 0, 0, w, h, far.b);
+    S.camera.updateMatrixWorld(); globalThis.__cinemaView = { tan: Math.tan(S.camera.fov * Math.PI / 360), aspect: S.camera.aspect || 16 / 9, m: S.camera.matrixWorld.elements.map(v => +v.toFixed(5)), ray: !!world, water: S.shared.waterOn.value > .5 ? S.shared.waterLvl.value : null };
     globalThis.__cinemaDepth = Array.from({ length: w * h }, (_, i) => +((far.b[i * 4] + far.b[i * 4 + 1] / 255) / 255 * 27 - 10).toFixed(3));
   }
   // The last step of every frame: the grade, the shade behind the caption (as far as the picture needs it), then type and labels.
@@ -1160,8 +1175,20 @@ ${LX.BODY}`;
   // "portal-out" on the next scene lets it grow out of the mesh, "portal-in" on this one lets the last picture shrink onto it.
   const portal = (S, mesh, { width, height } = {}) => { mesh.geometry.computeBoundingBox(); const b = mesh.geometry.boundingBox, w = width || b.max.x - b.min.x, h = height || b.max.y - b.min.y, quad = () => { if (!S.ready && S.rig) S.rig.pose({ p: [], t: 0, enter: 1 }); return ctx.cinema.projectQuad(mesh, S.camera, w, h); };
     return { in: state => { const p = state.enter ?? 1; return { c: ctx.cinema.portalQuad(quad(), smooth(p / .8)), a: 1 - smooth((p - .62) / .38), shade: .98 }; }, out: state => { const p = state.exit ?? 0; return { c: ctx.cinema.portalQuad(quad(), 1 - smooth((p - .14) / .86)), a: smooth(p / .24), shade: 1 }; } }; };
+  // A cut that keeps a thing: "transition": "carry" on the next scene, and both scenes return carry: kit.carry(S, thing). The thing stands still while the next world grows
+  // around it, from the ground at its foot to the horizon, the sky last. thing: a model or a mesh, or { at: [x, y, z] (middle of its foot), size: [width, height, depth], rotY }
+  // in a computed world. Let it stand at the same place and in the same size in the last frame of one scene and the first of the next; small differences the cut evens out.
+  // foot: metres of its lower edge that are sunk into the ground.
+  function carry(S, thing, { foot = 0 } = {}) { const box = new THREE.Matrix4(), one = new THREE.Box3(), all = new THREE.Box3(), up = new THREE.Matrix4(), c = V(), h = V(), m = new THREE.Matrix4();
+    if (!thing?.isObject3D && !(thing?.at && thing?.size)) throw new Error('kit.carry(S, thing): thing is one model or mesh of this scene (kit.model returns it), or { at: [x, y, z], size: [width, height, depth] } in a computed world. Many copies (kit.models) cannot be carried.');
+    return { S, now() { if (thing.isObject3D) { thing.updateWorldMatrix(true, true); up.copy(thing.matrixWorld).invert(); all.makeEmpty(); thing.traverse(o => { if (!o.isMesh || !o.visible || o.userData.noCast) return; o.geometry.boundingBox || o.geometry.computeBoundingBox(); all.union(one.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(up, o.matrixWorld))); });
+        if (all.isEmpty()) return null; all.getCenter(c); all.getSize(h).multiplyScalar(.5); const tall = c.set(0, 1, 0).transformDirection(thing.matrixWorld).y > .8; all.getCenter(c);
+        const k = Math.hypot(...thing.matrixWorld.elements.slice(4, 7)); if (foot && tall) { h.y -= foot / k / 2; c.y += foot / k / 2; }
+        box.copy(thing.matrixWorld).multiply(m.makeTranslation(c.x, c.y, c.z)).multiply(up.makeScale(Math.max(h.x, 1e-4), Math.max(h.y, 1e-4), Math.max(h.z, 1e-4)));
+        one.setFromObject(thing); one.getCenter(c); return { box, foot: [c.x, one.min.y + foot, c.z], height: Math.max(one.max.y - one.min.y - foot, 1e-3) }; }
+      const [x, y, z] = thing.at, [w, t, d] = thing.size; box.makeTranslation(x, y + t / 2, z).multiply(m.makeRotationY(thing.rotY || 0)).multiply(up.makeScale(w / 2, t / 2, d / 2)); return { box, foot: [x, y, z], height: t }; } }; }
   // 1 while a scene holds the screen; while it dissolves into the next one (a fade) its words go first, so that two headlines never lie on each other
-  const leaving = state => { const cut = ctx.deck?.trans; return cut && cut.name === 'fade' && ctx.deck.R?.[cut.from]?.s === state ? 1 - smooth(clamp(cut.p / .35)) : 1; };
+  const leaving = state => { const cut = ctx.deck?.trans; return cut && (cut.name === 'fade' || cut.name === 'carry') && ctx.deck.R?.[cut.from]?.s === state ? 1 - smooth(clamp(cut.p / .35)) : 1; };
   const WX = __cinemaWorld(ctx, LIB);   // world.mjs: scenes computed per pixel
   // A cut that moves things across the frame has the stage to itself: the first headline of the new scene waits until it is through. Seconds to wait.
   const arriving = state => { const cut = ctx.deck?.trans; if (cut && cut.name !== 'fade' && !cut.reverse && cut.p < .85 && ctx.deck.R?.[cut.to]?.s === state) state.held = state.t; else if (state.t < (state.held || 0)) state.held = 0; return state.held || 0; };
@@ -1172,5 +1199,5 @@ ${LX.BODY}`;
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model, models, waterline, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model, models, waterline, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }

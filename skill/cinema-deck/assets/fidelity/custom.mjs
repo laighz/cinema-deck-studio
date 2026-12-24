@@ -28,7 +28,7 @@ async function localFile(directory, name, extensions) {
 // it needs embedded without listing them; a scene asset with the same name replaces the built-in one.
 const KIT_NEEDS = [
   [/\b(?:terrain|outside)\s*\(/, { meadow: 'meadow.jpg', soil: 'soil.jpg', crop: 'crop.jpg', rock: 'rock.jpg', snow: 'snow.jpg', pasture: 'pasture.jpg' }],
-  [/\b(?:grass|outside)\s*\(/, { grass: 'grass.glb' }],
+  [/\boutside\s*\(/, { shrub: 'shrub.glb' }],
   [/\broom\s*\(/, { floor: 'floor.jpg', wall: 'wall.jpg' }],
 ];
 const SHAPES = { pine: 'pine.glb', tree: 'tree.glb', oak: 'oak.glb', rock: 'boulder.glb', house: "house.glb" };

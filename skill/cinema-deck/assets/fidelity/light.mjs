@@ -48,7 +48,7 @@ export function cinemaLight(ctx, K) {
     // White things must stay white in the shade: the blue of this light may be at most coolMax times its red. Every palette sets its own limit.
     vec3 tame(vec3 c){ float l=dot(c,LUM), d=(c.b-l)-coolMax*(c.r-l), m=(coolMax-1.)*l; return d>m?mix(vec3(l),c,m/max(d,1e-6)):c; }
     // The photograph decides mostly how bright each side is and only partly its colour: a room full of lamp light would else fill its own shadows with orange.
-    vec3 ambient(vec3 n){ vec3 g=bounce(), s=fillC*.36*skyI, a=mix(g,s,.5+.5*n.y); if(envOn>.5){ vec4 e=textureLod(envMap,n,4.); vec3 q=e.rgb*e.a; float la=max(dot(a,LUM),1e-5), lq=max(dot(q,LUM),1e-5); a=mix(a/la,q/lq,.22)*mix(la,lq*dot(mix(g,s,.6),LUM),.75); } return tame(a); }
+    vec3 ambient(vec3 n){ vec3 g=bounce(), s=fillC*.36*skyI, a=mix(g,s,.5+.5*n.y); if(envOn>.5){ vec4 e=textureLod(envMap,n,4.); vec3 q=e.rgb*e.a; float la=max(dot(a,LUM),1e-5), lq=max(dot(q,LUM),1e-5); a=mix(a/la,q/lq,.22)*mix(la,lq*dot(mix(g,s,.6),LUM),.75); } return tame(a)+faceC*clamp(.4-.6*dot(n,camAhead),0.,1.); }   // faceC: a shimmer on what faces the lens
     // Highlight of the key: GGX with height-correlated masking, as a multiple of the light on a white wall.
     vec3 glint(vec3 F0, float rough, vec3 n, vec3 v, vec3 l){ vec3 h=normalize(v+l); float nl=max(dot(n,l),0.), nv=max(dot(n,v),.02), nh=max(dot(n,h),0.), a=max(rough*rough,.006), a2=a*a, d=(nh*a2-nh)*nh+1.;
       return (F0+(1.-F0)*pow(1.-clamp(dot(v,h),0.,1.),5.))*min(a2/(d*d)*.5/mix(2.*nl*nv,nl+nv,a),36.)*nl; }
