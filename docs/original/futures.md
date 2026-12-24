@@ -15,7 +15,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 | path | -0.5 to 9, 3 to 4.6, 14.8 to 28 | .3 | through (4.6, 28) (3.4, 25.6) (1.6, 23.6) (.1, 21.8) (-.5, 20.4) (.2, 19) (2.2, 18.2) (4.6, 17.6) (7, 16.4) (9, 14.8): a hairpin round the foot of the tree, then along the crest and over it |
 | people | -6 to 7, 3 to 4.8, 16 to 25 | .15 | 64, half of them on the path, the others in twos and threes, a dozen in the shadow of the tree |
 | lake | -22 to 24, 0, -66 to 8 | .1 | surface at y = 0 |
-| boats | -20 to 22, 0, -36 to 3 | .8 | 40 sailing boats .5 to 1.2 m high, 18 paper boats .4 m, 8 three-masters 1.6 m; none closer to its neighbour than 3 m |
+| boats | -20 to 22, 0, -36 to 3 | .8 | 40 sailing boats .5 to 1.2 m high, 18 paper boats .4 m, 8 three-masters 2.7 m, the nearest at (-14, 0, -14); none closer to its neighbour than 3 m |
 | island | 9.3, 0, -10 | 4 × 1.9 × 4 | |
 | arched bridge | 15.6, 0, -8 | 13 × 1.1 × .8 | from the island to the headland, five round arches with a clear opening of 1.6 m each |
 | left slope | -60 to -22, 0, -95 to 16 | 18 | ridge from (-52, 16) over (-33, -32) to (-60, -95), 9 to 18 m high; its foot reaches the water at x = -22 |
@@ -33,7 +33,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 | dividing line | light | one plain quad over the picture | full height, 3 px at 1920, a round grip at 55 % of the height | Says that both pictures are one place, and which one is winning. Works with the captions, which keep their distance from it | leaves by action in beat 3: it reaches the left edge |
 | lawn | solid | blades (`kit.grass`) on the front hill | up to 84,000 blades, 4 to 26 cm | The nearest thing to the lens. Without single blades the hill is a green plane and the whole model turns into a wallpaper. Works with the low sun, which makes the blades glow, and with the shadow of the tree | stays |
 | path | flat, trodden into the ground | trodden earth on the hill (`kit.outside` path or `kit.grass` where) | 30 cm wide | Leads the eye from the lower edge to the tree and on to the town. Without it the lower right is empty | stays |
-| people | solid | small library figures, few polygons | 64 of 15 cm, 1.9 % of the picture each, in six clear colours | The scale: through them a tree becomes a giant and a hill a park. Without them the picture is a garden. They work with the path (half of them walk on it) and with the shadow, where their colours light up | stay |
+| people | solid | small library figures, few polygons | 64 of 15 cm, 1.9 % of the picture high beside the tree (14 m), smaller behind it, in six clear colours | The scale: through them a tree becomes a giant and a hill a park. Without them the picture is a garden. They work with the path (half of them walk on it) and with the shadow, where their colours light up | stay |
 | lake | solid | `kit.ocean`, amp .05, wind .5, grain .25, `deep` #1d5a6c, `shallow` #3f93a0, few mirrored clouds | 1; from the foot of the hill to 75 m | A bright middle ground that sets the dark tree off. It carries the glitter of the sun straight to the trunk. Without it the tree stands before dark slopes and drowns | stays |
 | boats | solid | library boats | 40 sailing boats, 18 paper boats, 8 three-masters | Depth: 6 % of the picture near the hill, 1 % at the far shore. Without them the water has no size | stay |
 | island | solid | `kit.terrain`, 40 crowns | 1; 4 m across, 1.9 m high | A stepping stone for the eye between the hill and the town | stays |
@@ -56,7 +56,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 ## Beat 1 · 5 s · "Old rota" / "Soil readings"
 
 ### Says
-One place, two worlds. The line stands near the middle of the picture, so that neither world has won. The tree is cut in half by it: left bare, right in leaf.
+One place, two worlds. The line stands near the middle of the picture, so that neither world has won. At first it cuts through the right half of the crown: left of it bare, right of it in leaf. At the end of the beat it stands just beside the tree, which is now bare as a whole.
 
 ### First and last frame
 | Thing | x | y | Colour | Note |
@@ -67,7 +67,7 @@ One place, two worlds. The line stands near the middle of the picture, so that n
 | glass case | 12–62 | 33–82 | #cfd6dc | thin white edges |
 | grey floor | 0–61 | 60–100 | #c1c6c9 #202a35 | pale tops, dark fronts |
 | standing slabs | 0–61 | 72–100 | #a1acb4 #222a33 | |
-| ceiling | 0–61 | 0–30 | #45586a #152232 | |
+| ceiling | 0–61 | 0–30 | #45586a #152232 | round the lamp it ends at y 26, the lamp hangs in the gap under it |
 | crest of the hill | 0–100 | 71–95 | | y 71 at the left edge, 76 in the middle, 95 at the right edge; one calm curve |
 | sun, and the lamp of the grey world at the same spot | 46–50 | 27–31 | #fdf6e6 | disc 3.5 % of the width in the green world, 1.2 % in the grey one |
 | far shore of the lake | 25–100 | 48–62 | | |

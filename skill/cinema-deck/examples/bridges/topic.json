@@ -746,8 +746,8 @@
    "transition": "fade",
    "sound": {
     "scheme": "miss",
-    "place": "machine",
-    "placeLevel": 0.4
+    "place": "snow",
+    "placeLevel": 0.6
    },
    "options": {},
    "beats": [
@@ -780,7 +780,18 @@
      "notes": "After that evening the country wrote a rule. Somebody has to go and look at every bridge, normally every twenty-four months. For the parts without a spare it even says how close: within arm's length. I like that rule, because it describes your job. A nurse is the person within arm's length.",
      "seconds": 8
     }
-   ]
+   ],
+   "assets": {
+    "eyebar": "models/eyebar.glb",
+    "girders": "models/girders.glb",
+    "lamp": "models/lamp.glb",
+    "pier": "models/pier.glb",
+    "nut": "models/nut.glb",
+    "torch": "models/torch.glb",
+    "asphalt": "models/asphalt.jpg",
+    "flaked": "models/flaked.jpg",
+    "rust": "models/rust.jpg"
+   }
   },
   "film": {
    "title": "Five hours of film",

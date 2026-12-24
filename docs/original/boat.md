@@ -5,7 +5,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 **Claim:** What once held us steady pulls us under as soon as the water rises. The way out is not a longer chain but letting go.
 **Style:** Close to a photograph, except for the hero: a paper boat as large as a dinghy on a real sea. Low sun in haze, few colours, strong darks, a little grain.
 **Place:** Open sea at dusk, no land. Under the surface a bed of light sand with rocks, weed and an anchor. The boat hangs on the anchor by a chain. All of it is there from the first second, the lens only sees the upper part.
-**Units:** 1 unit is 1 m. x to the right, y up, z towards the lens. The sea bed lies at y = 0, the surface at y = 4.15 in beat 1, at 5.65 at the end of beat 2, at 10.0 in the last seconds of beat 3 (the swell carries the boat into another part of the sea, the bed is far below by then).
+**Units:** 1 unit is 1 m. x to the right, y up, z towards the lens. The sea bed lies at y = 0, the surface at y = 4.15 in beat 1, at 5.65 at the end of beat 2, at 9.75 in the last seconds of beat 3 (the swell carries the boat into another part of the sea, the bed is far below by then).
 
 ## Plan
 | Thing | x, y, z | Size | Note |
@@ -23,7 +23,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
 | boat | solid, folded from paper | own mesh of flat facets with `kit.material` paper, `thin` .8 so that the sun shines through | 1. Side view: 3.5 m from tip to tip, 2.45 m along the water, the tips 1.0 m above the water, the rim in the middle .67 m, the sail a triangle 1.6 m wide where it leaves the hull, its tip 1.9 m above the water. From above: 1.1 m wide in the middle, pointed at both ends. Straight creases, no curves, faint rows of print shining through | The hero and the only white thing. Paper says: light, made by us, not made for this. The low sun behind it shines through the paper | stays, sails on |
-| chain | solid | library chain or one library link, repeated; rusty iron, a bar across every link | 11 links of 36 cm, set 27 cm apart, 3.0 m in all; two of them above the water in beat 1 | The hidden cause. The two links at the bow are the plant: small, dark, in plain sight from the first second. Without them beat 2 invents a chain | the lower part sinks in beat 3, two links hang at the bow to the end |
+| chain | solid | library chain or one library link, repeated; rusty iron, a bar across every link | 11 links of 36 cm, set 27 cm apart, 3.0 m in all, from the bow (0.6, 4.6, 0.2; 40 cm below its tip) to the ring of the anchor (-0.2, 1.8, 0.3): 2.9 m, so it sags by 20 cm. Two links are above the water in beat 1 | The hidden cause. The two links at the bow are the plant: small, dark, in plain sight from the first second. Without them beat 2 invents a chain | the lower seven links sink in beat 3, four stay at the bow to the end, two of them above the water |
 | anchor | solid | library anchor, old iron | 1; 2.25 m high | The weight at the other end of the chain. Without it the chain leads nowhere | leaves by camera in beat 3 |
 | sea | solid | `kit.ocean`, amp .3, wind 1.1, grain .25, reflect, clear 14 | one sheet, 5 km wide | Ground and danger. Its glitter is the way from the sun to the boat; its colour below the surface is the second world of the scene | stays |
 | sea bed | solid | `kit.surface` sand, pale, with a moving net of light | 40 × 40 m, soft hollows of 20 cm | Shows how deep it is. Bright, or the water becomes a green fog | leaves by camera in beat 3 |
@@ -149,10 +149,10 @@ The sand bed fills the lower third. Flat, with soft hollows, pale. The net of li
 | 3 | -0.84, 5, 7.99 | -1.16, 3.04, -1.8 | 54° |
 | 4 | -0.9, 5.46, 7.9 | -1.21, 3.39, -1.9 | 55° |
 | 6 | -0.93, 5.72, 7.9 | -1.2, 3.63, -1.9 | 55° |
-Sinks and backs away to the left while the lens opens, slow at both ends; from 3.5 s it only rises with the water, its middle 7 cm above the surface. From 2.0 s the surface climbs up from the lower edge of the picture, at 3.0 s it stands at a third from the top. Everything is sharp down to the rocks.
+Sinks and backs away to the left while the lens opens, slow at both ends; from 3.5 s it only rises with the water, its middle 7 cm above the surface. Within 1.5 m of the lens the swell is flattened to 2 cm, so that the line across the glass stays at y 35. From 2.0 s the surface climbs up from the lower edge of the picture, at 3.0 s it stands at a third from the top. Everything is sharp down to the rocks.
 
 ### Light and air
-Above as in beat 1, one tone darker. Below: light comes from the surface above, turquoise, brightest right under it; the farther, the greener and paler; after 25 m only colour. Shafts of light sway slowly. Lightest under water #5fc4ae, darkest #014d44.
+Above as in beat 1, one tone darker. Below: light comes from the surface above, turquoise, brightest right under it; the farther, the greener and paler: a third of the contrast is gone at 8 m, two thirds at 13 m, after 25 m only colour. Shafts of light sway slowly. Lightest under water #5fc4ae, darkest #014d44.
 
 ### Seconds
 | s | What happens |
@@ -190,8 +190,8 @@ One link less and the boat is free: it shoots up, the sky opens, the same sea th
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| boat | 59–83 | 53–84 | #edccb5 #a0866f | bow to the left, 8° roll |
-| chain | 59–64 | 72–82 | #d5b79f #7d583c | two links dangling at the bow |
+| boat | 59–83 | 53–84 | #edccb5 #a0866f | sails away from us to the left, turned 45° out of the picture plane, so that its 3.5 m look like 2.4 m; 8° roll |
+| chain | 59–64 | 72–82 | #d5b79f #7d583c | what shows of the four links at the bow: two, dangling |
 | sun | 49–53 | 41–48 | #fffcc6 | centre x 51, y 45 |
 | halo | 40–62 | 28–60 | #f8e4ba #d3a97f | yellow to orange |
 | sky beside the sun | 0–100 | 26–52 | #efd7ac #846653 | orange at the left, brown-rose at the right, never one even yellow |
@@ -207,7 +207,7 @@ First frame = last frame of beat 2.
 |---|---|---|---|
 | Front | 2 to 6 m | 82–100 | The back of a wave, green where the light comes through, covered with small waves that throw sparks |
 | Hero | 7 m | 53–84 | The boat on the slope of a wave |
-| Middle | 10 to 60 m | 54–80 | Two or three large waves, 1 m high, with hundreds of small bright edges |
+| Middle | 10 to 60 m | 54–80 | Two or three large waves, 1 m from trough to crest and 12 m long, seen as clear hills whose crests cross the horizon, with hundreds of small bright edges on them |
 | Sky | far | 0–52 | Open bright sky around the sun; above it the clouds, torn and lit from below |
 
 ### Ground
@@ -241,7 +241,7 @@ The sun gets twice as strong and warm orange from 1.5 to 5.5 s. Light from the f
 
 ### Things
 - boat: moves; jumps, lands, sails on
-- chain: changes; the fifth link is cut out by the frame, the lower part sinks, two links stay at the bow
+- chain: changes; the fifth link from the bow is cut out by the frame, everything below it sinks, four links stay at the bow, two of them above the water
 - anchor, sea bed, rock group left, rock group right, far rocks, weed, fish: leave by camera, which rises out of the water
 - sea: changes, gets higher waves
 - sun: stays
