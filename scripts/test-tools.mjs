@@ -7,7 +7,7 @@ import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, cutNeeds, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
 import { brief, count, mix, shots } from '../skill/cinema-deck/assets/fidelity/ideas.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
-import { exportScript, importScript } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { exportWords, importWords } from '../skill/cinema-deck/assets/fidelity/words.mjs';
 import { events, ground, judge, planes, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
@@ -114,13 +114,13 @@ test('story: required fields and callback order', () => {
 
 test('script: round trip, number and source guards', () => {
   const d = deck(); d.scenes.a.beats[0].source = 'S, 2020';
-  const md = exportScript(d);
-  assert.equal(importScript(d, md).changed, 0);
-  const ok = importScript(d, md.replace('It is 12.3 now.', 'Now it is 12.3.'));
+  const md = exportWords(d);
+  assert.equal(importWords(d, md).changed, 0);
+  const ok = importWords(d, md.replace('It is 12.3 now.', 'Now it is 12.3.'));
   assert.deepEqual(ok.errors, []); assert.equal(ok.topic.scenes.a.beats[0].caption, 'Now it is 12.3.');
-  assert.match(importScript(d, md.replace('It is 12.3 now.', 'It is 13 now.')).errors.join(), /numbers changed/);
-  assert.match(importScript(d, md.replace('S, 2020', 'S, 2021')).errors.join(), /locked field/);
-  assert.match(importScript(d, md.replace('### b.1', '### b.9')).errors.join(), /missing/);
+  assert.match(importWords(d, md.replace('It is 12.3 now.', 'It is 13 now.')).errors.join(), /numbers changed/);
+  assert.match(importWords(d, md.replace('S, 2020', 'S, 2021')).errors.join(), /locked field/);
+  assert.match(importWords(d, md.replace('### b.1', '### b.9')).errors.join(), /missing/);
 });
 
 test('research file: table import and verbatim quotes', () => {
