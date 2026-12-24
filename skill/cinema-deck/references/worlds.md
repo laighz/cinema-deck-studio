@@ -190,6 +190,7 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 - **Wood, steel or a road like a toy:** noise with a colour, lit by one `dot(n, uSun)`. Take a scanned skin and `shine` with `gloss` ([skins](#skins-what-people-built-needs-a-scan)).
 - **Hundreds of the same, and nobody to look at:** a field of equal things (cells, stalks, windows) needs one that is different: nearest, lit from the side against a dark part of the picture, and the one that breaks, opens or goes out. The others are its echo.
 - **Swimming detail far away:** something smaller than a pixel. Fade it with `px`.
+- **Lights on the horizon that crackle:** a pixel on flat ground covers a metre across and a hundred metres along the line of sight. A dot must be at least one pixel large in both, and the long side follows the sight, not the z axis: in the middle of the picture you do not see the difference, at the edge the dots become strokes that jump. Lay them in rings around the camera path (`distant` in `homes`). No still shows this fault, and samples a quarter second apart do not either. `motion.mjs deck.html --flicker` runs the end of every beat in sixtieths of a second and names the place. The same goes for the windows of a distant town: a cell of at least four pixels, a lit pane of three, soft edges.
 - **Beams wash out a picture under water or in a room:** set `shafts` to 0 there and compute the light in the volume.
 - **A camera at a boundary** (waterline, cloud edge): lower `sway`, a hand's breadth decides what is seen.
 

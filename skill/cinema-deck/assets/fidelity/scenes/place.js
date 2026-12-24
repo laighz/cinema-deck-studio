@@ -13,7 +13,7 @@
   // The hero is white, so it stands before shade: a dark wood close behind it. In front of the lens a tree out of focus: the eye looks in from somewhere (not in snow: white on white is a smudge).
   const wild = k => { const v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); }, rows = Array.from({ length: 34 }, (_, i) => { const a = -.95 + 1.9 * (i % 17) / 16, d = i < 17 ? 21 : 30; return [Math.sin(a) * d * 1.5 + 4 * (wild(i) - .5), 0, -Math.cos(a) * d + 5 * (wild(i + 50) - .5), wild(i + 9) * 6.28, .95 + .5 * wild(i + 70)]; });
   kit.models(S, wood, rows, { height: 11, vary: 0, variants: true, lift: .62, sway: .02 });
-  if (!o.snow) kit.models(S, wood, [[-6.3, -2.2, 33.5, .6, 1], [19.8, -2.6, 31, 2.2, 1]], { height: 9, vary: 0, variants: true, lift: .55, sway: .03 });
+  if (!o.snow) kit.models(S, wood, [[-3.7, -2.4, 28.6, .6, .95], [21.2, -3.4, 30, 2.2, .9]], { height: 9, vary: 0, variants: true, lift: .55, sway: .03 });
 
   const one = kit.model(S, 'house', { height: 7, at: [0, 0, 0], rotY: -.5 }), body = new THREE.Box3().setFromObject(one);
   // the windows of the house are painted; from outside they can only be dark. These panes hang in front of them, in shares of its height.
@@ -24,7 +24,7 @@
   kit.shadows(S, { center: [0, 0, 0], radius: 26, size: 4096, sun: .025 }); kit.dof(S, { aperture: 1 }); kit.rays(S, { strength: .12 }); kit.hero(S, body);
   const rig = kit.shots(S, [
     { pos: [-3, .5, 17], look: [-3.4, 4.6, 0], fov: 38, aperture: .3 },
-    { pos: [-13, 2.4, 40], look: [-3.5, 5.6, 0], fov: 30, ease: 'glide', start: .04, focus: 41, aperture: .5 },
+    { pos: [-13, 1.3, 36], look: [-3.2, 6, 0], fov: 30, ease: 'glide', start: .04, focus: 37, aperture: .5 },
     { pos: [15, 3.2, 34], look: [3.4, 6.2, 0], fov: 30, ease: 'glide', start: .02, focus: 36, aperture: .3 },
   ].slice(0, Math.max(1, spec.beats.length)));
   const captions = kit.captions(S, spec.beats), cues = kit.cues(), sun = S.shared.sunDir.value;

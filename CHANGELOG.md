@@ -226,3 +226,6 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **Light and shadow follow the sun.** Under a real sky they used to keep the direction they had at the start; every evening was noon in yellow. The exposure goes on opening after sunset, so there is a blue hour instead of black land. `scripts/test-world.mjs` checks both.
 - **`kit.panes`:** light in the painted windows of a library house, with a room behind the glass.
 - **Grass is no floor any more:** it swallows mirror light and glows against the sun. `place` ends with a sunset behind the wood and a light in the house, `crowd` stands half against the light.
+- **`motion.mjs --flicker`:** does anything crackle on stage? The end of every beat in sixtieths of a second, with the place in the frame. Stills cannot show it.
+- **Plants have clean edges.** The photos of grass and leaves carried white paper at the cut edge, a zip of light dots along every blade. `library.mjs` spreads the colour of the leaf over it. Grass also moves less by default.
+- **Distant lights stand still:** the horizon of `homes`, the windows of the town in the bridges example, the reflection on the weight in `scales`.

@@ -5,10 +5,19 @@ export function cinemaLibrary(ctx, K) {
   const once = (key, make) => { if (!store.has(key)) store.set(key, make()); return store.get(key); };
   const bytesOf = url => { const bin = atob(url.slice(url.indexOf(',') + 1)), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; };
   const ANISO = ctx.headless ? 4 : 8;
+  // A leaf is cut out of its photo by the alpha channel, and the half covered pixels at its edge still hold the paper it was photographed on: up to six times
+  // brighter than the leaf. From near they were a zip of light dots along every blade, from afar speckled crowns. So everything that is not clearly
+  // leaf takes the colour of the nearest leaf: averages of 2 x 2 up to one pixel, then every empty place filled from the level above.
+  const spread = img => { const w = img.width, h = img.height, g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, w, h).data, L = [{ w, h, c: new Float32Array(w * h * 4) }];
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] >= 200) { const c = L[0].c; c[i] = d[i]; c[i + 1] = d[i + 1]; c[i + 2] = d[i + 2]; c[i + 3] = 1; }
+    while (L[0].w > 1 || L[0].h > 1) { const a = L[0], W = a.w + 1 >> 1, H = a.h + 1 >> 1, c = new Float32Array(W * H * 4); for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) { const i = (y * a.w + x) * 4, k = ((y >> 1) * W + (x >> 1)) * 4; if (a.c[i + 3]) { c[k] += a.c[i]; c[k + 1] += a.c[i + 1]; c[k + 2] += a.c[i + 2]; c[k + 3]++; } }
+      for (let k = 0; k < c.length; k += 4) if (c[k + 3]) { const n = c[k + 3]; c[k] /= n; c[k + 1] /= n; c[k + 2] /= n; c[k + 3] = 1; } L.unshift({ w: W, h: H, c }); }
+    for (let l = 1; l < L.length; l++) { const a = L[l], b = L[l - 1]; for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) { const i = (y * a.w + x) * 4, k = ((y >> 1) * b.w + (x >> 1)) * 4; if (!a.c[i + 3]) { a.c[i] = b.c[k]; a.c[i + 1] = b.c[k + 1]; a.c[i + 2] = b.c[k + 2]; } } }
+    const c = L.at(-1).c; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 200) { d[i] = c[i]; d[i + 1] = c[i + 1]; d[i + 2] = c[i + 2]; } return { data: new Uint8Array(d.buffer), width: w, height: h }; };
   // Pictures decode in the background; the deck waits for them before the scene is shown (assets.pending).
-  const picture = (key, bytes, mime, srgb) => once(key + (srgb ? ':c' : ':d'), () => {
+  const picture = (key, bytes, mime, srgb, cut) => once(key + (srgb ? ':c' : ':d') + (cut ? ':cut' : ''), () => {
     const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = ANISO; t.generateMipmaps = true;
-    t.cinemaReady = createImageBitmap(new Blob([bytes], { type: mime }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(img => { t.image = img; t.needsUpdate = true; }); return t; });
+    t.cinemaReady = createImageBitmap(new Blob([bytes], { type: mime }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(img => { if (cut) { t.isDataTexture = true; t.image = spread(img); } else t.image = img; t.needsUpdate = true; }); return t; });
   const solid = (r, g, b, a = 255, srgb = false) => once('solid' + [r, g, b, a, srgb], () => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, a]), 1, 1); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; });
 
   // GLB -> { nodes: [{ name, matrix, parts: [{ geometry, material index }] }], materials }. Cached per file for the whole deck.
@@ -20,10 +29,10 @@ export function cinemaLibrary(ctx, K) {
       const acc = ai => { const a = J.accessors[ai], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], [bytes, get, full] = TYPES[a.componentType], out = new Float32Array(a.count * n); if (a.bufferView === undefined) return { v: out, n };
         const bv = J.bufferViews[a.bufferView], step = bv.byteStride || bytes * n, off = bin + (bv.byteOffset || 0) + (a.byteOffset || 0), k = a.normalized ? 1 / full : 1;
         for (let i = 0; i < a.count; i++) for (let c = 0; c < n; c++) out[i * n + c] = dv[get](off + i * step + c * bytes, true) * k; return { v: out, n }; };
-      const image = (ti, srgb) => { if (ti === undefined) return null; const t = J.textures[ti], si = t.extensions?.EXT_texture_webp?.source ?? t.source, im = J.images[si], bv = J.bufferViews[im.bufferView], o = bin + (bv.byteOffset || 0);
-        return picture(key.slice(-64) + key.length + ':' + si, file.subarray(o, o + bv.byteLength), im.mimeType, srgb); };
+      const image = (ti, srgb, cut) => { if (ti === undefined) return null; const t = J.textures[ti], si = t.extensions?.EXT_texture_webp?.source ?? t.source, im = J.images[si], bv = J.bufferViews[im.bufferView], o = bin + (bv.byteOffset || 0);
+        return picture(key.slice(-64) + key.length + ':' + si, file.subarray(o, o + bv.byteLength), im.mimeType, srgb, cut); };
       const materials = (J.materials || [{}]).map(m => { const p = m.pbrMetallicRoughness || {}, em = m.emissiveFactor || [0, 0, 0];
-        return { name: m.name || '', base: image(p.baseColorTexture?.index, true), col: p.baseColorFactor || [1, 1, 1, 1], arm: image(p.metallicRoughnessTexture?.index, false), rough: p.roughnessFactor ?? 1, metal: p.metallicFactor ?? 1,
+        return { name: m.name || '', base: image(p.baseColorTexture?.index, true, m.alphaMode === 'MASK'), col: p.baseColorFactor || [1, 1, 1, 1], arm: image(p.metallicRoughnessTexture?.index, false), rough: p.roughnessFactor ?? 1, metal: p.metallicFactor ?? 1,
           occ: m.occlusionTexture && m.occlusionTexture.index === p.metallicRoughnessTexture?.index ? 1 : 0, nor: image(m.normalTexture?.index, false), nk: m.normalTexture?.scale ?? 1, emi: image(m.emissiveTexture?.index, true), glow: em,
           cut: m.alphaMode === 'MASK' ? m.alphaCutoff ?? .5 : 0, glass: m.alphaMode === 'BLEND', shift: p.baseColorTexture?.extensions?.KHR_texture_transform }; });
       const nodes = []; const visit = (ni, parent) => { const n = J.nodes[ni], m = new THREE.Matrix4(); if (n.matrix) m.fromArray(n.matrix); else m.compose(V(...(n.translation || [0, 0, 0])), new THREE.Quaternion(...(n.rotation || [0, 0, 0, 1])), V(...(n.scale || [1, 1, 1]))); m.premultiply(parent);

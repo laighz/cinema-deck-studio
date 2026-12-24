@@ -180,7 +180,7 @@
       "module": "./scenes/crowd.js",
       "options": {
         "share": 0.2,
-        "label": "one of them"
+        "label": "one tree, one home"
       },
       "sound": {
         "scheme": "gather",

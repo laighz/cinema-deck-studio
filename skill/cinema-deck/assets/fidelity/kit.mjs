@@ -539,7 +539,7 @@ ${LX.BODY}`;
 
   // Grass: tens of thousands of curved blades around `center` (denser near it), bending in the wind, lit through when backlit.
   // land: a terrain (or null for flat ground at y = 0). Use it in the foreground of low shots; far away terrain colour is enough.
-  function grass(S, land, { center = [0, 0], radius = 40, count = 60000, height = .6, width = .05, tint = '#6d8a3a', dry = '#b9a860', wind = .35, seed = 5, near = .8, where = () => true } = {}) {
+  function grass(S, land, { center = [0, 0], radius = 40, count = 60000, height = .6, width = .05, tint = '#6d8a3a', dry = '#b9a860', wind = .18, seed = 5, near = .8, where = () => true } = {}) {
     if (LIB.has?.('grass')) {   // scanned tufts from the library; count stays in blades (a tuft carries about forty)
       let r = seed * 9973 + 1; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296), pts = [], N = Math.round(count / 14);
       for (let k = 0; k < N * 3 && pts.length < N; k++) { const a = rnd() * Math.PI * 2, d = radius * Math.pow(rnd(), near), x = center[0] + Math.cos(a) * d, z = center[1] + Math.sin(a) * d, y = land ? land.heightAt(x, z) : 0, rim = smooth((d / radius - .4) / .6);   // thinner and shorter towards the rim, so that the patch has no edge

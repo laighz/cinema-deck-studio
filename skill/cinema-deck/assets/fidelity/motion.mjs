@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // node motion.mjs deck.html [deck.html ...] [--out folder] [--scenes a,b] [--topic topic.json]
+// node motion.mjs deck.html --flicker [--scenes a,b]   does anything crackle? See the comment at `flicker`.
 // The topic file (default: topic.json next to the deck) only tells which scene is meant as the peak.
 // How the picture moves inside every beat, not only from one end frame to the next. Every beat is sampled each quarter second at 320 x 180 and
 // each sample is compared with the one before (mean change of the picture per second, 0 to 1). Prints per beat how fast the picture changes at its
@@ -15,8 +16,9 @@ import { events } from './metrics.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const args = process.argv.slice(2), take = name => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
+const crackle = args.includes('--flicker'); if (crackle) args.splice(args.indexOf('--flicker'), 1);
 const out = take('--out'), only = take('--scenes')?.split(','), topic = take('--topic'), STEP = .25;
-if (!args.length) { console.error('Usage: node motion.mjs deck.html [...] [--out folder] [--scenes a,b] [--topic topic.json]'); process.exit(1); }
+if (!args.length) { console.error('Usage: node motion.mjs deck.html [...] [--out folder] [--scenes a,b] [--topic topic.json] [--flicker]'); process.exit(1); }
 const quart = v => { const s = [...v].sort((a, b) => a - b), at = q => s[Math.min(s.length - 1, Math.floor(q * s.length))]; return s.length ? [at(.25), at(.5), at(.75)] : [0, 0, 0]; };
 const middle = v => quart(v)[1];
 
@@ -28,7 +30,23 @@ await eye.evaluate(() => { let prev = null; window.diff = async (b64, first) => 
 if (topic && !existsSync(topic)) { console.error(`No file ${topic}`); process.exit(1); }
 const peakOf = file => existsSync(file) ? Object.entries(JSON.parse(readFileSync(file, 'utf8')).board || {}).find(([, b]) => b?.peak)?.[0] : undefined;
 
+// The end of every beat as it runs on stage: 1280 x 720, a sixtieth of a second from frame to frame. A pixel flickers when it gets clearly brighter and
+// at once darker again, or the other way round: a thing that moves does not do that, a light smaller than a pixel does. The frame is cut into 16 x 9 fields,
+// the number is the share of flickering pixels per frame in the worst one. No still and no sample every quarter second can show this fault.
+const LIMIT = .013, LOOK = .008, flicker = async deck => {
+  const page = await (await browser.newContext({ offline: true, viewport: { width: 1280, height: 720 } })).newPage(), look = await (await browser.newContext()).newPage(); page.setDefaultTimeout(9e5); look.setDefaultTimeout(9e5);
+  await look.evaluate(() => { const W = 1280, H = 720, g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); let F = []; window.add = async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, W, H).data, v = new Uint8Array(W * H); for (let i = 0; i < v.length; i++) v[i] = Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); F.push(v); };
+    window.worst = () => { const n = new Float64Array(144), k = F.length - 2; for (let f = 0; f < k; f++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, a = F[f + 1][i] - F[f][i], b = F[f + 2][i] - F[f + 1][i]; if (a * b < 0 && Math.min(Math.abs(a), Math.abs(b)) > 16) n[Math.floor(y / 80) * 16 + Math.floor(x / 80)]++; } F = []; const m = n.indexOf(Math.max(...n)); return [n[m] / (6400 * k), m % 16, Math.floor(m / 16)]; }; });
+  await page.goto(pathToFileURL(resolve(deck)).href + '?headless'); await page.waitForFunction(() => window.ready === true);
+  const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, ends: s.beats.map(b => (b.delay || 0) + b.dur + 1) }))), bad = [], near = []; console.log(`\n${basename(deck)}\nscene         beat  flicker, worst field`);
+  for (const s of scenes) { if (only && !only.includes(s.id)) continue; for (const [i, end] of s.ends.entries()) {
+    for (let k = 0; k < 18; k++) { await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [s.id, i, end + k / 60]); if (k > 7) await look.evaluate(b => add(b), (await page.screenshot()).toString('base64')); }
+    const [v, x, y] = await look.evaluate(() => worst()), place = `${['left', 'middle', 'right'][Math.floor(x / 5.4)]} ${['top', 'middle', 'bottom'][Math.floor(y / 3)]}`; if (v > LOOK) (v > LIMIT ? bad : near).push(`${s.id} beat ${i + 1} (${(v * 100).toFixed(1)} %, ${place})`); console.log(`${s.id.padEnd(14)}${String(i + 1).padEnd(6)}${(v * 100).toFixed(2)} %  ${place}`); } }
+  console.log(bad.length ? `crackle: ${bad.join(', ')}. Something there is smaller than a pixel and jumps from frame to frame. Make it at least one pixel large in both directions or fade it out (references/worlds.md, "Lights on the horizon that crackle").` : 'Nothing crackles.'); if (near.length) console.log(`look there once at full size: ${near.join(', ')}. Grass in the wind and polished metal may reach 1.2 %, lights and windows may not.`); await page.close(); await look.close();
+};
+
 for (const deck of args) {
+  if (crackle) { await flicker(deck); continue; }
   const page = await (await browser.newContext({ offline: true, viewport: { width: 320, height: 180 } })).newPage(); page.setDefaultTimeout(9e5);
   await page.goto(pathToFileURL(resolve(deck)).href + '?headless'); await page.waitForFunction(() => window.ready === true);
   const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.map(b => ({ dur: b.dur, delay: b.delay || 0 })) }))), rows = [];

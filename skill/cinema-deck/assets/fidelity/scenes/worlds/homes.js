@@ -10,10 +10,11 @@
   const U = { uHome: 0, uOn: 0, uPick: 0, uShare: o.share ?? .2, uDark: o.kind === 'dark' ? 1 : 0, uFront: 0, uAccent: { value: new THREE.Color(o.accent || '#3f8cff') } };
   const W = kit.world(S, { quality: .5, skins: ['asphalt', 'wall'], uniforms: U, glsl: { map: `
     uniform float uHome,uOn,uPick,uShare,uDark,uFront; uniform vec3 uAccent; const float P=56.,Q=17.;
-    float gM,gSide,gFar; vec3 gQ,gH; vec4 gA,gB;      // gM what was hit: 0 ground, 1 wall, 2 roof, 3 leaves, 4 trunk and post, 5 frame, 6 lamp, 7 fence. gQ point in the lot, gH in the house; gA half depth, half width, eaves, slope; gB number, gable to the street, garden, garden 2
+    float gM,gSide,gRank; vec3 gQ,gH; vec4 gA,gB;      // gM what was hit: 0 ground, 1 wall, 2 roof, 3 leaves, 4 trunk and post, 5 frame, 6 lamp, 7 fence. gQ point in the lot, gH in the house; gA half depth, half width, eaves, slope; gB number, gable to the street, garden, garden 2
     float bend(float z){ return 14.*sin(z*.0075)+4.*sin(z*.019); }
     // the lot a point belongs to: x counts from the middle of the street, z along it
-    void lot(vec3 p){ p.x-=bend(p.z); float st=floor(p.x/P+.5),sx=p.x-st*P,zi=floor(p.z/Q); gSide=sx<0.?-1.:1.; float id=h1(st*17.13+gSide*5.7+zi*3.31+140.); vec2 r=h2(vec2(id*97.,zi+3.)),s=h2(vec2(id*41.+9.,st+7.)); gQ=vec3(abs(sx),p.y,p.z-(zi+.5)*Q);
+    void lot(vec3 p){ p.x-=bend(p.z); float st=floor(p.x/P+.5),sx=p.x-st*P,zi=floor(p.z/Q); gSide=sx<0.?-1.:1.; float id=h1(st*17.13+gSide*5.7+zi*3.31+140.); gRank=fract(zi*.618034+st*.381966*1.7+gSide*.23+.37);   // who changes first: spread evenly, so one in four is one in four everywhere
+      vec2 r=h2(vec2(id*97.,zi+3.)),s=h2(vec2(id*41.+9.,st+7.)); gQ=vec3(abs(sx),p.y,p.z-(zi+.5)*Q);
       gA=vec4(4.1+.9*r.y,3.9+1.2*s.x,r.x>.34?5.75:3.15,.74+.36*s.y); gB=vec4(id,fract(r.x*7.3)<.55?1.:0.,s.y,fract(s.x*9.1)); if(st==0.&&gSide>0.&&zi==-1.){ gA=vec4(4.6,4.5,5.75,.95); gB=vec4(.5,1.,.30,.35); }
       gH=vec3(gQ.x-11.-gA.x-1.4*gB.w,p.y-.16,gQ.z-(gB.z-.5)*1.4); }
     // the window next to a point of a front: s along it, H its half length. xy: from the middle of the window, z its column, w 0 ground floor, 1 upper floor, 2 the door
@@ -42,14 +43,14 @@
       float az=atan(d.x,-d.z),hl=.010+.022*nz(vec3(az*3.1,4.,1.)).x+.004*nz(vec3(az*21.,2.,1.)).y; return mix(c,c*.42+vec3(.010,.016,.030),smoothstep(.0012,-.0012,d.y-hl)*step(0.,d.y+1e-3)*.85); }
     float lamps(float id,float k){ return step(fract(id*173.3+k*.6180),.30+.60*fract(id*37.7)); }     // is there light in window k of this home
     // 0 as before .. 1 changed, for the homes that change in beat 3; they do not all do it at once
-    float pick(float id){ return step(fract(id*53.17),uShare)*smoothstep(0.,.18,uPick*1.18-fract(id*19.3)); }
+    float pick(float id){ return step(gRank,uShare)*step(id,.4999)*smoothstep(0.,.18,uPick*1.18-fract(id*19.3))+step(gRank,uShare)*step(.5001,id)*smoothstep(0.,.18,uPick*1.18-fract(id*19.3)); }
     float gone(float z){ return uFront<.001?0.:smoothstep(-6.,6.,mix(-1500.,-10.,uFront)-z); }    // the dark that comes from the horizon has passed this row
     float awake(float id){ return smoothstep(0.,.08,uOn*1.08-fract(id*71.9)); }
     // light behind a window: the ray goes on into a room of 2.3 x 2.6 x 3.8 metres and meets a wall, the floor or the ceiling, lit by one lamp
     vec3 room(vec2 w,vec3 d,vec2 hs,float r,float foot){ vec3 tint=mix(vec3(1.,.55,.23),vec3(1.,.74,.44),fract(r*7.)); vec3 mean=tint*.95; if(foot>.5) return mean; d.z=max(d.z,.08); vec3 e=vec3((sign(d.x)*1.15-w.x)/(abs(d.x)<1e-4?1e-4:d.x),((d.y>0.?1.25:-1.45)-w.y)/(abs(d.y)<1e-4?1e-4:d.y),3.8/d.z); float t=min(e.x,min(e.y,e.z)); vec3 q=vec3(w,0.)+d*t; vec3 L=vec3(.35*(fract(r*13.)-.5),.62,1.7); float l=1.05/(.42+dot(q-L,q-L)*.80);
       vec3 al=t==e.y?(d.y>0.?vec3(.95):vec3(.30,.22,.16)):(t==e.x?vec3(.70):vec3(.82)); if(t==e.z){ vec2 u=q.xy; float pic=box2(u-vec2(.45-.9*fract(r*3.),.25),vec2(.28,.20)); al=mix(al,vec3(.25,.22,.20),smoothstep(.01,-.01,pic)); al=mix(al,vec3(.20,.15,.12),smoothstep(.02,-.02,box2(u-vec2(-.3+.6*fract(r*5.),-.95),vec2(.62,.38)))); } vec3 c=al*tint*l;
       vec3 k=L-vec3(w,0.); float z=dot(k,d)/dot(d,d); float D=dot(k,k)-z*z*dot(d,d); c+=vec3(1.,.82,.55)*(.030/(max(D,0.)+.012)+.03/(max(D,0.)+.2));
-      if(fract(r*29.)>.74||r<0.){ vec2 u=w+d.xy/d.z*.22-vec2(.16,-.30); float who=min(length((u-vec2(0.,.42))*vec2(1.,.82))-.105,smax(length(u*vec2(1.,.55)-vec2(0.,-.18))-.27,u.y-.30,.12)); c=mix(c,vec3(.035,.022,.018),smoothstep(.012,-.012,who)); }
+      if(fract(r*29.)>.74||r<0.){ vec2 u=w+clamp(d.xy/d.z,-1.5,1.5)*.10-vec2(.10,-.22); float who=min(length((u-vec2(0.,.32))*vec2(1.,.80))-.10,length(vec2(max(abs(u.x)-.11,0.),max(u.y+.02,0.)*1.15))-.14); who=min(who,box2(u-vec2(0.,.15),vec2(.045,.10))); c=mix(c,vec3(.035,.022,.018),smoothstep(.012,-.012,who)); }
       float cu=smoothstep(.0,.03,abs(w.x)-hs.x*(.52+.30*fract(r*11.))); c=mix(c,tint*vec3(.62,.44,.34)*(.42+.20*sin(w.x*70.)+.12*sin(w.x*31.+2.))*(.8+.35*w.y),cu*step(fract(abs(r)*17.),.75)*.95); if(r>=0.&&fract(r*23.)>.86) c=tint*(.42+.20*smoothstep(.2,.8,abs(fract(w.y*14.)-.5)*2.))*(1.-.35*length(w)); 
       return mix(c,mean,smoothstep(.12,.5,foot)); }
     vec3 shade(vec3 p,vec3 n,vec3 rd,float foot,float j,bool full,out float wet){ float m=gM; vec3 q=gQ,h=gH; vec4 A=gA,B=gB; float sd=gSide,a=q.x; wet=0.; vec3 v=-rd,ln=vec3(n.x*sd,n.y,n.z),lr=vec3(rd.x*sd,rd.y,rd.z); bool home=B.x==.5; float ch=pick(B.x),lit=home?uHome:awake(B.x); vec3 warm=mix(vec3(1.),uAccent/dot(uAccent,vec3(.3,.5,.2))*1.15,ch*(1.-uDark)); lit*=(1.-ch*uDark)*(1.-gone(p.z)); float ao=full?occlusion(p,n,1.6):.7; vec3 al=vec3(.3),ex=vec3(0.); float rough=.8;
@@ -73,17 +74,20 @@
       if(m!=1.&&m!=2.&&h.x<-A.x+.1&&h.y<3.){ float df=-A.x-h.x; float n1=max(floor((2.*A.y-1.)/2.35),1.),w1=(2.*A.y-1.)/n1; vec3 s=vec3(0.); for(float i=0.;i<n1;i++){ if(i==floor(n1*.5)) continue; float on=max(lamps(B.x,i),ch*(1.-uDark))*lit; if(home) on=i==2.?smoothstep(.55,.75,uHome)*uHome:0.; float g=(h.z-(i+.5)*w1+n1*w1*.5)/(.45+.42*df); s+=on*exp(-g*g)/(1.+df*df*.22); } c+=al*s*vec3(1.,.62,.28)*warm*(m==0.?4.2:2.8)*ao; }
       if(full) c+=al*uAccent*ch*(1.-uDark)*lit*(m==1.||m==2.?.22:.13)*exp(-max(length(vec2(max(abs(h.x)-A.x,0.),max(abs(h.z)-A.y,0.))),0.)*.45);   // a changed home stands in its own light, so it is found from above as well
       return c+ex; }
-    // homes too far away to be built: one light each on the plane. Towards the horizon a pixel covers a hundred metres of ground, so the cells grow with it and
-    // stay single dots instead of a grey sheet; two sizes are mixed, so nothing pops when the camera moves
-    vec3 distant(vec3 ro,vec3 rd,float px){ float t=(2.5-ro.y)/rd.y; vec3 p=ro+rd*t; p.x-=bend(p.z); float f=px*t,fz=f/max(-rd.y,.004),lv=max(log2(fz*3.2/17.),0.); vec3 c=vec3(0.);
-      for(int i=0;i<2;i++){ float e=exp2(floor(lv)+float(i)),g=i==0?1.-fract(lv):fract(lv); vec2 C=vec2(max(28.,f*5.),17.*e),k=floor(p.xz/C); vec2 r=h2(k+e*7.),q=h2(k+31.+e); vec2 l=p.xz-(k+.25+.5*r)*C,w=max(vec2(1.2),vec2(f,fz)*.62); float town=smoothstep(.36,.62,nz(vec3(k*C*.0031,7.)).x*.65+.35*nz(vec3(k*C*vec2(.009,.004),3.)).y); float ch=step(q.x,uShare)*smoothstep(0.,.18,uPick*1.18-q.y);
-        c+=mix(vec3(1.,.50,.20),vec3(1.,.80,.55),q.y)*mix(vec3(1.),uAccent/dot(uAccent,vec3(.3,.5,.2)),ch*(1.-uDark))*exp(-dot(l/w,l/w))*g*(.12+1.5*town)*(.35+1.2*r.x*r.y)*smoothstep(0.,.1,uOn*1.1-q.y*.9)*(1.-ch*uDark)*(1.-gone(p.z)); } return c*4.2; }
+    // homes too far away to be built: one light each on the plane. Towards the horizon a pixel covers a hundred metres of ground, but only along the line of sight.
+    // So the cells lie in rings around the middle of the camera path: along the sight they grow with the pixel, across it they stay narrow. In a square grid the
+    // lights at the edge of the picture become strokes that flicker with every breath of the camera. Two sizes are mixed, so nothing pops when the camera moves
+    vec3 distant(vec3 ro,vec3 rd,float px){ float t=(2.5-ro.y)/rd.y; vec3 p=ro+rd*t; vec2 O=vec2(-28.,60.),d=p.xz-O; float f=px*t,fz=f/max(-rd.y,.004),lv=max(log2(fz*6./17.),0.),R=length(d),A=atan(d.x,-d.y); vec3 c=vec3(0.);
+      for(int i=0;i<2;i++){ float e=exp2(floor(lv)+float(i)),g=i==0?1.-fract(lv):fract(lv); vec2 C=vec2(max(.030/sqrt(e),.0045),17.*e); float row=floor(R/C.y); vec2 k=vec2(floor(A/C.x+h1(row*3.7+e)),row); vec2 r=h2(k+e*7.),q=h2(k+31.+e); vec2 m=vec2((k.x-h1(row*3.7+e)+.15+.7*r.x)*C.x,(row+.3+.4*r.y)*C.y),l=vec2((A-m.x)*R,R-m.y),w=max(vec2(1.2),vec2(f,fz)*.75),P=O+m.y*vec2(sin(m.x),-cos(m.x)); float town=smoothstep(.40,.60,nz(vec3(P*.0021,7.)).x*.6+.4*nz(vec3(P*vec2(.0065,.0032),3.)).y); float ch=step(q.x,uShare)*smoothstep(0.,.18,uPick*1.18-q.y);
+        c+=mix(vec3(1.,.50,.20),vec3(1.,.80,.55),q.y)*mix(vec3(1.),uAccent/dot(uAccent,vec3(.3,.5,.2)),ch*(1.-uDark))*exp(-dot(l/w,l/w))*g*(.03+1.4*town)*(.10+1.9*r.x*r.x*r.y)*smoothstep(0.,.1,uOn*1.1-q.y*.9)*(1.-ch*uDark)*(1.-gone(P.y)); } return c*2.7; }
     vec4 world(vec3 ro,vec3 rd,float px,float j){ float far=640.,t1=0.,dice=1.; vec3 sum=vec3(0.),k=vec3(1.),o1=ro,d1=rd,first=rd; float foot0=0.;
       for(int b=0;b<2;b++){ float w=px*(b==0?1.:3.),t=0.; if(o1.y>13.&&d1.y<0.) t=(13.-o1.y)/d1.y; t=o1.y>13.&&d1.y>=0.?far+1.:march(o1,d1,max(t,.08),far,w,b==0?190:60,b==0?.9:1.1); vec3 c; float wet=0.; vec3 p=o1+d1*t,n=vec3(0.,1.,0.); bool hit=t<far;
         if(hit){ float f=w*t; n=normal(p,max(f*.8,.006)); map(p,f,true); float m=gM; c=shade(p,n,d1,f+foot0,j,b==0,wet); if(m!=0.) wet=0.; } else { t=far; c=sky(d1); if(d1.y<-.0005) c=vec3(.008,.012,.020)+distant(o1,d1,w); }
         if(hit||d1.y<-.0005){ float tt=hit?t:-o1.y/d1.y, hk=1.-exp(-max(tt-30.,0.)*(.00055+.0014*smoothstep(60.,0.,o1.y))); vec3 hz=sky(normalize(vec3(d1.x,.004,d1.z)))*mix(.55,1.,smoothstep(.55,1.,hk))+vec3(.055,.030,.014)*uOn*(1.-hk); c=mix(c,hz,hk); }
+        if(b>0) c*=min(1.,5./max(c.r,1e-3));   // a lamp head in a puddle is one bright pixel in a hundred: without a limit it crumbles
         sum+=k*c; if(b==0) t1=t; if(b>0||!hit||wet<.05||w*t>.35) break;
-        vec2 dz=(h2(gl_FragCoord.xy+uFr*7.)+h2(gl_FragCoord.yx+uFr*11.)-1.)*mix(.10,.012,smoothstep(.4,1.,wet)); vec3 nn=normalize(n*vec3(.35,1.,.35)+vec3(dz.x,0.,dz.y)); dice=wet<.9?-1.:1.; float fr=fresnel(max(dot(-d1,nn),0.),.045)*wet; foot0=w*t; d1=reflect(d1,nn); d1.y=abs(d1.y)+.004; d1=normalize(d1); o1=p+vec3(0.,.04,0.); k*=fr; }
+        vec2 dz=(h2(gl_FragCoord.xy+uFr*7.)+h2(gl_FragCoord.yx+uFr*11.)-1.)*.10*(1.-smoothstep(.4,.95,wet)), rip=(nz(p*2.3).xy-.5)*.012;   // damp asphalt scatters, a puddle is a mirror with a skin
+        vec3 nn=normalize(n*vec3(.35,1.,.35)*vec3(1.-smoothstep(.6,.95,wet),1.,1.-smoothstep(.6,.95,wet))+vec3(dz.x+rip.x,0.,dz.y+rip.y)); dice=wet>.95?1.:-1.; float fr=fresnel(max(dot(-d1,nn),0.),.045)*wet; foot0=w*t; d1=reflect(d1,nn); d1.y=abs(d1.y)+.004; d1=normalize(d1); o1=p+vec3(0.,.04,0.); k*=fr; }
       // the lamps glow in the damp air
       if(ro.y<40.) for(int i=0;i<10;i++){ float s2=i%2==0?1.:-1.; float zl=(floor((ro.z+s2*8.5)/34.)-float(i/2))*34.+17.-s2*8.5; vec3 L=vec3(bend(zl)+s2*3.95,5.4,zl); sum+=LAMP*halo(ro,rd,L,t1)*.055*exp(-length(L-ro)*.006)*smoothstep(40.,12.,ro.y); }
       return vec4(max(sum,0.),dice*t1); }` } });
@@ -92,6 +96,6 @@
   const keys = [{ pos: [-3.4, 1.30, 9.5], look: [7.4, 3.9, -14], fov: 46 }, { pos: [-2.9, 1.30, 7.6], look: [7.8, 4.0, -14], fov: 45 }, { pos: [-46, 62, 96], look: [6, 6, -96], fov: 44, from: 0, to: .8 }, { pos: [-26, 40, 58], look: [12, 4, -78], fov: 44, from: 0, to: .55 }];
   return { enter() { cue.reset(); }, resize() { W.reset(); },
     update(state) { const [p0 = 0, p1 = 0, p2 = 0] = state.p; W.u.uHome.value = kit.smooth(clamp((p0 - .42) / .04)) * .6 + .4 * kit.smooth(clamp((p0 - .66) / .04)); W.u.uOn.value = .10 + ((o.lit ?? .92) - .10) * kit.smooth(clamp((p1 - .12) / .75)); const go = kit.smooth(clamp((p2 - .08) / .6)), black = o.kind === 'blackout'; W.u.uPick.value = black ? 0 : go; W.u.uFront.value = black ? Math.pow(kit.clamp((p2 - .05) / .75), .28) : 0;
-      W.shots(state, keys); caps.update(state); cue.update(state, [[p0 > .42, 'switch', { gain: .5 }], [p0 > .66, 'switch', { gain: .4, pitch: .9 }], [p1 > .1, 'rise', { gain: .35 }], [p2 > .08, o.kind === 'blackout' || o.kind === 'dark' ? 'sub' : 'chime', { gain: .4 }]]); if (state.dt > 0) ctx.audio.param?.('wind', .12 + .15 * p1); },
+      W.shots(state, keys, { sway: .02 - .014 * p1 }); caps.update(state); cue.update(state, [[p0 > .42, 'switch', { gain: .5 }], [p0 > .66, 'switch', { gain: .4, pitch: .9 }], [p1 > .1, 'rise', { gain: .35 }], [p2 > .08, o.kind === 'blackout' || o.kind === 'dark' ? 'sub' : 'chime', { gain: .4 }]]); if (state.dt > 0) ctx.audio.param?.('wind', .12 + .15 * p1); },
     render(target, state) { W.render(target, state, { post: { exposure: 1.15 + .40 * kit.smooth(kit.clamp(state.p[1] ?? 0)), contrast: 1.10, saturation: 1.08, bloom: .55, threshold: 1.1, vignette: .30, halation: .45 } }); } };
 }

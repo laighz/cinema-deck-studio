@@ -139,6 +139,16 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
    **Daylight outdoors was the weakest thing we ship** [judged from the frames of all templates], and one line was the reason [measured]: under a real sky the sun could move, but the light on things kept the direction it had at the start. Every evening was therefore noon in yellow: a mustard lawn, a shadow on the wrong side. Below the horizon the exposure stopped opening, so land went black at three degrees. Both are repaired and checked by pixels (`test-world.mjs`). A third fault showed up only against the light: lawns mirrored the sky like concrete, because grass was lit as a rough floor. Now it swallows the mirror light and glows from behind. What helped most was no texture: the sun half behind the subject instead of behind the camera.
 
+   **A still hides flicker, and our motion tool hid it too** [measured]. The new world `homes` looked finished in every end frame, and a blind critic placed it second of seven pictures, above three of four reference scenes (10 of 14 by the rubric, one of those three was the scene that is meant to look dull). On stage its horizon would have crackled: in the band of the distant lights 2.6 % of the pixels jumped from one frame to the next, the sky above had none. The first trace was the number `rest` of `motion.mjs`, .10 instead of .035, and it was a wrong witness: after the repair it was still .10, because that tool steps by a quarter second and every step starts the averaging of the pixels anew. So there is a second measurement now, `--flicker`, in sixtieths of a second. Over all fourteen worlds and the bridges deck it found, besides `homes` (1.45 to .48 %), three faults nobody had seen in the stills:
+
+   | Place | Before | After | Cause |
+   |---|---|---|---|
+   | grass at the shore, `lanterns` | 7.1 % | 1.2 % | the photo of the grass: half covered pixels at the edge of a blade still hold the white paper. A zip of dots along every blade seen from near; the crowns of trees were only a little paler |
+   | windows of the town, bridges `stopped` | 1.09 % | .68 %, and the worst field is now elsewhere, at the cars | a window was 1.4 pixels wide |
+   | a black weight, `scales` | 1.23 % | 1.07 % | the reflection of the window was thrown by dice, once per frame, without being flagged. The comb at the edge of the light is gone; a line along the rim of the bowl is left |
+
+   The grass is the largest of them: it stood in every scene with grass near the camera. The repair is thirty lines in `library.mjs` (`spread`): what is not clearly leaf takes the colour of the nearest leaf.
+
    Cuts and sound were not compared. Single stills come close to it, whole scenes do not yet [judged blind, item 1].
 
 ## 6. How to use this

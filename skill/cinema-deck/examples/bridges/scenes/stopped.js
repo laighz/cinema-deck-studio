@@ -17,16 +17,16 @@
       if(uDawn<.5&&p.x>440.){ float land=max(600.-70.*nz(vec3(p.z*.004,1.,2.)).x-p.x,p.y-7.-13.*nz(vec3(p.x*.01,p.z*.03,3.)).x-15.*smoothstep(590.,700.,p.x)-9.*smoothstep(.35,.75,nz(p*vec3(.045,.02,.045)).y))*.6; if(land<d){ d=land; gM=4.; } }   // the other bank: the road has to arrive somewhere
       return d*.92; }`,
   world: `
-    float win(vec2 u,float s){ vec2 i=floor(u),f=fract(u); return step(s,h1(i.x*7.7+i.y*31.3))*step(.22,f.x)*step(.3,f.y); }
     vec3 sky(vec3 d){ float y=max(d.y,0.); float s=max(dot(d,uSun),0.); vec2 q=d.xz/(y+.11); q.x+=uRace*3.; float n=nz(vec3(q*vec2(.55,1.1),uT*.006+uRace+3.)).x*.52+nz(vec3(q*vec2(1.4,2.6),uRace*2.+7.)).y*.30+nz(vec3(q*vec2(4.1,7.),1.)).z*.18; float k=smoothstep(.43,.70,n)*smoothstep(.0,.08,y);
       vec3 dusk=mix(vec3(.135,.120,.150),vec3(.012,.030,.074),smoothstep(0.,.42,y)); dusk+=vec3(.95,.33,.10)*exp(-y*13.)*(.16+.84*pow(s,5.)); dusk=mix(dusk,vec3(.018,.026,.045)+vec3(.55,.17,.07)*exp(-y*7.)*pow(s,3.)*(1.4-n),k*.85);
       vec3 dawn=mix(vec3(1.02,.56,.33),vec3(.35,.42,.56),smoothstep(0.,.30,y)); dawn=mix(dawn,vec3(.10,.19,.38),smoothstep(.2,.75,y)); dawn+=vec3(1.,.50,.18)*(pow(s,10.)*.55+pow(s,120.)*1.1); dawn=mix(dawn,vec3(.42,.27,.29)+vec3(1.15,.52,.26)*pow(s,4.)*(1.5-n),k*.72); dawn+=vec3(1.,.80,.50)*smoothstep(.99962,.9998,s)*26.*(1.-k*.6);
       return mix(dusk,dawn,uDawn); }
-    // the far bank: trees and a town with lit windows
+    // the far bank: trees and a town with lit windows. A window is at least three pixels wide with soft edges: smaller ones blink with every breath of the camera
+    float pane(vec2 u,vec2 w){ vec2 i=floor(u),f=abs(fract(u)-.5); return step(.60,h1(i.x*7.7+i.y*31.3))*smoothstep(.33+w.x*.6,.33-w.x*.6,f.x)*smoothstep(.28+w.y*.6,.28-w.y*.6,f.y); }
     vec3 bank(vec3 d,vec3 c){ float az=atan(d.x,-d.z), e=.0011; vec3 haze=mix(vec3(.165,.085,.085),vec3(.46,.30,.25),uDawn);
       // three layers, each darker than the one behind: hills in the haze, the town, the trees on the water
       float hill=.024+.013*nz(vec3(az*5.,4.,1.)).x+.003*nz(vec3(az*48.,4.,1.)).y; c=mix(c,haze,.82*smoothstep(e,-e,d.y-hill));
-      float town=exp(-pow((az-1.50)*2.3,2.)); for(int k=0;k<2;k++){ float w=k==0?34.:52., f=float(k)*17.3; float id=floor(az*w+f), h=h1(id*3.31+f); float bh=(.016+.052*h*h*(k==0?1.:.7))*town; float inx=abs(fract(az*w+f)-.5); float on=smoothstep(.5,.46,inx/(.55+.45*h1(id*7.7)))*smoothstep(e,-e,d.y-bh); c=mix(c,mix(vec3(.034,.028,.040),vec3(.24,.16,.15),uDawn)*(k==0?1.35:1.),on); c+=mix(vec3(1.,.55,.22),vec3(1.,.82,.58),h1(id*5.7+floor(d.y*560.)))*win(vec2(az*w*13.,d.y*560.),.62)*on*step(d.y,bh-.003)*mix(.42,.03,uDawn); }
+      float town=exp(-pow((az-1.50)*2.3,2.)); for(int k=0;k<2;k++){ float w=k==0?34.:52., f=float(k)*17.3; float id=floor(az*w+f), h=h1(id*3.31+f); float bh=(.016+.052*h*h*(k==0?1.:.7))*town; float inx=abs(fract(az*w+f)-.5); float on=smoothstep(.5,.46,inx/(.55+.45*h1(id*7.7)))*smoothstep(e,-e,d.y-bh); c=mix(c,mix(vec3(.034,.028,.040),vec3(.24,.16,.15),uDawn)*(k==0?1.35:1.),on); c+=mix(vec3(1.,.55,.22),vec3(1.,.82,.58),h1(id*5.7+floor(d.y*270.)))*pane(vec2(az*w*6.,d.y*270.),e*vec2(w*6.,270.))*on*step(d.y,bh-.003)*mix(.42,.03,uDawn); }
       float tr=.0085+.007*nz(vec3(az*22.,1.,1.)).x+.003*nz(vec3(az*90.,2.,1.)).y; c=mix(c,mix(vec3(.013,.015,.022),vec3(.16,.105,.10),uDawn),smoothstep(e,-e,d.y-tr));
       // lamps along the water, close together near the town: they are what the river mirrors
       float u=az*88., i=floor(u); vec2 q=vec2((fract(u)-.5)/88.,d.y-.0165-.003*h1(i*5.1)); c+=mix(vec3(1.,.50,.20),vec3(1.,.80,.52),h1(i*2.7))*step(.30+.45*(1.-town),h1(i*9.7))*1.1e-6/(dot(q,q)+4.5e-7)*mix(1.,.03,uDawn);

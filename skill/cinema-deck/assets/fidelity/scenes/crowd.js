@@ -25,7 +25,7 @@
   kit.hero(S, () => wide ? all : tree); const tag = o.label ? kit.label(S, o.label, { size: 36, tint: '#f4efe4' }) : null;
   const eye = (x, y, z) => [x, high(x, z) + y, z], rig = kit.shots(S, [
     { pos: eye(-3, 1.3, 20), look: [2.2, AT[1] + 5.5, 0], fov: 34, aperture: .35 },
-    { pos: eye(-7, 15, 34), look: [3, 8, -40], fov: 40, ease: 'glide', start: .06, hold: .2, aperture: .12 },
+    { pos: eye(-7, 15, 34), look: [3, 15.5, -40], fov: 40, ease: 'glide', start: .06, hold: .2, aperture: .12 },
     { pos: eye(-.5, 1.5, 12.5), look: [3.4, AT[1] + 5.6, -20], fov: 45, ease: 'glide', start: .3, hold: .12, aperture: .2 },
   ].slice(0, Math.max(1, spec.beats.length)));
   const captions = kit.captions(S, spec.beats), cues = kit.cues(); let seen = -1;
