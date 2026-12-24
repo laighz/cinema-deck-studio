@@ -85,7 +85,7 @@ Compare with the look targets in [targets/](targets/): `review.mjs deck.html rev
 ## 8. `traced`: older, deeper, larger than a life
 
 - **For:** time, depth, age, growth, erosion, knowledge of which we see only a part, a border crossed in one move. Two or three in a deck at most.
-- **Start from:** the row in [worlds](worlds.md#which-world-for-which-claim) that says the same as your claim: thirteen techniques, from an iceberg to a planet. Keep the technique, give it your topic's own thing. For rock, layers and mist: `traced` and [traced worlds](traced-worlds.md), worked example [example-traced.json](../assets/fidelity/example-traced.json).
+- **Start from:** the row in [worlds](worlds.md#which-world-for-which-claim) that says the same as your claim: fourteen techniques, from an iceberg to a planet. Keep the technique, give it your topic's own thing. For rock, layers and mist: `traced` and [traced worlds](traced-worlds.md), worked example [example-traced.json](../assets/fidelity/example-traced.json).
 - **Change per beat:** a small light shows a little → the sun or clearing mist shows that far more was there → the camera goes to the one place where the claim can be measured.
 - **Effort goes into:** the clay first, then relief, layered colour, light, mist. Look at each alone.
 - **Camera:** arm's length to horizon, or horizon to grain, in one move.

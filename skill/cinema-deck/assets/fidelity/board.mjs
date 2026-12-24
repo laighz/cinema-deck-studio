@@ -5,7 +5,7 @@ const LINKS = ['but', 'so', 'therefore', 'because'];
 const MADE = ['paper', 'terrain', 'water', 'sky', 'light', 'type', 'print', 'line', 'crowd', 'rock', 'ice', 'cloud', 'world'];
 // How a scene is rendered. The choice follows from the claim (references/storyboard.md, step 7).
 // techniques in scenes/worlds (references/worlds.md)
-const WORLDS = ['traced', 'iceberg', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page'];
+const WORLDS = ['traced', 'iceberg', 'coins', 'scales', 'snowball', 'stamps', 'lanterns', 'planet', 'valleys', 'word', 'recap', 'page', 'homes'];
 const HOW = ['traced', 'scanned', 'landscape', 'simulated', 'crowd', 'paper', 'print', 'type'];
 // What a flat scene can prove (references/flat.md). Flat is for a claim that is a mechanism, a ratio, a rule or a word; size, material and place need depth.
 const PROVES = ['mechanism', 'ratio', 'rule', 'word'];

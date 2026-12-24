@@ -137,6 +137,8 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
    **The reference never cuts inside a scene** [measured]. A tenth of a second after the click the picture differs from the last frame by at most .06, in 30 steps. Our decks had real jumps there: four of twelve steps in bridges, four of fifteen in the earthquakes, up to .46. The other half of the fault sat in the kit: the shade behind the type left together with the letters, so the picture became 10 to 32 % brighter at a click, and the old line vanished in one frame where the reference takes .5 to 1.1 s. Nobody had seen it, because critics and lead looked at end frames. `motion.mjs` now looks at the moment after the click, `scripts/test-world.mjs` keeps the kit from doing it again.
 
+   **Daylight outdoors was the weakest thing we ship** [judged from the frames of all templates], and one line was the reason [measured]: under a real sky the sun could move, but the light on things kept the direction it had at the start. Every evening was therefore noon in yellow: a mustard lawn, a shadow on the wrong side. Below the horizon the exposure stopped opening, so land went black at three degrees. Both are repaired and checked by pixels (`test-world.mjs`). A third fault showed up only against the light: lawns mirrored the sky like concrete, because grass was lit as a rough floor. Now it swallows the mirror light and glows from behind. What helped most was no texture: the sun half behind the subject instead of behind the camera.
+
    Cuts and sound were not compared. Single stills come close to it, whole scenes do not yet [judged blind, item 1].
 
 ## 6. How to use this

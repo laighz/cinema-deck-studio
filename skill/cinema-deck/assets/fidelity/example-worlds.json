@@ -1,5 +1,5 @@
 {
-  "title": "Thirteen Worlds",
+  "title": "Fourteen Worlds",
   "locale": "en",
   "sequence": [
     "rock",
@@ -9,6 +9,7 @@
     "coins",
     "stamps",
     "lanterns",
+    "homes",
     "planet",
     "valleys",
     "sheet",
@@ -217,6 +218,41 @@
       "sound": {
         "scheme": "echo",
         "place": "night"
+      }
+    },
+    "homes": {
+      "title": "One in four",
+      "module": "./scenes/worlds/homes.js",
+      "transition": "fade",
+      "options": {
+        "share": 0.25,
+        "kind": "colour",
+        "accent": "#3f8cff"
+      },
+      "assets": {
+        "asphalt": "library/asphalt.jpg",
+        "wall": "library/wall.jpg"
+      },
+      "beats": [
+        {
+          "caption": "Somebody is home.",
+          "notes": "Gallery of techniques, references/worlds.md: homes.",
+          "seconds": 9
+        },
+        {
+          "caption": "They are all home.",
+          "notes": "Gallery of techniques, references/worlds.md: homes.",
+          "seconds": 9
+        },
+        {
+          "caption": "In one of four it is cold.",
+          "notes": "Gallery of techniques, references/worlds.md: homes.",
+          "seconds": 9
+        }
+      ],
+      "sound": {
+        "scheme": "figure",
+        "place": "street"
       }
     },
     "planet": {

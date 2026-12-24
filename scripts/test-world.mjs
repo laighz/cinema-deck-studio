@@ -1,6 +1,7 @@
 // Pixel checks of computed worlds. 1: things from the library that stand in one are solid, however much light falls on them.
 // They once turned see-through in lamplight, because alpha held the share of ambient light and the world read it as coverage.
 // 2: a scanned skin lies on a computed shape, with detail and without changing how bright the surface is. 3: pixels that throw dice (a negative distance) come out calm.
+// 5: light and shadow follow a sun that moves, and the land does not turn black after sunset.
 // 4: at a click the picture does not jump: the shade behind the type stays and the old caption leaves in its own time.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -32,6 +33,10 @@ try {
   const [calm, raw] = await halves('dice');
   assert.ok(calm.mean > 40 && Math.abs(calm.mean / raw.mean - 1) < .15 && calm.spread < raw.spread * .6, 'rough mirrors are not averaged: ' + JSON.stringify([calm, raw]));
   console.log('world: pixels that throw dice are averaged (' + calm.spread.toFixed(1) + ' against ' + raw.spread.toFixed(1) + ')');
+  // a pillar in the middle: its shadow falls away from the sun, on the left half first, then on the right half
+  const right = await halves('sun', 0), left = await halves('sun', 1), dusk = await halves('sun', 2);
+  assert.ok(right[1].mean > right[0].mean * 1.05 && left[0].mean > left[1].mean * 1.05, 'the shadow does not follow the sun: ' + JSON.stringify([right, left])); assert.ok(dusk[0].mean > 30 && dusk[0].mean < left[0].mean, 'three degrees after sunset the ground is black or as bright as by day: ' + JSON.stringify(dusk));
+  console.log('world: the shadow follows the sun (' + [...right, ...left].map(v => v.mean.toFixed(0)).join(', ') + '), dusk is dim and not black (' + dusk[0].mean.toFixed(0) + ')');
   // the same words at the end of one step and at the start of the next: the whole frame, headline included, has to be the same picture
   const frame = async (beat, t) => { await page.evaluate(([b, t]) => window.__deck.test.seek('steps', b, t), [beat, t]); const shot = (await page.screenshot()).toString('base64');
     return page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(96, 54).getContext('2d'); g.drawImage(im, 0, 0, 96, 54); const d = g.getImageData(0, 0, 90, 50).data; return Array.from({ length: d.length / 4 }, (_, i) => d[i * 4 + 1]); }, shot); };

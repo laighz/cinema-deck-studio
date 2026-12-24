@@ -7,7 +7,7 @@
 // options: share (0..1 of all of them) · count · label (what one stands for) · turned (colour of those that change)
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth } = kit, o = spec.options || {}, N = clamp(o.count ?? 5200, 50, 9000), share = clamp(o.share ?? .2), turned = o.turned || '#d9641e';
-  const S = kit.stage({ fov: 34, near: .4, far: 2600, fog: .0006, fogFall: .012, haze: 'sky', sun: [104, 24], palette: { base: 'gold', key: '#ffd9a4', keyI: 4.4, fill: '#86a0cc', fillI: .62, bounce: .6, sky: ['#5b7fb0', '#b3c0cf', '#f7dcb4'], fog: '#c4cbd2', post: { exposure: 1.5, contrast: 1.26, lift: [-.02, -.02, -.02], vignette: .22, saturation: 1.1 } } });
+  const S = kit.stage({ fov: 34, near: .4, far: 2600, fog: .0006, fogFall: .012, haze: 'sky', sun: [-146, 17], palette: { base: 'gold', key: '#ffd9a4', keyI: 4.4, fill: '#86a0cc', fillI: .62, bounce: .6, sky: ['#5b7fb0', '#b3c0cf', '#f7dcb4'], fog: '#c4cbd2', post: { exposure: 1.5, contrast: 1.26, lift: [-.02, -.02, -.02], vignette: .22, saturation: 1.1 } } });
   kit.sky(S, { real: true, cirrus: .4 });
   const land = kit.terrain(S, { farms: false, valley: 170, height: 95, seed: 4 }), high = (x, z) => land.heightAt(x, z);
 
@@ -22,7 +22,7 @@
 
   kit.shadows(S, { center: [AT[0], AT[1], 0], radius: 34, size: 4096, sun: .03 }); kit.dof(S, { aperture: 1 }); kit.rays(S, { strength: .1 });
   const tree = new THREE.Box3(new THREE.Vector3(AT[0] - 3.4, AT[1], -3), new THREE.Vector3(AT[0] + 3.4, AT[1] + TALL, 3)), all = new THREE.Box3(new THREE.Vector3(-90, 0, -210), new THREE.Vector3(90, 14, -20)); let wide = false;
-  kit.hero(S, () => wide ? all : tree); const tag = o.label ? kit.label(S, o.label, { size: 36, tint: '#171b20' }) : null;
+  kit.hero(S, () => wide ? all : tree); const tag = o.label ? kit.label(S, o.label, { size: 36, tint: '#f4efe4' }) : null;
   const eye = (x, y, z) => [x, high(x, z) + y, z], rig = kit.shots(S, [
     { pos: eye(-3, 1.3, 20), look: [2.2, AT[1] + 5.5, 0], fov: 34, aperture: .35 },
     { pos: eye(-7, 15, 34), look: [3, 8, -40], fov: 40, ease: 'glide', start: .06, hold: .2, aperture: .12 },

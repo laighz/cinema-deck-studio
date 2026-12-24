@@ -18,7 +18,7 @@ export function cinemaLight(ctx, K) {
       vec3 e=on*lampC[i].rgb*w*w/(q+lampC[i].w)*(lampD[i].w<-1.?1.:smoothstep(lampD[i].w,mix(lampD[i].w,1.,.5),-dot(l,lampD[i].xyz))); return max(e.r,max(e.g,e.b))>1e-4?e*lampGap(p,at):vec3(0.); }`;
   const HEAD = `uniform samplerCube envMap; uniform sampler2D dfgMap, skyMap; uniform vec3 envAt, envLo, envHi; uniform float envOn, skyOn, skyK, coolMax, skyI, groundI, sunSize, shareOn, jig, lampN; uniform vec4 lampP[16], lampC[16], lampD[16], lampR[16], lampO[16];
     const float PI=3.14159265; const vec3 LUM=vec3(.2126,.7152,.0722);
-    float occl=1., gloss=0., rimK=1., micro=.5, soft=0., coat=0., thin=0., cavity=1., kSh=1., kDir=1.; vec3 softC=vec3(1.,.45,.25), thinC=vec3(1.), skin=vec3(0.); vec4 seen=vec4(0.);   // skin: normal of the varnish (smooth over a rough body); seen: picture and share of what a mirroring plane shows
+    float occl=1., gloss=0., rimK=1., micro=.5, soft=0., coat=0., thin=0., cavity=1., dull=0., kSh=1., kDir=1.; vec3 softC=vec3(1.,.45,.25), thinC=vec3(1.), skin=vec3(0.); vec4 seen=vec4(0.);   // dull: how much of the mirror light a loose thing like grass swallows; skin: normal of the varnish (smooth over a rough body); seen: picture and share of what a mirroring plane shows
     float pattern(vec3 p); float sunAt(vec3 p); float lampGap(vec3 p, vec3 at);   // the light pattern of the scene: written once per scene, asked by surfaces, dust, flakes, mist and shafts
     float ign(vec2 p){ p+=5.588238*jig; return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }   // interleaved gradient noise: even in every small neighbourhood, another pattern each frame (jig), so the eye sees none
     vec2 vogel(int i, float n, float a){ float t=float(i)*2.39996323+a; return sqrt((float(i)+.5)/n)*vec2(cos(t),sin(t)); }
@@ -67,7 +67,7 @@ export function cinemaLight(ctx, K) {
       // light through paper, leaves, cloth
       if(thin>0.) through=(through+keyC*kSh*(max(-t,0.)+.5*pow(max(dot(-v,keyDir),0.),5.)))*thin*thinC*base*1.12; vec2 ab=texture(dfgMap,vec2(nv,rough)).xy; vec3 Fe=F0*ab.x+ab.y; Fe*=1.+F0*(1./max(ab.x+ab.y,.05)-1.); float hz=min(1.+dot(r,ng),1.);
       vec3 c=rho*L*(1.-dot(Fe,LUM))*1.12+many*1.12+through;   // the light keeps its full colour: warm where the sun lies, cool in the shade
-      float so=clamp(pow(nv+cavity,exp2(-16.*rough-1.))-1.+cavity,0.,1.)*hz*hz; vec3 key=keyC*kSh, hot=key*glint(F0,rough,n,v,keyDir)+spark, back=mix(envR(normalize(mix(r,n,rough*rough*.5)),rough,p),seen.rgb,seen.a)*Fe*so*rimK;
+      float so=clamp(pow(nv+cavity,exp2(-16.*rough-1.))-1.+cavity,0.,1.)*hz*hz; vec3 key=keyC*kSh, hot=(key*glint(F0,rough,n,v,keyDir)+spark)*(1.-dull), back=(1.-dull)*mix(envR(normalize(mix(r,n,rough*rough*.5)),rough,p),seen.rgb,seen.a)*Fe*so*rimK;
       back*=1.-.85*wet; float rim=(1.-wet)*pow(1.-clamp(dot(n,v),0.,1.),3.)*(1.-.92*smoothstep(.45,.9,ng.y));   // a rim lifts a thing off its background; on the ground it was a grey veil against the light
       back+=keyC*rim*rimK*(.02+.26*max(dot(-v,keyDir),0.))*(.4+.6*nl*kSh)*(1.-metal);
       if(coat>0.){ vec3 nk=dot(skin,skin)>0.?skin:n; float Fc=coat*(.04+.96*pow(1.-clamp(abs(dot(nk,v)),0.,1.),5.)); c*=1.-Fc; hot=hot*(1.-Fc)+key*glint(vec3(.04),.12,nk,v,keyDir)*coat+varn; back=back*(1.-Fc)+mix(envR(reflect(-v,nk),.16,p),seen.rgb,seen.a)*Fc*hz*hz*cavity; }
@@ -279,11 +279,11 @@ export function cinemaLight(ctx, K) {
           for(int i=0;i<20;i++){ vec3 x=p+v*(float(i)+.3)*dt; float h=length(x)-RG; vec3 e=fade(h), sc=scatterR(h)+scatterM(h), st=exp(-e*dt), in1=(sc-sc*st)/e; vec3 u=normalize(x); float c=dot(u,sun); vec3 S=hit(x,sun,RG)>0.?vec3(0.):texture(tT,tUv(length(x),c)).rgb; L+=T*in1*S/(4.*PI); F+=T*in1; T*=st; }
           if(g>0.){ vec3 x=p+v*g, u=normalize(x); float c=max(dot(u,sun),0.); L+=T*texture(tT,tUv(RG,c)).rgb*c*.3/PI; } }
         L/=64.; F/=64.; o=vec4(L/(1.-F),1.); }`, { tT: T.texture, uHaze: 1 }),
-      view: gfx.pass(`${AIR} uniform sampler2D tT, tM; uniform float uMu; void main(){ float az=vUv.x*PI, l=vUv.y*2.-1., el=sign(l)*l*l*PI*.5; vec3 p=vec3(0.,RG+.3,0.), sun=vec3(sqrt(max(0.,1.-uMu*uMu)),uMu,0.), v=vec3(cos(el)*cos(az),sin(el),cos(el)*sin(az)), L=vec3(0.), T=vec3(1.);
+      view: gfx.pass(`${AIR} uniform sampler2D tT, tM; uniform float uMu, uDusk; void main(){ float az=vUv.x*PI, l=vUv.y*2.-1., el=sign(l)*l*l*PI*.5; vec3 p=vec3(0.,RG+.3,0.), sun=vec3(sqrt(max(0.,1.-uMu*uMu)),uMu,0.), v=vec3(cos(el)*cos(az),sin(el),cos(el)*sin(az)), L=vec3(0.), T=vec3(1.);
         float g=hit(p,v,RG), d=g>0.?g:hit(p,v,RT), c=dot(v,sun), k=.8, pr=3./(16.*PI)*(1.+c*c), pm=3./(8.*PI)*(1.-k*k)*(1.+c*c)/((2.+k*k)*pow(1.+k*k-2.*k*c,1.5)), was=0.;
         for(int i=0;i<30;i++){ float q=(float(i)+1.)/30., e=d*q*q, dt=e-was, m=was+dt*.3; was=e; vec3 x=p+v*m; float h=max(length(x)-RG,0.); vec3 u=normalize(x), ex=fade(h), sr=scatterR(h), st=exp(-ex*dt); float sm=scatterM(h), cs=dot(u,sun); vec3 S=hit(x,sun,RG)>0.?vec3(0.):texture(tT,tUv(length(x),cs)).rgb, M=texture(tM,vec2(cs*.5+.5,clamp(h/(RT-RG),0.,1.))).rgb;
           vec3 s=S*(sr*pr+sm*pm)+M*(sr+sm); L+=T*(s-s*st)/ex; T*=st; }
-        if(g>0.){ vec3 x=normalize(p+v*g); float cs=max(dot(x,sun),0.); L+=T*texture(tT,tUv(RG,cs)).rgb*cs*.12/PI; } o=vec4(L,1.); }`, { tT: T.texture, tM: M.texture, uMu: .5, uHaze: 1 }),
+        if(g>0.){ vec3 x=normalize(p+v*g); float cs=max(dot(x,sun),0.); L+=T*texture(tT,tUv(RG,cs)).rgb*cs*.12/PI; } o=vec4(L*mix(vec3(1.),vec3(.58,1.,1.42),uDusk),1.); }`, { tT: T.texture, tM: M.texture, uMu: .5, uHaze: 1, uDusk: 0 }),
       // six colours for the palette: high, middle, horizon at the sun, horizon away from it, average of the dome, the sun itself
       pick: gfx.pass(`${AIR} uniform sampler2D tS, tT; uniform float uMu; vec3 at(float az, float el){ float e=el/90.; return texture(tS,vec2(az,.5+.5*sqrt(e))).rgb; } void main(){ int i=int(gl_FragCoord.x); vec3 c=i==0?at(.5,62.):i==1?at(.5,17.):i==2?at(.08,2.5):i==3?at(.86,2.5):vec3(0.);
         if(i==4){ for(int k=0;k<48;k++){ float u=(float(k)+.5)/48.; c+=at(fract(float(k)*.618034),degrees(asin(sqrt(u))))/48.; } } if(i==5) c=texture(tT,tUv(RG+.3,max(uMu,-.012))).rgb; o=vec4(c,1.); }`, { tS: null, tT: T.texture, uMu: .5, uHaze: 1 }) }; });
@@ -292,8 +292,9 @@ export function cinemaLight(ctx, K) {
   function realSky(S, { haze = 1.2, key = 2.4, open = .62 } = {}) {
     const A = air(), t = gfx.target({ w: 192, h: 108 }), q = S.shared, a = S.air = { t, haze, key, el: null }; q.skyMap.value = t.texture;
     a.move = () => { const el = Math.asin(Math.max(-1, Math.min(1, q.sunDir.value.y))); if (a.el !== null && Math.abs(a.el - el) < 2e-4) return; a.el = el;
-      if (A.haze !== haze) { A.haze = haze; for (const p of [A.through, A.many, A.view, A.pick]) p.u.uHaze.value = haze; A.through.render(A.T); A.many.render(A.M); } A.view.u.uMu.value = A.pick.u.uMu.value = Math.sin(el); A.view.render(t); A.pick.u.tS.value = t.texture; A.pick.render(A.ask);
-      gfx.r.readRenderTargetPixels(A.ask, 0, 0, 6, 1, A.got); gfx.r.setRenderTarget(null); const g = i => [A.got[i * 4], A.got[i * 4 + 1], A.got[i * 4 + 2]], sun = g(5), l = .2126 * sun[0] + .7152 * sun[1] + .0722 * sun[2], up = ease((el + .02) / .07), eye = Math.pow(Math.max(l * up, .02), -open);   // the eye opens as the sun sinks
+      if (A.haze !== haze) { A.haze = haze; for (const p of [A.through, A.many, A.view, A.pick]) p.u.uHaze.value = haze; A.through.render(A.T); A.many.render(A.M); } A.view.u.uMu.value = A.pick.u.uMu.value = Math.sin(el); A.view.u.uDusk.value = ease((.012 - el) / .055);   // the blue hour: two orders of scattering leave the sky after sunset too red
+      A.view.render(t); A.pick.u.tS.value = t.texture; A.pick.render(A.ask);
+      gfx.r.readRenderTargetPixels(A.ask, 0, 0, 6, 1, A.got); gfx.r.setRenderTarget(null); const g = i => [A.got[i * 4], A.got[i * 4 + 1], A.got[i * 4 + 2]], sun = g(5), l = .2126 * sun[0] + .7152 * sun[1] + .0722 * sun[2], up = ease((el + .02) / .07), dome = Math.max(.2126 * g(4)[0] + .7152 * g(4)[1] + .0722 * g(4)[2], 2e-5), eye = Math.pow(Math.max(l * up, .045), -open) * Math.pow(1 + (.00275 / dome) ** 2, .5);   // the eye opens as the sun sinks, and goes on opening after sunset: .00275 is the sky at sunset
       const k = key * Math.PI * eye, put = (c, [r, gr, b], m) => c.value.setRGB(r * m, gr * m, b * m); q.skyK.value = k; q.skyOn.value = 1; put(q.sky0, g(0), k); put(q.sky1, g(1), k); put(q.sky2, g(2), k); put(q.farC, g(3), k); put(q.fogC, g(3), k); put(q.fillC, g(4), k / .3);
       put(q.keyC, sun, key * eye * up); put(q.sunC, sun, eye * 1.05 * Math.max(up, .15)); };
     a.move(); return a;

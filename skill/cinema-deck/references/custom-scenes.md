@@ -49,11 +49,11 @@ Build a topic file that contains only this scene (`dev.json` with one id in `seq
 | Template | What it shows |
 |---|---|
 | [`still`](../assets/fidelity/scenes/still.js) (default) | A real object on a surface beside a window: library model, window pattern, soft shadows, dust, reflections, one action per beat. The shortest complete example of this guide. |
-| [`place`](../assets/fidelity/scenes/place.js) | A house on a meadow in front of a wood, near, from afar, and the same place in the evening: the sun sinks and its shadow runs over the lawn. The white thing stands before a dark wood of its own (`kit.models` in rows), and a tree out of focus frames the second shot: that is what keeps noon from looking flat. For everything that stands outdoors and for time that passes. |
+| [`place`](../assets/fidelity/scenes/place.js) | A house on a meadow in front of a wood, near, from afar, and the same place as the day ends: a tree wipes through the picture, the sun sets behind the wood, the crowns turn black, and in the blue hour a light goes on in the house. The white thing stands before a dark wood of its own (`kit.models` in rows), and a tree out of focus frames the second shot: that is what keeps noon from looking flat. For everything that stands outdoors and for time that passes. |
 | [`fall`](../assets/fidelity/scenes/fall.js) | A hundred and ninety stones come down a slope onto a house at dusk. Real rigid bodies (`kit.tumble`), a scanned slope, wide air. For anything that comes down and does not stop. |
 | [`crowd`](../assets/fidelity/scenes/crowd.js) | One tree in a clearing, then five thousand to the horizon, then a share of them turns. For numbers of the same thing and for shares. |
 | [`traced`](../assets/fidelity/scenes/traced.js) | A world computed per pixel for the peak scene, see [traced worlds](traced-worlds.md). |
-| `iceberg`, `coins`, `scales`, `snowball`, `stamps`, `lanterns`, `planet`, `valleys`, `word`, `recap`, `page` | One technique each, sorted by claim in [worlds](worlds.md). All use the engine `kit.world`. |
+| `iceberg`, `coins`, `scales`, `snowball`, `stamps`, `lanterns`, `planet`, `valleys`, `word`, `recap`, `page`, `homes` | One technique each, sorted by claim in [worlds](worlds.md). All use the engine `kit.world`. |
 | [`valley`](../assets/fidelity/scenes/valley.js) | A mountain valley of fields at golden hour. Shares of land: `share`, `rise`, `shareTint`, `riseTint`, `labels`. |
 | [`mechanism`](../assets/fidelity/scenes/mechanism.js), [`poster`](../assets/fidelity/scenes/poster.js), [`breakout`](../assets/fidelity/scenes/breakout.js), [`montage`](../assets/fidelity/scenes/montage.js), [`sheet`](../assets/fidelity/scenes/sheet.js) | Flat print: a machine that proves a ratio, sheets inside sheets, a chart that leaves its page, one word in five looks, one drawing for two scenes. When and which: [flat scenes](flat.md). |
 
@@ -127,7 +127,7 @@ kit.dust(S, { count: 300, area: [-20, 20, 8, 20, -20, 10] });
 
 **Mirrors.** `kit.surface(S, name, { mirror: true, rough: .2 })` is a polished floor that shows the scene, clear at the foot of things. Shiny objects mirror their real surroundings by themselves; in a room pass `probe: { box: [[x0, y0, z0], [x1, y1, z1]] }` and `window: false`, so they mirror your walls.
 
-**A real sky.** `kit.sky(S, { real: true })` computes the air: the height of the sun decides every colour of sky, light and haze.
+**A real sky.** `kit.sky(S, { real: true })` computes the air: the height of the sun decides every colour of sky, light and haze. Move `S.shared.sunDir.value` in `update` and a day passes: light, shadows and exposure follow (unless the stage has a `key` of its own). **The sun has to set in the picture.** Behind the camera an evening is only yellow light on grass; in front of it crowns turn black, shadows run towards the audience and the sky burns. From 24 degrees down to 2 the light gets warmer, at 0 the land glows red, from -1 to -4 it is the blue hour: that is when a lamp or a window is the brightest thing in the picture ([`place`](../assets/fidelity/scenes/place.js)). Outdoors, a sun half behind the things (`[-146, 17]` for a camera that looks north) gives trees an edge of light; the sun behind the camera makes them flat.
 
 Formulas and sources: [shaders.md](shaders.md).
 
@@ -160,6 +160,7 @@ Numbers on real things beat labels in the air: a price on a till roll, a mark on
 | `outside(S, { room, hills, trees, kind, tall, grass, blade, open, sky })` | A place outdoors in one call: a level lawn at y = 0 with grass at the feet (`room`: its radius in metres; larger than the distance of the farthest camera, or a tree hangs into the lens), trees in loose groups behind it, hills on the horizon, the sky. Use it whenever a thing or a person stands outside. `open: [x, z]` keeps one direction free of trees, `kind: 'pine'` makes it a forest, `grass: 0` and `farms`, `snow` or any other option of `terrain` go through. Returns `heightAt`, `trees`, `places`. |
 | `terrain(S, { valley, height, farms, snow, lake, pad, … })`, `heightAt(x, z)` | A valley with eroded mountains and scanned grounds. `pad: [x, z, radius]` is a level place in it at height 0. |
 | `grass(S, land, { center, radius, count })`, `scatter(…)` | Blades for low shots; trees, rocks and houses on a terrain. |
+| `panes(S, model, [{ at, size, face, bars, who }])`, `.set(0..1)` | Light in the windows of a library house whose windows are only painted: behind each pane lies a computed room with a lamp and curtains. `at` and `size` in shares of the height of the model. Put a `kit.lamps` in front of the glass for the light on the ground. |
 | `flakes(S, { count, area, fall, size })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. |
 | `rays(S)`, `line(S, points)`, `screen(S)`, `card(S)` | Sun rays through gaps; a line that draws itself; a wall screen or a card that shows the previous slide for portal cuts. |
 

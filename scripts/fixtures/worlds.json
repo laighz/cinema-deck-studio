@@ -4,7 +4,8 @@
   "opaque",
   "skins",
   "dice",
-  "steps"
+  "steps",
+  "sun"
  ],
  "scenes": {
   "opaque": {
@@ -60,6 +61,30 @@
      "caption": "The second line comes later.",
      "notes": "Test scene.",
      "seconds": 4,
+     "hold": 1
+    }
+   ]
+  },
+  "sun": {
+   "title": "Sun",
+   "module": "./scenes/sun.js",
+   "beats": [
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    },
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    },
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
      "hold": 1
     }
    ]

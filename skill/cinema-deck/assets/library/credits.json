@@ -153,5 +153,14 @@
     "url": "https://polyhaven.com/a/aerial_grass_rock",
     "source": "Poly Haven",
     "size": 15
+  },
+  "asphalt": {
+    "id": "asphalt_02",
+    "name": "Asphalt 02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/asphalt_02",
+    "source": "Poly Haven",
+    "size": 3.000000238418579
   }
 }

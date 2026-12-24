@@ -1,6 +1,6 @@
-# Worlds: thirteen techniques, ready to start from
+# Worlds: fourteen techniques, ready to start from
 
-A world is a scene computed per pixel: no meshes, no downloaded textures. Each file in [`scenes/worlds/`](../assets/fidelity/scenes/worlds) shows one technique at full quality with a motif of its own. `new-scene.mjs <id> <folder> <world>` copies it into your topic, where you change it.
+A world is a scene computed per pixel: no meshes, and no images except the scanned [skins](#skins-what-people-built-needs-a-scan). Each file in [`scenes/worlds/`](../assets/fidelity/scenes/worlds) shows one technique at full quality with a motif of its own. `new-scene.mjs <id> <folder> <world>` copies it into your topic, where you change it.
 
 1. [Which world for which claim](#which-world-for-which-claim)
 2. [Use it as it is, or change the motif](#use-it-as-it-is-or-change-the-motif)
@@ -22,6 +22,7 @@ Start from the claim, never from the list. Say the claim in one sentence, find t
 | it starts small and feeds itself | `snowball` | 8 cm beside a pine cone, 2 m through a fence, 18 m above a hut |
 | it is spread unevenly over parts | `stamps` | one stamp, the whole sheet, every stamp swells by its value |
 | one of them is a person, all of them are a number | `lanterns` | one light at the shore and what it reaches, a few hundred on the lake, lights to the horizon; a share goes out |
+| it happens at home, in one house in five or in all of them at once | `homes` | a dark house on a wet street, a light goes on; the camera rises and a town lights up to the horizon; a share of the homes changes, or the dark comes over the hills row by row |
 | it concerns everyone, or a thin limit | `planet` | low over a coast, sunrise through the line of air, the whole globe |
 | the same place has two futures | `valleys` | today, a line brings in the other world, the line moves |
 | everything hangs on one word or figure | `word` | plaster, then metal, then ice |
@@ -45,13 +46,14 @@ The build compares your file with the templates, without numbers, colours and la
 | `snowball` | a dust devil, a wave, a spark that becomes a fire, a rumour as a ball of paper |
 | `stamps` | seed bags, tiles, chocolate, a calendar, keys of a keyboard |
 | `lanterns` | windows of a city, glowing plankton, phone screens in a stadium, candles |
+| `homes` | a camp site, a harbour of containers, a street of shops, wards of a hospital, tents after a quake: one lot, repeated |
 | `planet` | an orange, a cell, an eye, a drop of water: spheres with a thin skin |
 | `valleys` | a street, a reef, a field, a room with and without the thing you talk about |
 | `word` | a logo you may use, a date, a chemical formula, a sign |
 
 Then make it yours: the topic's own place, one detail only this talk could have, your light. Two decks must not share a frame. Name the shot in the board (`unfilmable`), write the world's name into `render.world`, and put numbers into options with `"@fact-id"`.
 
-If the picture shows a quantity, it must be right or say that it is not. The volume of the irons in `scales` follows the values; the height of a stamp follows its value. The pile in `coins`, the thickness of the air in `planet` and the share of ice under water in `iceberg` are drawn, not measured: do not let a caption read them as a measurement, or set the dimensions in the code from your facts.
+If the picture shows a quantity, it must be right or say that it is not. The volume of the irons in `scales` follows the values; the height of a stamp follows its value. The homes that change in `homes` are the share you give, but the town is invented. The pile in `coins`, the thickness of the air in `planet` and the share of ice under water in `iceberg` are drawn, not measured: do not let a caption read them as a measurement, or set the dimensions in the code from your facts.
 
 ## What each technique does
 
@@ -63,6 +65,7 @@ If the picture shows a quantity, it must be right or say that it is not. The vol
 | `snowball` | The ball keeps its size and the world shrinks around the tip of its track. Snow detail is a set of octaves that hand over to each other, so every scale looks equally fine. Things have real sizes in metres. `radius` takes your three sizes (last one 3 to 12 m); cone, fence and hut find their place by themselves. |
 | `stamps` | The canvas stores tone, not colour, and the shader engraves lines whose width carries the tone. They stay sharp at any distance. Figures stand at the head of a level face, because print on a swollen shoulder cannot be read; keep them to six characters. The perforation is a 2D distance function. |
 | `lanterns` | The ray walks from cell to cell and models a lantern only where it passes one. Rows are shifted at random so no grid shows, and a current decides which cells are taken, so the crowd has a shape and stragglers. Where a lantern is smaller than a pixel, its average light takes over. The water repeats the same walk with the mirrored ray. The bank with grass and stones is made of library objects that stand in the traced picture. |
+| `homes` | One lot (house, hedge, tree, lamp) repeats without end; a number per lot decides size, roof, paint, garden and which windows are lit. A window is not a bright rectangle: the ray goes on into a room with a lamp, a picture, a curtain, sometimes a person. Behind 640 metres every home is one dot of light, in cells that grow with the distance. The road reflects once. `kind`: `colour`, `dark` or `blackout`. |
 | `planet` | A sphere is solved exactly. One function gives sunlight after its way through the air. Ground, clouds and an 18-step integral of the air all use it, so the blue rim and the red dawn come from the same lines. |
 | `valleys` | One terrain, and one switch per pixel that says which climate the ray sees. Ridges, trees and bridge therefore line up across the divider. Trees stand in cells; the dry world shows the same trees, dead. |
 | `word` | Canvas text becomes a distance field in JS, is extruded and traced. A noisy front carries one material into the next, and ground, sky and sun go with it. Ice bends the ray on the way in and on the way out. |
@@ -192,6 +195,6 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 
 ## Speed
 
-Measured on an Apple M4 at two megapixels (first run, before the changes named below): `coins`, `stamps`, `lanterns`, `word`, `recap`, `page` and the traced rock ran at 60 frames a second, `valleys` at 56 to 60, `scales`, `snowball` and the middle of `planet` at 30. For about 18 seconds the picture stood almost still at 3 to 4 frames, across two scenes; the likely cause is the background loading of the next scenes, which has been rebuilt since and still has to be measured again. The cost in software rendering says nothing about the graphics card: the slowest world there was fluent on the M4.
+Measured on an Apple M4 at two megapixels (first run, before the changes named below): `coins`, `stamps`, `lanterns`, `word`, `recap`, `page` and the traced rock ran at 60 frames a second, `valleys` at 56 to 60, `scales`, `snowball` and the middle of `planet` at 30. For about 18 seconds the picture stood almost still at 3 to 4 frames, across two scenes; the likely cause is the background loading of the next scenes, which has been rebuilt since and still has to be measured again. `homes` is younger than that run and has not been on a graphics card yet. The cost in software rendering says nothing about the graphics card: the slowest world there was fluent on the M4.
 
 When a frame takes too long, the engine first computes the world with fewer rays (down to a third of the resolution) and leaves type and objects sharp; only then the whole picture loses resolution. Open `deck.html?bench` on the machine that will present, or build with `--bench` for a file that starts the run by itself. The table names for every beat the time on the processor (`cpu`), on the graphics card (`gpu`), the resolution (`res`) and the share of rays (`trace`), and under it stands what was loaded when. If a world stays slow, set `quality` in `kit.world` to .4, then lower the step count of `march`, then the volume steps.

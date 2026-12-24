@@ -113,7 +113,7 @@ ${LX.BODY}`;
     // palette: a name, or your own mood on top of one: { base: 'hall', key: '#dfe8ff', keyI: 1.8, fill: …, sky: [top, middle, horizon], post: { exposure: .8 } }
     const own = typeof palette === 'object' ? palette : null, root = PALETTES[own ? own.base : palette] || PALETTES.night, pal = own ? { ...root, ...own, post: { ...root.post, ...own.post } } : root; if (typeof pal.post.lift === 'number') pal.post.lift = [pal.post.lift, pal.post.lift, pal.post.lift];
     const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
-      overlay: ctx.overlay(), ready: false, baseFov: fov };
+      overlay: ctx.overlay(), ready: false, baseFov: fov, sunLit: key === sun };
     const dir = ([a, e]) => { const az = THREE.MathUtils.degToRad(a), el = THREE.MathUtils.degToRad(e); return V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); };
     S.shared = { seconds: { value: 0 }, light: { value: 0 }, camPos: { value: V() }, keyC: { value: color(pal.key).multiplyScalar(pal.keyI || 1) }, fillC: { value: color(pal.fill) },
       fogC: { value: color(pal.fog) }, fogDensity: { value: fog }, accent: { value: color(pal.accent) },
@@ -499,6 +499,7 @@ ${LX.BODY}`;
         // snow cover: drifts settle on flat ground first, steep rock stays dark; a blue cast in shadow
         float sn=snowCover*smoothstep(.62,.3,slope+(fbm(G*.11)-.5)*.35); if(snowCover>0.){ Scan sw=scan(4,G,dx,dy,4.); sn=clamp(sn*1.15,0.,1.)*smoothstep(-.42,-.1,rh+.35*(1.-smoothstep(.1,.5,slope))); base=mix(base,vec3(.9,.92,.96)*(.84+.12*fbm(G*.03))*sw.c,sn); slopeG=mix(slopeG,sw.g*.7,sn); gloss=max(gloss,sn*.25); }
         n=normalize(n+vec3(slopeG.x,0.,slopeG.y)*(1.-rocky)*.8+rn*rocky*1.2*(1.-.7*sn)-rowDir*rowS*flatK*edge*(1.-sn)*.5);
+        float blades=(1.-rocky)*(1.-sn)*(1.-.6*shoreK); dull=blades; thin=.55*blades; thinC=vec3(1.25,1.1,.45);   // grass is no floor: against the light it glows yellow green and does not shine
         vec3 c=shade(mix(base,riseC*(.35+.65*dot(crop,vec3(1.4))),.6*inRise*riseMix*flatK*edge),n,wp,0.)+riseC*inRise*riseMix*flatK*edge*(.1+.05*sin(seconds*2.+id*6.)+1.1*pow(dot(crop,vec3(.6)),1.2));
         o=vec4(c,1.); }`.replace(/HEIGHT/g, (height * 1.15).toFixed(1)), u);
     S.shared.snowAll.value = snow;
@@ -764,6 +765,28 @@ ${LX.BODY}`;
     } };
   }
 
+  // Light behind the windows of a model whose windows are only painted: kit.panes(house, [{ at, size, face, bars }]) hangs one pane in front of each. Behind it lies a
+  // room with a lamp, a picture and curtains, computed from the direction of the eye, so it shifts when the camera moves. at: middle of the glass and size: [width, height],
+  // both in shares of the height of the model, seen from its foot; face: 'x' | '-x' | 'z' | '-z'; bars: [columns, rows] of glass; who: true puts a person there.
+  // panes.set(0..1) switches them on one after the other. The light on the lawn is a lamp: kit.lamps with `at` in front of the glass.
+  function panes(S, model, list, { color: tint = '#ffb163', power = 1.5 } = {}) {
+    const all = list.map(({ at, size, face = 'z', bars = [1, 2], who = false, seed }, i) => {
+      const m = raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec2 uSize; uniform vec4 uRoom; uniform vec3 uTint; uniform float uLit;
+        float bx(vec2 p, vec2 b){ vec2 q=abs(p)-b; return max(q.x,q.y); }
+        void main(){ if(uLit<.002) discard; vec3 n=normalize(wn), X=normalize(cross(vec3(0.,1.,0.),n)); vec3 v=normalize(wp-camPos); vec3 d=vec3(dot(v,X),v.y,max(-dot(v,n),.06)); vec2 h=uSize*.5, w=(suv-.5)*uSize; float r=uRoom.z, foot=max(length(fwidth(w)),1e-4);
+          vec3 lo=vec3(-h.x-.7,-h.y-.85,0.), hi=vec3(h.x+.7,h.y+.35,3.4), q0=vec3(w,0.), e=(mix(lo,hi,step(0.,d))-q0)/(sign(d)*max(abs(d),vec3(1e-4))); float t=min(e.x,min(e.y,e.z)); vec3 q=q0+d*t, L=vec3((r-.5)*h.x,h.y*.2+.15,1.6);
+          vec3 al=t==e.y?(d.y>0.?vec3(.95):vec3(.32,.22,.15)):vec3(t==e.x?.68:.82); if(t==e.z){ float pic=bx(q.xy-vec2(.5-r,.1),vec2(.30,.22)); al=mix(al,vec3(.22,.18,.16),smoothstep(.01,-.01,pic)); al=mix(al,vec3(.20,.14,.10),smoothstep(.02,-.02,bx(q.xy-vec2(r-.6,lo.y+.35),vec2(.7,.38)))); }
+          vec3 c=al*uTint*1.25/(.45+dot(q-L,q-L)*.7); vec3 k=L-q0; float z=dot(k,d)/dot(d,d), D=max(dot(k,k)-z*z*dot(d,d),0.); c+=mix(uTint,vec3(1.),.4)*(.03/(D+.012)+.04/(D+.2));
+          if(uRoom.w>.5){ vec2 u=w+d.xy/d.z*.3-vec2(h.x*.2,-h.y*.35); float who=min(length((u-vec2(0.,.30))*vec2(1.,.80))-.095,length(vec2(max(abs(u.x)-.10,0.),max(u.y+.02,0.)*1.15))-.13); who=min(who,bx(u-vec2(0.,.14),vec2(.045,.09))); c=mix(c,vec3(.03,.02,.015),smoothstep(.012,-.012,who)); }
+          float cu=smoothstep(0.,.03+foot,abs(w.x)-h.x*(.62+.2*fract(r*7.))); c=mix(c,uTint*(.34+.10*sin(w.x*60.)*smoothstep(.05,.01,foot)),cu*.9);
+          vec2 g=abs(fract(suv*uRoom.xy)-.5)/uRoom.xy*uSize, cell=uSize/uRoom.xy*.5; float edge=min(cell.x-g.x,cell.y-g.y), bar=smoothstep(.022-foot*.5,.022+foot*.5,edge); c*=mix(.05,1.,bar); float a=min(1.,uLit*1.6);
+          o=vec4(fogged(c*uLit,wp)*a,a); }`,
+      { uSize: { value: new THREE.Vector2() }, uRoom: { value: new THREE.Vector4(bars[0], bars[1], seed ?? (i * .618034 + .31) % 1, who ? 1 : 0) }, uTint: { value: color(tint).multiplyScalar(power) }, uLit: { value: 0 } }, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+      const q = new THREE.Mesh(new THREE.PlaneGeometry(...size), m); q.position.set(...at); q.rotation.y = { z: 0, x: Math.PI / 2, '-z': Math.PI, '-x': -Math.PI / 2 }[face]; q.position.add(V(0, 0, .002).applyEuler(q.rotation)); q.userData.noCast = q.userData.noReflect = true; q.renderOrder = 2; model.add(q);
+      model.updateWorldMatrix(true, false); const k = V().setFromMatrixScale(model.matrixWorld); m.uniforms.uSize.value.set(size[0] * k.x, size[1] * k.y); return m; });
+    return { count: all.length, set: v => all.forEach((m, i) => { const on = clamp(v * all.length - i, 0, 1); m.uniforms.uLit.value = on * on * (3 - 2 * on); }) };
+  }
+
   // Printed paper in 3D: tickets, pages, labels, maps, receipts. draw(g, w, h, font) paints a canvas (font(name, px) returns a deck
   // font: display, displayBold, text, textMed, mono, anton, serif); the material adds paper fibres, light and shadow. The print stays
   // sharp in close-ups because its resolution is set by `px`, the canvas width. redraw() paints again after a change.
@@ -996,7 +1019,7 @@ ${LX.BODY}`;
   function tick(S, state, light = 0) {
     S.cut = (state.enter ?? 1) < .999 || (state.exit ?? 0) > .001; S.shared.lod.value = S.cut ? .5 : (gfx.q ?? 1) < .95 ? .75 : 1;   // a slow frame first costs cloud and shadow steps, then a little resolution
     S.shared.seconds.value = state.t; if (!ctx.headless) S.shared.jig.value = (S.shared.jig.value + 1) % 64; S.shared.light.value = light; S.shared.camPos.value.copy(S.camera.position); if (S.dust) S.dust.px.value = S.frame.height; if (S.pixels) S.pixels.value = S.frame.height / (2 * Math.tan(THREE.MathUtils.degToRad(S.camera.fov / 2)));
-    if (S.air) S.air.move();   // the sky follows the sun
+    if (S.air) { if (S.sunLit) S.shared.keyDir.value.copy(S.shared.sunDir.value); S.air.move(); }   // the sky follows the sun, and so do light and shadow unless the stage has a key of its own
     const c = S.camera.position; (S.lods || []).forEach(f => f(c));
     (S.follow || []).forEach(({ mesh, y, snap }) => { const q = snap || 1; mesh.position.x = Math.round(c.x / q) * q; mesh.position.z = Math.round(c.z / q) * q; if (y) mesh.position.y = c.y; });
   }
@@ -1139,5 +1162,5 @@ ${LX.BODY}`;
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, ...FX, ...TX, ...MX, ...BX, model, models, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model, models, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
 }

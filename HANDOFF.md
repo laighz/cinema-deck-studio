@@ -20,11 +20,12 @@ On top of v12 below:
 - **Computed worlds have material.** `kit.world(S, { skins: ['timber'] })` puts scanned surfaces on computed shapes; `shine`, `gloss` and `edge` light them ([guide](skill/cinema-deck/references/worlds.md#skins-what-people-built-needs-a-scan)). The bridges example wears them. The build warns when a world of boards, doors or roads has none. Their price in frames a second is not measured on a real graphics card.
 - **Nothing jumps at a click**: old captions leave, the shade behind the type stands still, `motion.mjs` measures the moment after the click. The bridges example has no hard cut inside a scene any more.
 - **An eighth fresh author** (`evals/round6/quakes`): 8.1, blind 7.4, the weakest of the eight. Both critics name one thing at one distance; `review.mjs` now counts the distances (`shallow deck`). Nobody has tried the check on a new topic yet.
+- **Outdoors by day and evening**: light and shadow follow a moving sun, there is a blue hour, grass glows against the light, `kit.panes` lights painted windows. New world `homes`: one window, then a town. `place` and `crowd` are rebuilt around it.
 - **`pairs.mjs`**: old and new frames as blind pairs with swapped sides. Two critics agreed on eight of eight, while their grades differ by one to three points. Use it for every question "is this better".
 - **Rough mirrors are averaged**: a world returns a negative distance where a pixel throws dice ([water](skill/cinema-deck/references/worlds.md#water)). `lanterns` and the arch bridge use it.
 - **`whitecaps`** in the water of computed worlds, a check for a number that stands twice in the picture, and the storyboard can be checked before any scene exists (`--draft --board`).
 - **The seventh author after one round of strangers' notes**: grades did not rise (9.2 to 8.8 with targets), the motion reached the reference (.64).
-- **Next, in this order:** a fresh session of a stronger model with one sentence (the user has to allow it: the order says Sonnet for all subagents); the second run of the worlds on the M4 (the file is with the user), now with skins; daylight templates `crowd` and `sheet`.
+- **Next, in this order:** a fresh session of a stronger model with one sentence (the user has to allow it: the order says Sonnet for all subagents); the second run of the worlds on the M4 (the file is with the user), now with skins and `homes`; the template `valley`, whose noon is still flat.
 
 ## State v12, a worked example
 
@@ -66,7 +67,7 @@ On top of v8 below:
 On top of v6 below:
 
 - **Ways of rendering.** The storyboard decides per scene how it is rendered (`render.how`: traced, scanned, landscape, simulated, crowd, paper, print, type) and which scene is the peak, the shot nobody could film. `board.mjs` checks it, and it looks at the deck as a row of pictures: flat and deep take turns, not everything stands on a table, one scene changes the scale.
-- **A template for every way of rendering.** `still` (scanned object), `fall` (rigid bodies, `kit.tumble`), `crowd` (one, thousands, a share), `valley` (landscape), eleven computed worlds in `scenes/worlds/`, and the flat ones `mechanism`, `poster`, `breakout`, `montage`, `sheet` (`references/flat.md`). `copied.mjs` warns about copies.
+- **A template for every way of rendering.** `still` (scanned object), `fall` (rigid bodies, `kit.tumble`), `crowd` (one, thousands, a share), `valley` (landscape), twelve computed worlds in `scenes/worlds/`, and the flat ones `mechanism`, `poster`, `breakout`, `montage`, `sheet` (`references/flat.md`). `copied.mjs` warns about copies.
 - **Flat marks for 3D scenes** (`marks.mjs`): dimension lines, notes on paper strips, crop marks, numbers that land at their thing.
 - **Own scenes only.** The build refuses the scenes of the reference talk; they stay in the renderer for its tests (`docs/original-scenes.md`).
 - **Objects from the 3D library** (`models.mjs`), physically based light (`light.mjs`), a sound book (`soundbook.mjs`, `references/sound.md`).
