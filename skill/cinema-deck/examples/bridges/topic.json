@@ -667,7 +667,12 @@
      "notes": "This is the middle of the bridge from straight above. The engineers allowed for almost twenty-eight feet to the side. The dashed line is where the edge of the road was. You know this from work: a number can move a long way and the patient is fine. The hard part is knowing which movement matters.",
      "seconds": 8
     }
-   ]
+   ],
+   "assets": {
+    "asphalt": "models/asphalt.jpg",
+    "flaked": "models/flaked.jpg",
+    "concrete": "library/concrete.jpg"
+   }
   },
   "crack": {
    "title": "A tenth of an inch",
@@ -679,7 +684,10 @@
     "placeLevel": 0.6
    },
    "assets": {
-    "torch": "models/torch.glb"
+    "torch": "models/torch.glb",
+    "flaked": "models/flaked.jpg",
+    "rust": "models/rust.jpg",
+    "scaled": "models/scaled.jpg"
    },
    "options": {
     "hair": "a hair"

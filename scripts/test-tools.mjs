@@ -389,6 +389,12 @@ test('storyboard: only rooms, a list as a picture', () => {
   assert.match(deck(rooms), /every scene with depth is a room \(s0, s2, s4\)/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'the pitch under a night sky']), /is a room/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'inside the lock']), /is a room/); assert.match(deck([...rooms.slice(0, 4), 'inside the hall']), /is a room/);
   assert.match(deck(rooms, 'scanned', 'A sheet beside the board lists of four decisions'), /A list is the slide/); assert.doesNotMatch(deck(rooms, 'scanned', 'a guest listens to the enlisted men'), /A list is/);
 });
+test('a computed world of boards and doors wants a scanned skin, and names it when it is missing', async () => {
+  const { bareSkin } = await import('../skill/cinema-deck/assets/fidelity/board.mjs'), { unlisted } = await import('../skill/cinema-deck/assets/fidelity/custom.mjs');
+  const src = extra => "(ctx, spec) => { /* wooden gate, a post and a door */ const W = kit.world(S, { " + extra + "glsl: { map: `float d=min(box(p,a,.1),min(box(p,b,.1),min(box(p,c,.1),box(p,e,.1))));` } }); }";
+  assert.match(bareSkin('gate', src(''))[0], /scanned surface/); assert.deepEqual(bareSkin('gate', src("skins: ['timber'], ")), []); assert.deepEqual(bareSkin('sea', "kit.world(S, { glsl: { map: `length(p)` } }) // a wall of water"), []);
+  assert.deepEqual(unlisted("kit.world(S, { skins: ['timber', 'asphalt'], quality: .6 })", { timber: 1 }), ['asphalt']);
+});
 test('the storyboard is checked before any scene is written', async () => {
   const { mkdtemp, rm, writeFile: put, access } = await import('node:fs/promises'), { tmpdir } = await import('node:os'), { execFileSync } = await import('node:child_process'), { join } = await import('node:path');
   const at = await mkdtemp(join(tmpdir(), 'cinema-')), file = join(at, 'topic.json');

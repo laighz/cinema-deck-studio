@@ -1,7 +1,7 @@
 // kit.world: the engine behind every traced scene (references/worlds.md). A scene brings a distance function and a
 // function that colours one ray; the engine brings camera, noise, marching helpers, accumulation over frames, depth of
 // field, light shafts, grade and captions. Serialized into the deck with toString(): no imports.
-export function cinemaWorld(ctx) {
+export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
   const { THREE, gfx } = ctx, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), once = (k, f) => (gfx.cinemaWorld ||= {})[k] ||= f();
   const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
   // 32^3 random bytes: the only texture a world needs
@@ -26,19 +26,36 @@ export function cinemaWorld(ctx) {
   float fresnel(float c,float f0){ return f0+(1.-f0)*pow(1.-sat(c),5.); }
   // light scattered towards the eye along a ray of length t by a lamp at L: exact, no steps
   float halo(vec3 ro,vec3 rd,vec3 L,float t){ vec3 q=ro-L; float b=dot(q,rd),D=sqrt(max(dot(q,q)-b*b,1e-4)); return (atan((t+b)/D)-atan(b/D))/D; }
+  // One surface under a sun, 1 = a white wall that faces it: the matt part and a highlight as wide as the surface is rough (GGX). Multiply with sun colour and shadow.
+  vec3 shine(vec3 col,float rough,float metal,vec3 n,vec3 v,vec3 l){ float nl=dot(n,l); if(nl<=0.) return vec3(0.); vec3 h=normalize(v+l),F0=mix(vec3(.04),col,metal); float nv=max(dot(n,v),.02),nh=max(dot(n,h),0.),a=max(rough*rough,.006),a2=a*a,d=(nh*a2-nh)*nh+1.;
+    vec3 F=F0+(1.-F0)*pow(1.-sat(dot(v,h)),5.); return (col*(1.-metal)*(1.-F)+F*min(a2/(d*d)*.5/mix(2.*nl*nv,nl+nv,a),36.))*nl; }
+  // The share of its surroundings that the same surface mirrors: c+=gloss(col,rough,metal,n,v)*yourSky(reflect(rd,n))*ao. Without it steel is grey clay.
+  vec3 gloss(vec3 col,float rough,float metal,vec3 n,vec3 v){ vec4 r=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a=min(r.x*r.x,exp2(-9.28*max(dot(n,v),0.)))*r.x+r.y; return mix(vec3(.04),col,metal)*(r.z-1.04*a)+r.w+1.04*a; }
   float map(vec3 p,float px,bool fine);`;
+  // Scanned surfaces on computed shapes (skins: ['timber', ...], pictures from models.mjs get-surface). Things people built are not noise: a board, a road, a painted
+  // beam has grain, joints and stains that only a scan has. q, n, rd: point, normal and ray in the coordinates of the thing, x along the grain; foot: width of a
+  // pixel there (px*t); size: metres per tile; relief: how deep the grain is. col is the true colour of the scan, h its height (-.5 to .5).
+  const SKIN = n => SCAN.replace(/\bnoise\(/g, 'skinNoise(').replace('uniform highp sampler2DArray', 'float skinNoise(vec2 p){ return nz(vec3(p,.5)).x; }\n uniform highp sampler2DArray').replace('LAYERS', String(n)) + `
+  struct Skin { vec3 col; vec3 n; float h; };
+  Skin skin(int L,vec3 q,vec3 n,vec3 rd,float foot,float size,float relief){ vec3 w=pow(abs(n),vec3(8.)); w/=w.x+w.y+w.z; float k=dot(rd,n); vec3 a=rd-n*k, u=normalize(a+(1.-step(1e-6,dot(a,a)))*vec3(.31,.57,.76)), la=u*foot/max(abs(k),.06), sh=cross(n,u)*foot; Skin s=Skin(vec3(0.),vec3(0.),0.); vec3 g=vec3(0.);
+    if(w.x>.02){ Scan c=scan(L,q.zy,la.zy,sh.zy,size); s.col+=w.x*c.c; s.h+=w.x*c.h; g+=w.x*vec3(0.,c.g.y,c.g.x); }
+    if(w.y>.02){ Scan c=scan(L,q.xz,la.xz,sh.xz,size); s.col+=w.y*c.c; s.h+=w.y*c.h; g+=w.y*vec3(c.g.x,0.,c.g.y); }
+    if(w.z>.02){ Scan c=scan(L,q.xy,la.xy,sh.xy,size); s.col+=w.z*c.c; s.h+=w.z*c.h; g+=w.z*vec3(c.g.x,c.g.y,0.); }
+    s.col*=sMean[L]; s.n=normalize(n+g*relief); return s; }`;
   const MARCH = `
   float march(vec3 ro,vec3 rd,float t,float far,float px,int n,float k){ for(int i=0;i<n;i++){ float d=map(ro+rd*t,px*t,true); if(d<px*t*.8||t>far) break; t+=d*k; } return t; }
   vec3 normal(vec3 p,float e){ vec3 n=vec3(0.); for(int i=0;i<4;i++){ vec3 k=2.*vec3(ivec3((i+3)>>1,i>>1,i)&1)-1.; n+=k*map(p+k*e,e,true); } return normalize(n); }   // a loop, so that map is inlined once and long worlds still compile
+  float edge(vec3 p,vec3 n,float s){ return sat(1.+map(p-n*s,.02*s,false)/s); }   // 0 on a face, up to 1 within s metres of an outer edge: where paint chips, wood is worn round and steel shines
   float occlusion(vec3 p,vec3 n,float s){ float a=0.; for(int k=1;k<=4;k++){ float h=s*float(k*k)*.25; a+=sat(map(p+n*h,.02*s,false)/h*1.25); } a*=.25; return a*(.15+.85*a); }
   float shadow(vec3 p,vec3 l,float a,float b,float hard,float j){ float s=1.,t=a*(1.+j); for(int i=0;i<26;i++){ float h=map(p+l*t,.01*t,false); s=min(s,hard*h/t); if(s<.005||t>b) break; t+=clamp(h,a*.6+t*.04,b*.12); } s=sat(s); return s*s*(3.-2.*s); }`;
 
-  function world(S, { glsl, uniforms = {}, waves: sea, quality = .5, warm = 14, dof = false, sharp = 1.6 }) {
+  function world(S, { glsl, uniforms = {}, waves: sea, skins = [], quality = .5, warm = 14, dof = false, sharp = 1.6 }) {
     const cam = { uRo: { value: V() }, uX: { value: V() }, uY: { value: V() }, uZ: { value: V() } };
     const U = { tN: { value: volume() }, uSun: { value: V(0, 1, 0) }, uT: { value: 0 }, uFr: { value: 0 }, uJit: { value: new THREE.Vector2() }, uP: { value: new THREE.Vector4() }, ...cam };   // uP: progress of the first four beats
     if (sea) Object.assign(U, sea.uniforms);
+    if (skins.length) { if (!stack) throw new Error('kit.world: skins need the library of the kit.'); const T = stack(skins); ctx.cinema.pending.push(T.ready); Object.assign(U, scanUniforms(T)); }
     for (const k in uniforms) U[k] = uniforms[k] && typeof uniforms[k] === 'object' && 'value' in uniforms[k] ? uniforms[k] : { value: uniforms[k] };
-    const trace = gfx.pass(LIB + (sea?.glsl || '') + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
+    const trace = gfx.pass(LIB + (sea?.glsl || '') + (skins.length ? SKIN(skins.length) : '') + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
     void main(){ vec2 uv=(gl_FragCoord.xy+uJit)/uRes*2.-1.; vec3 rd=normalize(uZ+uX*uv.x+uY*uv.y); vec4 c=world(uRo,rd,length(uY)*2./uRes.y*.8,fract(ign(gl_FragCoord.xy)+uFr*.618034)); if(any(isnan(c))||any(isinf(c))) c=vec4(0.,0.,0.,1e3); o=vec4(clamp(c.rgb,0.,80.),c.a); }`, U);
     if (!ctx.headless) (gfx.fresh ||= []).push(trace);   // the engine compiles it in the background before the scene is shown
     const prev = { pRo: { value: V() }, pX: { value: V() }, pY: { value: V() }, pZ: { value: V() } };

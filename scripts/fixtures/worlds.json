@@ -1,0 +1,36 @@
+{
+ "title": "Computed worlds",
+ "sequence": [
+  "opaque",
+  "skins"
+ ],
+ "scenes": {
+  "opaque": {
+   "title": "Opaque",
+   "module": "./scenes/opaque.js",
+   "beats": [
+    {
+     "caption": "Test",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "skins": {
+   "title": "Skins",
+   "module": "./scenes/skins.js",
+   "assets": {
+    "concrete": "library/concrete.jpg"
+   },
+   "beats": [
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  }
+ }
+}

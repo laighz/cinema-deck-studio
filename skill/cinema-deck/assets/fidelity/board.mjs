@@ -132,6 +132,14 @@ export function checkBoard(content, { models = null } = {}) {
   return { errors, warnings };
 }
 
+/** A computed world that builds boards, doors, walls or roads from boxes and colours them with noise: the "toy plastic" of every critic. A scan is one line away. */
+export function bareSkin(id, source) {
+  const s = String(source), code = s.replace(/\/\/.*$/gm, ''); if (!/kit\.world\(/.test(code) || /\bskins\s*:/.test(code)) return [];
+  const built = new Set((s.match(/\b(?:wood|wooden|planks?|timber|steel|iron|asphalt|road|concrete|bricks?|plaster|girders?|railing|gate|doors?|lockers?|shelf|shelves|bench|fence|pier|wall)\b/gi) || []).map(x => x.toLowerCase().replace(/s$/, '')));
+  if ((code.match(/\bbox2?\(/g) || []).length < 4 || built.size < 2) return [];
+  return ['scene ' + id + ': the world computes things people built (' + [...built].slice(0, 4).join(', ') + ') without a scanned surface. Coloured noise on a smooth box looks like toy plastic. Take a scan for them (models.mjs surfaces, get-surface) and list it: kit.world(S, { skins: ["timber"], ... }) with skin(), shine() and gloss() (references/worlds.md#skins-what-people-built-needs-a-scan).'];
+}
+
 /** Objects built by hand in a scene module. Surfaces (planes, paper, terrain) are fine; things come from the library. */
 export function handMade(id, source) {
   const found = {}; for (const line of String(source).split('\n')) { if (/kit-made:/.test(line)) continue;

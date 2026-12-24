@@ -49,6 +49,7 @@ export function builtIns(expression, wanted = new Map(), options = {}) {
 export function unlisted(expression, assets) {
   const code = String(expression).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const asked = [...code.matchAll(/\bkit\.(?:models?|tumble|surface|ground)\s*\(\s*\w+\s*,\s*(['"])([\w-]+)\1|\bcinema\.asset\s*\(\s*(['"])([\w-]+)\3/g)].map(m => m[2] || m[4]);
+  for (const [, list] of code.matchAll(/\bskins\s*:\s*\[([^\]]*)\]/g)) asked.push(...[...list.matchAll(/(['"])([\w-]+)\1/g)].map(m => m[2]));   // scanned surfaces of a computed world
   return [...new Set(asked)].filter(name => !Object.hasOwn(assets, name));
 }
 

@@ -1109,7 +1109,7 @@ ${LX.BODY}`;
     return { in: state => { const p = state.enter ?? 1; return { c: ctx.cinema.portalQuad(quad(), smooth(p / .8)), a: 1 - smooth((p - .62) / .38), shade: .98 }; }, out: state => { const p = state.exit ?? 0; return { c: ctx.cinema.portalQuad(quad(), 1 - smooth((p - .14) / .86)), a: smooth(p / .24), shade: 1 }; } }; };
   // 1 while a scene holds the screen; while it dissolves into the next one (a fade) its words go first, so that two headlines never lie on each other
   const leaving = state => { const cut = ctx.deck?.trans; return cut && cut.name === 'fade' && ctx.deck.R?.[cut.from]?.s === state ? 1 - smooth(clamp(cut.p / .35)) : 1; };
-  const WX = __cinemaWorld(ctx);   // world.mjs: scenes computed per pixel
+  const WX = __cinemaWorld(ctx, LIB);   // world.mjs: scenes computed per pixel
   // A cut that moves things across the frame has the stage to itself: the first headline of the new scene waits until it is through. Seconds to wait.
   const arriving = state => { const cut = ctx.deck?.trans; if (cut && cut.name !== 'fade' && !cut.reverse && cut.p < .85 && ctx.deck.R?.[cut.to]?.s === state) state.held = state.t; else if (state.t < (state.held || 0)) state.held = 0; return state.held || 0; };
   const FX = __cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanced, leaving: state => leaving(state), arriving: state => arriving(state) });   // flat.mjs: printed sheets, one inside the next

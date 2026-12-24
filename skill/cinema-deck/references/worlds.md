@@ -92,7 +92,7 @@ Options are in the first comment of every file.
 ```
 
 - **You write** `float map(vec3 p, float px, bool fine)` (leave it out when `world` finds its surfaces by formula, without marching): the distance to the nearest surface. `px` is the size of a pixel at that point: fade out every detail smaller than it. `fine` is false for shadow and occlusion rays: skip small detail there. And `vec4 world(vec3 ro, vec3 rd, float px, float j)`: the colour of one ray and the distance it went. `j` is a random number per pixel and frame: use it to shift volume steps.
-- **You get in GLSL** `nz` (four smooth noises), `fbm`, `h1`, `h2`, `smin`, `smax`, `rot`, `box`, `box2`, `rod`, `disc`, `toLin`, `fresnel`, `halo` (exact glow of a lamp along a ray), `sat`; after `map` also `march`, `normal`, `occlusion`, `shadow`; uniforms `uSun`, `uT` (seconds), `uP` (progress of the first four beats), `uRo`, `uX`, `uY`, `uZ` (camera). `box(p, halfSize, radius)` and `disc(p, radius, halfHeight)` take their sizes as halves.
+- **You get in GLSL** `nz` (four smooth noises), `fbm`, `h1`, `h2`, `smin`, `smax`, `rot`, `box`, `box2`, `rod`, `disc`, `toLin`, `fresnel`, `halo` (exact glow of a lamp along a ray), `sat`, `shine` and `gloss` (light on a real material, see below); with `skins` also `skin`; after `map` also `march`, `normal`, `occlusion`, `edge`, `shadow`; uniforms `uSun`, `uT` (seconds), `uP` (progress of the first four beats), `uRo`, `uX`, `uY`, `uZ` (camera). `box(p, halfSize, radius)` and `disc(p, radius, halfHeight)` take their sizes as halves.
 - **You get in JS** `W.sun(azimuth, elevation)` (0 is straight ahead, so the picture is against the light, and 180 behind the camera; the `sun` of `kit.stage` counts the other way round, from behind the camera. With things from the library in the picture call `W.sun()` without numbers: it takes the sun of the stage, and both halves agree), `W.shots(state, keys, { sway, log })` with one key per beat (`log: true` for rides through scales; a key takes `pos`, `look`, `fov` and `from`, `to`, the share of the beat in which it moves; `ease`, `start`, `hold` and `via` belong to `kit.shots`), `W.camera(pos, look, fov, roll)`, `W.lens = { focus, aperture, max }` with `dof: true`, `W.u` (your uniforms: set `W.u.uOpen.value`), `W.reset()`, `W.render(target, state, { shafts, post })`. `kit.label` works with the camera of the world. `kit.canvas(w, h, draw).t` is a texture painted on a canvas.
 - **Sharpness** `quality` is the share of the full resolution, .5 by default. A quiet wall seen from close up gets the warning `soft`: give it finer detail first, then raise `quality` towards .8 and look at the frame rate again.
 - **It does for you** half resolution with a grid shifted every frame, the previous frame reprojected and blended in, depth of field, light shafts, grade and overlay. After a jump it renders `warm` frames at once, so stills are clean.
@@ -100,6 +100,42 @@ Options are in the first comment of every file.
 ### Things from the library in a world
 
 Whatever stands in `S.world` (`kit.model`, `kit.models`, `kit.grass`, your own mesh with `kit.surface`) is drawn as well and put in front of or behind what the rays hit, by distance. Use it for the foreground: grass, stones, a railing, a table edge. A traced world without a foreground looks like a model railway. Light the things with `kit.lamps` or the sun of the stage so that both halves agree. The lens blurs them by distance like everything else: a small thing near the camera is only sharp when `W.lens.focus` lies on it, so set the focus in every beat that shows one. Meshes under a traced water surface have to end at the water.
+
+### Skins: what people built needs a scan
+
+Noise makes rock, snow, cloud and sand. It never makes a board, a road or a painted beam: coloured noise on a smooth box is the "toy plastic" every critic names first. Give those shapes a scanned surface. The shape stays computed, the skin comes from the library:
+
+```
+node assets/fidelity/models.mjs surfaces rough wood --sheet sheet.png      # look at the sheet, then
+node assets/fidelity/models.mjs get-surface rough_wood <task folder> timber
+```
+
+List it in the scene (`"assets": { "timber": "models/timber.jpg" }`, the slope picture comes along) and in the world. This is the whole material of a gate post in the sun:
+
+```js
+const W = kit.world(S, { skins: ['timber', 'concrete'], glsl: { map: `…`, world: `
+  vec3 mySky(vec3 d){ … }
+  vec4 world(vec3 ro, vec3 rd, float px, float j){ …                              /* hit at t: p, n = normal(…), ao = occlusion(…) */
+    vec3 face = n;                                                                /* the plain normal, for the shadow ray */
+    Skin s = skin(0, p + vec3(id*2.7, id*.5, 0.), n, rd, px*t, .5, 1.);           /* which skin, point, normal, ray, pixel width, metres per tile, relief */
+    vec3 col = s.col * 2.2; float rough = .72 - .3*s.h; n = s.n;                  /* true colour of the scan, height -.5 to .5 */
+    col = mix(col, vec3(.40,.33,.25), .4*edge(p, face, .012));                    /* worn along the edges */
+    float sun = shadow(p + face*.01, uSun, .02, 12., 14., j);
+    vec3 c = shine(col, rough, 0., n, -rd, uSun) * SUNC * sun                     /* matt part and highlight */
+           + col * mySky(n) * ao                                                  /* light of the sky */
+           + gloss(col, rough, 0., n, -rd) * mySky(reflect(rd, n)) * ao;          /* what the surface mirrors */
+    … } ` } });
+```
+
+- **Every piece gets its own cut.** Shift the point by something that differs per board, slab or beam (`id*2.7`), and vary the brightness a little (`.85 + .3*h1(id)`). The same stain on every board gives the trick away.
+- **Turn the point, not the picture.** The scan runs along x and y of the point you pass. For a post or a slanted brace swap or rotate `p`, `n` and `rd` together, and turn `s.n` back the same way: `Skin s = skin(0, p.yxz, n.yxz, rd.yxz, …); n = s.n.yxz;`
+- **Another colour of the same stuff:** `s.col / sMean[0]` is the scan without its colour. Multiply it with the paint you want: `vec3(.56,.06,.03) * clamp(s.col/sMean[0], .4, 1.8)`.
+- **Traces of use are the picture:** joints every few metres, a patch in the asphalt, lines worn away where wheels run (`1. - .75*smoothstep(.3, .6, noise - s.h)`), rust that starts at `edge()` and runs down.
+- **`metal`** (third number of `shine` and `gloss`) is 1 for bare metal: then its colour tints the highlight and there is no matt part, so it lives from what it mirrors. Painted steel is 0.
+- `size` is the real width of the scan, `get-surface` prints it. Half of it is fine for a thin board, ten times is a smeared poster.
+- Rock, ice and ground may take one too (`rock`, `soil`, `snow`, `concrete` lie in the library), mixed with your own large shapes.
+
+The example deck uses it for a road, a railing and a rusted steel eye ([bridges](example-deck.md)).
 
 ### Water
 
@@ -129,6 +165,7 @@ Build order: silhouette in grey, then light, then material, then air. Look at a 
 - **Pale discs or dark halos around an object:** a bounding volume that returns a small distance to shadow rays. Return the distance plus the margin that is really there.
 - **Fins at cell borders:** take the minimum of the own cell and the distance to the cell border plus a small margin.
 - **Tall ghosts behind a field of small things:** a map that shortens every step at the border of its cells can run out of steps near the horizon, and the last point is then shaded as if it were a hit. Start the march at a plane just above the tallest thing, and treat a ray as sky when its distance at the end is still larger than a few pixels.
+- **Wood, steel or a road like a toy:** noise with a colour, lit by one `dot(n, uSun)`. Take a scanned skin and `shine` with `gloss` ([skins](#skins-what-people-built-needs-a-scan)).
 - **Hundreds of the same, and nobody to look at:** a field of equal things (cells, stalks, windows) needs one that is different: nearest, lit from the side against a dark part of the picture, and the one that breaks, opens or goes out. The others are its echo.
 - **Swimming detail far away:** something smaller than a pixel. Fade it with `px`.
 - **Beams wash out a picture under water or in a room:** set `shafts` to 0 there and compute the light in the volume.

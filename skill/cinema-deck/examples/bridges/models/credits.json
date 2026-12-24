@@ -38,5 +38,41 @@
     "licence": "CC BY 4.0",
     "url": "https://sketchfab.com/3d-models/b6f6740f883b4749abac47af0045a9dd",
     "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "flaked": {
+    "id": "rusty_metal_02",
+    "name": "Rusty Metal 02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rusty_metal_02",
+    "source": "Poly Haven",
+    "size": 1
+  },
+  "rust": {
+    "id": "rust_coarse_01",
+    "name": "Rust Coarse 01",
+    "author": "Dimitrios Savva, Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rust_coarse_01",
+    "source": "Poly Haven",
+    "size": 2.1999998092651367
+  },
+  "asphalt": {
+    "id": "asphalt_04",
+    "name": "Asphalt 04",
+    "author": "Jenelle van Heerden, Sergej Majboroda",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/asphalt_04",
+    "source": "Poly Haven",
+    "size": 4.039999961853027
+  },
+  "scaled": {
+    "id": "rusty_metal_04",
+    "name": "Rusty Metal 04",
+    "author": "Amal Kumar",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rusty_metal_04",
+    "source": "Poly Haven",
+    "size": 2
   }
 }
