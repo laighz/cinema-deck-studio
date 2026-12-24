@@ -1,7 +1,7 @@
 // Unit checks for the authoring tools: facts ledger, storyline, script export/import, frame metrics rules.
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { readFileSync, readdirSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { numbersIn, matches, checkFacts, applyFacts, states } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { checkStory } from '../skill/cinema-deck/assets/fidelity/story.mjs';
 import { checkBoard, cutNeeds, handMade } from '../skill/cinema-deck/assets/fidelity/board.mjs';
