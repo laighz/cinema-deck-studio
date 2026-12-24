@@ -406,49 +406,49 @@
   },
   "chain": {
    "claim": "The bridge fell because its chain had no third bar.",
-   "shot": "A chain of steel bars, two to a link, holds a road over a river. A red crack appears at one eye. That bar tears, its partner slips off the pin, both halves swing down and the road drops into the water piece by piece.",
-   "over": "It won against a labelled photo of the joint: a photo cannot show why two bars are one too few, a mechanism that fails can.",
+   "shot": "Close beside one joint of a bridge chain at dusk: two steel bars on one pin, and the chain runs away like two rails up to the tower. The left bar tears, the right one slips off the pin, the road drops into the river piece by piece. The lens flies through the gap to a second bridge, where a yellow flashlight lights a plate at which many bars meet.",
+   "over": "It won against a labelled photo of the joint: a photo cannot show why two bars are one too few. A drawing of the same fall lost too, because the bars had no weight in it.",
    "asks": "And how do you guard a part that has no spare?",
    "hero": {
     "what": "a chain of steel bars, two to a link",
-    "made": "print",
+    "model": "eyebar",
     "why": "a chain is the one machine where everybody knows what a broken link means"
    },
-   "world": "a blue printed evening over the river with a moon in dots and snow, then the same night close to one bar",
-   "medium": "flat print",
-   "light": "flat ink, then one cone of yellow",
-   "scale": "one bridge span",
+   "world": "a wide river at dusk in snow, a chain bridge with two rows of lamps in front, a steel truss bridge farther up, a town on the far bank",
+   "medium": "soft picture of a snowy evening",
+   "light": "a warm road lamp on the steel against the last strip of light, then one round pool from a flashlight",
+   "scale": "one joint, then a whole bridge, then one plate",
    "render": {
-    "how": "print",
-    "proves": "mechanism",
-    "why": "how two bars share one load and lose it can be seen at a glance in a drawing and not at all in a photo"
+    "how": "scanned",
+    "why": "the bars have weight, and one has to see it when they give way",
+    "effect": "two rails of steel that run into the depth, a road that breaks off piece by piece, a lattice against the last light"
    },
-   "onlyHere": "Every link is drawn as the two bars it had, and when the front one tears at its eye the back one slides off the same pin",
+   "onlyHere": "Every link is the two bars it had, and when the left one tears at its eye the right one slides off the same pin",
    "fact": "pair",
    "surprise": "The second bar does not break. It just slips off.",
    "link": {
     "word": "because",
-    "carries": "the steel joint",
+    "carries": "the two rows of lights",
     "line": "Because in this chain every link was two bars and nothing else."
    },
    "chartBecause": "the bars are the eyebars of the real chain, not a diagram",
    "beats": [
     {
-     "frame": "The steel chain runs up to the right from joint to joint, white bar in front, blue bar behind, the road hangs below it over the river",
-     "view": "from the side, five links wide",
-     "change": "a red crack appears on the eye of one white bar",
+     "frame": "One joint at the lower right, from it two bars side by side run up to the tower, road with two rows of lamps beside them, river, second bridge and town behind",
+     "view": "beside the joint, along the chain",
+     "change": "the lens draws back from one joint and the chain runs up to the tower behind it",
      "fact": "pair"
     },
     {
-     "frame": "Two ends of the chain hang into the frame, the pieces of the road lie in the river",
-     "view": "the same place, with a gap in the middle",
-     "change": "one bar tears, the other slips off the pin, both halves swing down and the road falls into the water piece by piece",
+     "frame": "The bare tower with two chains hanging straight down, the road behind it cut off, three pieces in the river, rings on the water, far left the whole second bridge",
+     "view": "backwards, away from the falling road",
+     "change": "the left bar tears, the right one slips off the pin, the road falls piece by piece",
      "fact": "no-spare"
     },
     {
-     "frame": "The same night, much closer: the yellow flashlight from the side, its cone reaches the eye of one white bar, the words arm's length stand in the light",
-     "view": "beside one bar, an arm's length across",
-     "change": "the yellow flashlight goes on and a red crack runs from the pin to the rim",
+     "frame": "The lattice of the second bridge runs from the right edge into the depth, near us a plate where five bars meet, on it the round light of the yellow flashlight",
+     "view": "an arm's length from the steel, along the truss",
+     "change": "one flight through the gap to the second bridge, then the flashlight clicks on",
      "fact": "arm"
     }
    ]

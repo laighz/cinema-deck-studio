@@ -74,5 +74,45 @@
     "url": "https://polyhaven.com/a/rusty_metal_04",
     "source": "Poly Haven",
     "size": 2
+  },
+  "eyebar": {
+    "id": "59918a05848d485382c8f2d2942198d0",
+    "name": "Locomotive wheel drive device",
+    "author": "Albatroser",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/59918a05848d485382c8f2d2942198d0",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "nut": {
+    "id": "ad975a4b143246919951f52dddbbd0ae",
+    "name": "Hex Nut",
+    "author": "j-conrad",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/ad975a4b143246919951f52dddbbd0ae",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "girders": {
+    "id": "506c9743618f4d4aa28c24fbcf720036",
+    "name": "Steel Girder Kit",
+    "author": "DudleyLong",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/506c9743618f4d4aa28c24fbcf720036",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "lamp": {
+    "id": "9a09a3a47b03435f8d7d329d80e86516",
+    "name": "Street Lamp",
+    "author": "desvat",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/9a09a3a47b03435f8d7d329d80e86516",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "pier": {
+    "id": "1fc9977759c245d0bc3af10ece4c6364",
+    "name": "Modular Bridge Pillar",
+    "author": "3d.caster",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/1fc9977759c245d0bc3af10ece4c6364",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
   }
 }
