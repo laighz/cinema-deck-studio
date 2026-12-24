@@ -115,11 +115,12 @@ ${LX.BODY}`;
   // probe: { at: [x, y, z], near } where shiny things look from (default: just above the hero), box: [[x, y, z], [x, y, z]] the walls of the room (two corners),
   // so tables and floors mirror the right spot; window: false when the room has a real one.
   // pattern: what the sun has to pass on its way: { kind: 'window', at, facing, size, bars }, { kind: 'leaves', height, scale, density } or your own GLSL (light.mjs).
-  function stage({ palette = 'night', ...opts } = {}) {
+  // painted: true makes the whole place a painted model instead of a photograph: ground, rock and water without photographs, in flat dabs and strokes. Things for it: library models with simple shapes and few colours.
+  function stage({ palette = 'night', painted = false, ...opts } = {}) {
     // palette: a name, or your own mood on top of one: { base: 'hall', key: '#dfe8ff', keyI: 1.8, fill: …, sky: [top, middle, horizon], post: { exposure: .8 } }
     const own = typeof palette === 'object' ? palette : null, root = PALETTES[own ? own.base : palette] || PALETTES.night, pal = own ? { ...root, ...own, post: { ...root.post, ...own.post } } : root;
     const { fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4, probe, window, pattern } = { ...pal.stage, ...(opts.sun && !opts.key ? { key: opts.sun } : {}), ...opts }; if (typeof pal.post.lift === 'number') pal.post.lift = [pal.post.lift, pal.post.lift, pal.post.lift];
-    const S = { pal, palette, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
+    const S = { pal, palette, painted, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
       overlay: ctx.overlay(), ready: false, baseFov: fov, sunLit: key === sun };
     const dir = ([a, e]) => { const az = THREE.MathUtils.degToRad(a), el = THREE.MathUtils.degToRad(e); return V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); };
     S.shared = { seconds: { value: 0 }, light: { value: 0 }, camPos: { value: V() }, camAhead: { value: V(0, 0, -1) }, keyC: { value: color(pal.key).multiplyScalar(pal.keyI || 1) }, fillC: { value: color(pal.fill) },
@@ -373,7 +374,8 @@ ${LX.BODY}`;
   // Open water with sharp crests, sky reflection, a sun glitter path and light through the waves. level can rise.
   // reflect: true mirrors the objects and land above the surface (a half-resolution planar reflection). From below the
   // surface it is a bright, rippled ceiling with Snell's window; everything below the level is tinted by the water and gets caustics.
-  function ocean(S, { level = 0, amp = 1, wind = Math.min(1.1, .18 + .77 * amp), grain = 1, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14, body, shore = null } = {}) {
+  // In a painted world (kit.stage({ painted: true })) the water is laid down in flat strokes across the view, each one mirrors its own piece of sky; strokes: 0-1 sets how strongly, also elsewhere.
+  function ocean(S, { level = 0, amp = 1, wind = Math.min(1.1, .18 + .77 * amp), grain = 1, size, segments = 320, deep, shallow, speed = 1, reflect = false, clear = 14, body, shore = null, strokes = S.painted ? 1 : 0 } = {}) {
     const W = S.pal.water || ['#06121f', '#2a6470'], span = size || S.camera.far * 2, sea = WX.waves({ size: [23 * grain, 5.3 * grain], slope: [.10, .21], dir: .8, spread: .95, fine: .45 });
     const WAVES = `uniform float amp, wspeed, cell;
       // swell: ten long waves with steep crests. foot: how much water one pixel (or one step of the mesh) covers; what is shorter fades out and is handed on as roughness v
@@ -392,9 +394,12 @@ ${LX.BODY}`;
       void main(){ vec4 w=modelMatrix*vec4(position,1.); vec2 g; float v; w.y+=waveH(w.xz,cell*1.4,g,v); wp=w.xyz; wn=vec3(0,1,0); suv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`;
     const m = raw(S, `${WAVES} ${sea.glsl} in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 deepC, shallowC, bedAt; uniform sampler2D reflMap, pan, bed; uniform mat4 reflMat; uniform float reflOn, panOn, wind; uniform mat4 viewMatrix, projectionMatrix;
       vec3 above(vec3 d, float blur){ return panOn>.5?textureLod(pan,vec2(atan(d.x,-d.z)/6.2831853+.5,sqrt(clamp(d.y,0.,1.))),blur).rgb:skyBase(d); }
+      ${strokes ? `float stroke(vec2 q, vec2 z){ q/=z; q.y+=1.6*noise(vec2(q.x*.23,q.y*.17)); float n=noise(q+vec2(seconds*.16,seconds*.11))*.7+noise(q*vec2(2.3,1.9)+vec2(5.,-seconds*.23))*.3; return smoothstep(.34,.68,n); }
+      float strokesAt(vec2 p){ vec2 fw=normalize(camAhead.xz+1e-5), q=vec2(dot(p,vec2(-fw.y,fw.x)),dot(p,fw)); vec2 f=vec2(length(vec2(dFdx(q.x),dFdy(q.x))),length(vec2(dFdx(q.y),dFdy(q.y)))), l=log2(max(f*vec2(11.,2.4),vec2(.03,.012))), i=floor(l), k=smoothstep(.25,.75,l-i); vec2 a=exp2(i), b=a*2.;
+        return mix(mix(stroke(q,a),stroke(q,vec2(b.x,a.y)),k.x),mix(stroke(q+9.,vec2(a.x,b.y)),stroke(q+9.,b),k.x),k.y); }` : ''}
       float men=0.; void main(){ vec2 dx=dFdx(wp.xz), dy=dFdy(wp.xz); if(waterSplit>-1.5&&camPos.y>waterLvl-.5){ vec4 cp=projectionMatrix*viewMatrix*vec4(wp,1.); vec2 sc=cp.xy/cp.w; float k=sc.y-waterSplit-.013*sin(sc.x*3.1+seconds*.9)-.007*sin(sc.x*7.3-seconds*1.4)-.003*sin(sc.x*17.+seconds*2.); if(k<0.) discard; men=1.-smoothstep(.004,.022,k); }   // split view: below the line the camera looks through the surface
         // swell and ripples, both filtered for this pixel; gusts leave smooth and ruffled water side by side
-        vec2 g; float va, vb, h=waveH(wp.xz,max(length(dx),length(dy)),g,va), gust=mix(.45,1.3,smoothstep(.34,.66,noise(wp.xz*.045/${grain.toFixed(3)}+seconds*.02)*.62+noise(wp.xz*.17/${grain.toFixed(3)}-seconds*.03)*.38)); vec2 s=g+ripple(wp.xz,dx,dy,vb)*wind*gust; va+=vb*wind*wind*gust*gust+.0002; vec2 jx=dFdx(s), jy=dFdy(s); float jump=max(dot(jx,jx),dot(jy,jy));   // how far the mirrored ray swings from this pixel to the next: the mirrored pictures are read that much coarser, or the edges of bright clouds fray and crackle in the waves
+        vec2 g; float va, vb, h=waveH(wp.xz,max(length(dx),length(dy)),g,va), gust=mix(.45,1.3,smoothstep(.34,.66,noise(wp.xz*.045/${grain.toFixed(3)}+seconds*.02)*.62+noise(wp.xz*.17/${grain.toFixed(3)}-seconds*.03)*.38)); vec2 s=g+ripple(wp.xz,dx,dy,vb)*wind*gust; va+=vb*wind*wind*gust*gust+.0002; ${strokes ? `float sk=strokesAt(wp.xz); s=s*${(1 - .75 * strokes).toFixed(3)}+normalize(camAhead.xz+1e-5)*(sk-.42)*${(-.30 * strokes).toFixed(3)}; va=mix(va,min(va,.0035),${(.85 * strokes).toFixed(3)});` : ''} vec2 jx=dFdx(s), jy=dFdy(s); float jump=max(dot(jx,jx),dot(jy,jy));   // how far the mirrored ray swings from this pixel to the next: the mirrored pictures are read that much coarser, or the edges of bright clouds fray and crackle in the waves
         float dist=length(camPos-wp), det=exp(-dist*.015), sg=sqrt(va); vec3 v=normalize(camPos-wp), n=normalize(vec3(-s.x,1.,-s.y));
         if(camPos.y<wp.y){   // seen from below: Snell's window to the sky, total reflection of the water around it
           float cosT=dot(-v,vec3(0,1,0)); float ww=.04+.9*sg, win=smoothstep(.66-ww,.66+ww,cosT+(s.x+s.y)*.12);   /* what the pixel cannot resolve makes the edge of the window soft, not ragged */ vec3 rf=refract(-v,-n,1.33);
@@ -425,13 +430,39 @@ ${LX.BODY}`;
       split(y) { sh.waterSplit.value = y === null || y === undefined ? -2 : y; } };
   }
 
+  // The land of a plan: hills and ridges in metres. Every shape is checked, a wrong number would only be seen in the picture.
+  function shaped(plan, seed) {
+    if (typeof plan === 'function') plan = { at: plan }; const { base = 0, hills = [], ridges = [], rough = .35, at = null } = plan, bad = (what, v) => { throw new Error('kit.terrain: plan.' + what + ' is ' + JSON.stringify(v) + '. Write { base: 0, hills: [[x, z, height, radius], …], ridges: [{ line: [[x, z, height], [x, z, height], …], foot: 20, top: 2 }, …], rough: 0-1, at: (x, z, h) => h }, all in metres.'); };
+    for (const k of Object.keys(plan)) if (!['base', 'hills', 'ridges', 'rough', 'at', 'farms'].includes(k)) bad(k, plan[k]);
+    const ok = (l, n) => Array.isArray(l) && l.length === n && l.every(Number.isFinite), parts = [];
+    for (const l of hills) { if (!ok(l, 4) || !(l[3] > 0)) bad('hills', l); parts.push({ P: [[l[0], l[1], l[2]]], foot: l[3], top: 0 }); }
+    for (const r of ridges) { if (!Array.isArray(r?.line) || r.line.length < 2 || !r.line.every(p => ok(p, 3))) bad('ridges', r); if (!((r.foot ?? 20) > (r.top ?? 0))) bad('ridges', r); parts.push({ P: r.line, foot: r.foot ?? 20, top: r.top ?? 0 }); }
+    if (typeof base !== 'number' || !(rough >= 0 && rough <= 1)) bad(typeof base !== 'number' ? 'base' : 'rough', typeof base !== 'number' ? base : rough);
+    const tall = Math.max(1, ...parts.flatMap(p => p.P.map(q => q[2])), base);
+    // height of one part: the nearest point of its line gives the height of the crest, the distance to it the slope
+    const part = ({ P, foot, top }, x, z) => { let d = 1e9, h = 0; if (P.length === 1) { d = Math.hypot(x - P[0][0], z - P[0][1]); h = P[0][2]; }
+      for (let i = 1; i < P.length; i++) { const [ax, az, ah] = P[i - 1], [bx, bz, bh] = P[i], u = bx - ax, v = bz - az, t = clamp(((x - ax) * u + (z - az) * v) / (u * u + v * v || 1)), e = Math.hypot(x - ax - u * t, z - az - v * t); if (e < d) { d = e; h = ah + (bh - ah) * smooth(t); } }
+      const q = clamp((d - top) / (foot - top)), s = q * q * (3 - 2 * q); return base + (h - base) * (1 - s); };
+    for (const p of parts) p.low = p.P.every(q => q[2] < base);   // lower than the base: a hollow, a pit, a river bed
+    return { tall, at(x, z, fb, eroded) { let h = base, k = 0; const wx = 7 * (fb(x * .06 + 40, z * .06, 3) - .45), wz = 7 * (fb(x * .06, z * .06 + 70, 3) - .45);   // the noise bends the outline, so that no foot is a circle
+      for (const p of parts) { const b = rough * clamp(p.foot / 12), v = part(p, x + wx * b, z + wz * b); if (p.low) { h = Math.min(h, v); continue; }
+        const m = clamp(Math.min(v, h) - base, 0, 1.5), e = m > .001 ? clamp(.5 + .5 * (v - h) / m) : 0; h = m > .001 ? lerp(h, v, e) + m * e * (1 - e) : Math.max(h, v); }   // where two slopes meet there is a hollow, not a crease
+      const up = Math.max(h - base, 0); k = rough * up; if (k > .01) h += k * (.42 * (eroded(x * .9 / (6 + tall * .5), z * .9 / (6 + tall * .5)) - .42) + .10 * (fb(x * .5, z * .5, 3) - .45)); if (rough) h += rough * .12 * (fb(x * .3, z * .3, 3) - .45);
+      if (at) { const v = at(x, z, h); if (!Number.isFinite(v)) bad('at', 'a function that returned ' + v + ' at x ' + x.toFixed(1) + ', z ' + z.toFixed(1)); h = v; } return h; } };
+  }
+
   // Land: a valley floor of fields ringed by hills and mountains. heightAt(x, z) places things on it.
   // Fields can change colour (share, shareMix) and light up (rise, riseMix): field ranks are random, so share is a fraction of all fields.
   // They turn plot after plot, starting at `from`. riseGlow: 1 lights the plots up from inside (a mark), 0 lets riseTint grow on them (a crop in flower).
   // reach: how far the farmland goes (1 = the middle of the valley, 1.5 = up to the foot of the hills). Trees are a tenth of a field wide or the land looks like a board game.
   // pad: [x, z, radius] a level place at height 0, for things that stand next to each other. farms: false for open meadow without farmland; snow: 0-1 covers the land (1 = winter); snowline: 0-1 of the height where peaks turn white.
+  // plan: land shaped on purpose, in metres, straight from the plan of a script. It replaces the ringed valley.
+  //   { base: 0, hills: [[x, z, height, radius], …], ridges: [{ line: [[x, z, height], …], foot: 20, top: 2 }, …], rough: .35, at: (x, z, h) => h }
+  //   base: the level between them; heights below it make a hollow or a river bed. A hill is a dome, a ridge runs through its points; foot: how far its slope reaches to each side, top: half the width of its level crest. Where two overlap the higher one counts.
+  //   rough: 0 smooth like a model, 1 weathered. at: the last word, for a cliff, a terrace, a cutting. Give size (and segments) too: one cell of the mesh is size / segments, 60 cm for a hill in front of the lens.
   function terrain(S, { size = 1400, segments = 420, height = 90, valley = 120, seed = 1, fieldSize = 7, lake = null, pad = null, path = null, farms = true, snow = 0, snowline = .6, bare = 1, erosion = true,
-    grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint, riseGlow = 1, reach = 1, from = [0, 0] } = {}) {
+    grass = '#56693a', rock = '#6d6253', fieldA = '#6f8a3a', fieldB = '#c2a457', share = .5, shareTint, rise = .2, riseTint, riseGlow = 1, reach = 1, from = [0, 0], plan = null } = {}) {
+    const shape = plan ? shaped(plan, seed) : null; if (shape) { height = shape.tall; farms = farms === true && plan.farms === true; }
     const hs = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = xf * xf * (3 - 2 * xf), b = yf * yf * (3 - 2 * yf);
       const p = hs(xi, yi), q = hs(xi + 1, yi), r = hs(xi, yi + 1), t = hs(xi + 1, yi + 1); return p + (q - p) * a + (r - p) * b + (p - q - r + t) * a * b; };
@@ -447,10 +478,11 @@ ${LX.BODY}`;
       for (let i = 0; i < 8; i++) { const [n, nx, ny] = vnd(x, y); gx += nx * a; gy += ny * a; v += a * n / (1 + (gx * gx + gy * gy) * 1.6);
         const x2 = .8 * x - .6 * y, y2 = .6 * x + .8 * y; x = x2 * 2.03 + 11; y = y2 * 2.03 + 7; a *= .5; }
       return v; };
-    const heightAt = (x, z) => {
-      const r = Math.hypot(x, z * 1.25) / valley, m = smooth((r - .75) / 1.1);
+    const ringed = (x, z) => { const r = Math.hypot(x, z * 1.25) / valley, m = smooth((r - .75) / 1.1);
       const ridge = rd(x * .0035, z * .0035), peaks = erosion ? ridge * (.45 + 1.1 * eroded(x * .006 + 3, z * .006 + 1)) : ridge;   // ridged peaks, eroded flanks
-      let h = 1.6 + 1.4 * fb(x * .012, z * .012, 3) + m * (height * .25 * fb(x * .004, z * .004, 3) + height * peaks * m);
+      return 1.6 + 1.4 * fb(x * .012, z * .012, 3) + m * (height * .25 * fb(x * .004, z * .004, 3) + height * peaks * m); };
+    const heightAt = (x, z) => {
+      let h = shape ? shape.at(x, z, fb, eroded) : ringed(x, z);
       if (lake) { const r = lake[2], bend = lake[3] ? r * 1.7 : 0, d = Math.hypot(x - lake[0] + bend * (fb(x * 1.25 / r + 3, z * 1.25 / r, 4) - .5), z - lake[1] + bend * (fb(x * 1.25 / r + 31, z * 1.25 / r + 9, 4) - .5)) / (r * (lake[3] ? 1 : .75 + .5 * fb(x * .03 + 7, z * .03, 3))); h -= (lake[3] ?? 4.5) * Math.exp(-d * d * 1.6); }
       if (pad) h *= smooth((Math.hypot(x - pad[0], z - pad[1]) - pad[2]) / (pad[2] * .9 + 12));
       return h;
@@ -479,8 +511,8 @@ ${LX.BODY}`;
       return { t, at: new THREE.Vector4(x0, z0, side, 1), depth: (x, z) => { const i = Math.floor((x - x0) / side * n), j = Math.floor((z - z0) / side * n); return i < 0 || j < 0 || i >= n || j >= n ? -5 : d[j * n + i]; } }; })() : null;
     Object.assign(u, { wayT: { value: trail ? trail.t : blankDepth }, wayAt: { value: trail ? trail.at : new THREE.Vector4(0, 0, 1, 0) }, wayC: { value: color(path?.tint || '#a59c88') }, turfK: { value: 0 }, turfNear: { value: 0 }, shoreY: { value: new THREE.Vector2(0, 1) } });   // shoreY: level of the water and how high its wet band reaches
     // Scanned grounds from the library: 0 meadow, 1 soil, 2 straw, 3 rock face, 4 snow. The palette tints them, the photo gives the rest.
-    const T = LIB.stack(['meadow', 'soil', 'crop', 'rock', 'snow', 'pasture']); ctx.cinema.pending.push(T.ready); Object.assign(u, LIB.scanUniforms(T));
-    const m = raw(S, LIB.SCAN.replace('LAYERS', '6') + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
+    if (!S.painted) { const T = LIB.stack(['meadow', 'soil', 'crop', 'rock', 'snow', 'pasture']); ctx.cinema.pending.push(T.ready); Object.assign(u, LIB.scanUniforms(T)); }   // a painted world has no photographs in it
+    const m = raw(S, (S.painted ? LIB.PAINT : LIB.SCAN.replace('LAYERS', '6')) + `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 grassC, rockC, fieldA, fieldB, shareC, riseC;
       uniform vec2 waveAt; uniform float riseGlow, farmR, bareK, shoreK, tSeg, fieldSize, share, shareMix, rise, riseMix, valleyR, tSize, tMax, farms, snowCover, snowLine; uniform sampler2D hmap, wayT; uniform vec4 wayAt; uniform vec3 wayC; uniform float turfK, turfNear; uniform vec2 shoreY;
       float tuft(vec2 p, float px){ return noise(p*.62)*.5+noise(p*1.45+4.)*.32*(1.-smoothstep(.25,.7,px))+noise(p*3.6+9.)*.18*(1.-smoothstep(.1,.3,px)); }   // the lumps of a meadow, without the ones a pixel cannot show
       float terrainShadow(vec3 p){ float t=1.5, sh=1., n=28.*lod, g=lod<.99?1.55:1.24; for(int i=0;i<28;i++){ if(float(i)>=n) break; vec3 q=p+keyDir*t; vec2 uv=q.xz/tSize+.5;
@@ -573,7 +605,7 @@ ${LX.BODY}`;
     if (typeof turf === 'number' && turf !== 0) throw new Error(`kit.outside: grass is ${turf}. It is not a radius and not a number of blades: blades grow wherever the camera looks. Write true, false or { height: .11, wild: .5, flowers: .2, where: (x, z) => … }.`);
     if (heaven && !S.skyU?.real) sky(S, { real: !S.pal.rise, ...(S.pal.rise ? {} : { cirrus: .4 }), ...heaven });
     const L = lake ? { level: -.7, deep: 9, ...(Array.isArray(lake) ? { at: [lake[0], lake[1]], r: lake[2] } : lake) } : null; if (L && !(L.r > 0 && L.at?.length === 2)) throw new Error('kit.outside: lake needs a place and a radius in metres: [x, z, radius] or { at: [x, z], r: 60, level: -.7 }.');
-    const cold = (land0.snow ?? 0) > .3, land = terrain(S, { farms: false, valley: 150, height: hills, seed, pad: [0, 0, room], snowline: 9, bare: .25, grass: S.pal.rise ? '#666d39' : '#414c2b', rock: '#5a5a48', path, lake: L && [...L.at, L.r, L.deep], ...land0 });
+    const cold = (land0.snow ?? 0) > .3, land = terrain(S, { farms: false, valley: 150, height: hills, seed, pad: land0.plan ? null : [0, 0, room], snowline: 9, bare: .25, grass: S.pal.rise ? '#666d39' : '#414c2b', rock: '#5a5a48', path, lake: L && [...L.at, L.r, L.deep], ...land0 });
     // woods: where a slow noise is high. On a slope the bar is low (thick wood), on the level it is high (loose groups); close to the bar stand young trees and shrubs, so a wood has an edge.
     const wild = i => { const v = Math.sin(i * 12.9898 + seed * 7.13) * 43758.5453; return v - Math.floor(v); }, cell = (x, z) => wild(x * 157.31 + z * 311.7), od = open && Math.hypot(...open);
     const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return lerp(lerp(cell(i, j), cell(i + 1, j), a), lerp(cell(i, j + 1), cell(i + 1, j + 1), a), b); };
@@ -1137,12 +1169,31 @@ ${LX.BODY}`;
     S.camera.updateMatrixWorld(); globalThis.__cinemaView = { tan: Math.tan(S.camera.fov * Math.PI / 360), aspect: S.camera.aspect || 16 / 9, m: S.camera.matrixWorld.elements.map(v => +v.toFixed(5)), ray: !!world, water: S.shared.waterOn.value > .5 ? S.shared.waterLvl.value : null };
     globalThis.__cinemaDepth = Array.from({ length: w * h }, (_, i) => +((far.b[i * 4] + far.b[i * 4 + 1] / 255) / 255 * 27 - 10).toFixed(3));
   }
+  // Two worlds in one picture, left of a line the one, right of it the other: before and after, with and without. Both stages stand for the same place, seen by the same camera
+  // (copy its pose: B.camera.copy(A.camera)), and each one is drawn only where it can be seen. at: 0-1 from the left; line: its width in pixels of 1920, 0 for none; tint: its colour.
+  // Captions and labels of both stages lie on top, uncut. Call it instead of finish(): kit.split(S, before, after, target, state, { at }).
+  let pair = null;
+  function split(A, B, target, state, { at = .5, line = 3, tint = '#ffffff', post = {}, postB = post } = {}) {
+    if (!A?.frame || !B?.frame || A === B) throw new Error('kit.split(A, B, target, state, { at }): A and B are two stages, each one made with kit.stage().');
+    pair ||= { a: gfx.target({}), b: gfx.target({}), both: gfx.target({}), p: gfx.pass(`uniform sampler2D tA, tB; uniform vec4 uL; uniform vec3 uC; void main(){ float x=(vUv.x-uL.x)*uL.z; vec3 c=mix(texture(tA,vUv).rgb,texture(tB,vUv).rgb,smoothstep(-.5,.5,x)); if(uL.y>0.) c=mix(uC,c,smoothstep(uL.y*.5-.5,uL.y*.5+.5,abs(x))); o=vec4(c,1.); }`, { tA: null, tB: null, uL: new THREE.Vector4(), uC: new THREE.Color() }) };
+    const x = clamp(at), seen = [x > .0005, x < .9995], show = (S, t, from, to, grade) => { const f = S.frame, w = f.width, i = Math.max(0, Math.floor(from * w) - 8), n = Math.min(w, Math.ceil(to * w) + 8) - i;
+      f.scissorTest = true; f.scissor.set(i, 0, n, f.height); S.bare = true; try { finish(S, t, state, grade); } finally { f.scissorTest = false; S.bare = false; } const out = { hero: globalThis.__cinemaHero, depth: globalThis.__cinemaDepth, view: globalThis.__cinemaView }; return out; };
+    const a = seen[0] ? show(A, seen[1] ? pair.a : pair.both, 0, x, post) : null, b = seen[1] ? show(B, seen[0] ? pair.b : pair.both, x, 1, postB) : null;
+    if (a && b) { const w = pair.both.width; pair.p.u.tA.value = pair.a.texture; pair.p.u.tB.value = pair.b.texture; pair.p.u.uL.value.set(x, line * w / 1920, w, 0); pair.p.u.uC.value.set(tint); pair.p.render(pair.both);
+      const own = h => h && !h.none; globalThis.__cinemaHero = own(b.hero) ? b.hero : own(a.hero) ? a.hero : b.hero; if (a.depth && b.depth) globalThis.__cinemaDepth = b.depth.map((v, i) => (i % 160 + .5) / 160 < x ? a.depth[i] : v); }
+    let img = pair.both; for (const S of [A, B]) { const shade = shadeOf(S); if (shade) { S.veilT ||= gfx.target({}); veil(S, img, S.veilT, shade); img = S.veilT; } } gfx.copy(img, target); A.overlay.render(target); B.overlay.render(target);
+  }
   // The last step of every frame: the grade, the shade behind the caption (as far as the picture needs it), then type and labels.
   // A scene that computes its picture itself ends with S.present(img, target, { exposure, contrast, …, time: state.t }).
   function present(S, img, target, grade) {
-    const shade = S.shade || (S.captionBox && { box: S.captionBox, vis: S.captionVis, ink: S.captionInk });
-    if (shade && shade.vis > 0 && (S.scrim ?? 1) > 0) {
-      if (!S.scrimPass) { S.scrimT = gfx.target({}); S.scrimLow = gfx.target({ scale: .25, mips: true });
+    if (S.bare) { gfx.post(img, target, grade); return; }   // half of a split picture: words and shade come after both halves are joined
+    const shade = shadeOf(S); if (!shade) { gfx.post(img, target, grade); S.overlay.render(target); return; }
+    S.scrimT ||= gfx.target({}); gfx.post(img, S.scrimT, grade); veil(S, S.scrimT, target, shade); S.overlay.render(target);
+  }
+  function shadeOf(S) { const shade = S.shade || (S.captionBox && { box: S.captionBox, vis: S.captionVis, ink: S.captionInk }); return shade && shade.vis > 0 && (S.scrim ?? 1) > 0 ? shade : null; }
+  // the shade behind a caption, on a picture that is already graded
+  function veil(S, from, target, shade) {
+      if (!S.scrimPass) { S.scrimLow = gfx.target({ scale: .25, mips: true });
         S.scrimPre = gfx.pass(`uniform sampler2D tA; void main(){ vec3 c=texture(tA,vUv).rgb; float l=dot(c,vec3(.2126,.7152,.0722)); o=vec4(l,l*l,0.,1.); }`, { tA: null });
         S.scrimPass = gfx.pass(`uniform sampler2D tA, tL; uniform vec4 uBox; uniform float uK, uInk;
         void main(){ vec3 c=texture(tA,vUv).rgb; vec2 px=vec2(vUv.x*1920.,(1.-vUv.y)*1080.); vec2 d=max(max(uBox.xy-px,px-uBox.zw),0.); d*=vec2(.8,1.25); float m=exp(-pow(dot(d,d)/(uInk>.5?200000.:50000.),.8));   // wide and soft like a graduated filter: no visible block
@@ -1153,12 +1204,9 @@ ${LX.BODY}`;
           else { // dark type: the picture is lifted along a curve that keeps its colour, and only until the type stands at about 4.5 : 1. Mixing in white, as before, laid a milky veil over a third of the frame
             lo=clamp(mix(L.x-sd*.7,lo,.75),.06,.94); float g=lo<.56?max(log(.56)/log(lo),.42):1.; vec3 up=pow(max(c,vec3(0.)),vec3(mix(1.,g,m*uK))); float lu=dot(up,vec3(.2126,.7152,.0722)); c=mix(vec3(lu),up,1.+.25*(1.-g)*m*uK); }
           o=vec4(c,1.); }`, { tA: null, tL: null, uBox: new THREE.Vector4(), uK: 1, uInk: 1 }); }
-      gfx.post(img, S.scrimT, grade);
-      S.scrimPre.u.tA.value = S.scrimT.texture; S.scrimPre.render(S.scrimLow);
-      const P = S.scrimPass.u; P.tA.value = S.scrimT.texture; P.tL.value = S.scrimLow.texture; P.uBox.value.set(...shade.box); P.uK.value = S.scrim * shade.vis; P.uInk.value = shade.ink > .5 ? 1 : 0;
-      S.scrimPass.render(target); S.overlay.render(target); return;
-    }
-    gfx.post(img, target, grade); S.overlay.render(target);
+      S.scrimPre.u.tA.value = from.texture; S.scrimPre.render(S.scrimLow);
+      const P = S.scrimPass.u; P.tA.value = from.texture; P.tL.value = S.scrimLow.texture; P.uBox.value.set(...shade.box); P.uK.value = S.scrim * shade.vis; P.uInk.value = shade.ink > .5 ? 1 : 0;
+      S.scrimPass.render(target);
   }
 
   const FONTS = { display: [300, 'Unb'], displayBold: [800, 'Unb'], text: [400, 'Geist'], textMed: [500, 'Geist'], textBold: [650, 'Geist'],
@@ -1199,5 +1247,5 @@ ${LX.BODY}`;
   // One drawing, two scenes: draw(d, t) paints with the calls of kit.flat on a sheet of 1920 x 1080. kit.print(S, { size: [1.92, 1.08] }, kit.drawing(draw))
   // hangs it as paper in a 3D world, F.poster(draw) lets the same drawing run as a flat scene. t: the moment that is printed (default: finished).
   const drawing = (draw, { palette, t = 99 } = {}) => { const F = FX.flat({ pal: {} }, { palette }); return (g, w, h) => { g.save(); g.scale(w / 1920, h / 1080); draw(F.pen(g, t), t); g.restore(); }; };
-  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model, models, waterline, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, merge, lumpy };
+  return { drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass, rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model, models, waterline, surface, ground, layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy };
 }

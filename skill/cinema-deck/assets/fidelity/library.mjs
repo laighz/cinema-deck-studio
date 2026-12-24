@@ -289,6 +289,15 @@ export function cinemaLibrary(ctx, K) {
       s.c=max(s.c,0.); return s; }
     Scan scan(int L, vec2 p, vec2 dx, vec2 dy, float size){ return scan2(L,size,L,size,p,dx,dy); }
 `;
+  // The same functions without a photograph, for a painted world (kit.stage({ painted: true })): broad flat dabs of colour. Their size follows the picture, so that the ground
+  // at your feet and a slope far away are painted with the same brush. Lighter dabs are warmer, darker ones cooler; rock is painted in strata.
+  const PAINT = `struct Scan { vec3 c; vec2 g; float h; };
+    const vec3 sMean[6]=vec3[6](vec3(.19,.21,.09),vec3(.22,.15,.09),vec3(.45,.35,.18),vec3(.27,.25,.22),vec3(.80,.83,.88),vec3(.20,.22,.10));
+    float dabs(vec2 q){ q+=.45*vec2(noise(q*1.3+3.),noise(q*1.3+8.)); float a=(noise(q)*.62+noise(q*2.3+5.)*.38-.5)*1.7+.5, i=floor(a*4.), f=a*4.-i; return clamp((i+smoothstep(.30,.70,f))/4.,0.,1.); }
+    Scan scan2(int L, float size, int F, float sizeF, vec2 p, vec2 dx, vec2 dy){ float x=length(dx), y=length(dy), fp=max(min(x,y),max(x,y)*.2), lv=log2(max(fp*24.,size*.10)), i=floor(lv), f=smoothstep(.2,.8,lv-i); vec2 k=L==3?vec2(.34,1.25):vec2(1.); float o=float(L)*17.;
+      float a=mix(dabs(p*k*exp2(-i)+o),dabs(p*k*exp2(-i-1.)+o+3.),f); return Scan(mix(vec3(.74,.82,.92),vec3(1.26,1.18,1.02),a),vec2(0.),(a-.5)*.7); }
+    Scan scan(int L, vec2 p, vec2 dx, vec2 dy, float size){ return scan2(L,size,L,size,p,dx,dy); }
+`;
   const scanUniforms = K2 => ({ sCol: { value: K2.col }, sNor: { value: K2.nor }, sMean: { value: K2.mean } });
   // A material from one scanned surface for floors, walls, tables and paths. size: metres (world units) per tile.
   // mirror: true for a polished floor (terrazzo, stone, wet asphalt, varnished wood): it shows the scene, the smaller `rough` the clearer. coat (0-1): varnish.
@@ -339,5 +348,5 @@ export function cinemaLibrary(ctx, K) {
     const above = h => { let s = 0; for (let i = 0; i < T.length; i += 9) s += ((T[i + 5] - T[i + 2]) * (T[i + 6] - T[i]) - (T[i + 3] - T[i]) * (T[i + 8] - T[i + 2])) * (Math.max(T[i + 1] - h, 0) + Math.max(T[i + 4] - h, 0) + Math.max(T[i + 7] - h, 0)) / 6; return s; };
     const all = above(lo - 1); let a = lo, b = hi; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (above(m) / all > share) a = m; else b = m; } return (a + b) / 2;
   }
-  return { model, models, waterline, surface, ground, layers, stack, has, SCAN, scanUniforms, readModel: read };
+  return { model, models, waterline, surface, ground, layers, stack, has, SCAN, PAINT, scanUniforms, readModel: read };
 }

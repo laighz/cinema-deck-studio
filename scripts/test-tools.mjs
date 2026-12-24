@@ -432,6 +432,18 @@ test('storyboard: only rooms, a list as a picture', () => {
   assert.match(deck(rooms), /every scene with depth is a room \(s0, s2, s4\)/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'the pitch under a night sky']), /is a room/); assert.doesNotMatch(deck([...rooms.slice(0, 4), 'inside the lock']), /is a room/); assert.match(deck([...rooms.slice(0, 4), 'inside the hall']), /is a room/);
   assert.match(deck(rooms, 'scanned', 'A sheet beside the board lists of four decisions'), /A list is the slide/); assert.doesNotMatch(deck(rooms, 'scanned', 'a guest listens to the enlisted men'), /A list is/);
 });
+test('land by plan: metres in, metres out, and a wrong plan is refused', async () => {
+  const src = readFileSync(new URL('../skill/cinema-deck/assets/fidelity/kit.mjs', import.meta.url), 'utf8'), from = src.indexOf('function shaped('), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
+  const shaped = new Function('clamp', 'smooth', 'lerp', src.slice(from, src.indexOf('// Land: a valley floor', from)) + '; return shaped;')(clamp, smooth, lerp), at = (plan, x, z) => shaped(plan, 1).at(x, z, () => .45, () => .42), near = (a, b, d = .02) => assert.ok(Math.abs(a - b) < d, a + ' should be ' + b);
+  near(at({ hills: [[0, 0, 10, 20]], rough: 0 }, 0, 0), 10); near(at({ hills: [[0, 0, 10, 20]], rough: 0 }, 10, 0), 5); near(at({ hills: [[0, 0, 10, 20]], rough: 0 }, 25, 0), 0);
+  const ridge = { base: -3, ridges: [{ line: [[0, 0, 6], [40, 0, 12]], foot: 15, top: 4 }], rough: 0 }; near(at(ridge, 0, 3), 6); near(at(ridge, 20, 0), 9); near(at(ridge, 40, 0), 12); near(at(ridge, 20, 40), -3); near(at(ridge, 20, 9.5), 3);
+  near(at({ hills: [[0, 0, 5, 10], [500, 0, 5, 10]], ridges: [{ line: [[0, 90, 3], [9, 90, 3]] }], rough: 0 }, 200, 0), 0);   // where nothing is planned the base stays the base
+  near(at({ hills: [[0, 0, 8, 20], [4, 0, -2, 6]], rough: 0 }, 4, 0), -2); near(at({ hills: [[0, 0, 8, 20]], rough: 0, at: (x, z, h) => (x > 0 ? 1 : h) }, 1, 0), 1);
+  assert.equal(shaped({ hills: [[0, 0, 8, 20]], ridges: [{ line: [[0, 0, 31], [9, 9, 2]] }] }, 1).tall, 31);
+  for (const wrong of [{ hills: [[0, 0, 5]] }, { hills: [[0, 0, 5, 0]] }, { ridges: [{ line: [[0, 0, 5]] }] }, { ridges: [{ line: [[0, 0, 5], [1, 1, 5]], foot: 3, top: 5 }] }, { rough: 4 }, { mountains: [] }, { base: 'low' }]) assert.throws(() => shaped(wrong, 1), /kit\.terrain: plan\./);
+  assert.throws(() => shaped({ at: () => undefined }, 1).at(0, 0, () => .45, () => .42), /returned undefined/);
+});
+
 test('no remark in the middle of a line switches off shader code of the kit', async () => {
   const { handMade } = await import('../skill/cinema-deck/assets/fidelity/board.mjs'), kit = new URL('../skill/cinema-deck/assets/fidelity/', import.meta.url);
   const cut = src => handMade('x', src).filter(l => /stands behind a \/\//.test(l)); assert.equal(cut('  n9+=1.; }   // seen from the side best*=.35; }').length, 1);
