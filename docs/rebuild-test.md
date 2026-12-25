@@ -88,6 +88,21 @@ What follows:
 
 ![the same tree and light: with the photographed leaves of the file (left) and with kit.crown (right)](rebuild/crown.jpg)
 
+## Every scene, by the stronger model
+
+The user asked for all thirteen. Each builder got one script, a copy of the skill without any picture of the reference, and the lesson of the valley and the sea: spend the rounds on the large surfaces. Two strangers judge each pair with the sides swapped.
+
+| Scene | State | Cheaper side, critic 1 and 2 |
+|---|---|---|
+| futures | judged | the original in all three beats, slightly |
+| boat | judged | the original in beats 1 and 2, the rebuild in beat 3 |
+| lamp | judged | the original in all three beats: beat 1 slightly, beat 2 slightly and clearly, beat 3 clearly |
+| tower | built, to be judged | |
+| dominoes, swarm | being built | |
+| calendar, selectall, aim, pile, loop, office, questions | open | |
+
+**Two mistakes in the comparison, found on the way.** (1) The reference draws its rock with a fine dither. In a frame of 960 x 540 that became a coarse weave, and both critics called it a fault; on a recording from real hardware nobody sees it. Since then both sides are rendered at 1920 x 1080 and made smaller. The verdict on that beat stayed the same (painted stripes against beds that stand out). (2) With placeholder words the reference looked worse than it is: a caption ran across the paper, a chart had two lines, a label stuck in the corner. Those verdicts were thrown away. Since then the reference is shown untouched, with its own words, and the critics are told not to judge words.
+
 ## Rules that came out of it
 
 Rules 1 to 7 were a visible fault in one round and are gone in a later one. The pictures show the original, the rebuild before the rule and the rebuild after it. Rules 8 and 9 came out of the last rounds: the pictures above show the fault, the repair has not been built again.
