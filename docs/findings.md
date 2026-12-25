@@ -188,7 +188,12 @@ The user's verdict on the bridges deck was: the start is very good, then things 
 8. **Light in the air is a curve** [measured]. One width ("a soft glow, 60 cm") is built as a small ball in a black room. Three to five colours with distances carry it over.
 9. **A blank cut is a promise.** The slam into `crack` threw a white sheet at the picture; nothing in either scene falls or breaks at that moment, and it used up the hard sound that belongs to the third beat of the scene. It is a quiet fade now.
 10. **Bare ground can be a fault of the kit** [measured]. `kit.grass` found the nearest ground only in the middle of the picture, in steps of 16 %. On a slope the front corner stayed bare, in every scene that used it, and no check said so. Two strangers named houses and hills, not the lawn; it showed when the frame was enlarged. Look at the corners.
-11. **What it costs** [measured]. A gap test by the smaller model: about 110,000 tokens. Two blind critics with nine pairs: 170,000. One scene by the stronger model from a finished script: 40 to 60 minutes.
+11. **What eight strangers chose** [measured, blind, four rounds of two]. Ten frames of the old bridges deck against the new one. In seven both chose the new frame, in one (`call`) they saw no difference, two stayed split (the night of `stopped`, the field of 64 in `charts`). In the first round three frames of the new deck had lost, although every one had a longer script and more in it. The reasons, and each came back in the next round until it was gone:
+    - *A second thing beside the one that counts.* Empty film reels on the floor ("steel washers"), a buoy in the sunrise ("a stray cone"), a stethoscope and a lit chair beside "54 of 64". All of them stood in the script with a good reason. A purpose in the text is not enough; ask what the eye does with the thing in the frame.
+    - *A pattern that is too regular.* The mirror image of forty hangers ("a barcode", "a fence"), one star per cell ("sprinkled dust"), dashes for turning stars ("rain", "scratches").
+    - *Two dark things of one colour.* A blue bridge in a blue night was gone. A bright strip behind it and nearly black steel brought it back.
+    - *A far bank without an edge.* Flat haze over a hill is a yellow cut-out. Dark flanks, a gold edge towards the sun and mist on the water made it wood.
+12. **What it costs** [measured]. A gap test by the smaller model: about 110,000 tokens. Two blind critics with nine pairs: 170,000. One scene by the stronger model from a finished script: 40 to 60 minutes.
 
 ## 6. How to use this
 

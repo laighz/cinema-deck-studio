@@ -59,7 +59,7 @@ The third version of this deck had good grades (9.7 of 14, `chain` even 12), and
 
 ## What critics saw, and the rule that stayed
 
-Nine critics looked at the first three versions without knowing what they were, four more compared this one with the third. The frames are gone, the reasons come back in other decks:
+Nine critics looked at the first three versions without knowing what they were, eight more compared this one with the third. The frames are gone, the reasons come back in other decks:
 
 | What a stranger saw | Why | The rule |
 |---|---|---|
@@ -71,8 +71,8 @@ Nine critics looked at the first three versions without knowing what they were, 
 | The far end of the bridge dissolved into a pink cloud. | The haze took the colour of the sky at full strength, on dark steel at dusk. | A third of the haze at dusk, and the other bank gets it too. |
 | White foam all over the sea, a stamped texture. | Foam everywhere is a pattern. | Foam only where gusts cross, long swell in the dark between. |
 | Five empty film reels on the floor of the hall, "steel washers"; a buoy in the last sunrise, "a stray cone". | Both came with a reason in the script (they fill the floor, they give the water depth). In the frame each was a second thing to look at. | In a quiet picture one thing stands. Fill an empty floor with light. |
-| A stethoscope and a mug on charts that are to be counted. | The number is the claim, and something covered a part of it. | Nothing lies on what is counted. Give the props a place of their own. |
-| Stars with short tails, "scratches, rain", and the same with long arcs. | A still picture has no turning sky in it. | Stars are points; the turning is seen when they move. |
+| `charts`: a stethoscope and a mug on the 64 charts, a lit chair and a screen beside the number. | The number is the claim. Every thing beside it was one more thing to look at. | Nothing lies on what is counted, and the room sinks into the dark while the number stands. |
+| Stars with short tails, "scratches, rain"; the same with long arcs; then points, "sprinkled dust". | One star per cell of a net has the same distance everywhere. | A few large ones far apart, the small ones crowded in one band, clouds in front. |
 | A blue bridge in a blue night. | Two dark things of one colour. | Light behind the hero, the hero nearly black. |
 | Beats 1 and 3 were the same picture. | Coming back is only worth it when something has changed. | Four times closer, onto the empty lines. |
 

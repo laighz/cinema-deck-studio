@@ -40,8 +40,8 @@
     vec3 stars(vec3 d,float px){ const vec3 P=vec3(-.3427,.7771,-.5278),A=vec3(.8387,0.,-.5446),B=vec3(-.4232,-.6293,-.6518); float up=smoothstep(.07,.20,d.y); if(up<=0.) return vec3(0.); float th=acos(clamp(dot(d,P),-1.,1.)),az=atan(dot(d,-B),dot(d,A))-uTurn; vec3 q=vec3(sin(th)*cos(az),cos(th),sin(th)*sin(az)),o=vec3(0.);
       // few large ones, anywhere; the small ones crowd in one band across the sky. One star in every cell of a net looks sprinkled
       float band=exp(-pow(dot(q,vec3(0.445,0.355,0.822))*5.5,2.))*smoothstep(.30,.68,nz(q*7.+3.).x);
-      for(int k=0;k<2;k++){ float R=k==0?.062:.0125,ring=floor(th/R),n=max(floor(6.2832*sin((ring+.5)*R)/R),1.),u=mod(az/6.2832*n,n),id=floor(u); vec2 r=h2(vec2(ring*13.+7.+float(k)*91.,id+3.)); float b=h1(id*3.7+ring*17.1+float(k)*5.3); if(h1(id*5.3+ring*2.9+float(k)*31.)>(k==0?.30:.04+.42*band)) continue;
-        float x=(u-id-.06-.88*r.x)*R,y=(th/R-ring-.06-.88*r.y)*R,s=k==0?.00062+.00075*b*b*b:.00050,w=max(s,px*.62); x=max(abs(x)-uTail*.5,0.); o+=mix(vec3(.70,.82,1.),vec3(1.,.86,.70),r.x*r.y)*exp(-(x*x+y*y)/(w*w))*(s/w)*(k==0?.10+1.1*b*b*b:.05+.11*b); }
+      for(int k=0;k<2;k++){ float R=k==0?.062:.0125,ring=floor(th/R),n=max(floor(6.2832*sin((ring+.5)*R)/R),1.),u=mod(az/6.2832*n,n),id=floor(u); vec2 r=h2(vec2(ring*13.+7.+float(k)*91.,id+3.)); float b=h1(id*3.7+ring*17.1+float(k)*5.3); if(h1(id*5.3+ring*2.9+float(k)*31.)>(k==0?.24:.04+.36*band)) continue;
+        float x=(u-id-.06-.88*r.x)*R,y=(th/R-ring-.06-.88*r.y)*R,s=k==0?.00062+.00075*b*b*b:.00050,w=max(s,px*.62); x=max(abs(x)-uTail*.5,0.); o+=mix(vec3(.70,.82,1.),vec3(1.,.86,.70),r.x*r.y)*exp(-(x*x+y*y)/(w*w))*(s/w)*(k==0?.08+.80*b*b*b:.04+.09*b); }
       return (o+vec3(.012,.013,.022)*band)*uStar*up; }
     float lampOn(float az){ return 1.-smoothstep(uOut-.10,uOut+.10,az); }   /* in the morning they go out one after the other, from the right */
     // the far bank: trees and a town with lit windows. A window is at least three pixels wide with soft edges: smaller ones blink with every breath of the camera
