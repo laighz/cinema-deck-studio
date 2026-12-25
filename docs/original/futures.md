@@ -9,18 +9,18 @@ Script of a scene that exists, written from its film, its code and its measureme
 ## Plan
 | Thing | x, y, z | Size | Note |
 |---|---|---|---|
-| front hill | -12 to 12, 0, 17 to 34 | 5 | level crest from the lens to z = 17. Height 4.8 at the lens, 4.4 at the tree, 5.1 at x = -10, 3.6 at x = 5, 1.8 at x = 10; behind z = 17 it drops 8 m within 9 m into the water |
-| tree | -1.6, 4.4, 19.9 | 5.3 × 3.8 × 5.3 | trunk .5 m thick, first fork 1.1 m up, on the edge of the hill |
+| front hill | -12 to 12, 0, 17 to 34 | 5 | level crest from the lens to z = 17. Height 4.8 at the lens, 4.3 at the tree, along the crest (z = 17) 4.5 at x = -10, 4.3 at x = -2, 3.2 at x = 5, 2 at x = 10; behind the crest it falls into the water within 9 m |
+| tree | -1.6, 4.3, 19.9 | 5.3 × 3.8 × 3.6 | trunk .5 m thick, first fork 1.1 m up, on the edge of the hill |
 | glass case | -1.8, 4.3, 19.6 | 6.8 × 3.8 × 3.8 | around the tree, only in the grey world |
 | path | -0.5 to 9, 3 to 4.6, 14.8 to 28 | .3 | through (4.6, 28) (3.4, 25.6) (1.6, 23.6) (.1, 21.8) (-.5, 20.4) (.2, 19) (2.2, 18.2) (4.6, 17.6) (7, 16.4) (9, 14.8): a hairpin round the foot of the tree, then along the crest and over it |
 | people | -6 to 7, 3 to 4.8, 16 to 25 | .15 | 64, half of them on the path, the others in twos and threes, a dozen in the shadow of the tree |
 | lake | -22 to 24, 0, -66 to 8 | .1 | surface at y = 0 |
 | boats | -20 to 22, 0, -36 to 3 | .8 | 40 sailing boats .5 to 1.2 m high, 18 paper boats .4 m, 8 three-masters 2.7 m, the nearest at (-14, 0, -14); none closer to its neighbour than 3 m |
 | island | 9.3, 0, -10 | 4 × 1.9 × 4 | |
-| arched bridge | 15.6, 0, -8 | 13 × 1.1 × .8 | from the island to the headland, five round arches with a clear opening of 1.6 m each |
+| arched bridge | 15.6, 0, -8 | 13 × 1.1 × .8 | from the island to the near shore of the headland at (22, 0, -8); five round arches with a clear opening of 1.9 m each, the piers between them half a metre thick and pointed at the water |
 | left slope | -60 to -22, 0, -95 to 16 | 18 | ridge from (-52, 16) over (-33, -32) to (-60, -95), 9 to 18 m high; its foot reaches the water at x = -22 |
 | fields | -22, 0, -16 | 11 × 4 × 17 | terraces, steps of 42 cm |
-| headland | 4 to 60, 0, -42 to -22 | 15 | ridge from (60, -22) over (27, -35) to (4, -42): 15 m high at the right, 9.5 m, 2 m at its tip |
+| headland | 4 to 60, 0, -42 to -22 | 15 | ridge from (60, -22) over (27, -35) to (4, -42): 15 m high at the right, 9.5 m, 2 m at its tip. At the right it comes forward to (22, 0, -8): a dark wooded shore at the edge of the picture, x 95–100, y 62–80, on which the arched bridge ends |
 | town | 6 to 36, 1 to 11, -40 to -26 | .6 | 390 houses on the lower two thirds of the headland, in rows that follow the slope |
 | mountains | -80 to 80, 0, -118 to -72 | 24 | 7 to 24 m high; a gap in the middle, 30 m wide, where the sun stands |
 | towers | 7.4, 0, -42 | 1.5 × 66 × 1.5 | the second one at (7.4, 0, -166); 1.5 m thick at the foot, .6 m at 10 m, 2.5 m at the top |
@@ -33,7 +33,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
-| tree | solid | one library tree whose leaves and wood are two parts (look at the wood alone in close-up: it needs twigs, not five fat arms), the wood alone for the grey world | 1; 3.8 m high. Crown: an umbrella, 5.3 m wide and 2.6 m high, widest at half its height, built from about forty puffs of leaves of different size that touch each other; dense and dark on the left two thirds, airy and yellow-green on the right, with a ragged rim. One sees light through it in a hundred small places; about 30,000 leaves of 5 cm. Wood: four to five main limbs, four orders of branches, the last twigs as thin as a finger is on a child | The only thing both worlds share at the same spot in the same shape. Without it the line separates two unrelated pictures. Works with the sun behind it and with its own shadow | stays |
+| tree | solid | one library tree with small leaves, whose leaves and wood are two parts (look at the wood alone in close-up: it needs twigs, not five fat arms), `airy` .8 so that the sun shines through the crown; the wood alone for the grey world | 1; 3.8 m high. Crown: an umbrella, 5.3 m wide, 3.6 m deep and 2.6 m high, widest at half its height, built from about forty puffs of leaves of different size that touch each other; dense and dark on the left two thirds, airy and yellow-green on the right, with a ragged rim. One sees light through it in a hundred small places; about 30,000 leaves of 5 cm. Wood: four to five main limbs, four orders of branches, the last twigs as thin as a finger is on a child | The only thing both worlds share at the same spot in the same shape. Without it the line separates two unrelated pictures. Works with the sun behind it and with its own shadow | stays |
 | dividing line | light | one plain quad over the picture | full height, 3 px at 1920, a round grip at 55 % of the height | Says that both pictures are one place, and which one is winning. Works with the captions, which keep their distance from it | leaves by action in beat 3: it reaches the left edge |
 | lawn | solid | blades (`kit.grass`) on the front hill | up to 84,000 blades, 4 to 26 cm | The nearest thing to the lens. Without single blades the hill is a green plane and the whole model turns into a wallpaper. Works with the low sun, which makes the blades glow, and with the shadow of the tree | stays |
 | path | flat, trodden into the ground | trodden earth on the hill (`kit.outside` path or `kit.grass` where) | 30 cm wide, pale stone #cfc6b5, not brown: 3 % of the picture at the lower edge, .8 % at the turn. Its rim is ragged, blades lean over it | Leads the eye from the lower edge to the tree and on to the town. Without it the lower right is empty | stays |
@@ -53,9 +53,9 @@ Script of a scene that exists, written from its film, its code and its measureme
 | towers | solid, twisted strips of white paper | `kit.shader` on a twisted lattice tube | 2; one sees sky through the lattice | The one thing that does not exist yet: this is a future, not a holiday | stay |
 | birds and gliders | flat, silhouettes under 1 % | small quads | 74 birds, 7 white gliders 1 m wide, 2 kites .5 m high, all smaller than 1.5 % of the picture | Life in the air between tree and mountains; nothing up there asks for attention | stay |
 | grey floor | solid | slabs in the format 16:9 (`kit.field`) | 14,000, 40 cm near the lens to 6 m far away | The twin of lawn and slopes: the same land, built from one stamped shape | leaves by the line in beat 3 |
-| standing slabs | solid | one box, copied (`kit.field`) | 150 in the picture; .20 × .36 × .03 m, one every .92 m across and .80 m deep, in straight rows that run to the horizon | The twins of the people: same place, no faces | leave by the line in beat 3 |
+| standing slabs | solid | one box, copied (`kit.field`) | about 60 in the picture, seven straight rows between the lens and the glass case, none behind it; .20 × .36 × .045 m, one every .92 m across, the rows .80 m apart, the pale floor free between them | The twins of the people: same place, no faces | leave by the line in beat 3 |
 | glass case | solid | glass with thin white edges, 3 cm | 1; 6.8 × 3.8 × 3.8 m; front frame in the picture x 12–62, y 33–82, rear frame x 21–59, y 35–74. The rear pane is smoked glass: whatever lies behind it sinks to #27303a, one still guesses the rows of slabs. In front of this dark field stands the pale tree | The tree is an exhibit: one keeps it because there is no second one | leaves by the line in beat 3 |
-| ceiling | solid | a grid of dark panels, level at y = 13 | 2,400 panels of 2.6 × 4.2 m, #152232 to #45586a; the joints are lines one pixel wide, only a fifth brighter than the panels | The twin of the sky, and the calm dark ground for the words. Bright joints would cut the words to pieces. Only round the lamp, x 40–66, y 6–33, the grid gets fine and bright, one line every 1.2 % of the picture | leaves by the line in beat 3 |
+| ceiling | solid | a grid of dark panels, level at y = 13 | 2,400 panels of 2.6 × 4.2 m, #152232 to #45586a; the joints are lines one pixel wide, only a fifth brighter than the panels | The twin of the sky, and the calm dark ground for the words. Bright joints would cut the words to pieces. Only round the lamp, x 40–66, y 6–33, the grid gets fine and bright, one line every 1.2 % of the picture. It is closed: no hole, no sky; the lamp hangs under it | leaves by the line in beat 3 |
 | left stand | solid | one box, copied (`kit.field`) | steps of slabs like the seats of a stadium: pale level tops #b9c2c9, on every step a row of upright slabs .6 to 2 m wide, half of them pale, half nearly black, so that the slope is a pattern of light and dark bricks | The twin of the woods: the same slope, stacked instead of grown. Without it the grey world is an open plain with a bright sky, and the tree stands before nothing | leaves by the line in beat 3 |
 | right stand | solid | one box, copied (`kit.field`) | about 300 tilted panels, each 2.5 % of the picture wide and as high, in rows with dark gaps, paler towards the top | The twin of the town: many units, nobody at home. Without it the grey world ends right beside the glass case. Works with the town across the line, which stands at the same height | leaves by the line in beat 3 |
 | hanging bridge | solid | library bridge or two pylons, a cable and a deck, white | 1; 12 m long | White and tiny under the dark slope: people cross this water | stays |
@@ -75,7 +75,7 @@ One place, two worlds. The line stands near the middle of the picture, so that n
 | glass case | 12–62 | 33–82 | #cfd6dc | thin white edges |
 | grey floor | 0–61 | 60–100 | #c1c6c9 #202a35 | pale tops, dark fronts |
 | standing slabs | 0–61 | 72–100 | #a1acb4 #222a33 | |
-| ceiling | 0–61 | 0–30 | #45586a #152232 | round the lamp it ends at y 26, the lamp hangs in the gap under it |
+| ceiling | 0–61 | 0–30 | #45586a #152232 | closed; round the lamp its lower edge stands at y 26, the lamp hangs just under it |
 | left stand | 0–24 | 27–76 | #b9c2c9 #1f2830 | bricks of light and dark, its crest falls to the right |
 | smoked pane behind the tree | 21–59 | 35–74 | #3a4550 #27303a | the darkest large surface of the left half |
 | shade under the tree | 19–57 | 72–83 | #5d6b78 #39444f | small tiles two tones darker than the floor, ragged rim |
@@ -226,12 +226,12 @@ It can still turn out well. The line runs to the left edge, and the grey world i
 | sky | 0–100 | 0–28 | #2b5e9b #ebe7e5 | |
 | towers | 53–61 | 0–53 | #f6f1e8 #b7b6bb | |
 | left slope | 0–25 | 27–70 | #959785 #3b4951 | seen for the first time |
-| fields | 0–14 | 58–74 | #b9ad6a #6d7a4a | seen for the first time |
+| fields | 0–17 | 55–70 | #b9ad6a #6d7a4a | seen for the first time |
 | lawn | 0–100 | 70–100 | #8e914c #12220c | |
 | lake | 16–100 | 48–93 | #d5d6cf #3e6d77 | |
-| town | 57–98 | 36–72 | #d2ccc2 #7f817c | |
+| town | 61–89 | 37–62 | #d2ccc2 #7f817c | thickest along the crest, thinning out towards the water |
 | mountains | 0–100 | 26–46 | #b9c3cf #8a99ad | |
-| clouds | 21–100 | 21–42 | #ffffff #cfd9e4 | banks at x 21–32, 38–56, 60–74 and 82–100, behind the crest |
+| clouds | 21–100 | 21–42 | #ffffff #cfd9e4 | banks behind the crest: x 21–32 at y 28–36, x 38–56 at y 34–42 (under the sun, never in front of it), x 60–74 at y 29–38, x 82–100 at y 21–30 |
 | hanging bridge | 17–27 | 55–66 | #e8e8e4 | |
 | three-master | 22–27 | 59–68 | #e5e1d6 #7a7b61 | under the left edge of the crown, beside the trunk; seen for the first time |
 | caption | 6–78 | 11–18 | #ffffff | one line |
