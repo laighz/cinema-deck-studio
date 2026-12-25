@@ -30,7 +30,9 @@ The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `r
 1. **The pace is unmeasured.** There is no graphics card here. `node skill/cinema-deck/assets/fidelity/build.mjs skill/cinema-deck/examples/bridges/topic.json bench.html --bench` writes a file that measures itself on the user's M4. Watch `stopped` (two skies at once, the banks) and `chain`.
 2. **Nobody has listened to the sound** of `stopped` and `charts`: the cues stand where the scripts put them.
 3. **A fresh author on a new topic** has not used the script stage yet. All evidence so far comes from the bridges deck and from the rebuilds.
-4. **Known limits of the kit**, reported by the builders and not repaired: the music follows beats only; dust has a glow of its own and cannot rise; `prints` always reserves a back side; the surroundings are photographed again whenever the sum of the lamps changes; the blur of the lens turns points under 6 px into combs; `kit.lamps` throws no shadows; `kit.captions` has no size of its own per line.
+4. **Known limits of the kit**, reported by the builders and not repaired: the music follows beats only; dust has a glow of its own and cannot rise; `prints` always reserves a back side; the surroundings are photographed again whenever the sum of the lamps changes; the blur of the lens turns points under 6 px into combs; `kit.lamps` throws no shadows; `kit.captions` has no size of its own per line; a terrain has no detail finer than 60 cm on 260 m, so near terraces and snow walls need a mesh of their own.
+5. **Mountains** are the weakest thing left in the rebuilt valley, both critics say so. Rock spurs of one size and one distance read as paper fins or icicles.
+6. **Which model builds.** The stronger one, for every scene (`chain`: 9 of 9 pairs; the valley: from "by far cheaper" to no longer cheaper). The smaller one reads scripts for gaps and judges pairs.
 
 ## State v14, what had to change
 
