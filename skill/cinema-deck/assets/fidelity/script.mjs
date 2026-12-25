@@ -84,6 +84,15 @@ const range = s => { const m = plain(s).match(/-?(?:\d+(?:\.\d+)?|\.\d+)/g); if 
 
 // a thing that comes with the cut and then moves is not where the plan has it; a thing that is partly hidden shows a part of its box only
 const ONWARD = /\b(?:then|and) (?:moves|falls|drops|rises|glides|runs|tips|turns|flies|lands)\b|\bfrom above\b|\blands\b|, moves\b/i, PARTLY = /\b(?:hid(?:den|es?)|behind|under ?water|cover(?:ed|s)?|edge|the rest|cut)\b/i;
+const WORDS_ON = /^(?:caption|source|headline|number|words?|label)s?\b(?! (?:strip|sheet|board|card|tag|plate|on a))/i;   // words are laid over a place, they do not fill it
+/** The largest rectangle of a last frame that no row of its table covers: { x, y, share } in percent. In the first rebuild tests every such hole came out as an empty place, or as whatever the builder thought of. */
+export function emptyAt(rows) { const N = 50, g = Array.from({ length: N }, () => new Array(N).fill(false)), high = new Array(N).fill(0); let best = { x: [0, 0], y: [0, 0], share: 0 };
+  for (const r of rows) if (r.x && r.y && !r.first && !WORDS_ON.test(r.full)) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = (i + .5) * 2, y = (j + .5) * 2; if (x >= r.x[0] && x <= r.x[1] && y >= r.y[0] && y <= r.y[1]) g[j][i] = true; }
+  for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) high[i] = g[j][i] ? 0 : high[i] + 1; for (let i = 0; i < N; i++) { let h = high[i]; for (let k = i; k < N && h; k++) { h = Math.min(h, high[k]); const share = Math.round(h * (k - i + 1) / N / N * 100); if (share > best.share) best = { x: [i * 2, (k + 1) * 2], y: [(j - h + 1) * 2, (j + 1) * 2], share }; } } }
+  return best; }
+/** Is a thing seen before this ground? Two lists of #hex, the light side and the dark side of each: a step of lightness apart, or clearly another hue */
+export function standsOut(thing, ground) { const mean = l => l.map(lab).reduce((a, v) => a.map((q, i) => q + v[i] / l.length), [0, 0, 0]), a = mean(thing), b = mean(ground); return Math.abs(a[0] - b[0]) >= .085 || Math.hypot(a[1] - b[1], a[2] - b[2]) >= .075; }
+
 /** Checks one script. deck: the scene of the topic ({ beats }), flat: a scene that is a sheet of paper by nature, next: the script of the following scene. */
 export function checkScript(id, source, { deck = null, flat = false, next = null, last = false } = {}) {
   const errors = [], warnings = [], at = 'script/' + id + '.md', s = readScript(source), bad = (where, what) => errors.push(at + ' ' + where + ': ' + what), odd = (where, what) => warnings.push(at + ' ' + where + ': ' + what);
@@ -109,6 +118,11 @@ export function checkScript(id, source, { deck = null, flat = false, next = null
     // frames: numbers for the hero
     const rows = f['first and last frame']?.rows || []; if (own('first and last frame') && !rows.length) bad(w, 'First and last frame: needs a table Thing | x | y | Note in percent of the picture.'); for (const r of rows) for (const c of ['x', 'y']) { const v = range(r[c]); if (!v) bad(w, 'First and last frame, "' + plain(r.cells[0]) + '": ' + c + ' needs a number or a range in percent.'); else if (v.some(q => q < -60 || q > 160)) bad(w, 'First and last frame, "' + plain(r.cells[0]) + '": ' + c + ' ' + plain(r[c]) + ' is not percent of the picture.'); }
     if (rows.length && frameRows(b).filter(r => r.colours.length).length < Math.min(3, rows.length)) bad(w, 'First and last frame: colours for at least three things, #light side #dark side, the way they look in the picture. "White" becomes brown in the wrong light.');
+    // the whole picture has names, and the hero is seen before what lies behind it
+    const F = frameRows(b), hole = emptyAt(F); if (rows.length && hole.share >= 3) (hole.share >= 8 ? bad : odd)(w, 'First and last frame: nothing in the table stands at x ' + hole.x.join('–') + ', y ' + hole.y.join('–') + ' (' + hole.share + ' % of the picture). The audience sees something there: name it, with its colour. A builder leaves it empty.');
+    const star = plain(s.things[0]?.thing).toLowerCase(), me = F.find(r => !r.first && r.x && r.y && r.colours.length && r.name.toLowerCase() === star), size = r => (r.x[1] - r.x[0]) * (r.y[1] - r.y[0]);
+    if (me && size(me) > 0 && size(me) < 6000) { const under = F.filter(r => r !== me && !r.first && r.x && r.y && r.colours.length && !WORDS_ON.test(r.full) && Math.max(0, Math.min(r.x[1], me.x[1]) - Math.max(r.x[0], me.x[0])) * Math.max(0, Math.min(r.y[1], me.y[1]) - Math.max(r.y[0], me.y[0])) / size(me) > .4);
+      if (under.length && !under.some(r => standsOut(me.colours, r.colours))) odd(w, 'First and last frame: "' + me.name + '" hardly stands out from what lies behind it (' + under.map(r => r.name + ' ' + r.colours.join(' ')).join(', ') + '). Make one of them darker, or paler by haze, or give the hero a rim of light.'); }
     // depth, camera, light
     if (!flat && own('depth') && !again('depth')) { const d = f.depth.rows; if (d.length < 3) bad(w, 'Depth: ' + d.length + ' layers. A picture has a front, a middle and a back, and outdoors a horizon. Each one gets a row with its distance and what stands there.'); else if (d.filter(r => r.cells.some(c => LENGTH.test(c))).length < 2) bad(w, 'Depth: how far away are the layers? Write metres.'); }
     const cams = again('camera') ? way(beats[again('camera') - 1]) : way(b), seen = place => places(s).get(place);

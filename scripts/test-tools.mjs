@@ -16,7 +16,7 @@ import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
-import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates, emptyAt, standsOut } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import { builtIns, unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
@@ -163,6 +163,16 @@ test('script: a complete one passes, every kind of gap is found', () => {
   bad('A strip of foam behind the boat.', 'Some foam behind the boat.', /"Some" leaves the builder to guess/, 'warnings');
   // what the cut carries stands in the first beat of the next scene
   const next = boat.replace('# boat', '# harbour'); assert.ok(!checkScript('boat', boat, { next }).errors.length); assert.ok(checkScript('boat', boat.replace('The boat gets smaller and becomes the first of forty small boats in the next scene (portal).', 'The mood of the evening.'), { next }).errors.some(e => /Hand-over.*None of it stands in the first beat of harbour/.test(e)));
+});
+test('script: no part of the picture without a name, and the hero stands out', () => {
+  const rows = (...r) => r.map(([full, x, y]) => ({ full, name: full.replace(/,.*$/, ''), first: /, first$/.test(full), x, y, colours: [] }));
+  assert.equal(emptyAt(rows(['sky', [0, 100], [0, 50]], ['sea', [0, 100], [50, 100]])).share, 0); assert.equal(emptyAt(rows(['sky', [-20, 130], [0, 100]])).share, 0);
+  const hole = emptyAt(rows(['sky', [0, 100], [0, 50]], ['sea', [0, 60], [50, 100]], ['sea, first', [0, 100], [50, 100]])); assert.deepEqual([hole.x, hole.y, hole.share], [[60, 100], [50, 100], 20], 'the first frame does not fill the last one');
+  assert.equal(emptyAt(rows(['caption', [0, 100], [0, 100]], ['source line', [0, 100], [0, 100]])).share, 100, 'words are no place');
+  assert.equal(standsOut(['#838d99', '#2a3540'], ['#3a4550', '#27303a']), true); assert.equal(standsOut(['#838d99', '#2a3540'], ['#7f8993', '#2c3742']), false); assert.equal(standsOut(['#c03030', '#802020'], ['#308048', '#205a30']), true, 'as light, but red on green');
+  const told = (from, to, where) => { assert.ok(boat.includes(from), from); return checkScript('boat', boat.replace(from, to), { last: true })[where].join('\n'); };
+  assert.match(told('| clouds | 0–100 | 0–32 | #826c69', '| clouds | 0–40 | 0–32 | #826c69', 'errors'), /beat 3: First and last frame: nothing in the table stands at x 40–100, y 0–26 \(16 %/);
+  assert.match(told('| water | 0–100 | 55–100 | #a98c74 #373936 |', '| water | 0–100 | 55–100 | #ecccb4 #a08670 |', 'warnings').replace(/glitter/g, ''), /beat 3.*"boat" hardly stands out/);
 });
 test('script: every script of the reference holds the rules', () => {
   const sheets = new Set(['office', 'loop', 'questions']), all = readdirSync('docs/original').filter(f => /\.md$/.test(f) && f !== 'scheme.md').map(f => f.slice(0, -3)); assert.ok(all.length >= 12, all.join());

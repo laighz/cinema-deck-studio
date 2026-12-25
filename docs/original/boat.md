@@ -54,6 +54,7 @@ A calm evening, a small boat, all is well. Only the two rusty links at the bow s
 | clouds | 0–100 | 0–40 | #4a5560 #232c36 | long streaks, brighter at their lower edge |
 | gap under the clouds | 0–100 | 40–57 | #fce9ca #8f8672 | brightest beside the sun |
 | water in front | 0–100 | 80–100 | #1f5a50 #101c1e | one sees into it a little, green between the mirrored sky |
+| water | 0–100 | 57–80 | #998d76 #092226 | dark blue-green to the horizon, every small wave with a pale upper edge, no foam |
 | reflection of the boat | 54–85 | 75–92 | #b39c80 | broken into flat islands |
 | caption | 6–66 | 20–27 | #d5d7d7 | on the dark cloud |
 First frame: the boat is 30 cm higher, falling. The eye goes from the boat to the sun and back over the glitter to the chain.
@@ -116,6 +117,8 @@ The water rises and the chain does not get longer. What is under the surface exp
 | chain | 58–62 | 35–77 | #449489 #095d53 | straight, taut, eight links to be seen |
 | anchor | 50–62 | 74–100 | #1d7f6f #03564e | cut by the lower edge |
 | horizon | 0–100 | 27 | #8f8672 | |
+| clouds | 0–100 | 0–22 | #aea28e #293138 | as in beat 1, the bright gap below them is only 5 % high |
+| water | 0–100 | 27–35 | #ac9d86 #042429 | the strip of sea above the line on the lens, dark, with the glitter at x 41–47 |
 | waterline on the lens | 0–100 | 34–36 | #cfd8cf #1d3a3c | one slow curve, a dark band 2 % high with a bright edge |
 | sun | 41–45 | 20–26 | #fce9ca | |
 | water under the surface | 0–100 | 36–60 | #42a195 #2f8f80 | brightest right under the waterline |

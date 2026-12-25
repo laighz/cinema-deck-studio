@@ -60,6 +60,7 @@ A drawn bow, a glowing arrow, a target far away. First seen from the side, so th
 | target | 58–71 | 31–44 | #e5dcce #c7bdae | its easel down to y 59 |
 | paper wall | 53–81 | 14–53 | #ede5d6 #a1937e | the windows beside it, x 80–100, are paler: #aba59a |
 | arches of light | 0–49 | 38–94 | #d7ccb8 #8a7355 | five, 12 % wide in front, 2 % at the end |
+| hall | 0–100 | 0–100 | #c7b8a1 #2b261f | left wall x 0–50, dark plaster over boards that run to the back, darkest at the upper left; ceiling with beams x 40–88, y 0–14; floor from y 50 at the back to the whole lower edge, long boards with bars of light and shade across it; right wall x 81–100 with five pale arched windows and the shadow of a lattice at x 80–95, y 62–100 |
 The eye goes from the bow along the arches to the target.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -111,6 +112,7 @@ The shot is nearly good. On the sheet one degree is 17 cm, still inside the thir
 | dimension line | 66–73 | 64–66 | #17181b | label below it, x 65–83, y 68–71 |
 | paper wall | 52–100 | 0–97 | #dfd8cb #888175 | seen above the sheet, y 0–24 |
 | arches of light | 0–39 | 49–100 | #d7ccb8 #9b7954 | two; the second one stands at the edge of the target |
+| hall | 0–100 | 0–100 | #d4b894 #39342c | left wall x 0–40 in grey-brown shade with two dark posts at x 26–29 and 48–51, the boards below y 70–100 lit by the arches; floor only at the lower edge, y 87–100 |
 The eye runs along the gold line to the hole, sees the disc beside it, then the number.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -226,6 +228,7 @@ The miss is final. A grey office menu drops down in front of the stars. Its firs
 | menu | 34–66 | 13–65 | #f2f2f2 #959595 | title bar #dedede, chosen entry #cccccc at y 22–31, soft dark shadow around it |
 | gold line | 71–90 | 45–100 | #fff3dc #493f30 | begins beside the right edge of the menu |
 | goal star | 9–11 | 56–59 | #ff9c5a #634c41 | everything else as at the end of beat 3 |
+| starry sky | 0–100 | 0–100 | #413c38 #000000 | as in beat 3: black, the band from the upper right to the lower left |
 The eye goes to the menu, climbs with the grey bar to the first entry, then down to the sentence.
 ### Depth
 As beat 3.

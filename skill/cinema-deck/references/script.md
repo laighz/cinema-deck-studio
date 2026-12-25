@@ -2,7 +2,7 @@
 
 The storyboard says what a scene claims. The script says what stands in the picture: where, how large, in which colour, why, and what happens to it second by second. It is written after the storyboard and before the first line of code, one file per scene: `script/<scene>.md` beside the topic JSON.
 
-Why it exists: a builder who has to guess invents the ground, forgets the distance and lets things vanish when the next beat does not need them. Two scenes were rebuilt by agents who had never seen them and knew only such a script. Frame, order of events and light came back; everything that was wrong was wrong in the text, or not in it.
+Why it exists: a builder who has to guess invents the ground, forgets the distance and lets things vanish when the next beat does not need them. Two scenes were rebuilt by agents who had never seen them and knew only such a script. Frame, order of events and light came back; what was wrong was wrong in the text, or not in it: a dark wall behind the hero that only one half sentence mentioned, and the pale tree stood before a bright sky.
 
 ```bash
 node assets/fidelity/script.mjs new topic.json              # script/<scene>.md for every scene, filled with what the storyboard knows
@@ -94,6 +94,8 @@ A stranger finds a wrong number faster than a missing word. The first reader of 
 - **Body** is `solid`, `flat`, `light` or `air`. Flat is only what is flat in reality: paper, a map, a poster, type, a chart, a photo. A house, a tool, a machine or a person is solid. The build stops on a drawn body.
 - **Made with** names the technique: a model of the 3D library, a function of the kit ([custom scenes](custom-scenes.md)), a world computed per pixel ([worlds](worlds.md)).
 - **Why** answers three questions. A thing without an answer goes out of the scene.
+- **Many of one kind** need four things: the size of one, how they group, what stands between them, how much stays free. "390 houses on the slope" was built as a carpet of equal houses.
+- **A crest is a line.** Give four to six points of it, in percent of the picture or in metres. "Snow mountains, 7 to 24 m" was built as a row of cones.
 - **Use the same word everywhere.** The checker follows a thing by its name.
 
 ## A beat
@@ -103,7 +105,7 @@ Every beat starts with `## Beat 1 · 5 s · "caption"` and has these eleven fiel
 | Field | What it holds |
 |---|---|
 | Says | What is said, and why the picture shows exactly this |
-| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. The box is the part of the thing that is seen; if something hides the rest or an edge cuts it off, the note says so. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Then one sentence: where does the eye go? |
+| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. The box is the part of the thing that is seen; if something hides the rest or an edge cuts it off, the note says so. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Together the rows name the whole picture, also what is plain: the sky, the floor, the wall behind the hero. The build stops at a hole of 8 % of the picture, and `check` warns when the hero hardly stands out from what lies behind it. Then one sentence: where does the eye go? |
 | Depth | Table `Layer \| From the lens \| y in the picture \| What stands there`: front, hero, middle, back, horizon, sky. Every layer has things in it |
 | Ground | What stands up from it at the feet of the lens, how it goes over into the distance, what hides its edge |
 | Camera | Table `s \| Lens at \| Looks at \| Angle`, first and last second and every turning point between; the angle is measured from the lower to the upper edge of the picture. Then how it moves and what is sharp |

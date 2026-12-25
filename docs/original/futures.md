@@ -84,6 +84,7 @@ One place, two worlds. The line stands near the middle of the picture, so that n
 | far shore of the lake | 25–100 | 48–62 | | |
 | lake | 61–100 | 60–90 | #7fb3bd #1d5a6c | teal, white strokes under the sun |
 | town | 61–89 | 37–61 | #ddd8d0 #7f817c | |
+| mountains | 61–100 | 27–46 | #b9c3cf #8a99ad | the crest at the level of the crown of the tree, clouds behind it |
 | lawn | 61–100 | 78–100 | #87832c #10240c | |
 | sky | 61–100 | 0–28 | #2b5e9b #ebe7e5 | deep blue above, pale towards the sun |
 | caption left | 6–25 | 10–17 | #ffffff | |
@@ -164,6 +165,8 @@ The grey world is winning. The line has moved to the right; three quarters of th
 | tree | 21–57 | 34–78 | #79848f #242e39 | bare, now entirely in the grey world |
 | glass case | 12–62 | 33–82 | #cfd6dc | seen whole for the first time |
 | ceiling | 0–71 | 0–30 | #45586a #152232 | |
+| grey floor | 0–71 | 60–100 | #c6d0d8 #29333d | |
+| standing slabs | 0–71 | 72–100 | #a1acb4 #222a33 | about 60 in seven rows that get larger towards the lens: 2 × 4 % in the back row, 3 × 9 % in front |
 | left stand | 0–24 | 27–76 | #b9c2c9 #1f2830 | |
 | smoked pane behind the tree | 21–59 | 35–74 | #3a4550 #27303a | |
 | right stand | 62–71 | 33–73 | #a9b3bb #2c3640 | rows of loose panels |

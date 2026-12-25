@@ -51,6 +51,7 @@ This is an ordinary chart, and nearly everything on it lies on the floor. The sc
 | birds | 4–16 | 42–52 | #7b7077 #5f5a66 | |
 | hills | 0–24 | 66–70 | #bba1a0 #b69d9b | again right of the wall |
 | ground | 0–100 | 70–100 | #d8bfb5 #9f949a | the sheet mirrored at x 24–89, y 81–100, its red line as a trembling strip at y 85–88 |
+| sky | 0–100 | 0–66 | #c8b3ae #627a98 | blue-grey above, rose and dull at the horizon; two small flat clouds at x 15–25, y 28–33 and x 20–24, y 51–54 |
 The eye goes to the title, then down to the red line, then to the small person.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -101,6 +102,7 @@ The line wakes up, bends upwards and leaves the slide through its upper edge. A 
 | labels | 62–72 | 60–64 | #e8ddd6 #5a504a | name of the second point, left of the tip |
 | chart | 50–70 | 66–73 | #e8ddd6 #4a4440 | its title is now a small line under the fold |
 | birds | 16–28 | 72–86 | #6e7488 #5f5a66 | small, far below |
+| sky | 0–100 | 0–100 | #dcc2a0 #194f89 | fills the whole picture: deep blue in the upper middle, paler to the sides, rose at the lower edge, straw at the lower right corner; three flat clouds at x 13–34, y 77–94 |
 | caption | 5–37 | 29–46 | #d5dde3 | |
 First frame = last frame of beat 1. The eye climbs along the red line to its tip and jumps to the words.
 ### Depth
@@ -154,6 +156,7 @@ It goes on at the same scale: up the wall, into the clouds, blind for two second
 | labels | 62–81 | 28–64 | #e4ddd7 #82776f | name at the tip x 67–81; pale number at x 62–67, y 30 |
 | cloud deck | 0–100 | 56–100 | #ede6e0 #9fa7b3 | a white sea to the horizon, a third of it open |
 | ground | 0–58 | 60–100 | #7f9cba #52718e | only blue in the gaps |
+| sky | 0–100 | 0–56 | #bec8d2 #336faa | clear, deep above, pale at the edge of the clouds |
 | caption | 5–44 | 13–34 | #e6ecef | |
 First frame = last frame of beat 2. The eye reads the words, goes along the horizon to the wall and down the line.
 ### Depth
