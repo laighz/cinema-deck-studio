@@ -46,7 +46,24 @@ Two critics, the smaller model, each saw nine pairs: the same second of the orig
 | lamp, beat 2 | rebuild, slightly | cannot tell | atmosphere there, clear drawing here |
 | lamp, beat 3 | rebuild, clearly | rebuild, clearly | striped bands with hard edges instead of worn rock |
 
-**Three of nine moments are on a par or better, six are not.** No critic complained about a wrong thing, a wrong place or a wrong moment: what a script can say with numbers arrived. What is missing is the same in all six: **the surface of things that fill a large area** (rock, hill, sea, wood). A script names their size, place and two colours. How such a surface breaks the light is work with the running picture, round after round, and one round is not enough for it.
+**Three of nine moments are on a par or better, six are not.** No critic complained about a wrong thing, a wrong place or a wrong moment: what a script can say with numbers arrived. All six complaints are about **the surface of things that fill a large area** (rock, hill, sea, wood). A script names their size, place and two colours. How such a surface breaks the light is work with the running picture.
+
+The first idea was "too little detail", and it was wrong. Measured in the boxes of the frame tables (small, middle and coarse contrast against the mean of the neighbourhood, original = 1):
+
+| Surface | Small | Middle | Coarse | Critics |
+|---|---|---|---|---|
+| crown, lawn, lake (futures, beat 3) | .50, .53, .54 | .63, .58, .62 | .78, .60, .68 | rebuild cheaper, by far |
+| sea bed (boat, beat 2) | 1.02 | .93 | .88 | rebuild cheaper, clearly |
+| third arch, great gate (lamp, beat 3) | 1.39, 1.42 | 1.22, 1.33 | 1.22, 1.27 | rebuild cheaper, clearly |
+| ground with grass (lamp, beat 1) | 1.23 | 1.13 | 1.25 | rebuild better, slightly |
+
+Half as much, as much and more: all three can look cheap. So there is no check for the amount of detail in the build, it would have praised the striped rock. What the complaints share is order: the same house in rows, balls of one size, stripes with an edge, one double line along the shore. Two things in the valley were faults of the kit and not of the text, and they are repaired:
+
+- **The lawn was bare in front.** `kit.grass` looked for the nearest ground in the middle of the picture only. The hill rises to the left, so the ground in the left corner was nearer than that, and the blades began a metre too late. Every scene with grass on a slope had this strip.
+
+![left the bare corner, right the same second after the repair](rebuild/lawn.jpg)
+
+- **The sky was bleached.** A painted world got a glare of .42 on top of a sky that already glows round the sun. Measured along a line from the sun to the edge, the sky alone is as bright as the target; the default is .15 now.
 
 ## Rules that came out of it
 

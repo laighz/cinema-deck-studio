@@ -28,12 +28,13 @@ export function cinemaLight(ctx, K) {
     vec3 skyT(vec3 d){ float az=acos(clamp(dot(normalize(d.xz+1e-5),normalize(sunDir.xz+1e-5)),-1.,1.))/PI, el=asin(clamp(d.y,-1.,1.))/(PI*.5); return textureLod(skyMap,vec2(az,.5+.5*sign(el)*sqrt(abs(el))),0.).rgb*skyK; }`;
   const BODY = `
     // Soft shadows that are sharp where the object touches the ground and widen with distance: first find how far away the caster is, then
-    // soften over the width a light of that size gives. The depth of the receiving plane is followed, so slopes do not shade themselves.
+    // soften over the width a light of that size gives. The depth of the receiving plane is followed, so slopes do not shade themselves. The search looks
+    // straight up first and then sixteen times around: with eight tries single pixels missed a pen or a strap and stood as bright dots in its shadow.
     float shadowAt(vec3 p, vec3 n){ if(shadowOn<.5) return 1.; vec3 X=vec3(shadowMat[0][0],shadowMat[1][0],shadowMat[2][0]), Y=vec3(shadowMat[0][1],shadowMat[1][1],shadowMat[2][1]);
       float inv=length(X), range=2./length(vec3(shadowMat[0][2],shadowMat[1][2],shadowMat[2][2])), px=1./float(textureSize(shadowMap,0).x), tx=2.*px/inv;
       vec2 tilt=clamp(vec2(dot(n,X),dot(n,Y))/inv/max(dot(n,keyDir),.15),-3.,3.); vec3 s=(shadowMat*vec4(p+n*tx*1.6,1.)).xyz*.5+.5; vec2 e=min(s.xy,1.-s.xy); if(min(e.x,e.y)<=0.||s.z>1.) return 1.;
       vec2 g=tilt*2./inv/range; float eps=tx*(1.+length(tilt))/range, a=ign(gl_FragCoord.xy)*6.2832, reach=max(sunSize*.14,px*3.), zb=0., nb=0., least=px*shadowSoft;
-      for(int i=0;i<8;i++){ vec2 d=vogel(i,8.,a)*reach; float z=textureLod(shadowMap,s.xy+d,0.).r; if(z<s.z+dot(g,d)-eps){ zb+=z; nb+=1.; } }
+      float M=lod>.9?16.:lod>.6?12.:8.; for(int i=0;i<16;i++){ if(float(i)>=M) break; vec2 d=i==0?vec2(0.):vogel(i,M,a)*reach; float z=textureLod(shadowMap,s.xy+d,0.).r; if(z<s.z+dot(g,d)-eps){ zb+=z; nb+=1.; } }
       if(nb<.5) return 1.; float w=clamp((s.z-zb/nb)*range*sunSize*inv*.25,least,reach), N=min(lod>.9?32.:lod>.6?16.:8.,8.+w/px*1.6), sum=0.;   // wide edges get more samples, sharp ones need few
       for(int i=0;i<32;i++){ if(float(i)>=N) break; vec2 d=vogel(i,N,a+1.7)*w; sum+=step(s.z+dot(g,d)-eps,textureLod(shadowMap,s.xy+d,0.).r); }
       return mix(1.,sum/N,smoothstep(0.,.05,min(e.x,e.y))); }

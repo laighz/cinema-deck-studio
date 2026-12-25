@@ -122,12 +122,12 @@ ${LX.BODY}`;
   // so tables and floors mirror the right spot; window: false when the room has a real one.
   // pattern: what the sun has to pass on its way: { kind: 'window', at, facing, size, bars }, { kind: 'leaves', height, scale, density } or your own GLSL (light.mjs).
   // painted: true makes the whole place a painted model instead of a photograph: ground, rock and water without photographs, in flat dabs and strokes. Things for it: library models with simple shapes and few colours.
-  function stage({ palette = 'night', painted = false, ...opts } = {}) {
+  function stage({ palette = 'night', painted = false, still = false, ...opts } = {}) {
     // palette: a name, or your own mood on top of one: { base: 'hall', key: '#dfe8ff', keyI: 1.8, fill: …, sky: [top, middle, horizon], post: { exposure: .8 } }
     const own = typeof palette === 'object' ? palette : null, root = PALETTES[own ? own.base : palette] || PALETTES.night, pal = own ? { ...root, ...own, post: { ...root.post, ...own.post } } : root;
     const { fov = 40, near = .1, far = 600, fog = .02, fogFall = 0, haze, sun = [-35, 28], key = sun, msaa = 4, probe, window, pattern } = { ...pal.stage, ...(opts.sun && !opts.key ? { key: opts.sun } : {}), ...opts }; if (typeof pal.post.lift === 'number') pal.post.lift = [pal.post.lift, pal.post.lift, pal.post.lift];
     const S = { pal, palette, painted, world: new THREE.Scene(), camera: new THREE.PerspectiveCamera(fov, 16 / 9, near, far), frame: gfx.target({ depthTexture: true, samples: msaa }),
-      overlay: ctx.overlay(), ready: false, baseFov: fov, sunLit: key === sun };
+      overlay: ctx.overlay(), ready: false, still, baseFov: fov, sunLit: key === sun };
     const dir = ([a, e]) => { const az = THREE.MathUtils.degToRad(a), el = THREE.MathUtils.degToRad(e); return V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize(); };
     S.shared = { seconds: { value: 0 }, light: { value: 0 }, camPos: { value: V() }, camAhead: { value: V(0, 0, -1) }, keyC: { value: color(pal.key).multiplyScalar(pal.keyI || 1) }, fillC: { value: color(pal.fill) },
       fogC: { value: color(pal.fog) }, fogDensity: { value: fog }, accent: { value: color(pal.accent) },
@@ -982,8 +982,9 @@ ${LX.BODY}`;
   function aim(S, state, pos, look, { fov, roll = 0, aperture = 0, focus, focusSet = false, enter = 0 }) {
     const { a, b } = AIM, aspect = gfx.W / gfx.H; S.camera.aspect = aspect; S.camera.fov = fov * (aspect < 1.58 ? 1.15 : 1);
     a.subVectors(pos, look); const dist = a.length(); a.multiplyScalar(Math.max(1, Math.pow(1.6 / aspect, .8)) * (1 + enter * (1 - smooth((state.enter ?? 1) * 1.35))));
-    b.copy(look).add(a); b.x += Math.sin((state.t || 0) * .21) * .008 * dist + (ctx.mouse?.x ?? 0) * .02 * dist;
-    b.y += Math.sin((state.t || 0) * .17) * .003 * dist + (ctx.mouse?.y ?? 0) * .01 * dist;
+    const t = S.still ? 0 : state.t || 0;   // the lens breathes a little, unless the script wants it to stand
+    b.copy(look).add(a); b.x += Math.sin(t * .21) * .008 * dist + (ctx.mouse?.x ?? 0) * .02 * dist;
+    b.y += Math.sin(t * .17) * .003 * dist + (ctx.mouse?.y ?? 0) * .01 * dist;
     S.camera.position.copy(b); const steep = smooth((Math.abs(a.y) / Math.max(1e-6, a.length()) - .94) / .05); S.camera.up.set(0, 1 - steep, -steep * Math.sign(a.y || 1)); S.camera.lookAt(look);   // straight down: north is up, no spinning
     if (roll) S.camera.rotateZ(THREE.MathUtils.degToRad(roll));
     S.camera.updateProjectionMatrix(); S.camera.updateMatrixWorld(); S.ready = true; S.focus = focus ?? dist; S.aperture = aperture; S.focusSet = focusSet;

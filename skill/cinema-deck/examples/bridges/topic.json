@@ -123,7 +123,7 @@
    "claim": "Length of the drone video",
    "value": 5,
    "unit": "hours",
-   "source": "NC State University, Supply Chain Resource Cooperative",
+   "source": "NC State University",
    "year": 2021,
    "url": "https://scm.ncsu.edu/scm-articles/article/major-i-40-bridge-in-southeast-closed-indefinitely",
    "checked": "2026-12-24",
@@ -138,7 +138,7 @@
    "claim": "Time the crack is visible in the drone video (upper limit)",
    "value": 1,
    "unit": "second",
-   "source": "NC State University, Supply Chain Resource Cooperative",
+   "source": "NC State University",
    "year": 2021,
    "url": "https://scm.ncsu.edu/scm-articles/article/major-i-40-bridge-in-southeast-closed-indefinitely",
    "checked": "2026-12-24",
@@ -588,7 +588,7 @@
   },
   "charts": {
    "claim": "On a ward the crack is a line in the chart, and it only helps if somebody says it.",
-   "shot": "A flashlight lies between the pages of a chart on a night desk; its light wanders along one line and stays at a note. Around it sixty-four charts light up, ten stay dull. The light leads down to two empty lines and a hand writes a question.",
+   "shot": "The desk of a ward, ten past two at night. A flashlight finds one line in a chart and is laid down on a mug. The lens rises, the light runs out from that page over sixty-four charts, and ten stay dull. Back at the page a question is written into its two empty lines.",
    "over": "It won against a list of three rules for the ward: nobody can carry out a list in the next hour, everybody knows two empty lines.",
    "asks": "What do I say tonight?",
    "hero": {
@@ -597,7 +597,7 @@
     "why": "it is the place where nurses write down the small thing",
     "model": "torch"
    },
-   "world": "a wooden desk full of charts at night, one flashlight",
+   "world": "a nurses' station at night: a wooden desk full of charts, a door ajar, one flashlight",
    "medium": "scanned objects and paper",
    "light": "the yellow flashlight on paper, everything else blue and dim",
    "scale": "desk",
@@ -617,20 +617,20 @@
    "chartBecause": "a patient chart is the sheet of paper nurses write on, not a diagram",
    "beats": [
     {
-     "frame": "The yellow flashlight lies between the pages, its light runs along the line of ten past two",
+     "frame": "A chart on a clipboard, a mug, a stethoscope; the yellow flashlight comes in from the right, and its light lies on the line of ten past two",
      "view": "low over the desk, a hand away",
-     "change": "the light of the yellow flashlight wanders along one line and stays at the note"
+     "change": "the yellow flashlight goes along one line, is laid down on the mug, and its light stays at the note"
     },
     {
      "frame": "Sixty-four charts in rows on the wooden desk: fifty-four bright with a marked line, ten dull",
      "view": "high above the desk, all charts",
-     "change": "one chart after the other lights up",
+     "change": "the light runs out from the one page like a ring in water, and every chart with a warning keeps it",
      "fact": "charted"
     },
     {
      "frame": "Two empty lines of the chart fill the frame, the light rests on them, and the question stands there in handwriting",
      "view": "above two lines of one page, close enough to write",
-     "change": "the desk goes dark, the yellow flashlight leads down to the empty lines and a hand writes the question there"
+     "change": "the lens comes back to the page where the yellow flashlight has been lying all the time, and the question is written into its two empty lines"
     }
    ]
   }
@@ -804,8 +804,7 @@
    },
    "assets": {
     "magnifier": "models/magnifier.glb",
-    "man": "models/man.glb",
-    "reel": "models/reel.glb"
+    "man": "models/man.glb"
    },
    "options": {
     "frames": "@film-frames"

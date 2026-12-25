@@ -2,7 +2,7 @@
 
 **Claim:** One sentence on the phone stops the lights on the road, and because of it the bridge is still standing the next morning.
 **Style:** Close to a photograph and still a picture of its own: real steel, real water, but few colours, a soft glow round every lamp, thick air between the layers, clouds like broad brush strokes. Red and violet in the evening, deep blue in the night, gold in the morning.
-**Place:** The road bridge over the wide river at Memphis: two steel arches side by side, together a wide M. Beat 1 is the last half hour of an evening, beat 2 is one night until sunrise. Bridge, river, both banks, the far shore, the city, the lamps and a red buoy are there from second 0, also behind the lens and outside the picture. Nothing is changed for the morning except light, lamps and cars.
+**Place:** The road bridge over the wide river at Memphis: two steel arches side by side, together a wide M. Beat 1 is the last half hour of an evening, beat 2 is one night until sunrise. Bridge, river, both banks, the far shore, the city and the lamps are there from second 0, also behind the lens and outside the picture. Nothing is changed for the morning except light, lamps and cars.
 **Units:** 1 unit is 1 m. x to the right along the bridge, y up, z towards the river side from which we see the bridge at the end. Water at y = 0, road at y = 32. A bearing is a direction seen from above: 0° is -z, upstream; 90° is +x, along the road to the east bank.
 
 ## Plan
@@ -13,13 +13,12 @@
 | piers | -550 to 550, 0, 0 | 11 × 27 × 34 | three big ones in the river at x = -274, 0 and 274, their heads at y = 27; under the approach on both sides three more, at x = ±366, ±458 and ±550, 55 % as wide |
 | queue | -366 to -262, 32, 3.6 to 10.8 | 4.9 × 1.5 × 1.8 | 39 cars in 3 lanes at z = 3.6, 7.2 and 10.8, 13 rows. Row 1 stands at x = -263, 11 m past the foot of the first arch, already under its steel; every further row 8.6 m farther back, each car up to 1.6 m out of line |
 | other cars | -228 to 58, 32, -10.8 to 10.8 | 4.9 × 1.5 × 1.8 | places at 0 s: 5 ahead of the queue, driving away; 5 on the lanes at z = -3.6 to -10.8, coming towards us |
-| waiting lights | 262 to 322, 32.7, -10.8 to -3.6 | 1.4 | 21 pairs, 3 lanes, 7 rows, 9.5 m from row to row, at the other end of the bridge |
+| waiting lights | 262 to 322, 32.7, -10.8 to -3.6 | 1.4 | 21 single points, 3 lanes, 7 rows, 9.5 m from row to row, at the other end of the bridge; more than 650 m away a pair would be two pixels |
 | river | -640 to 600, 0, -2600 to 1500 | 1200 | flows towards us, out of -z |
 | banks | -900 to 900, 0, -2600 to 1500 | 300 × 44 | the shore wanders between x = 530 and 600 on the east side, between -570 and -640 on the west side. 7 to 20 m high at the water, 22 to 44 m with their trees 100 m farther in |
 | far shore | -3000 to 3000, 0, -2600 to 2600 | 6000 × 60 | trees on the water 2.6 km away, behind them hills, 5 to 8 km away. It closes the river upstream too |
 | city | 17500 to 20000, 0, -9700 to 7200 | 16900 × 1360 | not a place but a direction: drawn as if it stood 20 km away. It reaches from bearing 61° to 111°, the tallest blocks at 86°, nearly straight along the road. The blocks rise 0.9° to 3.9° over the horizon, their foot is behind the trees. It never gets nearer or larger; it only moves through the picture when the lens turns |
 | lamps | 300 to 760, 41 to 57, -102 to -12 | 1 | 11 street lamps, one every 46 m, on an exit road. It leaves the bridge road at x = 300 and bends to the left: z = -12 at x 300, -27 at 484, -45 at 576, -102 at 760. Only its lamps are seen, the trees hide the rest. And about 60 small lamps along the whole far shore, 1° over the horizon, on the line of its trees |
-| buoy | 15.4, 0, 375 | 1.1 × 2.8 × 1.1 | 30 m in front of the last place of the lens, leans 8° towards us with the current |
 
 ## Things
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
@@ -29,9 +28,9 @@
 | piers | solid | same formula; rough pale concrete | each of the big ones: two shafts 6.8 m wide, 18 m apart, a beam across their heads on which the girders lie, a foot of 11 × 34 m that stands 4 m out of the water | They bear it all. They tie the bridge to the water; without them it floats | stay |
 | queue | solid | library `sedan` and `pickup` of this deck; two of five sedans blue #3b5a80, the others as they are, the pickups grey #7a8088 | 39 cars, 4.7 and 5.2 m long, 5 pickups among them | People who were stopped in time. Near the lens they are real cars; from the river only their lights are left | backed out at the start of the night, through the left edge |
 | brake lights | light | two flat lit lenses per car plus their glow on the road, computed in the world | 39 pairs, each lens 48 × 17 cm. They burn from the first second on, all these cars are braking | The red of the word from the scene before. One pair after the other: that is the closing of the bridge | go with the cars, one pair after the other |
-| headlights | light | two cones per car; only those of the first row light road and steel | 1 pool of light, 90 m long, that reaches six hangers on each side | Shows what the cars look at: an empty road and white steel. Without it the emptiness is only dark | go with the cars |
+| headlights | light | two lit lenses per car, seen only from in front; dipped beams, those of the first row light road and steel | 1 pool of light, 90 m long, that reaches the lower ends of six hangers on each side and ends 9 m above the road | Shows what the cars look at: an empty road and white steel. Without it the emptiness is only dark | go with the cars |
 | other cars | solid | the same models | 5 and 5 | In the first seconds the road still works. They make the stop visible; when the last of them has left, the bridge is empty | drive off the bridge, five at each end |
-| waiting lights | light | white points with a glow | 21 pairs | The other end is closed too, in both directions, as the speaker says | backed out too, behind the trees of the east bank |
+| waiting lights | light | white points with a glow | 21 | The other end is closed too, in both directions, as the speaker says | backed out too, behind the trees of the east bank |
 | river | solid | plane with `kit.waves` (long waves 23 m, short ones 4 m) and small ripples in the world | 1.2 km wide, as far as one can see | The dark, calm half of the picture. It doubles every light: the evening glow, the lamps, the sun | stays, flows |
 | banks | solid | in the same formula: earth and round tree crowns with noise | 2 | The river has edges and the road arrives somewhere. They must run on for 2.6 km, or they end in the air like a cut cake | stay |
 | far shore | solid | drawn by direction in three layers, because at 2.6 km nothing shifts any more: hills, trees, water line | trees 0.5° to 1.1° over the horizon, 1 to 2 % of the picture; hills 1.4° to 2.3°, 3 to 4 % | Closes the world all round. Behind every opening of the bridge there is land, never nothing | stays |
@@ -39,9 +38,8 @@
 | lamps | light | points with a glow and a stroke of light in the water | 11 on the exit road, about 60 along the far shore | They carry the night after the city has gone. Without them the far side dies between 2 and 3 s | go out at dawn, one after the other |
 | sky | air | computed: three skies, evening, night and morning, mixed by three weights that always add up to 1 | whole upper half | The clock of beat 2. Its glow never leaves the valley of the M | stays |
 | clouds | air | the same soft streaks in all three skies, they only change their light | 40 % of the sky; in the night they run by 50° to the left, towards us | They run while the night runs: the eye reads time. Red, then nearly black, then rose and gold | stay |
-| stars | light | fine arcs round one point at bearing -33°, 51° high, far outside the picture at the upper left | about 260, each 0.1 % of the picture thin; the tail grows evenly from a dot to 2 % of the width | Say "night" at once, and that hours pass | fade in the dawn |
+| stars | light | points that turn round one place at bearing -33°, 51° high, far outside the picture at the upper left | about 400 in the picture, .15 % of its height wide, many faint, one in fifteen bright, no tails; none closer than 4° to the horizon, so none stands between the hangers | Say "night" at once, and that hours pass | fade in the dawn |
 | sun | light | the sun of the sky and the light of the world | disc 2.7° across, that is 3 % of the width and 5 % of the height, soft edge; round it a glow 30 % wide | The event of beat 2. It rises where the arches meet, because that is where one thinks the bridge would break | stands in the valley of the M |
-| buoy | solid | in the same formula: a round can 1 m wide, 1.05 m high, on it a cone to 2.6 m, a rim between them, dark red paint | 1 | The near body of the last picture: gives the water depth and scale, leans in the current. The river pulls, the bridge stands. Last trace of the red | stays |
 | running lights | light | pairs of points on four lanes (z = ±3.6 and ±7.2), white in front, red behind, computed in the world | on each lane one car every 26 m, up to 7 m out of step, every third place empty. The wall would hide them from below; let their light through it, so 15 to 20 sparks of 0.3 % show at a time | The bridge works again. Without them "standing" is only a monument | keep running |
 
 ## Beat 1 · 9 s · "They closed it the same day."
@@ -99,7 +97,7 @@ Where the cars are:
 | 4 | -289 | 2.0, 2.3, 2.6 | -344, -354 (the pickup), -368 (behind the lens) |
 | 5 to 13 | -297 to -366 | every row 0.42 s later, the last car at 6.2 | behind the lens, -381 to -612 |
 
-They come at 46 m/s and brake softly. The way still to go is 46 × (r - 0.9 × (1 - e^(-r ÷ 0.9))) m, r = seconds until the car stands. The five ahead start at x = -49, -99, -146, -186 and -228 and keep 60 m/s: the last one leaves the first arch at 3.8 s and the bridge at 8.4 s. Then they are points of 0.1 % on the approach, until the trees hide them. The five oncoming ones start at 58, -5, -67, -118 and -179 with 46 m/s and leave the picture through the left edge, the last one at 8.4 s. The waiting lights come out of the trees at x = 590 with the same speed and the same brake.
+They come at 46 m/s and brake softly. The way still to go is 46 × (r - 0.9 × (1 - e^(-r ÷ 0.9))) m, r = seconds until the car stands. The five ahead start at x = -49, -99, -146, -186 and -228 and keep 60 m/s: the last one leaves the first arch at 3.8 s and the bridge at 8.4 s. Then they are points of 0.1 % on the approach, until the trees hide them. The five oncoming ones start at 58, -5, -67, -118 and -179 with 46 m/s and leave the picture through the left edge, the last one at 8.4 s. The waiting lights stand between x = 280 and 489 at 0 s, already on the bridge or right behind it, and come in with the same speed and the same brake.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
@@ -137,7 +135,6 @@ The sun has just gone down behind the hills. It stands at bearing 74°, 1.2° ov
 - waiting lights: enter by action, they come out of the trees at the other end and stop
 - clouds: move, slowly
 - sun: stays, hidden behind the hills, only its glow is there
-- buoy: stays, outside the picture
 
 ### Words and sound
 Caption x 6, y 10–25, in the heading type of the deck (`kit.captions`, a light and wide sans), 78 px, two lines, "They closed it" and "the same day.", up to 32 % wide, warm white, on dark violet cloud; under it the source line "NPR / Associated Press, 2021", x 6, y 27–30, 28 px. The clouds behind it stay below middle grey. Sound: one car passes at .4 s from the right, one at 2 s from the left, quieter; then no engine any more, only crickets and far water. A deep soft tone at 7.2 s, when the picture comes to rest.
@@ -167,14 +164,13 @@ One night runs through in five seconds. The lights go, the stars go round, the b
 | far shore | 36–63 | 55–60 | #d6b293 #a67e70 | trees, over them two pale rows of hills |
 | river | 0–100 | 60–100 | #edd3ab #583c38 | gold under the sun, rose-brown at the sides, grey-blue in the waves of the foreground |
 | mirror of the bridge | 14–86 | 70–84 | #b68a6b #775245 | broken into upright dark strokes, one for every hanger; the piers mirror from y 61 to 70 |
-| buoy | 80–83 | 68–79 | #5a0f08 #1d0000 | nearly a dark shape, a thin gold edge on the left; its mirror image down to y 88 |
 | caption | 6–66 | 10–17 | #fff6ec | |
 First frame = last frame of beat 1. The eye goes to the sun, along the arches to both sides, then to the words.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
-| Front | 14 to 40 m | 68–100 | Water with waves as long as a hand is wide in the picture, bright on one side; the buoy at 30 m |
+| Front | 14 to 40 m | 68–100 | Water with waves as long as a hand is wide in the picture, bright on one side, and nothing else |
 | Middle | 20 to 390 m | 60–84 | The path of the sun, the mirror of the bridge |
 | Hero | 390 to 500 m | 39–61 | The bridge, 550 m wide |
 | Back | 650 m to 2.6 km | 54–60 | Both banks, getting lower and paler towards the middle |
@@ -191,7 +187,7 @@ Water all the way. It is never a black plane: at every second a light lies on it
 | 2.4 | blue; a cool shimmer under the first arch, x 0–33, y 50–57, and right of the middle pier, x 62–80, y 57–66; the dark mirror image of the piers | trees black, x 0–27, hills blue-grey; through the hangers one sees water and shore; east bank from x 27 on | city x 84–100, y 41–47; street lamps x 83–91, y 48–51 |
 | 3 | rose-grey shimmer from x 0 to 80, y 57–70, in front blue with waves | far shore x 0–52, y 50–54, east bank x 40–100 | the last low blocks leave through the right edge; lamps of the far shore between the hangers, x 1–22, y 50, and at x 94–98, y 52 |
 | 3.8 | rose, bright under the bridge; the mirror image of the hangers appears at x 45–85, y 68–78 | the west bank has come in at the left edge, x 0–27, y 55–61; east bank x 55–100 | a string of lamps under the road, x 16–38, y 55; they go out from the right |
-| 5 | gold round the middle pier, warm brown to the sides | both banks reach towards the middle, haze on the hills | none; the buoy stands at x 92–95, y 72–83, it has come in through the right edge at 4.9 s |
+| 5 | gold round the middle pier, warm brown to the sides | both banks reach towards the middle, haze on the hills | none |
 
 ### Camera
 | s | Lens at | Looks at | Angle |
@@ -220,11 +216,12 @@ The glow in the sky never leaves the valley of the M. The sun goes on under the 
 | 0 | 74°, 1.2° | #322538 | peach #ddac8d | blue edges, white where the headlights fall |
 | 1 | 72°, -1.5° | #2a2339 | rose #d7a894 | #221a2b #0a0c1d, six hangers on each side still white |
 | 1.8 | 62°, -5.1° | #151d3b | #b8969b, narrower | blue #15182f #040718, a last pale rest of the headlights on the nearest leg |
-| 2.6 | 43°, -7° | #081331 | pale violet #a191a3, 8 % high | dark blue lace #0c142e #040a1e before the pale strip |
-| 3.4 | 21°, -5.8° | #232743 | rose #bda8af | #1d2039 #131424 |
+| 2.6 | 43°, -7° | #07112e | pale violet #b3a9be, as high as the arches | black lace #05060e before the pale strip: the bridge is a silhouette, never blue on blue |
+| 3.4 | 21°, -5.8° | #262944 | rose #988b9b | #1d2039 #0a0a14 |
 | 3.8 | 13°, -4.5° | #41405a | rose #c8adaa | grey-violet #312f45 #241f2d |
 | 4.4 | 4°, -2.1° | #53526b | peach #dbbfaa | brown-violet #463b4b #342831 |
-| 5 | 1°, 0.5° | #695d6e | #e9d1b2 | brown #4c3a43 #3b292b |
+| 4.8 | 1.3°, 0.05° | #6f5862 | #ead6c6 | brown-violet, the first sliver beside the pier |
+| 5 | 0.6°, 0.75° | #795d61 | #ecdac8 | brown #4c3a43 #3b292b |
 | 5.6 | 0°, 2.8° | #846a6d | gold #efdfbf | #503531 #3e2520, gold edges near the sun |
 | from 6.6 | 0°, 4.6° | #8d706e | #eee3bf | #512e21 #402216 |
 
@@ -232,7 +229,7 @@ Where the sun stands: always behind the land. The trees of the far shore, up to 
 
 How the three skies are mixed: the evening goes from .3 to 2.4 s. The morning comes with the square of the time: 0 at 2.7 s, 4 % at 3.4, 11 % at 3.8, 27 % at 4.4, 49 % at 5, 77 % at 5.6, all at 6 s. It is about fifteen times as bright as the night; mixed evenly in time it would jump. What is left over is night. So the picture gets brighter by the same step in every second.
 
-The darkest moment is 2.4 to 2.8 s. Even then the strip at the horizon is bright enough that every hanger can be counted, and the sky is blue, not black. Sunlight and shadows on the steel begin at 4.9 s and grow with the share of the morning. The haze takes the colour of the sky without the disc of the sun, or the middle pier turns into a white block while the sun stands behind it. Last picture: lightest #eaeaea in the sun, darkest #1d0000 in the buoy, #381c0f in the steel.
+The darkest moment is 2.4 to 2.8 s. Even then the strip at the horizon is bright enough that every hanger can be counted, and the sky is blue, not black. Sunlight and shadows on the steel begin at 4.9 s and grow with the share of the morning. The haze takes the colour of the sky without the disc of the sun, or the middle pier turns into a white block while the sun stands behind it. Last picture: lightest #eaeaea in the sun, darkest #381c0f in the steel.
 
 ### Seconds
 | s | What happens |
@@ -240,14 +237,14 @@ The darkest moment is 2.4 to 2.8 s. Even then the strip at the horizon is bright
 | 0–.9 | The old caption and its source line leave upwards |
 | 0–2 | The queue is backed out, while the lens is still nearly at rest. Every car rolls backwards as it stands, red lights first, all its lights on. The last row starts at .05 s, every row before it .08 s later, row 1 at 1 s; each goes back by 130 × r² m, r = seconds since its start. So the red string is pulled out through the left edge like a thread, row 1 at 1.5 s. The headlights of row 1 go with it: the white leaves the hangers from right to left and is gone at 1.9 s. The waiting lights do the same to the other side, from .1 s on, and are behind the trees of the east bank at 2.3 s |
 | .3–2.4 | The red goes out of the sky from the top down, the blue follows. The clouds run |
-| .9–3.5 | Stars: they come out until 2.0 s, turn by 15° per second round their point, each with a tail that grows; from 2.7 s on they pale |
+| .9–3.5 | Stars: they come out until 2.0 s, turn by 15° per second round their point; from 2.7 s on they pale |
 | 2.7–6 | Morning: the strip at the horizon gets higher, first rose, then peach, then gold. The clouds catch it from below |
 | 3–4.4 | The lamps go out, one after the other from the right |
-| 3.7–5.2 | The caption rises word by word |
+| 4.2–5.2 | The caption rises word by word (`say` .46: the first letters show half a second after it) |
 | 4.8–6.6 | Event: the sun comes up behind the middle pier. At 4.8 s a first sliver on both sides of the pier, right over the far trees. At 5.2 s half of the disc. At 5.6 s its upper edge comes over the road into the valley of the M. At 6.6 s it rests there. The gold runs over the river towards us |
 | 5.6 | The lens comes to rest |
 | 6–7.4 | Running lights come on like a wave, in the middle of the bridge at 6 s, at both ends of the picture at 7.4 s. Each one drives from the moment it is lit, on the near lanes to the right, on the far ones to the left, 24 m or 3.6 % of the picture per second |
-| from 7.4 | The picture stands. Water, buoy and running lights move, clouds drift slowly |
+| from 7.4 | The picture stands. Water and running lights move, clouds drift slowly |
 
 ### Things
 - bridge, piers, river, banks, far shore: stay
@@ -261,14 +258,13 @@ The darkest moment is 2.4 to 2.8 s. Even then the strip at the horizon is bright
 - clouds: move, run through the night and change their light
 - stars: enter by light at .9 s, leave by light, they pale in the dawn
 - sun: moves, goes round under the horizon and rises
-- buoy: stays; from 4.9 s on it is in the picture, because the lens has come down to it. It slides in through the right edge and rocks
 - running lights: enter by action at 6 s, the road is open again
 
 ### Words and sound
 Caption x 6, y 10–17, in the same heading type, 78 px, one line, up to 60 % wide, warm white, on the dark grey-blue cloud at the upper left; under it the source line "Wikipedia, Hernando de Soto Bridge, 2026", x 6, y 20–22, 28 px. The sun stands 33 % lower, so its glow does not reach the words. Sound: at .3 s the cars roll away to the left, very soft; crickets alone until 2.4 s; then a tone that rises slowly and ends with the sun at 5.6 s; water gets nearer from 4 s on.
 
 ### Not like this
-A fade to black. A second picture of the bridge after a cut. A sky that jumps from red to blue or from blue to rose. Cars that turn round one by one: that is a second story. Lights that go out while their cars still stand there. Stars like rain: thick white strokes. A night in which half the picture is empty. The sun beside the bridge. A white block where the middle pier stands. Banks that end in the air. A buoy in fire-engine red that steals the look.
+A fade to black. A second picture of the bridge after a cut. A sky that jumps from red to blue or from blue to rose. Cars that turn round one by one: that is a second story. Lights that go out while their cars still stand there. Stars with tails: short strokes looked like rain, long arcs like scratches, to four strangers out of four. A bridge that is blue on a blue sky. A night in which half the picture is empty. The sun beside the bridge. A white block where the middle pier stands. Banks that end in the air. Any single dark thing in the water, a buoy, a boat, a post: it is the darkest spot of the last picture and steals the look from the bridge. The hangers in the mirror image: a comb of stripes.
 
 ### Hand-over
 The low sun in the middle of the picture. In the next scene the same warm light stands at the same place: it is the light of the flashlight on a page.

@@ -2,7 +2,7 @@
 //
 // node film.mjs deck.html film/ [scene ...] [--step .5] [--size 640x360]
 // node film.mjs deck.html look/ chain --at 1:0,1:2.6,2:1.4      only these moments (beat:second), 960x540, one file each and look/chain-at.png:
-//                                                             the quick look while you build
+//                                                             the quick look while you build. cut:.5 is the middle of the cut into the scene (0 the old picture, 1 the new one)
 //
 // Writes one sheet per scene (film/<scene>.png) and film/film.md: for every beat its length, headline, notes and the stretches in which something happens.
 // Frames in which nothing has changed since the last one are left out; the label then says how long the picture stands.
@@ -27,7 +27,10 @@ await page.goto(pathToFileURL(resolve(deck)).href + '?headless'); await page.wai
 const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.map(b => ({ dur: b.dur, delay: b.delay || 0, notes: b.notes || '' })) }))), unknown = only.filter(id => !scenes.some(s => s.id === id));
 if (unknown.length) { console.error('No scene ' + unknown.join(', ') + '. The deck has: ' + scenes.map(s => s.id).join(', ')); await browser.close(); process.exit(1); }
 if (at) { const id = only[0] || scenes[0].id, cells = [], beats = scenes.find(s => s.id === id).beats;
-  for (const m of at.split(',')) { const [b, t = beats[b - 1]?.dur] = m.split(':').map(Number); if (!beats[b - 1] || !(t >= 0)) { console.error('--at ' + m + ': beat:second, ' + id + ' has ' + beats.length + ' beats.'); process.exitCode = 1; continue; } await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [id, b - 1, Math.max(t, .001)]); const png = await page.screenshot(), file = join(out, id + '-' + b + '-' + t + '.png'); await writeFile(resolve(file), png); cells.push(`<figure><img src="data:image/png;base64,${png.toString('base64')}"><figcaption>beat ${b} · ${t} s</figcaption></figure>`); console.log(file); }
+  for (const m of at.split(',')) { const cut = m.startsWith('cut:'), [b, t = beats[b - 1]?.dur] = m.split(':').map(Number), fault = cut ? (!(t >= 0 && t <= 1) ? 'cut:0 to cut:1' : scenes[0].id === id ? 'no cut leads into the first scene.' : '') : !beats[b - 1] || !(t >= 0) ? 'beat:second, ' + id + ' has ' + beats.length + ' beats.' : '';
+    if (fault) { console.error('--at ' + m + ': ' + fault); process.exitCode = 1; continue; }
+    if (cut) await page.evaluate(([id, x]) => window.__deck.test.trans(id, x), [id, t]); else await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [id, b - 1, Math.max(t, .001)]);
+    const png = await page.screenshot(), file = join(out, id + '-' + (cut ? 'cut' : b) + '-' + t + '.png'); await writeFile(resolve(file), png); cells.push(`<figure><img src="data:image/png;base64,${png.toString('base64')}"><figcaption>${cut ? 'cut · ' + Math.round(t * 100) + ' %' : 'beat ' + b + ' · ' + t + ' s'}</figcaption></figure>`); console.log(file); }
   await print.setContent(`<style>body{margin:0;padding:10px;background:#111;color:#ddd;font:15px system-ui}figure{display:inline-block;margin:0 8px 8px 0;width:890px}img{width:890px;display:block}</style>${cells.join('')}`); await print.waitForFunction(() => [...document.images].every(i => i.complete)); await print.screenshot({ path: join(resolve(out), id + '-at.png'), fullPage: true }); console.log(join(out, id + '-at.png')); await browser.close(); process.exit(); }
 const esc = s => String(s).replace(/[&<]/g, c => c === '&' ? '&amp;' : '&lt;'), md = ['# Film of ' + deck.replace(/^.*[\\/]/, ''), ''];
 for (const s of scenes) { if (only.length && !only.includes(s.id)) continue; const cells = []; md.push('## ' + s.id, '');

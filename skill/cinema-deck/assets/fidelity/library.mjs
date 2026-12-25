@@ -155,10 +155,11 @@ export function cinemaLibrary(ctx, K) {
   // One object from the library. kit.model(S, 'tractor', { height: 2.4, at: [0, 0, 0], rotY: .6 }). size: longest side instead of
   // height. turn: [x, y, z] turns the file first (objects that lie down). part: only the nodes whose name matches. split: true
   // keeps every node as its own object, `m.part('door')` returns it (positions as in the file). tint recolours it, mix (0-1) how far.
-  // hide: /glass|dust/i leaves out every part whose node or material name matches.
+  // hide: /glass|dust/i leaves out every part whose material name matches, with split: true also by the name of the node.
   function model(S, name, opts = {}) {
     const { height, size, at = [0, 0, 0], rotY = 0, part, turn, stretch, split = false, life = {} } = opts, R = read(name), B = build(name, { part, turn, stretch, by: size ? 'size' : 'height', together: !split });
-    const g = new THREE.Group(), mats = []; for (const p of B.parts) { const M = R.materials[p.mat] || R.materials[0]; if (opts.hide?.test(M.name + ' ' + p.node)) continue; const mat = dress(S, M, { ...opts, crown: B.crown }); mats.push(mat); const mesh = new THREE.Mesh(p.geo, mat); mesh.name = p.node; mesh.userData.library = name; mesh.userData.mat = p.mat; mesh.userData.pivot = p.pivot; if (M.glass) mesh.userData.noCast = true; g.add(mesh); }
+    const g = new THREE.Group(), mats = [], left = []; for (const p of B.parts) { const M = R.materials[p.mat] || R.materials[0], called = M.name + ' ' + p.node; if (opts.hide?.test(called)) continue; left.push(called.trim()); const mat = dress(S, M, { ...opts, crown: B.crown }); mats.push(mat); const mesh = new THREE.Mesh(p.geo, mat); mesh.name = p.node; mesh.userData.library = name; mesh.userData.mat = p.mat; mesh.userData.pivot = p.pivot; if (M.glass) mesh.userData.noCast = true; g.add(mesh); }
+    if (opts.hide && left.length === B.parts.length) throw new Error(`kit.model: hide ${opts.hide} matches nothing in "${name}", so nothing is hidden. It has: ${[...new Set(left)].join(', ') || 'one part without a name'}.${split ? '' : ' Single nodes have names only with split: true.'}`);
     g.scale.setScalar(size || height || 1); g.position.set(...at); g.rotation.y = rotY; S.world.add(g);
     g.part = re => { const found = g.children.filter(c => new RegExp(re, 'i').test(c.name)); if (!found.length) throw new Error('No part "' + re + '" in ' + name + ': ' + [...new Set(g.children.map(c => c.name))].join(', ')); if (found.length === 1) return found[0]; const h = new THREE.Group(); g.add(h); found.forEach(f => h.add(f)); return h; };
     // A part that turns about its own axis: a clock hand, a lid, a door, a wheel (needs split: true). The pivot is the one stored in the file, or `at`, a point

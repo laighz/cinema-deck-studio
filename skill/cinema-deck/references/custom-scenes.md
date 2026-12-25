@@ -91,7 +91,7 @@ const drawer = till.part('drawer');            // one node of the file, moves on
 | `rough`, `metal`, `coat` 0–1 | Finish. `coat` is varnish, glaze, a wet film. |
 | `stretch: [x, y, z]` | Factors along the axes of the file: a bar half as thick (`[1, 1, .5]`), a longer plank. Only for simple shapes, round parts turn into eggs. |
 | `soft` 0–1, `softTint` | Light that sinks in and comes out again: bread, fruit, cheese, skin, wax, snow. |
-| `paint: { glsl, head }` | The shape of the file in another substance: a boulder of ice, a car of chocolate. The GLSL runs after the photo was read and before the light falls on it. You may read `P` (place), `n`, `v`, `l` (brightness of the photo), `ao`, and set `base`, `rough`, `metal`, `soft`, `softC`, `coat` and `shine` (light of its own). Worked example: `iceberg`. |
+| `paint: { glsl, head }` | The shape of the file in another substance: a boulder of ice, a car of chocolate. The GLSL runs after the photo was read and before the light falls on it. You may read `P` (place), `kP` (place in the file, already scaled to the size you asked for), `v`, `l` (brightness of the photo), `ao`, and set `base`, `rough`, `metal`, `n`, `soft`, `softC`, `coat` and `shine` (light of its own). `n=skin;` leaves out the relief of the file: some carry the maker's name in it, and a brighter material makes it readable. Worked example: `iceberg`. |
 | `closed: true` | For a solid body without holes. Its back faces are not drawn; lit from behind they leave a dashed white line along the outline. |
 | `kit.waterline(model, share)` | The height at which this share of the volume lies above. `model.position.y -= kit.waterline(model, .105)` lets ice float at sea level 0. |
 | `hide: /regex/i` | Leaves out parts whose node or material name matches: a pane, a stand, dust. |
@@ -252,7 +252,7 @@ const cam = kit.track(S, spec.beats, [
 
 Every other table of the script that has seconds (height of the sun, share of a light, a level that sinks) goes through `kit.table`, with the same curve: `const sun = kit.table(spec.beats, [[[0, [74, 1.2]]], [[0, [74, 1.2]], [4.8, [1.3, .05]], [8, [0, 4.6]]]])`, then `const [az, el] = sun(state)` in update. Rows with one number give one number.
 
-Two equal rows let it stand. The fifth place of a row takes `roll` (degrees), `focus` and `aperture`. The first row of a beat repeats the last one of the beat before, or the picture jumps.
+Two equal rows let it stand; it still breathes by a few millimetres per metre, like a camera on a shoulder, and `kit.stage({ still: true })` switches that off for the whole scene. The fifth place of a row takes `roll` (degrees), `focus` and `aperture`. The first row of a beat repeats the last one of the beat before, or the picture jumps.
 
 `kit.shots(S, keys)` is for scenes without such a table. It takes one key per beat, plus an entry shot in front for scenes that open from elsewhere. Beat i moves from key i−1 to key i.
 
