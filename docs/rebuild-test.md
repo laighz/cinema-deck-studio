@@ -78,13 +78,13 @@ The smaller model had failed at the valley three times, always at the large surf
 | futures, beat 2 | **the original**, slightly | **the original**, slightly | the same, and "a perspective grid with a light well that frames the headline" |
 | futures, beat 3 | **the original**, slightly | **the original**, slightly | the crown of the original is "an even spray of small dots", here "leaf masses, depth and a golden backlit edge" |
 
-Both named the same weakness of the rebuild in every pair: **mountains and clouds are clearly better in the original**, the rebuilt snow walls look "like dripping icicles". The observer sees it the same way, and finds the light of the original softer and more of one piece. "Slightly" from two critics is no proof that the rebuild is better. It does prove what the test asked: nobody can tell it any more by its being cheaper.
+Both named the same weakness of the rebuild in every pair: **mountains and clouds are clearly better in the original**, the rebuilt snow walls look "like dripping icicles". The observer sees it the same way, and would still choose the original: its town is calmer, its water deeper, its light softer and more of one piece. (The critics saw the state twelve minutes before the hand-over; the last touches changed the frames by 0.5 to 3 of 255 levels on average.) "Slightly" from two critics is no proof that the rebuild is better. It does prove what the test asked: nobody can tell it any more by its being cheaper.
 
 What follows:
 
 - **The script was enough, the hand was not.** From one text came a scene that lost "by far" and one that did not lose. Scenes go to the stronger model; the smaller one stays the test for the text, because it shows every gap.
 - **The strong builder still found faults in the text.** Its list names twelve places where plan, box and words do not fit, most of them by 5 to 9 % of the picture. The checker lets up to 12 % pass. When two numbers disagree, the box in the frame table wins; that is a rule now.
-- **What the kit could not do** and what became of it: 14,000 slabs from `kit.field` (6 million triangles; large fields take a slim box now), a path of 30 cm (its rim frayed by 29 cm, repaired), leaves near the lens (`kit.crown`), banks of cloud at given places (open), terraces finer than 60 cm in a terrain (open).
+- **What the kit could not do** and what became of it: 14,000 slabs from `kit.field` (6 million triangles; large fields take a slim box now), a path of 30 cm (its rim frayed by 29 cm, repaired), leaves near the lens (`kit.crown`), banks of cloud at given places (`kit.sky` takes `banks` now, and its clouds have a dark side), terraces finer than 60 cm in a terrain (open).
 
 ![the same tree and light: with the photographed leaves of the file (left) and with kit.crown (right)](rebuild/crown.jpg)
 
