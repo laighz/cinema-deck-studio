@@ -9,31 +9,46 @@
 | Thing | x, y, z | Size | Note |
 |---|---|---|---|
 | film strips | -910 to 434, 36, -1700 to 0 | 346 | 375 pieces, each 13 wide, the pictures from y 36 to y 382, above them 10 units of black film up to the clip. To the right of the aisle twelve in a rank, x = 60, 94, 128 and so on to 434, twenty ranks, one every 85 from z = 0 to z = -1615. To the left of it 26 in a rank, x = -60, -94 and so on to -910, but only from z = -1275 to z = -1615, and five more at z = -1700, x = -910 to -774. Every strip up to 6 off its place in x, up to 15 in z, up to 7 in height. Two hang farther off: the strips next to the aisle at z = -1020 and z = -1105 at x = 80, so that the end of the source line in beat 2 has dark air behind it |
-| first strip | 60, 36, 0 | 13 × 346 × 0.1 | the nearest one, exactly in its place, its face towards +z |
-| picture with the crack | -162, 151.9, -1275 | 9.8 × 6.6 × 0.1 | on the fourth strip left of the aisle, in the first rank there, the 32nd picture from the top |
+| first strip | 60, 36, 0 | 13 × 346 × 0.1 | the nearest one, exactly in its place, flat, its face towards +z |
+| picture with the crack | -162, 151.9, -1275 | 9.8 × 6.6 × 0.1 | on the fourth strip left of the aisle, in the first rank there, the 32nd picture from the top; its middle is at -162, 155.2. This strip hangs exactly in its place too, straight and flat, not turned, not twisted |
 | strip behind the words | -195, 36, -1262 | 13 × 346 × 0.1 | the fifth strip left of the aisle, turned by 21°, its left edge nearer to us |
 | rails | -920 to 444, 392, -1700 to 0 | 2 | one thin black bar over every rank, on each side of the aisle its own, from 10 before the first strip to 10 behind the last; none crosses the aisle. Every strip hangs on it from a clip. A wire every 200 units holds it from the ceiling at y 900, which stays black |
-| reels | -330 to -98, 0, -1040 to -560 | 60 | five, standing upright, a slanting row that leads to the person: x, z = -330, -560 · -255, -640 · -190, -745 · -138, -880 · -98, -1040 |
-| person | -14, 0, -800 | 50 × 178 × 30 | in the aisle, seen from behind, turned 17° to the right |
+| reels | -330 to -98, 0, -1040 to -560 | 60 | five, standing on their edge like wheels, a slanting row that leads to the person: x, z = -330, -560 · -255, -640 · -190, -745 · -138, -880 · -98, -1040. The disc faces the lens and is turned to the right about the vertical, towards the lit film, by 32, 25, 39, 29 and 36° in this order |
+| person | -14, 0, -800 | 50 × 178 × 30 | in the aisle, seen from behind; seen from above turned 17° clockwise, so the face looks a little to the right, along the wall of film |
 | lamp | -10, 160, -3000 | 30 | at the end of the aisle, its middle at y 175 |
 | floor | -2000 to 2000, 0, -3200 to 400 | 0.1 | polished black slabs, 90 × 90 |
-| magnifier | -159, 112, -1269 | 36 × 58 × 8 | its last place, 6 in front of the picture with the crack; the glass has its middle at -162, 155, radius 14 |
+| magnifier | -159, 112, -1269 | 36 × 58 × 8 | its last place, 6 in front of the picture with the crack, level with the film; the middle of the glass is at -162, 155.2, exactly in front of the middle of the picture, radius 14, the ring 1.5 wide round it. The handle points down to the right, 45° on the screen, and is cut by the lower edge |
 | light on the steel | 60, 202.3, 0.3 | 9.8 × 6.6 × 0.1 | exactly on the middle picture of the first strip, the 25th from the top |
 
 ## Things
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
-| film strips | flat, real film | bent bands, one shader for all (`kit.shader`): it draws picture number n of the film on the spot, the holes, the base, and how much light comes through | 375 strips of 48 pictures, 18,000 in all, one for every second. Picture 9.8 × 6.6, one every 7.2; brown see-through base, four holes for every picture along both edges, .7 wide and 1 high, .4 from the edge. Each strip bent a little, twisted and turned by up to 26°, the lowest 30 units curled by up to 5 to the front or the back. A shot lasts 31 pictures that look alike and move on a little: a riveted grey beam with brown rust, a thinner brace, three cables, behind them sky above river, in every shot at another slant. Four skies, each for seven strips in a row, counted along the ranks: evening, cream above an orange-brown river, #d5c69f #c9a26b; blue, #7fb1ca; blue above a green river, #789768; pale grey, #bfc6c4. Beside the aisle the first four ranks have the evening, the next two the blue. In every picture thin white corner marks and in the upper left a red dot, .3 across: marks of a camera that records | The hero. Five hours of film as a wood of light: only this way one feels how much there was to look through | one strip in front of us, the others in the dark |
+| film strips | flat, real film | bent bands, one shader for all (`kit.shader`): it draws picture number n of the film on the spot, the holes, the base, and how much light comes through | 375 strips of 48 pictures, 18,000 in all, one for every second. Picture 9.8 × 6.6, one every 7.2; brown see-through base, four holes for every picture along both edges, .7 wide and 1 high, .4 from the edge. At the clip every strip is straight and level with its rank; within the first 70 units below it takes its own turn of up to 26° to either side, and the lower end twists up to 24° more, slowly at first; it sways by up to 1.5 from the straight line, and the lowest 30 units curl by up to 5 to the front or the back. What is on the pictures: the table below. In every picture thin white corner marks and in the upper left a red dot, .3 across: marks of a camera that records | The hero. Five hours of film as a wood of light: only this way one feels how much there was to look through | one strip in front of us, the others in the dark |
 | first strip | flat, real film | the same shader | 1; cream sky, a grey beam with rivets and rust, a blue-grey brace, three thin cables. The band hangs still; pulled down are its pictures and its holes, a shift in the shader | One strip at reading distance explains all the others: these are pictures, one after the other | stays behind when the lens flies on |
-| picture with the crack | flat, real film | the same shader, one picture of its own | 1; a light grey beam, half as high as the picture, across a khaki river; right of its middle broken from the upper edge almost to the lower one: a black gap with rust on both sides | What everybody looks for. It hangs there from the first second, one of 18,000 | in the magnifier, the only lit picture |
+| picture with the crack | flat, real film | the same shader, one picture of its own | 1; a light grey beam, half as high as the picture, that rises by 6° to the right, with two rows of rivets, across a khaki river seen from above, no sky, two thin dark cables near its left and right edge; right of its middle broken from the upper edge almost to the lower one: a black gap, .5 wide at the top, a hair at the foot, with rust 1.5 wide on both sides. It stands alone in the middle of an evening shot: the pictures above and below it are like all the others there | What everybody looks for. It hangs there from the first second, one of 18,000 | in the magnifier, the only lit picture |
 | rails | solid | plain bars and clips of the kit, black | 26, twenty on the right and six on the left, 2 thick; a clip 3 wide on every strip | Film has to hang on something. Without them the strips float | stay in the dark |
-| reels | solid | film reel of the library if there is one, else two round discs and a core from the kit | 5, one for every hour; 60 across, 15 thick, dull steel, two thin discs with five round holes and a core between them, turned by 25 to 40°, no two alike | The empty reels of the film that hangs here. They stand on the floor, which is bare without them, say how large the hall is, and lead to the person | leave by camera in beat 3 |
+| reels | solid | `reel` of this deck (`kit.model`, a scan from the library, taken out of its can) with a shader of turned steel | 5, one for every hour; 60 across, 9 thick, dull turned steel: two thin discs with six round holes, 6 across, half way out, a core 14 across between them, each rolled a bit further than the last. A wedge of shine runs across the disc through its middle | The empty reels of the film that hangs here. They stand on the floor, which is bare without them, say how large the hall is, and lead to the person | leave by camera in beat 3 |
 | person | solid | `man` of this deck (`kit.model`), nearly black, #22262d | 178 high, dark suit, arms down, feet a little apart; stands still | Somebody has to look at all this. The only known size in the hall | leave by camera in beat 3, in the dark |
-| lamp | light | glow computed in the air, a small white core | 1; a lamp 30 across in a white glare of 1 m, round it a soft glow 4 m wide | Draws the outline of the person, gives the aisle its depth and the floor its shine | nearly out in beat 3 |
-| mist | air | the air of the hall, computed on a large sphere behind everything and mixed into the far strips | thicker with the distance, half after 14 m; dark towards the ceiling | Layers: every rank is paler than the one before | stays, dark |
+| lamp | light | glow computed in the air, a small white core | 1; a lamp 30 across in a white glare of 1 m, round it a soft glow of 2 m at a quarter of its strength, 4 m in full light | Draws the outline of the person, gives the aisle its depth and the floor its shine | nearly out in beat 3 |
+| mist | air | the air of the hall, computed on a large sphere behind everything and mixed into the far strips | thicker with the distance: a tenth after 4 m, half after 14 m, two thirds after 18 m; dark towards the ceiling, half of it gone 8° above the lamp | Layers: every rank is paler than the one before | stays, dark |
 | floor | solid | one shader: mirror of the mist, noise, joints; the strips, the reels and the person once more upside down below it, with a third of their light | 1; black, polished, a fine dark joint every 90 | Mirrors the light, so the hall gets twice as high | leaves by camera in beat 3, in the dark |
-| magnifier | solid | `magnifier` of this deck (`kit.model`, a scan) with a round glass of its own that draws the same film 2.5 times as large, bent a little at the rim | 1; black ring, 30 across, with a round handle of 30 | The one tool the job needed. Without it the crack is half a per cent of the screen wide, and nobody in the last row sees it | stays over the picture |
+| magnifier | solid | `magnifier` of this deck (`kit.model`, a scan) with a round glass of its own that draws the same film 2.5 times as large, bent a little at the rim | 1; black ring, 31 across, with a round handle of 30. The glass shows the film round its own middle, larger; the enlarged picture is drawn on the glass itself, so it sits in the middle of the ring wherever the eye stands | The one tool the job needed. Without it the crack is half a per cent of the screen wide, and nobody in the last row sees it | stays over the picture |
 | light on the steel | light | the last frame of the scene before, still alive, on a small plane (`kit.portal`); nothing to build | 1, as large as one picture of the first strip | What was a night on a bridge is now only one picture in a long film | pulled down with the film, faded at 3.2 s |
+
+What is on the pictures. The strips are counted rank by rank from the front, in every rank from left to right.
+
+| What | Rule | Values |
+|---|---|---|
+| Shot | 31 pictures that look alike, then a new one, across the ends of the strips; from picture to picture the steel moves on in one direction, by up to 3 % of the width and of the height | 580 shots |
+| Beam | one in every shot, grey steel with brown rust, across the whole width through the middle third | 20 to 34 % of the height of the picture, any slant between 29° down and 29° up to the right, a row of rivets along both edges |
+| Brace | one, thinner, darker, a light line along its upper edge, behind the beam | 11 to 19 % of the height, 50 to 110° steeper than the beam |
+| Cables | three thin dark lines from the upper to the lower edge | at 15, 43 and 71 % of the width, up to 7 to either side, at most 7° from upright |
+| Horizon | sky above, river below; in every shot at another height | in one shot of three it lies outside the picture: only sky, or only river |
+| Sky, evening | orange at the top, cream at the horizon, river orange-brown | #c78339 #edd48b #9e6f45 |
+| Sky, blue | blue above, pale blue at the horizon, river grey-brown | #72bfe3 #c1dae6 #806556 |
+| Sky, green | dull blue above, grey-blue at the horizon, river olive | #7dbfd3 #a7cbd6 #a0924d |
+| Sky, grey | pale grey, river grey-brown | #bfc6c4 |
+| Order of the skies | each for seven strips in a row | 1–14 evening, 15–21 blue, 22–28 evening, 29–36 blue, 37–43 evening, 44–50 green, 51–71 blue, then the four mixed, no block longer than four times seven. Beside the aisle that makes evening in the first four ranks, green, blue, evening, blue, green, grey. In the front rank left of the aisle the outer twelve are blue, the fourteen towards the aisle evening, with the crack among them; between them the rank behind shows blue |
 
 ## Beat 1 · 6 s · "In May 2019 a drone filmed a bridge in Memphis."
 
@@ -47,7 +62,7 @@ The last frame of the scene before, a round light on dark steel, shrinks into a 
 | mist | 0–31 | 0–78 | #1c2128 #000000 | behind everything. Black up to the ceiling that nobody sees, the calm ground for the words; from y 35 down a breath of blue, lighter towards the lamp. The same black right of the first strip, x 98 to 100 |
 | first strip | 56–98 | 0–100 | #f7dfb7 #352620 | lit from behind. Its middle picture fills x 61.5 to 93.5, y 20 to 62; the one above is cut by the upper edge, the one below begins at y 65. In every picture: cream sky, a grey beam at y 38 to 51 that rises to the right, #cdd4d8 with rust #825037, a blue-grey brace #88888c, white corners, a red dot at 65.5, 27 and 66, 73, #f57955. Beside the pictures the brown base with dull holes |
 | film strips, unlit | 31–56 | 0–100 | #44260f #0d1f35 | six strips of the next ranks, out of focus: x 31 to 33 blue, 33 to 43.5 orange-brown, the nearest, its pictures can still be read, 44 to 46 orange, 46 to 48 blue-green, 48 to 51 blue, 52 to 56 orange. Through the holes at x 34 the lamp shines white, y 60 to 85 |
-| film strips, far left | 0–25 | 43–92 | #2c1a11 #1a2430 | the front rank left of the aisle, 12 m away, orange-brown and blue-grey in turn, ragged at both ends, just to be seen against the mist |
+| film strips, far left | 0–25 | 43–92 | #2c1a11 #1a2430 | the front rank left of the aisle, 12 m away, orange-brown, and between its strips the blue-grey ones of the rank behind, ragged at both ends, just to be seen against the mist |
 | person | 19–25 | 75–100 | #15171b #060709 | a dark soft shape in front of the far strips, from the head to the thighs, cut by the lower edge |
 | glow of the lamp | 25–31 | 45–78 | #dfddd9 #363a40 | a small soft light, its core at 28, 71; a pale column of mist above it |
 | floor | 0–31 | 73–100 | #222427 #020408 | the shine of the lamp in the gap at x 24 to 31; black below the far strips; at the lower edge, x 13 to 18, the dark rim of the last reel |
@@ -79,9 +94,9 @@ Light comes through the first strip from behind, warm white, and nowhere else: i
 ### Seconds
 | s | What happens |
 |---|---|
-| 0–2.6 | The cut (portal-in): the last frame of the scene before shrinks onto the middle picture of the first strip, round it the hall appears |
+| 0–2.6 | The cut (portal-in): the last frame of the scene before shrinks onto the middle picture of the first strip, corner on corner, nothing cut off (it gets a little narrower on the way), round it the hall appears |
 | 2–3.2 | It pales, and the picture of the drone comes up in its place |
-| 2.5–4.9 | Event: the film is pulled down by four pictures, jerk by jerk: each one moves for .3 s, then stands for .4 s, with a tick. The light on the steel goes down with the first pull like any other picture, while it pales |
+| 2.5–4.9 | Event: the film is pulled down by four pictures, jerk by jerk: each one moves for .3 s, then stands for .4 s, with a tick in the middle of the move. The light on the steel goes down with the first pull like any other picture, while it pales |
 | 2.7–4.9 | The caption rises, word by word |
 | from 5.1 | Everything stands. Only the mist in front of the lamp drifts |
 
@@ -147,7 +162,7 @@ A polished black floor. It comes into view 6 m in front of us and runs to the la
 One step back into the aisle, 1.7 m, and down to 1.5 m above the floor, looking up by 6°, so the strips tower. Soft start, soft end. In the end everything is sharp.
 
 ### Light and air
-A light behind every rank goes on, warm white. Its lamps are never seen, only what comes through the film. Every strip flickers twice for .2 s and stays, no two of a rank at the same moment. The nearest are cream and orange, #f4e2a6 and #c49054; with the distance they lose colour to the grey-blue mist, #bdb7a9 at 14 m. The lamp at the end grows from a quarter to its full light between 2.7 and 5.6 s: a white core, a glow as wide as the aisle, blue-grey mist above it. It stands behind the person, so their front is black and their edge bright. It gives the reels a rim on the right side and the floor a long shine. The upper left stays black, not lighter than #28303b behind the words. Lightest #ffffff, darkest #000000 under the ceiling.
+A light behind every rank goes on, warm white. Its lamps are never seen, only what comes through the film. Every strip flickers: half on, off, nearly on, half off, then it stays; all that within .2 s. No two of a rank do it at the same moment, they start up to .15 s apart. The nearest are cream and orange, #f4e2a6 and #c49054; with the distance they lose colour to the grey-blue mist, #bdb7a9 at 14 m. The lamp at the end grows from a quarter to its full light between 2.7 and 6 s: a white core, a glow as wide as the aisle, blue-grey mist above it. It stands behind the person, so their front is black and their edge bright. It gives the reels a rim on the right side and the floor a long shine. The upper left stays black, not lighter than #28303b behind the words. Lightest #ffffff, darkest #000000 under the ceiling.
 
 ### Seconds
 | s | What happens |
@@ -155,7 +170,7 @@ A light behind every rank goes on, warm white. Its lamps are never seen, only wh
 | 0–.7 | The old caption leaves upwards |
 | 0–5.6 | The step back |
 | 1–3 | The first strip gets smaller and slides to the right; person and lamp come to the middle; the floor comes up from below with the reels, dark |
-| 1.6–5.6 | Event: the light runs into the depth, rank after rank, twenty of them, one every .2 s, each with a flicker; from 4.6 s on the left block too, and at 5.6 s the hall is full of light |
+| 2–5.7 | Event: the light runs into the depth, rank after rank, one every .2 s, slower at the start and at the end: the second rank at 2.4 s, the sixth at 3.1 s, the eleventh at 3.8 s, the sixteenth at 4.5 s and with it the left block, the last at 5.4 s. Every strip left of the aisle belongs to the rank it hangs in. At 5.7 s the hall is full of light |
 | 4–6.5 | The number and its lines rise |
 | from 6.5 | Everything stands. Only the mist drifts slowly |
 
@@ -216,7 +231,7 @@ No floor any more: the lens is 1.4 m above it, between the strips, and looks up 
 A flight of 14 m to the lit picture, over the reels and past the left side of the person. Soft start, soft end; in between every halving of the distance takes .6 s, so it never seems to stop. The lit picture never leaves the screen: 43, 64 at 1.4 s, 46, 63 at 2.5 s, 55, 58 at 3.5 s, 73, 49 from 5.7 s on. Sharp: the lit picture and what stands beside it.
 
 ### Light and air
-Between .1 and .8 s the light goes out behind all pictures but one, and the lamp goes down to a last glimmer. It does not get black: every strip keeps a tenth of its light, so the ranks can still be counted, orange-brown #3d200e on the near ones. The one picture burns eight times as bright as before, #fcfcfb, so that one finds it from 14 m away, and throws a warm light on the strips beside it, as wide as four strips; while we come near it falls back to its normal light. In the end it is the lamp of the scene: it lights the ring of the magnifier from behind and from the left. In the glass a soft reflection along the upper left rim. In the last frame lightest #d3d8dd on the beam, darkest #000000 in the crack.
+Between .1 and .8 s the light goes out behind all pictures but one, and the lamp goes down to a last glimmer. It does not get black: every strip keeps a twentieth of its light, so the ranks can still be counted, orange-brown #3d200e on the near ones. The one picture burns brighter and brighter while the others go out, eight times as bright as before at .8 s, a plain white spot #fcfcfb: from 14 m away it is eight pixels high, and nobody has to see yet what is on it. It throws a warm light on its own strip and on the two beside it on each side, half as strong 25 units away. Between 3.3 and 4.2 s, while we come near, it falls back to its normal light, and the beam can be read. In the end it is the lamp of the scene: it lights the ring of the magnifier from behind and from the left. In the glass a soft reflection along the upper left rim. In the last frame lightest #d3d8dd on the beam, darkest #000000 in the crack.
 
 ### Seconds
 | s | What happens |
@@ -224,7 +239,7 @@ Between .1 and .8 s the light goes out behind all pictures but one, and the lamp
 | 0–.7 | The old number leaves upwards |
 | .1–.8 | One heavy switch: all light goes out, only one picture keeps it |
 | 1.4–5.7 | The flight. The reels go by below us and leave through the lower edge, the last one at 3.2 s; the person, a dark shape against the last glimmer of the lamp, grows, passes 1.5 m to our right and leaves through the right edge at 2.9 s |
-| 4.4–6.4 | Event: the magnifier comes in from the lower right corner on a straight line, from 52 to the right of and 42 below its last place, fast at first, then slower and slower: the middle of its glass is at 110, 106 at 4.6 s, 105, 91 at 5 s, 89, 66 at 5.5 s, 77, 50 at 6 s. It enlarges 1.5 times at first, 2.5 times at the end. Through the glass run the holes of the edge, the picture below, the beam, then the crack |
+| 4.4–6.4 | Event: the magnifier comes in from the lower right corner on a straight line in front of the film, from 52 to the right of and 42 below its last place, fast at first, then slower and slower, still at 6.4 s: the middle of its glass is at 109, 106 at 4.6 s, 101, 91 at 5 s, 86, 66 at 5.5 s, 77, 50 at 6 s. While it comes it swings by 9° in the hand. It enlarges 1.5 times at first, 2.5 times at the end. Through the glass run the holes of the edge, the picture below, the beam, then the crack |
 | 5–7 | The number and its lines rise |
 | from 7 | Everything stands, 4 s and longer (`hold` in the deck) |
 
@@ -238,7 +253,7 @@ Between .1 and .8 s the light goes out behind all pictures but one, and the lamp
 - magnifier: enters by action, held by a hand that stays outside the screen
 
 ### Words and sound
-Figure "< 1" 210 px at x 6, y 10–27; "second", 47 px, y 29–33; "shows the crack. Nobody noticed.", 38 px, y 36–40; then the source line "NC State University, Supply Chain Resource Cooperative, 2021 · Arkansas Department of Transportation, 2021", 28 px, two lines, y 41–48. White, up to 39 % wide. Sound: one loud `switch` at .1 s; the music goes on, quiet; `tap` at 6.3 s, the ring touches the film.
+Figure "< 1" 210 px at x 6, y 10–27; "second", 47 px, y 29–33; "shows the crack. Nobody noticed.", 38 px, y 36–40; then the source line "NC State University, Supply Chain Resource Cooperative, 2021 · Arkansas Department of Transportation, 2021", 28 px, two lines, y 41–48. White, up to 39 % wide. Sound: one loud `switch` at .1 s; the music goes on, quiet; `tap` at 6.3 s, as the hand stops; the ring does not touch the film.
 
 ### Not like this
 A black screen between the hall and the strip. A cut to the lit picture. A crack with a red circle. A magnifier that lies flat like a symbol, or a zoom without a tool. A photo of the real crack. Light pictures behind the words. A person who is gone when the light is gone.

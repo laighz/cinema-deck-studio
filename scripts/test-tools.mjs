@@ -20,7 +20,7 @@ import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, ope
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import { builtIns, unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
-import { leafTone } from '../skill/cinema-deck/assets/fidelity/glb.mjs';
+import { leafTone, partLabels } from '../skill/cinema-deck/assets/fidelity/glb.mjs';
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
@@ -576,6 +576,10 @@ test('a model named in the options of a scene is embedded, text in the options i
   const place = await readFile(new URL('../skill/cinema-deck/assets/fidelity/scenes/place.js', import.meta.url), 'utf8');
   for (const kind of ['tree', 'pine', 'shrub']) assert.ok(builtIns(place, new Map(), { kind, snow: 1 }).has(kind), kind);
   assert.ok(builtIns(place).has('tree')); assert.ok(!builtIns(place).has('pine')); assert.ok(!builtIns(place, new Map(), { title: 'constructor', note: 'a pine' }).has('pine'));
+});
+test('a part of a library file is called by its material when all parts carry the same name', () => {
+  assert.deepEqual(partLabels([['defaultMaterial', 'LowerCover'], ['defaultMaterial', 'ReelFrame']]), ['LowerCover', 'ReelFrame']);
+  assert.deepEqual(partLabels([['wheel', 'steel'], ['frame', 'steel']]), ['wheel', 'frame']); assert.deepEqual(partLabels([['part', ''], ['part', '']]), ['part', 'part']);
 });
 test('leaves get the brightness of leaves, plants photographed on black get their outline', () => {
   const px = (r, g, b, a = 255) => Uint8Array.from({ length: 4 * 7 * 40 }, (_, i) => [r, g, b, a][i % 4]);

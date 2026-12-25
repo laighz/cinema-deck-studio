@@ -1,7 +1,7 @@
 // Five hours of drone film, one picture for every second: 375 strips of 48 pictures hang in a dark hall like film that dries, 18,000 pictures in all.
 // Beat 1: the first strip, an arm's length away, is pulled down picture by picture. Beat 2: the camera steps back into the aisle and the light goes
 // through rank after rank, down to a lamp at the far end; somebody stands there and looks at it all. Beat 3: the light goes out behind every picture but
-// one, eleven metres further on; the camera flies there and a magnifier shows what is on it.
+// one, eleven metres further on; the camera flies there and a magnifier shows what is on it. Person, reels and rails are there from the first second, in the dark.
 // All pictures are drawn. From the facts: the length of the film (hours x 3,600 pictures) and that only one second shows the crack. 1 unit = 1 cm.
 (ctx, spec) => {
   const { kit, THREE } = ctx, { clamp, smooth } = kit, o = spec.options || {}, S = kit.stage({ fov: 34, near: 2, far: 9000, fog: 0, window: false, key: [176, 5], palette: { base: 'studio', key: '#ffe9cc', keyI: 1.1, fill: '#7f94b4', fillI: .16, ink: '#17191c', muted: '#454a50', post: { exposure: 1, contrast: 1.06, vignette: .24, bloom: .55 } } });
@@ -10,7 +10,7 @@
   // where the strips hang: to the right of the aisle from the first rank on, to the left only further back, so the words have a dark wall
   const h1 = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }, hang = []; let hit = -1;
   for (let r = 0; hang.length < STRIPS; r++) for (let c = -26; c < 12 && hang.length < STRIPS; c++) { if (c < 0 && r < LEFT) continue; const n = hang.length, first = n === 0, mark = r === LEFT && c === -4, still = first || mark; if (mark) hit = n;
-    hang.push({ x: (c < 0 ? -HERO + (c + 1) * GX : HERO + c * GX) + (still ? 0 : (h1(n) - .5) * 12), z: -r * GZ + (still ? 0 : (h1(n + .3) - .5) * 30), turn: still ? 0 : (h1(n + .6) - .5) * .9, twist: still ? .05 : (h1(n + .8) - .5) * .9, drop: still ? 0 : (h1(n + .9) - .5) * 14 }); }
+    hang.push({ rail: -r * GZ, x: (c < 0 ? -HERO + (c + 1) * GX : HERO + c * GX) + (still ? 0 : (h1(n) - .5) * 12) + (c === 0 && (r === 12 || r === 13) ? 20 : 0), z: -r * GZ + (still ? 0 : (h1(n + .3) - .5) * 30), turn: still ? 0 : (h1(n + .6) - .5) * .9, twist: still ? .05 : (h1(n + .8) - .5) * .9, drop: still ? 0 : (h1(n + .9) - .5) * 14 }); }
   const ROW = 31, AT = [hang[hit].x, TOP - (ROW + .5) * PY, hang[hit].z];
   const PICTURES = `
     float hh(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
@@ -43,26 +43,44 @@
     void main(){ float id=floor(suv.x); vec2 q=vec2(((fract(suv.x)-.05)/.9-.5)*${W.toFixed(1)},suv.y); vec3 v=uEye-wp; float d=length(v); v/=d; vec3 n=normalize(wn); float nv=abs(dot(n,v)); vec2 dx=dFdx(q),dy=dFdy(q); float fw=max(length(dx),length(dy))*.6; bool one=id==HIT_;
       if(id==0.) q.y+=uRun*PY; float mark=one?${ROW.toFixed(1)}:-9.;
       // the light behind the ranks: it flickers twice and stays. Behind the first strip it was on from the start
-      float s0=uOn-(floor(-wp.z/${GZ.toFixed(1)}+.5)+.7*hh(id+4.)), on=id==0.?1.:s0<=0.?0.:s0<.06?.55:s0<.13?.06:s0<.18?.8:s0<.23?.25:1.; on=max(on,.065);
+      float s0=uOn-(floor(-wp.z/${GZ.toFixed(1)}+.5)+.7*hh(id+4.)), on=id==0.?1.:s0<=0.?0.:s0<.26?.55:s0<.50?.06:s0<.72?.8:s0<.95?.25:1.; on=max(on,.065);
       ${mirror ? 'if(suv.y<0.||suv.y>NY*PY) discard; float hy=-wp.y; fw+=8.; q.y=NY*PY-(NY*PY-q.y)*.35;' : ''}
       vec4 t=film(q,id*NY+5797.,fw,mark); vec3 lit=vec3(1.,.965,.90)*(1.22+.30*sin(suv.y*.011+hh(id)*6.)), c=t.rgb*lit; float g=dot(c,vec3(.3,.59,.11)), afar=smoothstep(60.,320.,d); c=max(vec3(0.),mix(vec3(g),c,mix(.94,1.22,afar)))*mix(1.25,1.5,afar)*(.45+.55*nv);
       vec3 back=mist(-v); float power=on; bool mine=one&&abs(suv.y-${((ROW + .5) * PY).toFixed(2)})<3.32&&abs(q.x)<4.92; float spill=exp(-max(length(wp-uSpot)-7.,0.)*mix(.035,.055,uNear));
       power*=mine?1.+mix(7.,.25,uNear)*(1.-uDim):uDim+(1.-uDim)*(.014+mix(.9,.20,uNear)*spill); c=c*power+back*t.w*.9; c+=vec3(.5,.6,.75)*.05*pow(1.-nv,3.)*(uGlow+.12);
       float air=1.-exp(-pow(d/1700.,1.6)); c=c*mix(1.,exp(-d/2600.),1.-float(mine))+back*air*.8;
-      c=mix(c,back,smoothstep(-3.,-40.,suv.y)); ${mirror ? 'float e=1.-pow(abs(fract(suv.x)*2.-1.),3.); c*=.34*smoothstep(12.,60.,hy)*exp(-hy/130.)*(.35+.65*pow(1.-abs(v.y),3.))*(.55+.45*noise(vec3(wp.x*.06,hy*.35,wp.z*.06))); c=mix(back*vec3(.30,.33,.38),c,e*.85);' : ''}
+      ${mirror ? 'float e=1.-pow(abs(fract(suv.x)*2.-1.),3.); c*=.34*smoothstep(12.,60.,hy)*exp(-hy/130.)*(.35+.65*pow(1.-abs(v.y),3.))*(.55+.45*noise(vec3(wp.x*.06,hy*.35,wp.z*.06))); c=mix(back*vec3(.30,.33,.38),c,e*.85);' : ''}
       o=vec4(c,1.); }`.replace('HIT_', hit.toFixed(1)), { ...lamp }, { side: THREE.DoubleSide });
-  { const N = 18, pos = [], uv = [], idx = []; hang.forEach((h, i) => { const y0 = -66, y1 = PER * PY + 4; for (let k = 0; k <= N; k++) { const q = y0 + (y1 - y0) * k / N, s = (q - 170) / 190, a = h.turn + h.twist * s * s * s, sway = 3 * h.twist * Math.sin(q * .017 + i), end = Math.max(0, q - PER * PY + 30) / 44, b = pos.length / 3;
-        for (const e of [-.5, .5]) { pos.push(h.x + e * W * Math.cos(a) + sway * .5, TOP - h.drop - q, h.z + e * W * Math.sin(a) + sway + (i ? end * end * 9 * Math.sign(h.twist || 1) : 0)); uv.push(i + (e < 0 ? .05 : .95), q); }
+  { const N = 18, pos = [], uv = [], idx = []; hang.forEach((h, i) => { const y0 = -10, y1 = PER * PY + 4; for (let k = 0; k <= N; k++) { const q = y0 + (y1 - y0) * k / N, s = (q - 170) / 190, free = Math.min(1, (q - y0) / 70), a = (h.turn + h.twist * s * s * s) * free, sway = 3 * h.twist * Math.sin(q * .017 + i), end = Math.max(0, q - PER * PY + 30) / 44, b = pos.length / 3;
+        for (const e of [-.5, .5]) { pos.push(h.x + e * W * Math.cos(a) + sway * .5, TOP - h.drop * free - q, h.rail + (h.z - h.rail) * free + e * W * Math.sin(a) + sway * free + (i ? end * end * 9 * Math.sign(h.twist || 1) : 0)); uv.push(i + (e < 0 ? .05 : .95), q); }
         if (k) idx.push(b - 2, b, b - 1, b - 1, b, b + 1); } });
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
     for (const m of [false, true]) { const mesh = new THREE.Mesh(geo, strips(m)); mesh.frustumCulled = false; mesh.userData.noCast = true; if (m) mesh.scale.y = -1; S.world.add(mesh); } }
   // the hall behind them, and the polished floor that mirrors its light
   const hall = new THREE.Mesh(new THREE.SphereGeometry(6000, 48, 24), kit.shader(S, PICTURES + `   // kit-made: the air of the hall
-    void main(){ vec3 d=normalize(wp-uEye); vec3 c; if(d.y>=0.) c=mist(d); else { vec2 p=uEye.xz+d.xz*(uEye.y/-d.y); float n=noise(vec3(p*.03,1.)), m=noise(vec3(p*vec2(.35,.09),3.)); vec3 r=normalize(vec3(d.x+(m-.5)*.02,-d.y*(.75+.5*n),d.z)); vec2 g=abs(fract(p/90.)-.5)*90.; float joint=smoothstep(1.2,.2,45.-max(g.x,g.y))*exp(-length(p-uEye.xz)*.0016); c=mist(r)*(.16+.55*pow(1.+d.y,6.))*(.75+.5*n)*(1.-.6*joint)+vec3(.0016,.0019,.0025)*(.6+.8*n); } o=vec4(c,1.); }`, { ...lamp }, { side: THREE.BackSide, depthWrite: false }));
+    void main(){ vec3 d=normalize(wp-uEye); vec3 c; if(d.y>=0.) c=mist(d); else { vec2 p=uEye.xz+d.xz*(uEye.y/-d.y); float n=noise(vec3(p*.03,1.)), m=noise(vec3(p*vec2(.35,.09),3.)); vec3 r=normalize(vec3(d.x+(m-.5)*.02,-d.y*(.75+.5*n),d.z)); vec2 g=abs(fract(p/90.)-.5)*90.; float joint=smoothstep(1.2,.2,45.-max(g.x,g.y))*exp(-length(p-uEye.xz)*.0016); c=mist(r)*(.16+.55*pow(1.+d.y,6.))*(.75+.5*n)*(1.-.6*joint)+vec3(.0016,.0019,.0025)*(.6+.8*n); c=mix(c,mist(vec3(d.x,abs(d.y),d.z)),smoothstep(-.05,0.,d.y)); } o=vec4(c,1.); }`, { ...lamp }, { side: THREE.BackSide, depthWrite: false }));
   hall.renderOrder = -9; hall.frustumCulled = false; hall.userData.noCast = true; S.world.add(hall);
   // somebody who is supposed to look through all this, seen against the lamp
-  const man = kit.model(S, 'man', { height: 178, at: [-14, 0, -800], rotY: Math.PI - .3, tint: '#22262d', mix: 1, rough: 1, metal: 0 }); S.world.add(man);
-  const twin = man.clone(); twin.scale.y *= -1; S.world.add(twin);   // his mirror image in the floor
+  // A dark closed shape: the light of the lamp runs along hair, shoulders and arms as a soft rim at least two pixels wide, and gets dull towards the feet
+  const FIGURE = kit.shader(S, PICTURES + `   // kit-made: light along an edge
+    void main(){ vec3 v=uEye-wp; float d=length(v); v/=d; vec3 n=normalize(wn); float f=1.-abs(dot(n,v)), soft=max(.42,2.5*fwidth(f)), up=smoothstep(55.,150.,abs(wp.y)); vec3 l=normalize(vec3(-10.,175.,-${FAR.toFixed(1)})-wp);
+      vec3 c=vec3(.0030,.0034,.0042)+uGlow*vec3(1.,.93,.80)*smoothstep(1.-soft,1.,f)*smoothstep(-.35,.6,dot(n,l))*mix(.006,.20,up); c+=mist(-v)*(1.-exp(-pow(d/1700.,1.6)))*.35; if(wp.y<0.) c*=.45*exp(wp.y/150.); o=vec4(c,1.); }`, { ...lamp }, { side: THREE.DoubleSide });
+  const man = kit.model(S, 'man', { height: 178, at: [-14, 0, -800], rotY: Math.PI - .3 }); man.traverse(m => { if (m.isMesh) { m.material = FIGURE; m.userData.noCast = true; } }); S.world.add(man);
+  const twin = man.clone(); twin.scale.y *= -1; S.world.add(twin);   // the mirror image in the floor
+  // the empty reels of the five hours, standing on the floor in a row that leads to the person, each with its mirror image
+  // Turned steel against the light: its front lives from the film on the right, a wedge of shine runs over the disc, the edge towards the lamp is a clean bright line
+  const steel = (mid, axis) => kit.shader(S, 'uniform vec3 uMid, uAxis;' + PICTURES + `   // kit-made: a turned disc
+    void main(){ vec3 v=uEye-wp; float d=length(v); v/=d; vec3 n=normalize(wn); if(dot(n,v)<0.) n=-n; vec3 q=vec3(wp.x,abs(wp.y),wp.z)-uMid; float deep=dot(q,uAxis); q-=uAxis*deep; float r=length(q), w=max(1.1,1.5*fwidth(r)), side=max(dot(n,normalize(vec3(.92,.20,.34))),0.); vec3 u=q/max(r,.01), l=normalize(vec3(-10.,175.,-${FAR.toFixed(1)})-uMid);
+      float shine=pow(abs(dot(u,normalize(vec3(.60,.72,-.34)))),9.), worn=.8+.4*noise(vec3(r*1.7,wp.y*.05,wp.z*.02)), back=mix(.16,1.,smoothstep(-1.5,2.5,deep)), edge=smoothstep(30.4-2.*w,30.4-w,r)+.5*smoothstep(w,0.,abs(r-7.));
+      vec3 c=vec3(.31,.32,.34)*worn*back*(vec3(.004,.005,.007)+uGlow*uGlow*vec3(1.,.80,.56)*side*(.10+.10*smoothstep(-30.,30.,q.x)+.52*shine)); c+=uGlow*uGlow*vec3(1.,.93,.80)*edge*back*(.03+.55*smoothstep(-.1,.95,dot(u,normalize(l-uAxis*dot(l,uAxis))))); c+=mist(-v)*(1.-exp(-pow(d/1700.,1.6)))*.35; if(wp.y<0.) c*=.40*exp(wp.y/90.); o=vec4(c,1.); }`, { ...lamp, uMid: { value: mid }, uAxis: { value: axis } }, { side: THREE.DoubleSide });
+  const reels = [[-330, -560, .55], [-255, -640, .44], [-190, -745, .68], [-138, -880, .50], [-98, -1040, .62]].map(([x, z, yaw], i) => { const g = new THREE.Group(), disc = kit.model(S, 'reel', { size: 60, at: [0, 0, 0] }), lie = new THREE.Group(); const mat = steel(new THREE.Vector3(x, 30, z), new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw))); disc.traverse(m => { if (m.isMesh) { m.material = mat; m.userData.noCast = true; } }); lie.add(disc); lie.rotation.set(Math.PI / 2, 0, 0); disc.position.y = -4.6; const roll = new THREE.Group(); roll.add(lie); roll.rotation.z = i * 1.3; g.add(roll); roll.position.y = 30; g.position.set(x, 0, z); g.rotation.y = yaw; S.world.add(g);
+    const m = g.clone(); m.scale.y = -1; S.world.add(m); return [g, m]; }).flat();
+  // what the film hangs on: one bar over every rank, on each side its own, wires up to a ceiling nobody sees, a clip on every strip
+  { const bars = [], rank = z => hang.filter(h => h.rail === z); for (const z of new Set(hang.map(h => h.rail))) for (const side of [-1, 1]) { const row = rank(z).filter(h => h.x * side > 0).map(h => h.x); if (!row.length) continue; const a = Math.min(...row) - 10, b = Math.max(...row) + 10; bars.push([(a + b) / 2, 392, z, b - a, 2, 2]); for (let x = a + 30; x < b; x += 200) bars.push([x, 646, z, .8, 506, .8]); }
+    for (const h of hang) bars.push([h.x, 389.5, h.rail, 3, 7, 2.4]);
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), kit.shader(S, PICTURES + `   // kit-made: plain bars
+    void main(){ vec3 v=uEye-wp; float d=length(v); v/=d; float lit=.5+.5*normalize(wn).y; vec3 c=vec3(.0045,.0055,.0075)*(1.+lit)*(.4+.6*uGlow); o=vec4(mix(c,mist(-v),1.-exp(-pow(d/1500.,1.5))),1.); }`, { ...lamp }), bars.length), M = new THREE.Matrix4();
+    bars.forEach(([x, y, z, w, h, t], i) => mesh.setMatrixAt(i, M.makeScale(w, h, t).setPosition(x, y, z))); mesh.frustumCulled = false; mesh.userData.noCast = true; S.world.add(mesh); }
   // the magnifier: a disc that draws the same strip larger, inside a scanned ring with a handle
   const BIG = 2.75, R = 5.2 * BIG, glass = new THREE.Group(), turn = new THREE.Group(), body = kit.model(S, 'magnifier', { size: 22, at: [0, 0, 0] }); S.world.add(glass); glass.add(turn); turn.add(body); glass.rotation.x = Math.PI / 2; glass.scale.setScalar(BIG); body.rotation.x = -Math.PI / 2; body.position.set(0, 0, 16.65); body.traverse(m => { if (m.isMesh && (m.material?.transparent || /lens/.test(m.name + m.material?.name))) m.visible = false; });
   const lens = new THREE.Mesh(new THREE.CircleGeometry(R, 72), kit.shader(S, PICTURES + `
@@ -87,8 +105,9 @@
       // the film is pulled down, six pictures, each one stops for a moment
       { const k = clamp((p0 - .42) / .46) * RUN, n = Math.min(RUN, Math.floor(k)); lamp.uRun.value = -(n + smooth(clamp((k - n) / .45)) * (n < RUN ? 1 : 0)); }
       lamp.uEye.value.copy(S.camera.position); lamp.uNear.value = smooth(clamp((kit.EASE.glide(clamp((p2 - .20) / .62)) - .35) / .40)); lamp.uDim.value = 1 - .955 * smooth(clamp((p2 - .02) / .10)) - .025 * lamp.uNear.value; lamp.uOn.value = p2 > 0 ? 99 : -.3 + (RANKS + 1.5) * smooth(clamp((p1 - .20) / .58)) ; lamp.uGlow.value = (.26 + .74 * smooth(clamp((p1 - .34) / .42))) * (1 - .985 * smooth(clamp((p2 - .02) / .10)));
-      S.shared.keyC.value.copy(KEY).multiplyScalar(lamp.uGlow.value + .35 * lamp.uNear.value); S.shared.fillC.value.copy(FILL).multiplyScalar(.15 + .85 * lamp.uGlow.value + .5 * lamp.uNear.value); twin.visible = man.visible = p1 > .02 && p2 < .22;
-      const on = kit.ease(clamp((p2 - .62) / .30)), dx = (1 - on) * 30 * BIG, dy = (1 - on) * 24 * BIG; glass.visible = lens.visible = p2 > .64; glass.position.set(AT[0] + dx, AT[1] - dy, AT[2] + 6); turn.rotation.y = .55 - .15 * on; lens.position.set(AT[0] + dx, AT[1] - dy, AT[2] + 4); lens.material.uniforms.uAt.value.set(dx, (ROW + .5) * PY + dy); lens.material.uniforms.uZoom.value = 1.5 + 1.0 * on; caps.update(state);
+      S.shared.keyC.value.copy(KEY).multiplyScalar(lamp.uGlow.value + .35 * lamp.uNear.value); S.shared.fillC.value.copy(FILL).multiplyScalar(.15 + .85 * lamp.uGlow.value + .5 * lamp.uNear.value); twin.visible = man.visible = p2 < .46; for (const g of reels) g.visible = p2 < .5;   // both pass the lens in the flight and are behind it by then
+      const go = clamp((p2 * (spec.beats[2]?.seconds ?? 7) - 4.4) / 2), on = 1 - (1 - go) * (1 - go), dx = (1 - on) * 52, dy = (1 - on) * 42; glass.visible = lens.visible = go > 0;   // held by a hand that stays outside: in from the lower right, fast at first
+      glass.position.set(AT[0] + dx, AT[1] - dy, AT[2] + 6); turn.rotation.y = .55 - .15 * on; lens.position.set(AT[0] + dx, AT[1] - dy, AT[2] + 4); lens.material.uniforms.uAt.value.set(dx, (ROW + .5) * PY + dy); lens.material.uniforms.uZoom.value = 1.5 + 1.0 * on; caps.update(state);
       cue.update(state, [...Array.from({ length: RUN }, (_, j) => [p0 > .42 + .46 * (j + .2) / RUN, 'tick', { gain: .5, pitch: .9 }]), [p1 > .06, 'whoosh', { gain: .3, pitch: .7 }], ...Array.from({ length: 7 }, (_, j) => [p1 > .26 + .062 * j, 'switch', { gain: .55 - .05 * j, pitch: 1.1 - .04 * j }]), [p2 > .02, 'switch', { gain: .8 }], [p2 > .9, 'tap', { gain: .5 }]]); kit.tick(S, state, 0); },
     render(target, state) { kit.finish(S, target, state); }, portal: kit.portal(S, slot) };
 }

@@ -804,7 +804,8 @@
    },
    "assets": {
     "magnifier": "models/magnifier.glb",
-    "man": "models/man.glb"
+    "man": "models/man.glb",
+        "reel": "models/reel.glb"
    },
    "options": {
     "frames": "@film-frames"
