@@ -91,6 +91,7 @@ A stranger finds a wrong number faster than a missing word. The first reader of 
 ```
 
 - The first row is the hero.
+- The tools read the first table of a field. A second one below it is yours: what stands on the six drawings of a chart, which sign hangs on which door. A builder who has to invent such lists gives you `Lorem` or twenty equal ones.
 - **Body** is `solid`, `flat`, `light` or `air`. Flat is only what is flat in reality: paper, a map, a poster, type, a chart, a photo. A house, a tool, a machine or a person is solid. The build stops on a drawn body.
 - **Made with** names the technique: a model of the 3D library, a function of the kit ([custom scenes](custom-scenes.md)), a world computed per pixel ([worlds](worlds.md)).
 - **Why** answers three questions. A thing without an answer goes out of the scene.

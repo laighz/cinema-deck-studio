@@ -184,6 +184,11 @@ test('script: every script of the reference holds the rules', () => {
   const sheets = new Set(['office', 'loop', 'questions']), all = readdirSync('docs/original').filter(f => /\.md$/.test(f) && f !== 'scheme.md').map(f => f.slice(0, -3)); assert.ok(all.length >= 12, all.join());
   for (const id of all) assert.deepEqual(checkScript(id, readFileSync('docs/original/' + id + '.md', 'utf8'), { flat: sheets.has(id), last: true }).errors, [], id);
 });
+test('script: the first table of a field counts, a further one with its own head is free', () => {
+  const more = boat.replace(/\n## Beat 1/, '\nThe letters on the hull:\n\n| Drawing | Row 1 |\n|---|---|\n| bow | three marks |\n\n## Beat 1'); assert.notEqual(more, boat);
+  assert.deepEqual(checkScript('boat', more, { last: true }).errors, []); assert.equal(readScript('boat', more).things.length, readScript('boat', boat).things.length);
+  const torn = boat.replace(/(## Things\n(?:\|.*\n){4})/, '$1\n'); assert.notEqual(torn, boat); assert.equal(readScript('boat', torn).things.length, readScript('boat', boat).things.length, 'an empty line inside a table does not lose the rows below it');
+});
 test('script: names, bodies, the lens as arithmetic', () => {
   assert.equal(bodyOf('a chain of steel bars, two to a link'), 'chain'); assert.equal(bodyOf('the map of a bridge'), null); assert.equal(bodyOf('a photo of two men'), null); assert.equal(bodyOf('one word'), null); assert.equal(bodyOf('a drawing of a bridge'), 'bridge', 'a drawing is no excuse'); assert.equal(bodyOf('a suspension bridge with labels'), 'bridge'); assert.equal(bodyOf('shadow of the tree'), null);
   const [l] = readStates('- the cup, spoons: leave by the camera', [{ thing: 'cup' }, { thing: 'spoon' }]); assert.deepEqual([l.names, l.verb, l.how], [['cup', 'spoon'], 'leaves', 'camera']);

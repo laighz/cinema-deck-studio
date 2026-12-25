@@ -33,7 +33,9 @@ const NUMBER = /\d/, LENGTH = /\d\s*(?:to\s*\d+(?:\.\d+)?\s*)?(?:m|cm|mm|km|metr
 
 const plain = s => String(s ?? '').replace(/\*\*|__|`/g, '').trim(), key = s => plain(s).toLowerCase().replace(/[^a-z0-9äöüß%]+/g, ' ').trim(), count = s => (plain(s).match(/[\p{L}\d#]+/gu) || []).length;
 const stem = s => key(s).split(' ').map(w => w.replace(/(?<=\w{2})ies$/, 'y').replace(/(?<=[xz]|[sc]h|ss)es$|(?<=\w{2}[^s])s$/, '')).join(' ');
-function tableOf(lines) { const rows = lines.filter(l => /^\s*\|/.test(l)).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim())); if (rows.length < 2) return []; const head = rows[0].map(key); return rows.slice(rows[1].every(c => /^:?-{2,}:?$/.test(c)) ? 2 : 1).map(r => Object.assign(Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])), { cells: r })); }
+// The first table of a field is the one the tools read. A further one, after other text or an empty line and with a head of its own, is free: what stands on a drawing, a timetable.
+function tableOf(lines) { const line = l => /^\s*\|/.test(l), rule = l => /^\s*\|(\s*:?-{2,}:?\s*\|)+\s*$/.test(l || ''), first = lines.findIndex(line), next = lines.findIndex((l, i) => i > first && line(l) && !line(lines[i - 1]) && rule(lines[i + 1]));
+  const rows = lines.slice(0, next < 0 ? undefined : next).filter(line).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim())); if (rows.length < 2) return []; const head = rows[0].map(key); return rows.slice(rows[1].every(c => /^:?-{2,}:?$/.test(c)) ? 2 : 1).map(r => Object.assign(Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])), { cells: r })); }
 
 /** A script as data: { id, head, plan, things, beats: [{ n, seconds, caption, fields: { says: { text, rows }, … } }] } */
 export function readScript(source) {
