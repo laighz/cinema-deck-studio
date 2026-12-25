@@ -197,6 +197,15 @@ export function events(rows, summit) {
   if (summit && list.length > 2 && top.has(summit)) { const above = list.filter(e => e[1] > top.get(summit)).length; if (above >= list.length / 2) say.push(`tame peak: ${summit} is meant as the peak of the talk, and in ${above} of ${list.length} scenes more happens (${top.get(summit).toFixed(2)}, the largest event is ${Math.max(...top.values()).toFixed(2)}). Enlarge its event, or make the scene the peak in which something happens.`); }
   return { list, mid, say };
 }
+// Does the sound come when something happens? row: one beat of motion.mjs with `cues` [[second, name, options], …]. The largest movement of a beat wants a sound
+// that starts with it or lands in it; a blow needs something that is hit. Half a second counts as together: a whoosh starts before, a thud ends the way.
+const BLOWS = new Set(['thud', 'snap', 'boom', 'slam', 'splash', 'stamp', 'press', 'gong', 'thunder', 'rocks', 'shutter', 'door']);
+export function soundOnPicture({ curve, step, peak, rest, cues }) {
+  if (!cues) return []; const say = [], from = Math.ceil(.5 / step), up = v => v > rest + .25 * (peak - rest), time = k => (k + .5) * step, near = t => { let m = 0; curve.forEach((v, k) => { if (Math.abs(time(k) - t) <= .5 + step / 2) m = Math.max(m, v); }); return m; };
+  if (peak >= .25) { let k = from; for (let i = from; i < curve.length; i++) if (curve[i] > curve[k]) k = i; let a = k, b = k; while (a > from && up(curve[a - 1])) a--; while (b < curve.length - 1 && up(curve[b + 1])) b++; const lo = time(a) - .6, hi = time(b) + .6; if (!cues.some(c => c[0] >= lo && c[0] <= hi)) say.push(`the largest movement, around ${time(k).toFixed(1)} s, has no sound`); }
+  if (peak > .05) for (const [t, name, o] of cues) if (BLOWS.has(name) && (o?.gain ?? 1) >= .5 && near(t) < rest + .1 * (peak - rest)) say.push(`${name} at ${t.toFixed(1)} s: nothing moves there`);
+  return say;
+}
 export function judge(m, look) {
   const skip = new Set(INTENT[look || (m.hero?.flat ? 'flat' : m.hero?.underwater ? 'even' : '')] || []);   // posters choose their own values; the caption and hero checks still apply
   const misses = m.clip > 0.7 && m.saturation < 0.03 ? [] : RULES.filter(r => !skip.has(r.key) && r.test(m)).map(r => ({ key: r.key, why: r.why }));

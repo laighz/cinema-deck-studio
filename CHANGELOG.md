@@ -259,3 +259,8 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **Clouds with a body:** every painted cloud is a heap of balls with a light and a dark side on a flat foot. `kit.sky(S, { banks })` puts up to eight of them at a place of your own.
 - `kit.crown`: real small leaves on the wood of a library tree, for a tree nearer than about 15 m.
 - Kit repairs seen on lit plain things: flat faces on rounded boxes, no stripes from the soft corner shade, slim boxes for fields of thousands, narrow paths keep their width, no cut clouds behind the camera and opposite the sun.
+- **Sounds of its own:** a talk may bring WAV files (`sound.own`), each with one sentence what is heard and its origin; the build stops without them, refuses NC and ND licences and writes the credit of CC BY sounds into the notes.
+- **An ear (`listen.mjs`):** what does a stranger hear in an effect? It names 12 of the 78 book effects at once, 37 of 78 made by the tool earshot. It makes new sounds from a sentence and builds a blind listening page for people.
+- **Sound on the picture:** `motion.mjs` notes every effect with its second and reports large movements without a sound and blows that hit nothing. `sounds.mjs --deck --cues` writes the soundtrack with all effects.
+- The bridges deck plays eight sounds of its own (steel under load, breaking metal, splash, switch, pen, paper, gust, crash).
+- The tools stop at the first page error instead of waiting for a deck that will never be ready (`open.mjs`).

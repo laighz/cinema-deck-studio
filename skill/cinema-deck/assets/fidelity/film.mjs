@@ -11,7 +11,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { openDeck } from './open.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const args = process.argv.slice(2), take = (name, or) => { const i = args.indexOf(name); return i < 0 ? or : args.splice(i, 2)[1]; };
@@ -23,7 +23,7 @@ const open = async o => { const p = await (await browser.newContext({ offline: t
 const page = await open({ viewport: { width: size[0], height: size[1] } }), eye = await open(), print = await open({ viewport: { width: 1840, height: 900 } });
 await eye.evaluate(() => { let prev = null; window.diff = async b64 => { const im = new Image(); im.src = 'data:image/jpeg;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(160, 90).getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 160, 90); const a = g.getImageData(0, 0, 160, 90).data, f = new Float64Array(144); if (prev) for (let y = 0; y < 90; y++) for (let x = 0; x < 160; x++) { const i = (y * 160 + x) * 4; f[(y / 10 | 0) * 16 + (x / 10 | 0)] += Math.max(Math.abs(a[i] - prev[i]), Math.abs(a[i + 1] - prev[i + 1]), Math.abs(a[i + 2] - prev[i + 2])) / 25500; } const first = !prev; prev = a; return first ? 1 : Math.max(...f); }; });   // the field that changed most: a small thing that leaves counts, too
 const said = new Set(); for (const k of ['console', 'pageerror']) page.on(k, m => { if (k === 'console' && m.type() !== 'error') return; const t = String(m.text?.() ?? m.stack ?? m).slice(0, 1500); if (!said.has(t)) { said.add(t); console.error('In the deck: ' + t); } });   // a shader that does not compile stays black without a word
-await page.goto(pathToFileURL(resolve(deck)).href + '?headless'); await page.waitForFunction(() => window.ready === true);
+await openDeck(page, deck);
 const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.map(b => ({ dur: b.dur, delay: b.delay || 0, notes: b.notes || '' })) }))), unknown = only.filter(id => !scenes.some(s => s.id === id));
 if (unknown.length) { console.error('No scene ' + unknown.join(', ') + '. The deck has: ' + scenes.map(s => s.id).join(', ')); await browser.close(); process.exit(1); }
 if (at) { const id = only[0] || scenes[0].id, cells = [], beats = scenes.find(s => s.id === id).beats;

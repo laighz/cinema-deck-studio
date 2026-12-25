@@ -19,7 +19,8 @@ import { checkStory, deckSeconds } from './story.mjs';
 import { bareSkin, checkBoard, cutNeeds, handMade, boardText } from './board.mjs';
 import { copied } from './copied.mjs';
 import { closeUp, restPose } from './closeup.mjs';
-import { checkSound, patchSound, soundConf } from './sounddeck.mjs';
+import { checkSound, cuesIn, patchSound, soundConf } from './sounddeck.mjs';
+import { checkOwn, creditOf, ownSounds } from './ownsound.mjs';
 import { countPages, pageMode, patchCaptionShadow, patchLocale, patchPages, reportTraces, scrubReference } from './localize.mjs';
 
 const fingerprint = 'c0219937cce2590e6fbbb54894c54e8bcb89b4a9c564c3b61b9ae1328d53fb96';
@@ -134,7 +135,7 @@ export function checkContent(content, { draft = false, research = null, customFi
   return { errors, warnings };
 }
 
-export function makeReferenceDeck(source, input, customFiles = new Map(), { draft = false, research = null, read = null } = {}) {
+export function makeReferenceDeck(source, input, customFiles = new Map(), { draft = false, research = null, read = null, own = {} } = {}) {
   const actual = createHash('sha256').update(source).digest('hex');
   if (actual !== fingerprint) throw new Error('The bundled reference HTML did not match the source these scene bindings support.');
   const base = normalized(input);
@@ -164,7 +165,7 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   html = patchLocale(html, content);
   html = patchCaptionShadow(html, content);
   html = patchRuntime(html, content, customFiles);
-  html = patchSound(html, soundConf(content, customFiles));
+  html = patchSound(html, soundConf(content, customFiles, undefined, own));
   html = patchSharp(html);
   html = scrubReference(html);
   html = patchBench(html, process.argv.includes('--bench'));
@@ -203,9 +204,12 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
         if (c.licence !== 'CC0') lines.push('3D model: "' + c.name + '" by ' + c.author + ', ' + c.licence + ', ' + c.url); }
       const last = conf.scenes[id].beats.at(-1); if (lines.length && !String(last.notes || '').includes(lines[0])) last.notes = (last.notes ? last.notes + '\n\n' : '') + lines.join('\n');  if (lines.length) credited.push(...lines.map(l => id + ': ' + l.replace(/^3D model: /, '').replace(/, https.*/, ''))); }
     if (credited.length) console.log('Credits in the notes of the last beat (they have to stay when the file is passed on): ' + [...new Set(credited)].join('; ') + (credited.some(l => /BY-SA/.test(l)) ? '. BY-SA asks that a changed model is passed on under the same licence: prefer a CC0 or CC BY object where there is one' : ''));
+    // Sounds of one's own: only those a scene plays are read; a recording under CC BY gets its line in the last notes of the first scene that plays it.
+    const cuesOf = id => new Set([...(customFiles.has(id) ? cuesIn(customFiles.get(id).expression) : []), ...(conf.scenes[id].sound?.tools || [])]), sounds = checkOwn(conf.sound?.own).length ? {} : await ownSounds(conf, dirname(input), new Set([...conf.sequence.flatMap(id => [...cuesOf(id)]), ...(soundConf(conf, customFiles)?.use || [])]));
+    for (const n of Object.keys(sounds)) { const line = creditOf(conf.sound.own[n]), id = conf.sequence.find(id => cuesOf(id).has(n)); if (!line || !id) continue; const last = conf.scenes[id].beats.at(-1); if (!String(last.notes || '').includes(line)) last.notes = (last.notes ? last.notes + '\n\n' : '') + line; console.log('Credit in the notes of ' + id + ' (it has to stay when the file is passed on): ' + line); }
     let research = null;
     if (typeof conf.research === 'string') { try { research = await readFile(resolve(dirname(input), conf.research), 'utf8'); } catch {} }
-    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research, read });
+    const result = makeReferenceDeck(await readFile(reference, 'utf8'), conf, customFiles, { draft, research, read, own: sounds });
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result);
     // The step authors skip: other shots than their own first one, written before the tools are opened (measured with blind judges, see references/storyboard.md).

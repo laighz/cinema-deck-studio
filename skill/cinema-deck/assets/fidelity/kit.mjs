@@ -1185,7 +1185,7 @@ ${LX.BODY}`;
       reset() { was = {}; },
       update(state, list) {
         const live = state.dt > 0 && state.dir > 0 && !ctx.headless && !ctx.audio.quiet;
-        list.forEach(([on, name, opts], i) => { if (on && !was[i] && live) ctx.sfx(name, opts); was[i] = on; });
+        list.forEach(([on, name, opts], i) => { if (on && !was[i]) { if (live) ctx.sfx(name, opts); globalThis.__cinemaCues?.push([state.beat, state.t, name, opts || {}]); } was[i] = on; });   // __cinemaCues: motion.mjs writes down what would sound
       },
     };
   }

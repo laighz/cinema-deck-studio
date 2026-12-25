@@ -10,7 +10,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { openDeck } from './open.mjs';
 
 /* runs in the page: hooks the renderer, then measures one moment of one scene */
 function probe() {
@@ -65,7 +66,7 @@ export async function xray({ deck, out = null, only = [], at = [0, .5, 1], step 
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.env.CINEMA_TEST_WEBGL === 'gpu' ? ['--use-gl=angle'] : [])] });
   const page = await (await browser.newContext({ offline: true, viewport: { width: size[0], height: size[1] } })).newPage(); page.setDefaultTimeout(9e5); const result = {};
   try {
-    await page.goto(pathToFileURL(resolve(deck)).href + '?headless'); await page.waitForFunction(() => window.ready === true);
+    await openDeck(page, deck);
     const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.map(b => ({ dur: b.dur, delay: b.delay || 0 })) }))), wrong = only.filter(id => !scenes.some(s => s.id === id));
     if (wrong.length) throw new Error('No scene ' + wrong.join(', ') + '. The deck has: ' + scenes.map(s => s.id).join(', '));
     await page.evaluate(probe); if (out) await mkdir(resolve(out), { recursive: true });

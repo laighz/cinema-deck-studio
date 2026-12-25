@@ -199,6 +199,24 @@ The user's verdict on the bridges deck was: the start is very good, then things 
 15. **Look behind the camera** [judged]. The painted sky jumped where its angle starts again, so a cloud ended at a straight vertical line. No scene had looked that way yet. A new thing in the kit is filmed from four sides before it is called done.
 16. **Clouds need a dark side** [judged]. The old ones were one soft white area, stretched by noise: "smeared fingers". Noise that is larger than the thing it frays turns a cloud into a dragon. Balls on a flat foot, each lit by itself, and an edge frayed by less than a tenth of the width gave a cloud.
 
+## 5c. Can you hear what it is? (v15)
+
+The sound book was measured for loudness, tuning and brightness, never for the question whether a door sounds like a door. A listening model (earshot, two public models, MIT) got the 78 effects that name a real thing and for each the 78 sentences to choose from. The sentences were written before any result was known.
+
+| | right at once | among the first three | among the first ten | middle place |
+|---|---|---|---|---|
+| our effects | 12 of 78 | 30 | 55 | 5 |
+| the same sentences, made by earshot | 37 of 78 | 55 | 67 | 2 |
+
+- **The ear works, our everyday sounds are the weak part [measured].** The control on the second line rules out that the model simply cannot tell such sounds apart. Clearest gaps: ice, typing, page, drawer, scissors, paper, pen, door, coin, match, engine, animals.
+- **It is no reason to swap the book [measured].** Ours are better at cluck, press, domino, tray and crackle. The reference's own click, typing and paper score low too, and nobody calls that deck cheap. So: own sounds per talk where a scene hangs on them, a person decides about the book.
+- **The control has an advantage [open]:** earshot was tuned with the same models it listens with.
+- **Wording matters more than takes [measured once].** For breaking steel five takes of one sentence gave nothing above place 49, "metal crack" gave place 1. So `--make` lets several wordings compete.
+- **Listen at the pitch you play [measured once].** A steel creak stays first at `pitch: .42`; between .55 and .85 the models hear wood.
+- **In the bridges deck [measured]:** of 19 sounds that name a real thing 5 were clear and 12 unclear; with eight sounds of its own 8 are clear and 4 unclear (`tick`, `tap`, `pass`, `office`; new ones for `tap` and `pass` were no clearer than the book).
+- **A pen must stop when the ink does [seen].** The new pen ran 3 s, a line of ink takes 1.2 s. `seconds` cuts a sound to what is seen; no check finds this, look at the seconds in the script.
+- **Nobody has listened with ears yet [open].** The blind page is `listen.mjs --page`.
+
 ## 6. How to use this
 
 - The bottleneck is now the idea per scene, more than the graphics [judged]. Put effort into storyboard, peak and motif.

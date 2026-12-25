@@ -7,11 +7,13 @@
 // peak, how much is left at the end and when the main action is over, and per deck the middle values. It also names moments that no end frame
 // shows: a flash (much more pure white than at the start and at the end of the beat) and a hole (the picture is black in between). The reference deck:
 // middle of 43 beats: peak .39, .035 left at the end, main action over after 6 s, in motion for 43 % of the beat. Software rendering is fine: the clock is set by hand.
+// It also writes down which effects would sound at which second and holds them against the movement: the largest movement of a beat without a sound, a blow where nothing moves.
+// With --out the list goes to <deck>-motion.json; sounds.mjs --deck topic.json out.wav --cues <that file> then plays the whole talk with its effects.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-import { events } from './metrics.mjs';
+import { events, soundOnPicture } from './metrics.mjs';
+import { openDeck } from './open.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
@@ -37,7 +39,7 @@ const LIMIT = .013, LOOK = .008, flicker = async deck => {
   const page = await (await browser.newContext({ offline: true, viewport: { width: 1280, height: 720 } })).newPage(), look = await (await browser.newContext()).newPage(); page.setDefaultTimeout(9e5); look.setDefaultTimeout(9e5);
   await look.evaluate(() => { const W = 1280, H = 720, g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); let F = []; window.add = async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, W, H).data, v = new Uint8Array(W * H); for (let i = 0; i < v.length; i++) v[i] = Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); F.push(v); };
     window.worst = () => { const n = new Float64Array(144), k = F.length - 2; for (let f = 0; f < k; f++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, a = F[f + 1][i] - F[f][i], b = F[f + 2][i] - F[f + 1][i]; if (a * b < 0 && Math.min(Math.abs(a), Math.abs(b)) > 16) n[Math.floor(y / 80) * 16 + Math.floor(x / 80)]++; } F = []; const m = n.indexOf(Math.max(...n)); return [n[m] / (6400 * k), m % 16, Math.floor(m / 16)]; }; });
-  await page.goto(pathToFileURL(resolve(deck)).href + '?headless'); await page.waitForFunction(() => window.ready === true);
+  await openDeck(page, deck);
   const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, ends: s.beats.map(b => (b.delay || 0) + b.dur + 1) }))), bad = [], near = []; console.log(`\n${basename(deck)}\nscene         beat  flicker, worst field`);
   for (const s of scenes) { if (only && !only.includes(s.id)) continue; for (const [i, end] of s.ends.entries()) {
     for (let k = 0; k < 18; k++) { await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [s.id, i, end + k / 60]); if (k > 7) await look.evaluate(b => add(b), (await page.screenshot()).toString('base64')); }
@@ -48,11 +50,16 @@ const LIMIT = .013, LOOK = .008, flicker = async deck => {
 for (const deck of args) {
   if (crackle) { await flicker(deck); continue; }
   const page = await (await browser.newContext({ offline: true, viewport: { width: 320, height: 180 } })).newPage(); page.setDefaultTimeout(9e5);
-  await page.goto(pathToFileURL(resolve(deck)).href + '?headless'); await page.waitForFunction(() => window.ready === true);
+  await openDeck(page, deck);
+  const heard = readFileSync(resolve(deck), 'utf8').includes('__cinemaCues'); await page.evaluate(() => { globalThis.__cinemaCues = null; });   // decks built before kit.cues wrote its list say nothing about sound
+  // seek plays a scene from its first second in steps of a sixtieth, every beat for its delay, its length and at most 1.5 s of hold: one seek to the end fires every effect once, at its time
+  const cuesOf = id => page.evaluate(async id => { const s = window.__deck.scenes.find(s => s.id === id), n = s.beats.length - 1, long = b => (b.delay || 0) + b.dur + Math.min(1.5, b.hold ?? 1.5); globalThis.__cinemaCues = []; await window.__deck.test.seek(id, n, long(s.beats[n])); const all = globalThis.__cinemaCues; globalThis.__cinemaCues = null;
+    const starts = s.beats.map((b, i) => s.beats.slice(0, i).reduce((t, b) => t + long(b), 0)); return s.beats.map((b, i) => all.filter(c => c[0] === i).map(([, t, name, o]) => [Math.max(0, Math.round((t - starts[i]) * 100) / 100), name, o])); }, id);
   const scenes = await page.evaluate(() => window.__deck.scenes.map(s => ({ id: s.id, beats: s.beats.map(b => ({ dur: b.dur, delay: b.delay || 0 })) }))), rows = [];
   console.log(`\n${basename(deck)}\n${'scene'.padEnd(14)}beat  peak   rest  over after`);
   const lost = (only || []).filter(id => !scenes.some(s => s.id === id)); if (lost.length) { console.error(`No scene ${lost.join(', ')}. The deck has: ${scenes.map(s => s.id).join(', ')}`); process.exit(1); }
   for (const s of scenes) { if (only && !only.includes(s.id)) continue;
+    const sounds = heard ? await cuesOf(s.id) : [];
     for (const [i, b] of s.beats.entries()) { const end = b.delay + b.dur + 1.5, n = Math.min(60, Math.ceil(end / STEP)), step = end / n, curve = [], white = [], light = [], shoot = async t => { await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [s.id, i, t]); return (await page.screenshot()).toString('base64'); };
       const jump = i ? (await eye.evaluate(x => window.diff(x), await shoot(.1)))[0] : 0;   // a tenth of a second after the click against the last frame before it (reference: middle .002 at the click itself, never more than .06 a tenth later)
      
@@ -62,13 +69,15 @@ for (const deck of args) {
       const from = Math.ceil(.5 / step), top = Math.max(...white.slice(from)), flash = top > Math.max(white[from], white.at(-1)) + .06 ? white.indexOf(top, from) * step : 0;
       const holes = light.slice(from, -1).filter(m => m < .012).length * step, hole = light[from] > .02 && light.at(-1) > .02 && holes >= .5 ? holes : 0;
       const odd = [jump > .1 && !await page.evaluate(() => globalThis.__cinemaHero?.flat) && `the picture jumps at the click (${jump.toFixed(2)}): a cut inside the scene, or something is switched instead of moved`, flash && `flash at ${flash.toFixed(1)} s: ${Math.round(top * 100)} % of the frame is pure white, at the end ${Math.round(white.at(-1) * 100)} %`, hole && `black for ${hole.toFixed(1)} s in between`].filter(Boolean).join(', ');
-      const row = { scene: s.id, beat: i + 1, step, curve, peak, rest, jump, odd, over: acts ? (big.at(-1) + 2) * step : 0, share: acts ? big.length / c.length : 0 }; rows.push(row);
+      const row = { scene: s.id, beat: i + 1, step, curve, peak, rest, cues: sounds[i], jump, odd, over: acts ? (big.at(-1) + 2) * step : 0, share: acts ? big.length / c.length : 0 }; rows.push(row);
       console.log(`${s.id.padEnd(14)}${String(i + 1).padEnd(6)}${peak.toFixed(3)}  ${rest.toFixed(3)}  ${(acts ? row.over.toFixed(1) + ' s' : 'stands still').padEnd(14)}${odd}`); } }
   const act = rows.filter(r => r.peak > .05), line = (name, v, d = 3) => console.log(name.padEnd(30) + quart(v).map(x => x.toFixed(d)).join('  '));
   console.log(`\n${rows.length} beats, ${rows.length - act.length} without a main action. Quarter, middle, three quarters:`);
   line('peak (change per second)', rows.map(r => r.peak)); line('what is left at the end', rows.map(r => r.rest)); line('jump at the click', rows.filter(r => r.beat > 1).map(r => r.jump)); line('main action over after (s)', act.map(r => r.over), 1); line('share of the beat in action', act.map(r => r.share), 2);
   // one event per scene: in the reference eleven of thirteen scenes have a beat that reaches .5 or more, after a quiet first beat (middle .08)
   const found = events(rows, peakOf(topic || join(dirname(resolve(deck)), 'topic.json'))); console.log(`\nlargest event of every scene (reference: middle .64)       ${found.list.map(([id, v]) => id + ' ' + v.toFixed(2)).join(', ')}`); found.say.forEach(x => console.log(x));
+  if (heard) { const mute = scenes.filter(s => rows.some(r => r.scene === s.id) && !rows.some(r => r.scene === s.id && r.cues.length)).map(s => s.id), odd = rows.filter(r => !mute.includes(r.scene)).flatMap(r => soundOnPicture(r).map(x => `${r.scene} beat ${r.beat}: ${x}`));
+    console.log(`\nsound and picture: ${rows.reduce((n, r) => n + r.cues.length, 0)} effects in ${rows.length} beats.${odd.length || mute.length ? '' : ' Every large movement has its sound, every blow hits something.'}`); odd.forEach(x => console.log('  ' + x)); if (mute.length) console.log('  no effects at all: ' + mute.join(', ')); }
   if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, basename(deck, '.html') + '-motion.json'), JSON.stringify(rows)); }
   await page.close();
 }

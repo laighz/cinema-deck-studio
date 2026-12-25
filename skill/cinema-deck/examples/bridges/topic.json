@@ -1,6 +1,18 @@
 {
  "title": "The smallest thing you saw",
  "locale": "en",
+ "sound": {
+  "own": {
+   "creak": { "file": "sounds/creak.wav", "hear": "steel creaking under heavy load", "from": "made with earshot, door/creak" },
+   "snap": { "file": "sounds/snap.wav", "hear": "metal breaking with a loud crack", "from": "made with earshot, slapstick/crack" },
+   "slam": { "file": "sounds/slam.wav", "hear": "heavy metal crashing down", "from": "made with earshot, boom/wide" },
+   "splash": { "file": "sounds/splash.wav", "hear": "a big splash in water", "from": "made with earshot, splash/big" },
+   "switch": { "file": "sounds/switch.wav", "hear": "a switch clicking", "from": "made with earshot, toggle/key_down" },
+   "write": { "file": "sounds/write.wav", "hear": "somebody writing on paper with a pen", "from": "made with earshot, pencil/write", "seconds": 1.2 },
+   "paper": { "file": "sounds/paper.wav", "hear": "paper rustling", "from": "made with earshot, paper/ball", "seconds": 0.9 },
+   "gust": { "file": "sounds/gust.wav", "hear": "a gust of wind", "from": "made with earshot, wind/open" }
+  }
+ },
  "facts": [
   {
    "id": "gg-side",

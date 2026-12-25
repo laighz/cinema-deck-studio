@@ -8,7 +8,7 @@ import { checkBoard, cutNeeds, handMade } from '../skill/cinema-deck/assets/fide
 import { brief, count, mix, shots } from '../skill/cinema-deck/assets/fidelity/ideas.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
 import { exportWords, importWords } from '../skill/cinema-deck/assets/fidelity/words.mjs';
-import { events, frameLabel, ground, isFrame, judge, planes, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
+import { events, frameLabel, ground, isFrame, judge, planes, row, soundOnPicture } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
@@ -25,6 +25,8 @@ import { leafTone, partLabels } from '../skill/cinema-deck/assets/fidelity/glb.m
 import * as BOOK from '../skill/cinema-deck/assets/fidelity/soundbook.mjs';
 import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fidelity/sounds.mjs';
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
+import { checkOwn, packSound, readWav, unpack } from '../skill/cinema-deck/assets/fidelity/ownsound.mjs';
+import { best, heardAs } from '../skill/cinema-deck/assets/fidelity/listen.mjs';
 
 const dir = 'skill/cinema-deck/assets/fidelity/';
 let passed = 0;
@@ -310,6 +312,38 @@ test('sound: cues, unknown names, homemade sound', () => {
 test('sound: loudness is measured like a meter does', () => {
   const n = 48000 * 8, tone = Float32Array.from({ length: n }, (_, i) => .1 * Math.sin(2 * Math.PI * 997 * i / 48000)), m = measure(tone, tone);
   assert.ok(Math.abs(m.lufs + 20) < .3, 'a 997 Hz sine at 0.1 on both channels is -20 LUFS, got ' + m.lufs); assert.equal(m.width, 0); assert.equal(m.bad, 0);
+});
+
+test('own sounds: a WAV is read, cut, brought to the loudness of the book', async () => {
+  // half a second of nothing, a decaying 440 Hz tone of one second on the left, nothing after it; 24 bit, 44.1 kHz, two channels
+  const rate = 44100, n = rate * 3, b = Buffer.alloc(44 + n * 6); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 6, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 6, 28); b.writeUInt16LE(6, 32); b.writeUInt16LE(24, 34); b.write('data', 36); b.writeUInt32LE(n * 6, 40);
+  for (let i = 0; i < n; i++) { const s = i / rate - .5, v = s > 0 && s < 1 ? .2 * Math.sin(2 * Math.PI * 440 * s) * Math.exp(-3 * s) : 0; b.writeIntLE(Math.round(v * 8388607), 44 + i * 6, 3); }
+  const top = x => x.reduce((m, v) => Math.max(m, v), -1), w = readWav(b); assert.equal(w.rate, rate); assert.equal(w.channels.length, 2); assert.ok(Math.abs(top(w.channels[0]) - .2) < .01); assert.equal(top(w.channels[1]), 0);
+  const s = packSound(w), back = unpack(s.data); assert.ok(s.seconds > .9 && s.seconds < 1.1, 'silence before and after is cut, got ' + s.seconds); assert.ok(top(back) > .98 && top(back) <= 1); assert.ok(s.gain > .02 && s.gain < .6);
+  let up = 0; for (let i = 241; i < 12241; i++) if (back[i - 1] < 0 && back[i] >= 0) up++; assert.ok(Math.abs(up - 220) < 4, 'half a second still holds 220 waves, got ' + up);
+  const short = packSound(w, .3); assert.ok(Math.abs(short.seconds - .3) < .01 && Math.abs(unpack(short.data).at(-1)) < .02, 'seconds cuts it and lets it end softly, got ' + short.seconds); assert.match(checkOwn({ pen: { file: 'a.wav', hear: 'a pen on paper', from: 'made with earshot', seconds: 20 } }).join(' '), /seconds/);
+  assert.throws(() => readWav(Buffer.from('ID3 this is an mp3 with a wrong name, long enough to be looked at')), /not a WAV/); assert.throws(() => packSound({ rate, channels: [new Float32Array(rate)] }), /silent/);
+});
+
+test('own sounds: every one says what it is and where it comes from', () => {
+  const deck = own => ({ title: 'T', sound: { own }, sequence: ['a'], scenes: { a: { module: 'a.js', sound: { scheme: 'climb', place: 'field' }, beats: [{}] } } }), code = new Map([['a', { expression: "ctx.sfx('icebreak')" }]]), all = own => checkSound(deck(own), code), good = { file: 'sounds/ice.wav', hear: 'ice cracking on a lake', from: 'made with earshot, ice/crack' };
+  assert.match(checkSound(deck(undefined), code).errors.join(), /no effect "icebreak"/); assert.deepEqual(all({ icebreak: good }), { errors: [], warnings: [] });
+  assert.match(all({ icebreak: { ...good, hear: undefined } }).errors.join(), /own\.icebreak\.hear/); assert.match(all({ icebreak: { ...good, from: undefined } }).errors.join(), /own\.icebreak\.from/); assert.match(all({ icebreak: { ...good, file: 'sounds/ice.mp3' } }).errors.join(), /WAV/); assert.match(all({ 'Ice Break': good }).errors.join(), /small letters/);
+  assert.match(all({ icebreak: { ...good, from: { name: 'Ice', author: 'A', licence: 'CC BY-NC 4.0', url: 'https://example.org/ice' } } }).errors.join(), /NC/); assert.match(all({ icebreak: { ...good, from: { name: 'Ice', licence: 'CC BY 4.0' } } }).errors.join(), /author/); assert.deepEqual(all({ icebreak: { ...good, from: { name: 'Ice', author: 'A', licence: 'CC0', url: 'https://example.org/ice' } } }).errors, []);
+  assert.match(all({ icebreak: good, bell2: good }).warnings.join(), /bell2.*no scene plays it/); assert.match(checkOwn({ bang: { ...good, file: Array(7).fill('a.wav') } }).join(), /six/);
+  const c = catalogue({ title: 'T' }), conf = soundConf(deck({ icebreak: good }), code, {}, { icebreak: { gain: .2, data: ['AAAA'] } }); assert.deepEqual(conf.own, { icebreak: { gain: .2, data: ['AAAA'] } }); assert.ok(!conf.use.includes('icebreak')); assert.ok(!c.FX.icebreak);
+});
+
+test('listening: every effect that copies something real has a sentence', () => {
+  const all = Object.values(BOOK.EFFECTS).flat(); for (const n of Object.keys(BOOK.HEARD.effects)) assert.ok(all.includes(n), n); assert.deepEqual(Object.keys(BOOK.HEARD.places).sort(), Object.keys(BOOK.PLACES).sort());
+  const said = Object.values(BOOK.HEARD.effects); assert.equal(new Set(said).size, said.length, 'two effects with the same sentence'); assert.equal(heardAs({ rank: 1, z: 3.4 }), 'clear'); assert.equal(heardAs({ rank: 3, z: 2.1 }), 'close'); assert.equal(heardAs({ rank: 1, z: .4 }), 'unclear'); assert.equal(heardAs({ rank: 20, z: 1 }), 'unclear');
+  const rows = [{ name: 'a', file: '1', z: 1, rank: 9 }, { name: 'b', file: '2', z: 3, rank: 1 }, { name: 'c', file: '3', z: 3.2, rank: 2 }]; assert.equal(best(rows).file, '2', 'the rank counts before the score');
+});
+
+test('sound and picture: an event without a sound, a sound without an event', () => {
+  const quiet = Array(24).fill(.02), curve = [...quiet]; curve[8] = .5; curve[9] = .6; const row = cues => ({ step: .25, curve, peak: .5, rest: .02, cues });
+  assert.deepEqual(soundOnPicture(row([[2.25, 'slam', {}]])), []); assert.match(soundOnPicture(row([[4.75, 'slam', { gain: .8 }]])).join(), /largest movement.*2\.\d s.*no sound/); assert.match(soundOnPicture(row([[2.25, 'slam', {}], [5, 'boom', { gain: .9 }]])).join(), /boom at 5\.0 s.*nothing moves/);
+  assert.deepEqual(soundOnPicture(row([[2.25, 'slam', {}], [5, 'tick', { gain: .3 }]])), [], 'a quiet sound may stand alone'); assert.deepEqual(soundOnPicture({ step: .25, curve: quiet, peak: .02, rest: .02, cues: [] }), [], 'a still beat needs none'); assert.deepEqual(soundOnPicture({ step: .25, curve, peak: .5, rest: .02 }), [], 'an old deck reports no cues');
 });
 
 const worldNames = (await readdir(dir + 'scenes/worlds')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));

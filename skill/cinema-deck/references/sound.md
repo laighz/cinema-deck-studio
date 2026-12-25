@@ -1,6 +1,6 @@
 # Sound
 
-The sound of a deck comes from a book of fixed parts, not from the scenes. A scene names a scheme, a place and its effects; the renderer calculates everything in the browser, without audio files. That keeps every talk in the sound world of the reference: same tuning, same rooms, same loudness.
+The sound of a deck comes from a book of fixed parts, not from the scenes. A scene names a scheme, a place and its effects; the renderer calculates everything in the browser. Only a sound the book does not have comes as a file (see below). That keeps every talk in the sound world of the reference: same tuning, same rooms, same loudness.
 
 Listen first: `node assets/fidelity/sounds.mjs` writes `out/soundboard.html`, a page with every part on it. `--list` prints the names.
 
@@ -113,6 +113,47 @@ Pick one main song for the talk and bring it back at the end. In the first third
 - Signals: `chime` `ping` `gong` `swell` `fall` `tada` `wrong` `count` `glitch` `spring` `bounce`
 
 Four to eight effects per scene are enough. Repeat one effect with rising `pitch` for a row of things that land. Movement that lasts goes to `ctx.audio.param(name, 0…1)` every frame: `wind`, `water`, `hum`, `tension`, `speed`, and `mix` for the scheme `fork`.
+
+## A sound the book does not have
+
+The book is good at beats, music and rooms and weak at everyday things. A listening model (below) was asked about its 78 effects that name a real thing: it named 12 at once. When a scene hangs on a sound, give the talk its own:
+
+```json
+"sound": { "own": {
+  "creak": { "file": "sounds/creak.wav", "hear": "steel creaking under heavy load", "from": "made with earshot, door/creak" },
+  "crackle-ice": { "file": ["sounds/ice1.wav", "sounds/ice2.wav"], "hear": "ice cracking on a lake",
+                   "from": { "name": "Lake ice", "author": "…", "licence": "CC BY 4.0", "url": "https://…" } }
+} }
+```
+
+- The block stands at the top of `topic.json`. Scenes play the name like any other effect. A name from the book replaces that effect in this talk only.
+- `file` is a WAV of at most 8 s beside the topic file, or up to six takes that alternate. The build embeds it in mono, sets its loudness and sends it through the same rooms as the rest. About 65 KB per second in the deck.
+- `seconds` cuts it. Whatever lasts in the picture (a pen, a saw, a tap) must sound as long as it is seen, not longer.
+- `hear` is one sentence: what a stranger should hear. `from` is where it comes from, and the build stops without it. A recording needs name, author, licence and url. CC0 and CC BY pass, NC and ND do not. The credit of a CC BY sound goes into the speaker notes by itself.
+- **Listen to every recording before you embed it, and open its licence page.** A search result is not a licence.
+
+`listen.mjs` makes such sounds and tells you what can be heard in them:
+
+```bash
+node assets/fidelity/listen.mjs --topic topic.json                                    # every effect and place this talk plays
+node assets/fidelity/listen.mjs --make "steel creaking under heavy load" sounds/creak.wav \
+     --ask "metal creaking" --ask "a heavy door creaks"                               # takes compete, the best one stays
+node assets/fidelity/listen.mjs --pick "a heavy metal bar snaps" a.wav b.wav          # which of these files is it?
+node assets/fidelity/listen.mjs --page listen.html old/ new/                          # a blind page for people: which of the two?
+```
+
+It works with [earshot](https://github.com/Leonxlnx/earshot) (MIT), which draws sounds with code and listens with two public models. It is not part of the skill; the first call prints how to install it (Python, about 3 GB). Without it everything else works as before.
+
+What the ear is good for, and what not:
+
+- It answers one question: does this sound like the thing it is named after? `clear` means both models put the right sentence first among 70 or more. It has no taste and does not know whether a sound is beautiful, too long or wrong for the moment.
+- Deep and abstract sounds (`boom`, `sub`, `thud`) confuse it. `unclear` is a reason to listen yourself.
+- Judge a sound at the pitch the scene plays it at. A bright creak at `pitch: .5` is another sound.
+- A person decides. `--page` shows pairs without saying which side is new.
+
+## Sound on the picture
+
+`motion.mjs` writes down every effect with its second and holds it against the picture. It reports a large movement without any sound within .6 s, and a loud blow (`gain` .5 or more) at a moment where nothing moves. Repair the cue in the scene, not the number in the check. `sounds.mjs --deck topic.json talk.wav --cues out/deck-motion.json` then writes the whole soundtrack with all effects at their seconds.
 
 ## Why it sounds like one piece
 

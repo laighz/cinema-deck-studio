@@ -137,9 +137,27 @@ Rules 1 to 7 were a visible fault in one round and are gone in a later one. The 
 
 ![the tree: original, rebuild of round 3 with glare and airy crown](rebuild/tree.jpg)
 
+### The sea, the same way
+
+The sea was the other scene the smaller model had lost twice "clearly". The stronger model got today's script (its places are those of round 3, its wording is sharper) and the kit of the day, which draws water better than the kit of round 3 did. So this is not a clean comparison of two models: text, kit and hand all changed.
+
+![left the original, middle the stronger model, right the smaller model](rebuild/boat-three.jpg)
+
+| Moment | Critic 5 | Critic 6 | What decided it |
+|---|---|---|---|
+| boat, beat 1 | **the original**, slightly | **the original**, slightly | the hull of the original "like a plastic cutout", here "warm translucency, fold layers and lit edges"; the original has the better water and sky |
+| boat, beat 2 | **the original**, clearly | **the original**, slightly | the sea bed of the original "murky, noisy", here "modelled, lit rocks, leafy plants, fine caustics" |
+| boat, beat 3 | rebuild, slightly | rebuild, slightly | "a flat plane with a repeating ripple texture" and "monochrome sepia, like a filter"; the original "real swell with depth" |
+
+Two things speak against reading too much into it. In beats 1 and 2 the frame of the original catches its headline half uncovered, and both critics held that against it. And six votes of one kind of critic are six votes.
+
+Beat 3 lost for the reason it always lost: **a big swell and a second colour in the water**. The sum that remains over both large scenes: of twelve votes on the stronger model's frames ten call the original the cheaper one, two the rebuild. `lamp` was not given to the stronger model, so its third beat (the striped rock) stands as it was.
+
+What the builder reported: the script says a tilt of 40° where its boxes give 27°; two horizons differ by 2.5 to 4 % of the height from what the camera gives; a caption ends .4 s after its beat. All of it lies under the tolerance of the checker. One fault of its own cost it 15 minutes: a patch on a shader searched for text the kit renames, the page threw at load, and `film.mjs` waited for a deck that would never be ready. The tools stop at the first page error now.
+
 ## Open deviations
 
-- **Boat.** The great wave behind the boat at second 3 of the last beat; a fountain of spray around the hull instead of a sheet to one side; no calm water and no bright edge where the hull meets the sea.
+- **Boat.** In the stronger model's version: beat 3 has no real swell and one brown for sky and water, the strip of sea hides the hull in beat 2. In the smaller model's: the great wave behind the boat at second 3 of the last beat; a fountain of spray around the hull instead of a sheet to one side; no calm water and no bright edge where the hull meets the sea.
 - **Lamp.** Stones with hard edges instead of round boulders; nothing out of focus; the cloud of lamps round the lantern too thin on the way up and the roads too even; rock striped instead of worn; the source line comes 5 s too late; after second 11 the flight stops, where the original flies on for ever.
 - **Futures.** Snow walls like paper fins instead of a worn range; clouds without body; the houses stand too close and too even, where the original thins them out towards the right; the light is a little harder than in the original.
 
