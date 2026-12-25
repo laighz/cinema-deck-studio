@@ -3,6 +3,7 @@
 // 2: a scanned skin lies on a computed shape, with detail and without changing how bright the surface is. 3: pixels that throw dice (a negative distance) come out calm.
 // 5: light and shadow follow a sun that moves, and the land does not turn black after sunset.
 // 6: undefined maths (a square written as pow() of a negative number) leaves no hole, on cards that take the rule literally. The whole file runs on such a card.
+// 7: a colour named by its look on the screen (SEEN) comes out as that colour.
 // 4: at a click the picture does not jump: the shade behind the type stays and the old caption leaves in its own time.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -42,6 +43,11 @@ try {
   const [hole, whole] = await halves('powers');
   assert.ok(whole.mean > 60 && Math.abs(hole.mean / whole.mean - 1) < .02, 'a square of a negative number is a hole on cards that take pow() literally: ' + JSON.stringify([hole, whole]));
   console.log('world: undefined maths leaves no hole (' + hole.mean.toFixed(0) + ' and ' + whole.mean.toFixed(0) + ')');
+  // colours asked for with SEEN(#rrggbb), measured on the screen
+  await page.evaluate(() => window.__deck.test.seek('seen', 0, 3)); const fields = (await page.screenshot()).toString('base64');
+  const shown = await page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(960, 540).getContext('2d'); g.drawImage(im, 0, 0); return [120, 360, 600, 840].map(x => [...g.getImageData(x, 200, 1, 1).data].slice(0, 3)); }, fields);
+  const asked = [[233, 223, 208], [115, 67, 14], [93, 63, 89], [142, 160, 171]]; assert.ok(shown.every((c, i) => c.every((v, k) => Math.abs(v - asked[i][k]) <= 4)), 'SEEN misses the colour: ' + JSON.stringify(shown) + ' for ' + JSON.stringify(asked));
+  console.log('world: a colour asked for with SEEN comes out on the screen (' + shown.map(c => c.join(' ')).join(', ') + ')');
   // the same words at the end of one step and at the start of the next: the whole frame, headline included, has to be the same picture
   const frame = async (beat, t) => { await page.evaluate(([b, t]) => window.__deck.test.seek('steps', b, t), [beat, t]); const shot = (await page.screenshot()).toString('base64');
     return page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(96, 54).getContext('2d'); g.drawImage(im, 0, 0, 96, 54); const d = g.getImageData(0, 0, 90, 50).data; return Array.from({ length: d.length / 4 }, (_, i) => d[i * 4 + 1]); }, shot); };

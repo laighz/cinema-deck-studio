@@ -668,6 +668,19 @@ test('waterline: the level that leaves the asked share of the volume above it', 
   const box = body([[0, 0, 0], [2, 0, 0], [2, 0, 3], [0, 0, 3], [0, 4, 0], [2, 4, 0], [2, 4, 3], [0, 4, 3]], [[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4]]);
   assert.ok(Math.abs(waterline(box, .25) - 3) < .01); assert.ok(Math.abs(waterline(box, .1) - 3.6) < .01);
 });
+test('seen: the light that a grade turns into the colour a script asks for', async () => {
+  const src = await readFile(new URL('../skill/cinema-deck/assets/fidelity/kit.mjs', import.meta.url), 'utf8'), from = src.indexOf('  function seenLight('), to = src.indexOf('\n  }\n', from) + 4; assert.ok(from > 0, 'no seenLight in the kit');
+  const seenLight = new Function(src.slice(from, to) + ' return seenLight;')();
+  // the way of the renderer from light to screen, written down a second time
+  const luma = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], screen = (c, { tone, exposure = 1, contrast = 1, saturation = 1, gain = [1, 1, 1], lift = [0, 0, 0] }) => {
+    c = c.map(v => v * exposure); if (tone === 'aces') c = c.map(x => Math.min(1, (x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14))); c = c.map(v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055).map(v => (v - .5) * contrast + .5);
+    const l = luma(c); return c.map(v => l + (v - l) * saturation).map((v, i) => v * gain[i] + lift[i] * (1 - v)).map(v => Math.round(Math.max(0, Math.min(1, v)) * 255)); };
+  const posts = [{ tone: 'aces', exposure: 1.1, contrast: 1.08 }, { tone: 'aces', exposure: .88, contrast: 1.05, saturation: 1.1 }, { tone: 'none' }, { tone: 'aces', exposure: 1.02, contrast: 1.04, saturation: .95, gain: [1.02, 1, .97], lift: [.01, .01, .02] }];
+  for (const post of posts) for (const hex of ['#e9dfd0', '#73430e', '#5d3f59', '#8ea0ab', '#3c2e4d', '#f1d17d']) { const want = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), got = screen(seenLight(hex, post), post);
+    assert.ok(want.every((v, i) => Math.abs(v - got[i]) <= 2), hex + ' comes out as ' + got + ' with ' + JSON.stringify(post)); }
+  assert.ok(seenLight('#ffffff', posts[0]).every(v => Number.isFinite(v) && v < 20)); assert.ok(seenLight('#000000', posts[0]).every(v => v >= 0 && v < .02));
+  assert.throws(() => seenLight('#ffffff', { tone: 'agx' }), /aces/); assert.throws(() => seenLight('white', posts[0]), /#rrggbb/);
+});
 
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {
   const t = JSON.parse(await readFile(dir + f, 'utf8'));

@@ -141,11 +141,24 @@ ${LX.BODY}`;
     S.shared.coolMax.value = pal.cool ?? 1.3; S.shared.skyI.value = pal.fillI ?? 1; S.shared.groundI.value = pal.bounce ?? 1; S.pattern = { ...LX.pattern(pattern, S.shared.keyDir.value), on: !!pattern }; Object.assign(S.shared, S.pattern.uniforms);
     ctx.cinema?.clocks?.push(S.shared.seconds); Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S); else (gfx.fresh ||= []).push({ scene: S.world, camera: S.camera });   // test tools turn the light live
     if (painted) glare(S, { amount: .15 });   // the sky has its own glow; more than this bleached the sky and the mountains, and two strangers called it cheap
+    // S.seen('#73430e'): the light that shows as this colour, as THREE.Color; S.seen.glsl('#73430e'): the same as vec3(…) for a shader. For what gives off light by itself: sky, haze, lamps, a picture computed per pixel.
+    // grade: what you hand to S.present, if it is not the grade of the palette. kit.world has its own; write SEEN(#73430e) in its GLSL.
+    S.seen = (hex, grade = pal.post) => new THREE.Color(...seenLight(hex, grade)); S.seen.glsl = (hex, grade = pal.post) => 'vec3(' + seenLight(hex, grade).map(v => v.toFixed(5)).join(',') + ')';
     S.present = (img, target, grade) => present(S, img, target, grade); S.gauge = (texture, world) => gauge(S, texture, world);
     // library objects inside a computed world (world.mjs): what stands in S.world, with nothing behind it; the world puts it in front of or behind what it traced
     S.things = state => { if (!S.world.children.length) return null; const c = S.camera; c.near = S.thingsNear ?? .05; c.far = S.thingsFar ?? 400; c.updateProjectionMatrix(); tick(S, state); if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; } LX.capture(S, state);
       S.shared.shareOn.value = 0; gfx.draw(S.world, c, S.frame, { color: 0, alpha: 0 }); S.shared.shareOn.value = 1; return S.frame; };   // here alpha is coverage: a thing full of lamplight must not turn see-through
     return S;
+  }
+  // A script names colours as they look on the screen; a shader needs the light that the grade turns into them. This walks the way of gfx.post backwards:
+  // lift and gain, saturation, contrast, sRGB, tone curve, exposure. Bloom, vignette, haze and grain come on top and are not in it.
+  function seenLight(hex, { tone = 'agx', exposure = 1, contrast = 1, saturation = 1, gain = [1, 1, 1], lift = [0, 0, 0] } = {}) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error('S.seen wants a colour as #rrggbb, not ' + JSON.stringify(hex));
+    if (tone === 'agx') throw new Error("S.seen knows the way back for tone 'aces' and 'none' only");
+    let c = [1, 3, 5].map((i, k) => (parseInt(hex.slice(i, i + 2), 16) / 255 - lift[k]) / (gain[k] - lift[k])); const l = .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+    return c.map(v => Math.max(0, Math.min(1, (l + (v - l) / saturation - .5) / contrast + .5))).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).map(y => {
+      if (tone !== 'aces') return y / exposure;
+      y = Math.min(y, .97); const a = 2.51 - 2.43 * y, b = .03 - .59 * y, d = -.14 * y; return (Math.sqrt(Math.max(0, b * b - 4 * a * d)) - b) / (2 * a) / exposure; });
   }
   // The baked detail maps: strokes drawn on a canvas (fibres, brushed lines, wood grain, blades) or noise (stone, weave), then
   // one pass turns them into height, slope x, slope y and soft blotches. Made once per deck and shared by all scenes.

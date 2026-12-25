@@ -6,7 +6,8 @@
   "dice",
   "steps",
   "sun",
-  "powers"
+  "powers",
+  "seen"
  ],
  "scenes": {
   "opaque": {
@@ -93,6 +94,18 @@
   "powers": {
    "title": "Powers",
    "module": "./scenes/powers.js",
+   "beats": [
+    {
+     "caption": "",
+     "notes": "Test scene.",
+     "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "seen": {
+   "title": "Seen",
+   "module": "./scenes/seen.js",
    "beats": [
     {
      "caption": "",
