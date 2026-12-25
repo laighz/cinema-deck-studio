@@ -301,17 +301,27 @@ ${LX.BODY}`;
   // lit from below on the side of the sun. The dome draws it sharp; water mirrors a picture of it, blurred as far as its waves are rough.
   const SKY = `uniform float cirrus, puffs; uniform vec4 deck;
     // white clouds in loose rows above the horizon, flat below and round on top, bright on the side of the sun
-    float puffB(vec2 q){ return abs(2.*noise(q)-1.); }
-    float puffAt(vec2 q, float base, float tall){ base+=.030*(noise(vec2(q.x*2.1+9.,base*31.))-.5); float up=clamp((q.y-base)/tall,-1.,2.), bank=noise(vec2(q.x*1.15+base*40.,base*7.)), top=max(up,0.)/(.25+1.05*smoothstep(.30,.78,bank));
-      vec2 p=vec2(q.x*5.2,q.y*11.); p+=(vec2(noise(p*1.3+3.),noise(p*1.3+17.))-.5)*.5; float n=noise(p)*.60+puffB(p*1.9+5.)*.30+puffB(p*4.1+9.)*.19+puffB(p*8.7+2.)*.11;   // heads like cauliflower: round lumps with creases between them
-      return n*1.05-.22-top*top*.46-1.3*smoothstep(.16,-.10,up)-.55*(1.-smoothstep(.26,.50,bank)); }
+    // every cloud is a heap of balls on a flat foot; each ball has a light and a dark side of its own. at: middle of the foot, size: half its width and its height, sun: where the light comes from; adds to D how much cloud there is and to L how much light is on it
+    void heap(vec2 p, vec2 at, vec2 size, float id, vec2 sun, inout float D, inout float L){ float up=(p.y-at.y)/size.y, edge=smoothstep(-.05,.10,up), lean=(hash(vec2(id,67.))-.5)*.9; if(abs(p.x-at.x)>size.x*1.3||edge<=0.||up>2.7) return;
+      vec3 body[5]; for(int k=0;k<20;k++){ float a=hash(vec2(id,71.+float(k))), b=fract(a*17.31); vec2 o; float r;   // five large balls on the foot, fifteen small ones sit on their upper side
+        if(k<5){ float u=(float(k)+.5)/5.*2.-1.; r=size.y*(.34+.62*max(0.,1.-(u-lean)*(u-lean)*1.1))*(.75+.4*a); o=vec2(at.x+u*(size.x-r*.55),at.y+r*.22); body[k]=vec3(o,r); }
+        else { vec3 B=body[k-(k/5)*5]; float t=.25+2.64*b; r=B.z*(.34+.30*a); o=B.xy+B.z*.80*vec2(cos(t),sin(t)); }
+        vec2 v=(p-o)/r; float m=1.-dot(v,v); if(m<=0.) continue; m*=m*edge*(k<5?1.:1.6); D+=m; L+=m*(.5+.46*dot(v,sun)+.24*min(up-.75,1.)); } }
+    vec2 heaps(vec2 q, vec2 e, float cells, float row, float foot, float share, vec2 sun){ float c=floor(q.x), D=0., L=0.;
+      for(int j=-1;j<=1;j++){ float id=mod(c+float(j),cells)+row*113.; if(hash(vec2(id,3.))>share) continue; float wide=.30+.36*hash(vec2(id,17.)); heap(q+e,vec2(c+float(j)+.5+(hash(vec2(id,41.))-.5)*.5,foot+(hash(vec2(id,53.))-.5)*.16),vec2(wide,wide*(.24+.26*hash(vec2(id,29.)))),id,sun,D,L); }
+      return vec2(D,L/max(D,1e-4)); }
+    uniform vec4 bankAt[8]; uniform float bankN;   // clouds the author has put somewhere: angle, height of the foot, half the width, height, all in radians
+    vec2 banked(vec2 q, vec2 e, vec2 sun){ float D=0., L=0.; for(int i=0;i<8;i++){ if(float(i)>=bankN) break; vec4 b=bankAt[i]; float x=q.x-b.x; x-=6.2831853*floor(x/6.2831853+.5); heap(vec2(x,q.y)+e*b.z*2.6,vec2(0.,b.y),vec2(b.z,b.w*.62),float(i)*7.+311.,sun,D,L); } return vec2(D,L/max(D,1e-4)); }
+    vec2 frays(vec2 q){ return (vec2(noise(q*9.+3.),noise(q*9.+57.))-.5)*vec2(.07,.045)+(vec2(noise(q*23.+9.),noise(q*23.+71.))-.5)*.042+(vec2(noise(q*57.+5.),noise(q*57.+31.))-.5)*.022; }
     float ceilN(vec2 q){ float w=fbm(q*.31+11.); q+=vec2(w*1.5,w*.8); return fbm(q*vec2(.5,1.05)+seconds*.005)*.66+fbm(q*vec2(1.6,3.1)+w*2.)*.34; }
     vec3 skyFull(vec3 d, float disc){ vec3 c=skyBase(d); float s=max(dot(d,sunDir),0.), k=0.; c+=sunC*(smoothstep(sunDisc.x,sunDisc.y,s)*sunDisc.z*disc+pow(s,900.)*2.5*min(sunDisc.z*.1,1.)+(sunDisc.z<9.?pow(s,420.)*.75:0.));
       if(d.y>0.&&cirrus>0.){ vec2 q=d.xz/(d.y+.12); float w=fbm(vec2(q.x*1.1,q.y*4.2)+seconds*.004+3.); vec2 cq=vec2(q.x*.55+q.y*.12,q.y*2.1)+w*.35; float fl=.5*textureLod(dMetal,cq*.21,0.).g+.3*textureLod(dMetal,vec2(q.y*.5+w*.2,q.x*.35)*.8,1.).r+.2*textureLod(dMetal,cq*.9,1.).r; k=smoothstep(.5,.86,w*.72+fl*.36)*cirrus*smoothstep(0.,.2,d.y);
         c=mix(c,mix(sky1*.9,sunC*1.2,.35+.65*pow(s,3.)),k*.55); }
-      if(puffs>0.&&d.y>0.&&d.y<.42){ float dir=atan(d.x,-d.z), az=dir*1.6+seconds*.0009, back=.5*smoothstep(2.5,3.14159,abs(dir)), turn=-sign(dir)*6.2831853*1.6, sx=clamp(sin(atan(sunDir.x,-sunDir.z)-dir)*3.,-1.,1.);   // behind the camera the angle jumps from one end to the other: there both ends are mixed, or a cloud would stop at a straight line
-        for(int i=0;i<2;i++){ float base=i==0?.05:.13, tall=i==0?.10:.16; vec2 q=vec2(az*(i==0?1.5:1.)+float(i)*7.3,d.y); float a=puffAt(q,base,tall), b=puffAt(q+vec2(sx*.03,.018),base,tall); if(back>0.){ vec2 o=q+vec2(turn*(i==0?1.5:1.),0.); a=mix(a,puffAt(o,base,tall),back); b=mix(b,puffAt(o+vec2(sx*.03,.018),base,tall),back); } float e=i==0?.10:.13, cov=smoothstep(0.,e,a)*puffs*(i==0?.9:.8); if(cov<=0.) continue;
-          float lit=clamp(.22+(a-b)*2.6+.95*clamp((d.y-base)/tall,0.,1.),0.,1.15); vec3 cl=mix(mix(sky1,vec3(.62,.70,.80),.6)*.82,vec3(1.,.985,.96)*1.28,lit)+sunC*.35*pow(s,6.); c=mix(c,mix(horizonC(d),cl,smoothstep(0.,.07,d.y)*.7+.25),cov*(1.-.5*smoothstep(.985,1.,s))); } }
+      if((puffs>0.||bankN>0.)&&d.y>0.&&d.y<.46){ float dir=atan(d.x,-d.z), back=.5*smoothstep(2.7,3.14159,abs(dir)), toSun=atan(sunDir.x,-sunDir.z)-dir; vec2 sun=normalize(vec2(clamp(sin(toSun)*2.5,-1.,1.),.75)), h=vec2(length(d.xz),d.y);
+        for(int i=0;i<3;i++){ if(i<2?puffs<=0.:bankN<=0.) continue; float cells=i==0?17.:29., w=cells/6.2831853; vec2 q=vec2(dir*w+seconds*(i==0?.0016:.0011),d.y*w), e=frays(q+float(i)*37.); if(back>0.) e=mix(e,frays(q-vec2(sign(dir)*cells,0.)+float(i)*37.),back);   // the angle jumps behind the camera: there both ends are mixed
+          vec2 a=i<2?heaps(q,e,cells,float(i),i==0?.60:.24,i==0?.42:.85,sun):banked(vec2(dir,d.y),e,sun); float cov=smoothstep(.015,.34,a.x)*(i<2?min(puffs,1.):1.); if(cov<=0.) continue;
+          float lit=smoothstep(.26,.84,a.y+(e.x*sun.x+e.y*sun.y)*2.4), glow=pow(s,5.); vec3 dark=mix(mix(sky1,vec3(.56,.65,.79),.55)*.80,horizonC(d),.22), cl=mix(dark,vec3(1.,.985,.955)*1.22,lit)+sunC*(.22+.45*(1.-smoothstep(.1,.9,a.x)))*glow;
+          c=mix(c,mix(horizonC(d),cl,.35+.65*smoothstep(0.,.10,d.y)),cov*(1.-.5*smoothstep(.985,1.,s))); } }
       if(d.y>0.&&deck.x>0.){ vec2 b=normalize(sunDir.xz+1e-5); vec2 q=d.xz/(d.y+.055)*deck.z; float n=ceilN(q), m=ceilN(q+b*.4);   // a second look one step towards the sun: the difference is light on the flank
         float dir=atan(d.x,-d.z), edge=deck.y*(.45+1.1*mix(fbm(vec2(dir*2.3,d.y*4.+3.)),fbm(vec2((dir-sign(dir)*6.2831853)*2.3,d.y*4.+3.)),.5*smoothstep(2.4,3.14159,abs(dir)))), cover=smoothstep(edge*.4,edge*1.7,d.y)*smoothstep(1.-deck.x,1.30-deck.x,n+.34), lit=clamp(.42+(n-m)*3.4,0.,1.), low=exp(-max(d.y-edge,0.)*6.5), rim=0.;
         if(deck.w>0.){ float gone=deck.w*1.15-(acos(clamp(dot(d,sunDir),-1.,1.))+(n-.5)*.75+(fbm(q*1.9+3.)-.5)*.30); cover*=1.-smoothstep(0.,.14,gone); rim=exp(-abs(gone+.05)*11.)*min(1.,deck.w*3.); }   // open: the ceiling tears round the sun, the torn edge catches its light
@@ -319,9 +329,10 @@ ${LX.BODY}`;
         vec3 body=mix(sky0*.85,sky1*1.12,fold); body=mix(body,vec3(.92,1.,1.1)*dot(body,vec3(.3,.55,.15)),.35);
         vec3 under=body+mix(sky1*.30,sky2*.8+sunC*.20,close)*low*(.06+lit*lit*.85)*mix(.55,1.,close)+(sky2*.8+sunC*.55)*rim*(.15+.85*lit); c=mix(c,under,cover*.97); }
       return c; }`;
-  function sky(S, { cirrus = S.pal.rise ? .25 : .35, puffs = S.pal.rise ? .9 : 0, real = false, ceiling = 0 } = {}) {
+  function sky(S, { cirrus = S.pal.rise ? .25 : .35, puffs = S.pal.rise ? .9 : 0, banks = [], real = false, ceiling = 0 } = {}) {
+    if (!Array.isArray(banks) || banks.length > 8 || banks.some(b => !Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite) || !(b[2] > 0 && b[3] > 0))) throw new Error('kit.sky: banks are up to 8 clouds as [direction, foot, width, height] in degrees; direction 0 is -z, positive to the right, foot is the height above the horizon.');
     if (real) LX.realSky(S, real === true ? {} : real);
-    const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, puffs: { value: real ? 0 : puffs }, deck: { value: new THREE.Vector4(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5, D.open ?? 0) } };
+    const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, puffs: { value: real ? 0 : puffs }, bankN: { value: banks.length }, bankAt: { value: Array.from({ length: 8 }, (_, i) => { const [a = 0, y = 0, w = 1, h = 1] = (banks[i] || []).map(v => v * Math.PI / 180); return new THREE.Vector4(a, y, w / 2, h); }) }, deck: { value: new THREE.Vector4(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5, D.open ?? 0) } };
     const m = raw(S, `${SKY} in vec3 wp, wn; in vec2 suv; out vec4 o;
       void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyFull(d,1.);
         float sl=waterOn>.5?seaY(camPos.xz):0.; if(waterOn>.5&&(camPos.y<sl||(waterSplit>-1.5&&d.y<0.))) { c=murk(d,max(sl-camPos.y,0.)); if(d.y<.35) c+=shafts(d,1e3)*(1.-smoothstep(.1,.35,d.y)); }   // from under water the world fades into the water colour

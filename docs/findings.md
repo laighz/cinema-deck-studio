@@ -197,6 +197,7 @@ The user's verdict on the bridges deck was: the start is very good, then things 
 13. **Leaves on cards end at about 15 m** [judged, same tree and light, side by side]. The library tree with its photographed leaves is a dark lump against the sun, and from five metres every card shows. The same wood with 60,000 small leaves of its own (`kit.crown`) glows at the rim and is dark inside. Leaves shaded with the normal of their puff look painted, but a normal that points away from the lens mirrors the whole sky and turns the leaf beige: it has to be turned back.
 14. **Flat faces show every shortcut** [measured]. The rounded box of the kit was a pillow, because its grid spread the rounding over the whole face. The soft shade in corners read place and depth from different pixels at half size and drew stripes on every slanted plain face (59 to 76 on one face, now 73 to 78). Both were invisible on textured things and plain on a lit block.
 15. **Look behind the camera** [judged]. The painted sky jumped where its angle starts again, so a cloud ended at a straight vertical line. No scene had looked that way yet. A new thing in the kit is filmed from four sides before it is called done.
+16. **Clouds need a dark side** [judged]. The old ones were one soft white area, stretched by noise: "smeared fingers". Noise that is larger than the thing it frays turns a cloud into a dragon. Balls on a flat foot, each lit by itself, and an edge frayed by less than a tenth of the width gave a cloud.
 
 ## 6. How to use this
 

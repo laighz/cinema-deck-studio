@@ -256,5 +256,6 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **Shadows of thin things** no longer have bright dots in them: the search for the caster looks straight up first, then up to sixteen times around.
 - `kit.stage({ still: true })` stops the breathing of the lens. `hide` says when it hides nothing. `film.mjs --at cut:.5` films the middle of a cut.
 - **The bridges deck, built from its scripts:** `chain` (a place at night instead of drawings), `stopped` (one night over one bridge without a cut) and `charts` (one desk for all three beats) are new, `film`, `call` and `crack` repaired, `fog` stays. Eight strangers compared ten frames blind: seven times both chose the new one, once they saw no difference, twice they were split.
+- **Clouds with a body:** every painted cloud is a heap of balls with a light and a dark side on a flat foot. `kit.sky(S, { banks })` puts up to eight of them at a place of your own.
 - `kit.crown`: real small leaves on the wood of a library tree, for a tree nearer than about 15 m.
 - Kit repairs seen on lit plain things: flat faces on rounded boxes, no stripes from the soft corner shade, slim boxes for fields of thousands, narrow paths keep their width, no cut clouds behind the camera and opposite the sun.
