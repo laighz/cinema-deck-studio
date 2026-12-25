@@ -1,73 +1,387 @@
-// Why one crack takes a whole bridge: a chain whose links are two bars on a pin. Beat 1: it holds the road. Beat 2: one bar breaks at its eye,
-// the other slips off the pin, both halves fall and the road goes with them. Beat 3: the same night, one eye of one bar as large as the frame: the rule that came of it, a light held within arm's length.
-// The drawing is ours; two bars per link and no spare are from the facts. x, y in sheet units (1920 x 1080).
+// A road that hung on two chains, and every link of a chain had two bars. Beat 1: the pin that holds them, then the whole way up to the tower.
+// Beat 2: the left bar tears, the right one slips off the pin, the chain is open and the road goes piece by piece. Beat 3: over to the second bridge,
+// up to a plate where five members meet, and a torch goes on. 1 unit = 1 m, x to the right, y up, z towards the lens, water at y 0.
+// Every frame follows from the seconds of its beat (p[i] times its length) and the running clock t; the swing of the chains is computed once, below.
 (ctx, spec) => {
-  const { kit, THREE } = ctx, S = kit.stage({ palette: 'studio' }), F = kit.flat(S, { palette: 'bauhaus' }), { clamp } = kit;
-  // the pins hang on a curve that rises to the right; the road hangs below them
-  const XS = [-190, 190, 590, 990, 1390, 1790, 2190], PIN = XS.map(x => [x, 742 - .000135 * (x + 100) ** 2 + .0 * x]), v = p => `vec2(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
-  const machine = F.shader(`
-    #define OFF (vec2(58.,-50.)*uPair)
-    float bar(vec2 p,vec2 a,vec2 b){ return min(seg(p,a,b,25.),min(length(p-a)-56.,length(p-b)-56.)); }
-    void steel(inout vec3 c,vec2 p,float d,vec2 a,vec2 b,vec3 col,float k){ vec2 n=normalize(vec2(a.y-b.y,b.x-a.x)); float s=dot(p-a,n); vec3 q=mix(col,col*.62,smoothstep(2.,30.,s)*.55); q=mix(q,vec3(1.),.35*smoothstep(-8.,-20.,s)); put(c,ink(d-5.),INK); put(c,ink(d),q); }
-    void pin(inout vec3 c,vec2 p,vec2 a){ put(c,ink(seg(p,a,a+OFF,25.)),INK); }
-    void cap(inout vec3 c,vec2 p,vec2 a){ put(c,ink(length(p-a)-24.),INK); put(c,ink(length(p-a)-18.),RED); put(c,ink(length(p-a-vec2(-5.,-6.))-5.),PINK); }
-    // one link: back bar, pins between, front bar
-    void link(inout vec3 c,vec2 p,vec2 a,vec2 b,float back,float front){ if(back>.5) steel(c,p,bar(p,a+OFF,b+OFF),a+OFF,b+OFF,BACK,0.); if(front>.5) steel(c,p,bar(p,a,b),a,b,FRONT,1.); }
-    void hanger(inout vec3 c,vec2 p,vec2 a,float gone){ put(c,ink(seg(p,a+OFF*.5+vec2(0.,20.),vec2(a.x+OFF.x*.5,905.),6.)),INK); }
-    vec3 sheet(vec2 p){ vec3 c=FIELD; float t=uNow; vec2 P[7]=vec2[7](${PIN.map(v).join(',')});
-      // printed evening: a moon in dots, hills whose shade is a raster, a river of cut waves, snow
-      vec2 w0=p; p.y+=78.; vec2 rs=turn(w0,.42); vec2 dq=mod(rs,15.)-7.5; float dot_=length(dq);
-      { float mo=length(w0-vec2(1470.,322.)); put(c,ink(mo-262.),mix(FIELD,SKY,.30)); float sh=sat((dot(w0-vec2(1470.,322.),vec2(.6,.8))+262.)/524.); put(c,ink(max(dot_-9.5*sh,mo-262.)),FIELD); }
-      float h1_=w0.y-(842.-70.*sin(w0.x*.0017+.4)-26.*sin(w0.x*.0061)); put(c,ink(-h1_),FIELD*.74); put(c,ink(max(dot_-7.*exp(-max(h1_,0.)*.018),-h1_)),FIELD*1.02);
-      float fall=max(t-uS,0.); float surf=984.+9.*sin(w0.x*.021+t*.9)+4.*sin(w0.x*.053-t*1.3);
-      // the road: one piece per panel; each piece loses its hold when its pin does, drops and stays lying in the river
-      for(int i=0;i<6;i++){ float f=abs(float(i)-2.4), r1=h1(float(i)+3.), g=max(fall-.10-f*.16,0.), D=mix(96.,138.,r1), k=min(g*sqrt(620./D),1.); vec2 m=vec2((P[i].x+P[i+1].x)*.5+29.,922.); vec2 q=turn(p-m-vec2(0.,D*k*k),(float(i)<2.5?1.:-1.)*k*k*(.07+.20*h1(float(i)*3.+1.))); float w=200.; put(c,ink(rect(q,vec2(w,20.),0.)),INK); put(c,ink(rect(q-vec2(0.,-15.),vec2(w,4.),0.)),FRONT); for(int n=0;n<5;n++){ float kx=(float(n)-2.)*80.; put(c,line(seg(q,vec2(kx-40.,20.),vec2(kx,58.),0.),6.),INK); put(c,line(seg(q,vec2(kx,58.),vec2(kx+40.,20.),0.),6.),INK); } put(c,line(seg(q,vec2(-w,58.),vec2(w,58.),0.),7.),INK);
-        float hit=g-sqrt(D/620.)*.72; if(hit>0.&&hit<1.1){ for(int n=0;n<14;n++){ float e=float(n)-6.5, a=e*.15+.25*(h1(float(n+i*7))-.5), v=230.+330.*h1(float(n*3+i)); vec2 b=vec2(m.x+e*27.+sin(a)*v*hit,surf+78.-cos(a)*v*hit+470.*hit*hit); put(c,ink(length((p-b)*vec2(1.,.55))-(4.+9.*h1(float(n*5+i)))*(1.-hit*.8)),WHITE); } } }
-      { float d=surf-w0.y; put(c,ink(d)*.90,FIELD*.50); put(c,ink(abs(d+3.)-2.2),mix(FIELD,SKY,.75)); for(int n=0;n<4;n++){ float y=1006.+float(n)*21.+5.*sin(w0.x*.028+float(n)*2.1+t*.7); float gap=sin(w0.x*.0105+float(n)*1.9)-.15; put(c,ink(max(abs(w0.y-y)-2.2,-gap*60.)),mix(FIELD,SKY,.42)); } }
-      // each half of the chain turns about its far end once the middle link is gone
-      float aL=uSwing.x, aR=uSwing.y; vec2 L=turn(p-P[0],-aL)+P[0], R=turn(p-P[6],-aR)+P[6];
-      for(int i=0;i<2;i++){ hanger(c,L,P[i+1],0.); } for(int i=3;i<6;i++) hanger(c,R,P[i],0.);
-      // right half
-      for(int i=6;i>3;i--){ pin(c,R,P[i]); } pin(c,R,P[3]); for(int i=5;i>2;i--) if(i>2) link(c,R,P[i],P[i+1],1.,0.); 
-      // the middle link: P[2] - P[3]. dogbones that stay on the left pin; the front one is torn through its right eye
-      vec2 M=turn(L-P[2],-uSlip.y)+P[2], N=turn(L-P[2],-uSlip.x)+P[2]; for(int i=0;i<2;i++) link(c,L,P[i],P[i+1],1.,0.); pin(c,L,P[1]); pin(c,L,P[2]); { vec2 a=P[2]+OFF,b=P[3]+OFF; steel(c,M-vec2(uGap.y,0.),bar(M-vec2(uGap.y,0.),a,b),a,b,BACK,0.); float eye=length(M-vec2(uGap.y,0.)-b)-26.; put(c,ink(eye)*step(.5,uGap.y),INK); }
-      if(t<uS+.02) pin(c,p,P[3]); for(int i=5;i>2;i--) link(c,R,P[i],P[i+1],0.,1.); for(int i=0;i<2;i++) link(c,L,P[i],P[i+1],0.,1.);
-      { vec2 a=P[2],b=P[3]; vec2 q=N-vec2(uGap.x,0.); float cut=dot(q-b,normalize(b-a))-(6.+7.*sin(q.y*.19)+4.*sin(q.y*.43)); float d=bar(q,a,b); float whole=uGap.x<-.01||t>=uB?max(d,cut+3.):d; steel(c,q,whole,a,b,FRONT,1.);
-        if(t>=uB){ vec2 r=R; float cr=dot(r-b,normalize(b-a))-(6.+7.*sin(r.y*.19)+4.*sin(r.y*.43)); steel(c,r,max(max(bar(r,a,b),-cr+3.),length(r-b)-60.),a,b,FRONT,1.); }
-        else if(uCrack>0.){ vec2 r=q-b; float cr=abs(r.x-(6.+7.*sin(q.y*.19)+4.*sin(q.y*.43))); put(c,ink(cr-2.6*uCrack)*step(r.y,-20.)*step(-57.,r.y)*step(d,0.),RED); } }
-      for(int i=0;i<3;i++) cap(c,L,P[i]); for(int i=3;i<7;i++) cap(c,R,P[i]);
-      // the instant of the break: a short flash of lines around the eye
-      if(t>uB&&t<uB+.30){ float s=(t-uB)/.30; vec2 e=p-P[3]; float r=length(e),a=atan(e.y,e.x); float ray=smoothstep(.93,.97,cos(a*13.+1.)); put(c,ray*ink(abs(r-90.-150.*s)-46.*(1.-s)),WHITE); }
-      // snow in front of everything, cut from paper
-      for(int n=0;n<2;n++){ float z=1.+float(n)*.7; vec2 q=w0*z+vec2(26.*sin(w0.y*.006+float(n)),-(uClock*46.+300.*float(n))*z); vec2 id=floor(q/210.); vec2 o2=vec2(h1(id.x*7.1+id.y*31.7),h1(id.x*13.3+id.y*5.9+3.))*.7+.15; float r=length(q-(id+o2)*210.); put(c,ink((r-(4.+3.*h1(id.x+id.y*17.))*z*smoothstep(-60.,60.,rect(w0-vec2(480.,220.),vec2(600.,230.),0.)))/z)*step(.35,h1(id.x*3.3+id.y*11.1))*step(-60.,rect(w0-vec2(480.,220.),vec2(600.,230.),0.)),WHITE); }   /* the headline keeps its field free */
-      return c; }`.replace(/\bFIELD\b/g, 'vec3(.055,.215,.52)').replace(/\bFRONT\b/g, 'PAPER').replace(/\bBACK\b/g, 'SKY'),
-    { uniforms: { uNow: 0, uClock: 0, uB: 1.5, uS: 2.15, uSwing: new THREE.Vector2(), uSlip: new THREE.Vector2(), uGap: new THREE.Vector2(), uCrack: 0, uPair: 1 } });
-  // beat 3: the same night, the same bar, now as large as the frame: a torch in profile, its cone, and the eye with a crack from the hole to the rim. The way between them is the rule
-  const near = F.shader(`
-    float torch(vec2 p){ float body=rect(p-vec2(150.,0.),vec2(190.,47.),12.); float neck=max(abs(p.y)-mix(47.,92.,sat((p.x-330.)/90.)),max(330.-p.x,p.x-420.)); float head=rect(p-vec2(455.,0.),vec2(42.,96.),12.); return min(body,min(neck,head)); }
-    vec3 sheet(vec2 p){ vec3 c=NIGHT; vec2 T=vec2(110.,772.), E=vec2(1452.,772.), q=p-T; vec2 dq=mod(turn(p,.42),15.)-7.5; float dot_=length(dq);
-      { float mo=length(p-vec2(1610.,250.)); put(c,ink(mo-205.),mix(NIGHT,SKY,.22)); float sh=sat((dot(p-vec2(1610.,250.),vec2(.6,.8))+205.)/410.); put(c,ink(max(dot_-9.5*sh,mo-205.)),NIGHT); }
-      float hill=p.y-(905.-60.*sin(p.x*.0021+1.)-20.*sin(p.x*.0083)); put(c,ink(-hill),NIGHT*.62); put(c,ink(max(dot_-7.*exp(-max(hill,0.)*.02),-hill)),NIGHT);
-      float x0=497., wide=mix(88.,470.,sat((q.x-x0)/1330.)), cone=max(abs(q.y)-wide,x0-q.x), in_=ink(cone)*uOn; vec3 beam=mix(vec3(1.,.80,.17),vec3(.90,.58,.03),sat((q.x-x0)/1250.)); put(c,in_,beam);
-      put(c,in_*ink(dot_-6.5*sat((q.x-x0-420.)/900.)),vec3(.80,.46,.02));   /* the light gets thinner in dots, too */
-      // the eye of the bar: outline, face, a shade along the lower edge, the pin with its red cap
-      vec2 u=p-E; float bar=seg(p,E,E+vec2(900.,-54.),112.), eye=length(u)-238., k=sat(.5+.5*(bar-eye)/110.), d=mix(bar,eye,k)-110.*k*(1.-k); vec3 on=mix(PAPER,PAPER*.66,smoothstep(20.,170.,dot(u,vec2(.25,.97)))), off_=mix(NIGHT*1.9,NIGHT*1.1,smoothstep(-120.,160.,u.y)); vec3 face=mix(off_,on,in_); put(c,ink(d-9.),INK); put(c,ink(d),face); put(c,ink(max(d+13.,-(d+19.)))*step(u.y,-20.),mix(NIGHT*2.6,WHITE,in_));
-      { vec2 r=u-vec2(330.,-20.); for(int n=0;n<3;n++){ float w=length(r-vec2(float(n)*150.,-float(n)*9.)); put(c,ink(w-21.),INK); put(c,ink(w-15.),mix(NIGHT*1.6,PAPER*.80,in_)); } }
-      put(c,ink(length(u)-116.),INK); put(c,ink(length(u)-104.),mix(RED*.28,RED,in_)); put(c,ink(length(u)-62.),mix(INK,RED*.70,in_)); put(c,ink(length(u-vec2(-34.,-38.))-13.),mix(NIGHT*2.,PINK,in_));
-      // the crack: from the hole to the rim, on the side where the light comes from
-      vec2 v=normalize(vec2(-.80,-.60)); float s=dot(u,v), w=dot(u,vec2(-v.y,v.x)), z=9.*sin(s*.085)+5.*sin(s*.21+1.); float g=(s-112.)/128.; float cr=abs(w-z)-(3.+8.*(1.-g)); put(c,ink(max(max(cr-7.,112.-s),s-112.-128.*uSee))*ink(d+1.)*step(.02,uSee),INK); put(c,ink(max(max(cr,112.-s),s-112.-128.*uSee))*ink(d+1.)*step(.02,uSee),RED);
-      vec3 tc=vec3(1.,.78,.14); float t=torch(q); put(c,ink(t-8.),INK); put(c,ink(t),tc); put(c,ink(max(t,-(q.y-18.)))*.9,tc*.60); put(c,ink(rect(q-vec2(120.,-47.),vec2(34.,9.),6.)),INK); for(int i=0;i<6;i++) put(c,ink(rect(q-vec2(-10.+float(i)*26.,0.),vec2(4.,38.),4.)),vec3(.10,.08,.05)); put(c,ink(rect(q-vec2(492.,0.),vec2(9.,88.),4.)),mix(vec3(.25,.22,.16),vec3(1.,.96,.80),uOn));
-      for(int n=0;n<2;n++){ float z2=1.+float(n)*.7; vec2 y=p*z2+vec2(26.*sin(p.y*.006+float(n)),-(uClock*46.+300.*float(n))*z2); vec2 id=floor(y/210.); vec2 o2=vec2(h1(id.x*7.1+id.y*31.7),h1(id.x*13.3+id.y*5.9+3.))*.7+.15; float r=length(y-(id+o2)*210.), free=smoothstep(-40.,60.,rect(p-vec2(480.,270.),vec2(520.,230.),0.))*smoothstep(-10.,50.,rect(p-vec2(900.,772.),vec2(270.,50.),0.)); put(c,ink((r-(4.+3.*h1(id.x+id.y*17.))*z2*free)/z2)*step(.35,h1(id.x*3.3+id.y*11.1))*step(.05,free),WHITE); }
-      return c; }`.replace(/\bNIGHT\b/g, 'vec3(.016,.062,.165)'), { uniforms: { uOn: 0, uSee: 0, uClock: 0 } });
-  const span = F.print(near, 'arm’s length', { x: 900, y: 741, size: 60, font: 'displayBold', c: '#141008', align: 'center' });
-  const flight = F.flight(spec.beats, { sheets: [0, 0, 1], maxWidth: 1000 }), cue = kit.cues(); let near_ = false; kit.hero(S, () => near_ ? { x: 110, y: 410, w: 1700, h: 660 } : { x: 700, y: 420, w: 1000, h: 480 });
-  const fall = t => { const g = Math.max(0, t); return 1 - Math.exp(-g * 1.5) * (Math.cos(g * 3.1) + .30 * Math.sin(g * 3.1)); };
-  return { enter() { cue.reset(); },
-    update(state) {
-      flight.update(state); const t = flight.time(state, 1) * (state.beat > 0 || (state.p[1] ?? 0) > 0 ? 1 : 0), u = machine.u, B = u.uB.value, SL = u.uS.value, f = t - SL; near_ = state.beat > 1;
-      u.uNow.value = t; u.uClock.value = near.u.uClock.value = state.t ?? 0; u.uCrack.value = clamp(((state.p[0] ?? 0) - .74) / .2); u.uPair.value = kit.ease(clamp(((state.p[0] ?? 0) - .14) / .34));   // one bar becomes two: that is the claim
-      const g = Math.max(0, f); u.uSwing.value.set(-.215 * fall(f * 1.15), .27 * fall(f * 1.02)); u.uSlip.value.set(-.34 * fall((t - B) * 1.6) - .42 * fall(f * 1.3), -.86 * fall(f * 1.4)); u.uGap.value.set(t > B ? -10 : 0, 0);
-      const on = flight.clock(state, 2); near.u.uOn.value = on > .45 ? (on < .53 ? .5 : on < .60 ? .15 : 1) : 0; near.u.uSee.value = kit.smooth(clamp((on - 2.2) / .6)); span.show(kit.smooth(clamp((on - 1.) / .7)), { style: 'fade' });
-      cue.update(state, [[(state.p[0] ?? 0) > .16, 'cluck', { gain: .5 }], [(state.p[0] ?? 0) > .74, 'tick', { gain: .4 }], [t > B, 'snap', { gain: .9 }], [t > SL, 'cluck', { gain: .7, pitch: .6 }], [f > .7, 'thud', { gain: .8, pitch: .6 }], [on > .45, 'switch', { gain: .8 }]]); kit.tick(S, state, 0); },
-    render(target, state) { kit.finish(S, target, state); } };
+  const { kit, THREE } = ctx, V = THREE.Vector3, Q4 = THREE.Quaternion, PI = Math.PI, SEC = spec.beats.map(b => b.seconds || 6), { clamp, lerp } = kit;
+  const up = (a, b, x) => clamp((x - a) / (b - a)), sm = (a, b, x) => { const t = up(a, b, x); return t * t * (3 - 2 * t); };
+  const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453; return s - Math.floor(s); };
+
+  // ================================================================ the plan, in metres
+  const JOINT = [[24.82, 7.36], [25.95, 0], [27.53, -7.28], [29.54, -14.45], [31.97, -21.5], [34.76, -28.4], [37.91, -35.16], [41.37, -41.75], [45.12, -48.19]];   // y, z of J-1, J0 … J7
+  const CUT = [3.6, -3.6, -10.9, -18, -25, -31.8, -38.5, -46], DECK = 22, LEFT = 1.2, RIGHT = 9.8, BACK = 11, TOWER = -48.2, END = -158;
+  const LAMPS = [3.3, -11, -26, -41, -58, -73, -88].flatMap(z => [[LEFT, z, 1], [RIGHT, z, -1]]);
+  const PIERS = [-31, -71, -119, -167, -215, -263, -311], NODE = -83, FIELD = 4, SOFFIT = 18, CROWN = 26, FACE = [-166, -174];
+  const SHORE = [[760, -140], [170, -108], [90, -103], [60, -100], [10, -104], [-30, -172], [-60, -330], [-200, -430], [-460, -560], [-980, -800]];
+  const BANK = [[-40, 360], [-180, 40], [-260, -60], [-330, -170], [-420, -330], [-600, -480], [-1100, -900]];
+  const START = [1.5, 1.72, 1.94, 2.16, 2.38, 2.6, 2.82], TURN = .7, FALL = 2;   // beat 2: when a piece of road lets go, how long it turns, how long it falls
+  // the lens: seconds, place, what it looks at, angle
+  const PATH = [
+    [[0, [-.75, 26.35, 2.3], [-.15, 25.8, -4], 46], [2.6, [-1.2, 27, 4.1], [-1.15, 26.5, -6], 46], [6, [-1.25, 27.1, 4.3], [-1.2, 26.55, -6], 46]],
+    [[0, [-1.25, 27.1, 4.3], [-1.2, 26.55, -6], 46], [1.4, [-1.35, 27.15, 4.6], [-1.2, 26.5, -6], 46], [2.3, [-6.5, 27.8, 11.5], [-2.6, 24, -14], 48], [3.5, [-16.5, 28.8, 21.5], [-4.2, 20.6, -25], 50], [4.3, [-19, 29, 24], [-4.5, 20, -26], 50], [7, [-19.3, 29, 24.3], [-4.5, 20, -26], 50]],
+    [[0, [-19.3, 29, 24.3], [-4.5, 20, -26], 50], [1.2, [-24, 15, -30], [-50, 12, -130], 52], [2.2, [-46, 9, -104], [-82, 17, -166], 52], [3, [-68, 15, -152], [-86, 18, -167], 48], [3.6, [-79.6, 17.7, -164.2], [-89.6, 18.3, -164.955], 46], [8, [-79.75, 17.7, -164.25], [-89.75, 18.3, -165.005], 46]],
+  ];
+
+  // ================================================================ air and light
+  const NEAR = 'uniform vec3 uKeyAt, uKeyAim; uniform vec4 uKeyK; float nearLamp(vec3 p){ vec3 d=p-uKeyAt; float q=max(dot(d,d),.2), c=dot(d,uKeyAim)*inversesqrt(q); return min(uKeyK.x/q,6.)*(smoothstep(uKeyK.z,uKeyK.y,c)+uKeyK.w*smoothstep(.55,1.,c)); }';   // the key light: a lamp that hangs near, or a torch
+  const U = { uKeyAt: { value: new V(1.6, 29.8, 3.6) }, uKeyAim: { value: new V(0, -1, 0) }, uKeyK: { value: new THREE.Vector4(30, .80, .12, 0) } };
+  const S = kit.stage({ fov: 46, near: .08, far: 1700, fog: .00173, haze: 'sky', sun: [200, -2], key: [24, 44], probe: { at: [-2, 26, 2] },
+    pattern: { kind: 'glsl', call: 'nearLamp', uniforms: U, code: NEAR },
+    palette: { base: 'night', sky: ['#18222f', '#2c394b', '#f2bb86'], far: '#4b5a6e', rise: [.14, .4, 12], sun: '#5a3c26', key: '#ffd9a0', keyI: 1.75, fill: '#6f83a6', fillI: 1.15, bounce: .35, cool: 1.5, ground: '#2a3342', fog: '#5d6b80',
+      water: ['#0b131d', '#22303f'], accent: '#ffcf8f', ink: '#fbf7ef', muted: '#e6dfd3', bg: 0x161f2c, post: { tone: 'aces', exposure: 1, bloom: .5, threshold: .8, radius: .8, vignette: .16, grain: .012, halation: .1, contrast: 1.02, saturation: 1.02 } } });
+  const sky = kit.sky(S, { ceiling: { cover: .8, edge: .1 }, cirrus: 0, puffs: 0 }); kit.name('sky', sky.dome);
+  { // dark and calm where the words stand, the last light only on the lowest folds of the cloud; the water mirrors the same sky
+    const m = sky.dome.material; m.fragmentShader = m.fragmentShader.replace('low=exp(-max(d.y-edge,0.)*6.5)', 'low=exp(-max(d.y-edge,0.)*17.)').replace('fold=clamp(.06+.80*n*(.35+1.05*lit),0.,1.25)', 'fold=clamp(.16+.70*n*(.50+.80*lit),0.,1.)');
+    if (S.heaven && !S.heaven.t) { const H = S.heaven, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); H.t = ctx.gfx.target({ w: 1024, h: 512, mips: true, wrap: THREE.RepeatWrapping }); H.t.texture.wrapT = THREE.ClampToEdgeWrapping;
+      const pan = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: m.uniforms, depthTest: false, depthWrite: false, vertexShader: 'precision highp float; in vec3 position; out vec2 suv; out vec3 kP, kN; flat out vec3 kX, kY, kZ; void main(){ suv=position.xy*.5+.5; kP=kN=kX=kY=kZ=vec3(0.); gl_Position=vec4(position.xy,0.,1.); }',
+        fragmentShader: m.fragmentShader.slice(0, m.fragmentShader.lastIndexOf('in vec3 wp, wn;')) + 'in vec2 suv; out vec4 o; void main(){ float a=(suv.x-.5)*6.2831853, y=suv.y*suv.y, c=sqrt(max(1.-y*y,0.)); o=vec4(min(skyFull(vec3(sin(a)*c,max(y,.0005),-cos(a)*c),0.),vec3(30.)),1.); }' })); pan.frustumCulled = false; H.s = new THREE.Scene(); H.s.add(pan); H.c = new THREE.Camera(); } }
+  S.shared.snowAll.value = 1; S.shared.fogSky.value = .55;
+
+  // ================================================================ skins. All steel is painted in the metres of the thing itself (kP), so paint, rust and rivets travel with it
+  const SK = kit.layers(S, ['flaked', 'rust', 'asphalt', 'snow'], '').uniforms;
+  for (const k of ['sCol', 'sNor']) { const t = SK[k].value; if (t && t.anisotropy !== undefined) { t.anisotropy = 8; t.needsUpdate = true; } }
+  const SKIN = `uniform highp sampler2DArray sCol, sNor; uniform vec3 sMean[4];
+    vec4 laid(float L, vec2 u, vec2 dx, vec2 dy, inout vec2 g, float w){ vec3 t=textureGrad(sNor,vec3(u,L),dx,dy).xyz; g+=(t.xy*vec2(2.,-2.)+vec2(-1.,1.))*w; return vec4(textureGrad(sCol,vec3(u,L),dx,dy).rgb,t.z-.5)*w; }
+    vec4 skinned(float L, vec3 p, vec3 m, vec3 px, vec3 py, out vec3 G){ vec3 w=pow(abs(m),vec3(5.)); w/=w.x+w.y+w.z; vec4 c=vec4(0.); vec2 g; G=vec3(0.);
+      if(w.x>.04){ g=vec2(0.); c+=laid(L,p.zy,px.zy,py.zy,g,w.x); G+=vec3(0.,g.y,g.x); }
+      if(w.y>.04){ g=vec2(0.); c+=laid(L,p.xz,px.xz,py.xz,g,w.y); G+=vec3(g.x,0.,g.y); }
+      if(w.z>.04){ g=vec2(0.); c+=laid(L,p.xy,px.xy,py.xy,g,w.z); G+=vec3(g.x,g.y,0.); } return c; }`;
+  // cream paint over rust. tint.x: 0 a half bar, 1 the same without its head, 2 only the head; tint.y: a number of its own; tint.z: 1 where it tears
+  const CREAM = `vec3 pX=dFdx(kP), pY=dFdy(kP), G1, G2; float id=tint.y*97.;
+    vec3 q=kP+vec3(id*1.73,id*.91,0.); vec4 fl=skinned(0.,q/1.1,kN,pX/2.2,pY/2.2,G1), ru=skinned(1.,q/.8,kN,pX/1.6,pY/1.6,G2);
+    float big=fbm(q.xy*1.1+q.z*.7), run=noise(vec2(q.x*9.+q.z*9.,q.y*1.3)), worn=tint.x<9.?smoothstep(.13,.27,abs(kP.y-.4345))*step(abs(kP.y-.4345),.30):0., spot=smoothstep(.38,.20,fl.b+.13*(big-.5)*2.-.16*worn*noise(q.xy*vec2(5.,9.))); spot=mix(spot,smoothstep(.56,.72,big+spot*.20+.10*(run-.5)),.40);
+    base=mix(vec3(.62,.565,.455)*(.74+.46*big)*(.90+.18*run),ru.rgb*vec3(1.55,1.9,2.3)*(.62+.5*big),spot); rough=mix(.50,.86,spot); n=normalize(n+(kX*G1.x+kY*G1.y+kZ*G1.z)*(.5+.6*spot));
+    float lie=smoothstep(.45,.80,n.y+(noise(wp.xz*7.)-.5)*.35)*(1.-uTorn); base=mix(base,vec3(.76,.82,.92),lie); rough=mix(rough,.9,lie); soft=.25*lie; softC=vec3(.7,.8,1.);
+    if(tint.z>.001){ float bare=gl_FrontFacing?smoothstep(.075,.01,abs(kP.x+3.15)-.05+.05*(noise(kP.xy*31.)-.5))*step(.5,tint.x):1.; vec3 grit=vec3(.85,.83,.78)*(.62+.5*noise(kP.yz*60.+kP.x*23.)); base=mix(base,mix(vec3(.30,.20,.13),grit,tint.z),bare); shine+=vec3(.85,.80,.72)*.34*tint.z*bare; rough=mix(rough,.34,bare); if(!gl_FrontFacing) n=normalize(n*.4+(tint.x>1.5?-kX:kX)); }`;
+  // the last light behind the second bridge draws a thin line along the edges that look towards it
+  const LINE = 'vec3 vw=normalize(camPos-wp); shine+=sky2*pow(1.-clamp(abs(dot(n,vw)),0.,1.),2.5)*smoothstep(0.,.65,dot(n,vec3(-.62,.10,-.78)))*(.75+uTorn*1.2);';
+  const TEAR = `if(!gl_FrontFacing&&(tint.x<.5||tint.z<.001)) discard; float cutX=-3.15+.13*(noise(vec2(kP.y*9.,tint.y*31.))-.5)+.05*(noise(vec2(kP.y*37.,kP.z*29.))-.5); if(tint.x>1.5){ if(kP.x>cutX) discard; } else { if(kP.x>0.) discard; if(tint.x>.5&&kP.x<cutX) discard; }`;
+  // the blue-grey paint of tower and second bridge. tint.x: width of the beam, tint.y: a number of its own. Rivets along the edges as long as a pixel can show them
+  const GREY = `float wide=max(tint.x,.02), id=tint.y*97.; vec3 q=kP/wide, r3=kP+vec3(id*2.3,id*.7,id); float fw=length(fwidth(kP))/wide, big=fbm(r3.xy*.9+r3.z*.8), fine=noise(r3.yx*vec2(3.,9.)+r3.z*5.);
+    float flange=step(.5,abs(kN.z)); vec2 rv=flange>.5?vec2(abs(q.x)-.33,(fract(q.y/.44)-.5)*.44):vec2(abs(q.z)-.27,(fract(q.y/.44)-.5)*.44); float rk=length(rv)/.055, seen=1.-smoothstep(.018,.05,fw);
+    float rust=smoothstep(.56,.74,big*.75+fine*.32); base=mix(uPaint*(.72+.56*big),vec3(.16,.075,.040)*(.6+.8*fine),rust*.75); rough=.62;
+    if(seen>.01&&abs(kN.y)<.5){ float dome=1.-smoothstep(.85,1.,rk); vec2 t=rv/.055*vec2(sign(flange>.5?q.x:q.z),1.); n=normalize(n+((flange>.5?kX:kZ)*t.x+kY*t.y)*dome*seen*.8); base*=1.-.45*seen*smoothstep(1.6,1.,rk)*step(1.,rk); }
+    float lie=smoothstep(.55,.85,n.y+(noise(wp.xz*3.)-.5)*.3)*(1.-tint.z); base=mix(base,vec3(.74,.79,.88),lie); rough=mix(rough,.9,lie);`;
+  const paint = (glsl, own = {}) => ({ glsl, head: SKIN, uniforms: { uTorn: 0, ...own } }), SHAKE = { front: { value: 0 }, back: { value: 0 } }, wear = (set, shaken) => { set.mesh.traverse(o => { if (o.isMesh) { const u = o.material.uniforms; u.sCol = SK.sCol; u.sNor = SK.sNor; u.sMean = SK.sMean; if (shaken) u.uTorn = shaken; } }); return set; };
+
+  // Own shapes in many copies with the same paints: put(i, at, quaternion, scale, mark)
+  const VERT = `precision highp float; in vec3 position, normal; in mat4 instanceMatrix; in vec4 aMark; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; out vec3 wp, wn, kP, kN; out vec2 suv; flat out vec3 kX, kY, kZ; flat out vec4 mark;
+    void main(){ mat4 m=modelMatrix*instanceMatrix; vec3 sc=max(vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)),1e-5); kX=m[0].xyz/sc.x; kY=m[1].xyz/sc.y; kZ=m[2].xyz/sc.z; kP=position*sc; kN=normal; vec4 w=m*vec4(position,1.); wp=w.xyz; wn=normalize(mat3(m)*(normal/(sc*sc))); suv=vec2(0.); mark=aMark; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const M4 = new THREE.Matrix4(), T1 = new V(), T2 = new V(), T3 = new V(), S1 = new V(), QA = new Q4(), QB = new Q4();
+  function many(geo, n, glsl, uniforms = {}, head = '') {
+    const m = kit.shader(S, `in vec3 wp, wn; flat in vec4 mark; out vec4 o; ${SKIN} uniform float uTorn; ${head} void main(){ vec3 n=normalize(wn); if(!gl_FrontFacing) n=-n; vec3 base=vec3(.5), shine=vec3(0.), tint=mark.xyz; float rough=.6, metal=0.; micro=0.; { ${glsl} } vec3 c=surf(base,rough,metal,n,wp,0.)+shine; o=vec4(fogged(c,wp),1.); }`, { sCol: SK.sCol, sNor: SK.sNor, sMean: SK.sMean, uTorn: 0, ...uniforms }, { side: THREE.DoubleSide });
+    m.vertexShader = VERT; const g = geo.clone(), marks = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('aMark', marks);
+    const mesh = new THREE.InstancedMesh(g, m, n); mesh.frustumCulled = false; S.world.add(mesh);
+    return { mesh, n, put(i, at, q, s = [1, 1, 1], mark) { mesh.setMatrixAt(i, M4.compose(T1.set(...at), QA.set(...(q || [0, 0, 0, 1])), S1.set(...s))); if (mark) marks.array.set(mark, i * 4); }, done() { mesh.instanceMatrix.needsUpdate = true; marks.needsUpdate = true; } };
+  }
+
+  // ================================================================ beams. A beam runs from p to q, w thick; its flanges look along `face`
+  const quatOf = (x, y, z) => new Q4().setFromRotationMatrix(M4.makeBasis(x, y, z)).toArray();
+  let serial = 0;
+  const beam = (p, q, w, face = [0, 0, 1], more = {}) => { const a = new V(...p), y = new V(...q).sub(a), L = y.length(); y.divideScalar(L); const z = new V(...face); z.addScaledVector(y, -z.dot(y)); if (z.lengthSq() < 1e-6) z.set(1, 0, 0).addScaledVector(y, -y.x); z.normalize(); const x = new V().crossVectors(y, z); return { at: p, quat: quatOf(x, y, z), s: w, h: L / w, tint: new THREE.Color(w, (serial++ * .37) % 1, 0), ...more }; };
+  const PART = { H: ['SteelGirder_H_low', [1 / .05005, 1, 1 / .0753]], I: ['SteelGirder_I_low', [.36 / .02325, 1, 1 / .067]], L: ['SteelGirder_L_low', [1 / .0245, 1, 1 / .0485]], O: ['SquareTube_withoutEnds_low', [1 / .0605, 1, 1 / .0605]] };
+  const beams = (name, kind, list, glsl, own) => { const [part, stretch] = PART[kind], set = wear(kit.models(S, 'girders', list.map(b => b.at), { part, stretch, height: 1, vary: 0, far: 0, paint: paint(glsl, own) })); set.list = list; set.apply(i => list[i]); kit.name(name, set); return set; };
+  const paintOf = h => new THREE.Color(h);
+
+  // ================================================================ the chains
+  const SIZE = 8.319, HEADX = 3.7256, HEADY = .4345, SKEW = new Q4().setFromAxisAngle(new V(0, 1, 0), Math.atan(-.018675)), SIDE = new V(1, 0, 0);
+  // half a bar: the end of the model with the large head. H: middle of its head, d: towards the other head, flip: the upper half
+  const half = (H, d, flip, out, side = SIDE) => { T2.copy(side).multiplyScalar(flip ? -1 : 1); const y = T3.crossVectors(T2, d).normalize(); T2.crossVectors(d, y); QB.setFromRotationMatrix(M4.makeBasis(d, y, T2)).multiply(SKEW); out.at[0] = H.x + d.x * HEADX - y.x * HEADY; out.at[1] = H.y + d.y * HEADX - y.y * HEADY; out.at[2] = H.z + d.z * HEADX - y.z * HEADY; out.quat = QB.toArray(out.quat); return out; };
+  const bars = (name, count) => { const list = Array.from({ length: count }, () => ({ at: [0, -50, 0], quat: [0, 0, 0, 1], s: 1, h: 1, tint: null })), set = wear(kit.models(S, 'eyebar', list.map(b => b.at), { size: SIZE, vary: 0, paint: paint(TEAR + CREAM + LINE) }), name === 'back chain' ? SHAKE.back : SHAKE.front); kit.name(name, set); return { set, list }; };
+  const front = bars('front chain', 32), joint = bars('joint', 4), back = bars('back chain', 28);
+  const offs = link => (link % 2 ? .35 : .18);
+  const lo = new V(), hi = new V(), dir = new V(), rev = new V(), side = new V();
+  for (const B of [front, joint, back]) B.list.forEach(b => { b.tint = new THREE.Color(); });
+  // bar number k from lo to hi (places of its two pins). kinds: see CREAM, torn: how bright the break still is
+  const bar = (B, k, lo, hi, kindLo, kindHi, id, torn = 0) => { dir.subVectors(hi, lo).normalize(); rev.copy(dir).negate(); half(lo, dir, false, B.list[k]).tint.setRGB(kindLo, id, torn); half(hi, rev, true, B.list[k + 1]).tint.setRGB(kindHi, id, 0); };
+
+  // ================================================================ beat 2, worked out once when the scene is built: rods on hinges in the plane of a chain
+  const LINK = 7.45, WALL = -46.75, HOLD = START.map(t => t + TURN), DEG = PI / 180;   // WALL: the front of the tower, where the chains come to lie. HOLD: when the back hanger of a piece tears
+  // N: joints from the lowest up to the fixed one, ends: loose bars on the lowest joint. A joint gets free at its second, with a kick (up, along z). Returns the places at any second of the beat
+  const swinging = (N, ends, free, kick, heavy) => {
+    const P = [...N, ...ends].map(p => [...p]), n = P.length, O = P.map(p => [...p]), on = P.map(() => false), out = new Float32Array(421 * n * 2), h = 1 / 240, top = N[N.length - 1], first = Math.sqrt(LINK * LINK - (top[1] - WALL) ** 2);
+    const rods = [...N.slice(1).map((_, i) => [i, i + 1]), ...ends.map((_, i) => [0, N.length + i])].map(([a, b]) => [a, b, Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1])]);
+    const rest = P.map((_, i) => { const j = i < N.length ? N.length - 1 - i : N.length; return j ? [top[0] - first - LINK * (j - 1), WALL] : top; });
+    for (let s = 0; s <= 1680; s++) { const t = s * h; if (s % 4 === 0) P.forEach((p, i) => out.set(p, (s / 4 * n + i) * 2));
+      P.forEach((p, i) => { if (t < free[i]) return; if (!on[i]) { on[i] = true; O[i] = [p[0] - kick[i][0] * h, p[1] - kick[i][1] * h]; }
+        const c = Math.exp(-(.15 + 1.6 * sm(4.8, 5.6, t) + (p[0] < 0 ? 1.4 : 0)) * h), vy = (p[0] - O[i][0]) * c, vz = (p[1] - O[i][1]) * c; O[i] = [...p]; p[0] += vy - heavy(i, t) * h * h; p[1] += vz; });
+      for (let k = 0; k < 40; k++) { for (const [a, b, L] of rods) { const fa = on[a] ? 1 : 0, fb = on[b] ? 1 : 0, w = fa + fb; if (!w) continue; const dy = P[b][0] - P[a][0], dz = P[b][1] - P[a][1], d = Math.hypot(dy, dz), e = (d - L) / d / w; P[a][0] += dy * e * fa; P[a][1] += dz * e * fa; P[b][0] -= dy * e * fb; P[b][1] -= dz * e * fb; }
+        P.forEach((p, i) => { if (on[i] && p[0] > 19 && p[1] < WALL) { p[1] = WALL; O[i][1] = Math.max(O[i][1], WALL); } }); } }
+    return (t, set) => { const f = clamp(t, 0, 7) * 60, i = Math.min(Math.floor(f), 419), u = f - i, k = sm(5.2, 6.5, t); set.forEach((v, j) => { const a = (i * n + j) * 2, b = a + n * 2; v.y = lerp(lerp(out[a], out[b], u), rest[j][0], k); v.z = lerp(lerp(out[a + 1], out[b + 1], u), rest[j][1], k); }); };
+  };
+  const J7 = 1e9, frontRun = swinging(JOINT.slice(2), [JOINT[1], JOINT[1]], [1.3, 1.3, 1.3, 1.3, 1.3, 1.3, J7, .6, 1.3], [[16, -5], [2, -4.3], [12, -3.6], [0, -2.9], [8, -2.1], [0, -1.4], [0, 0], [11.65, -2.5], [16, -3]], (i, t) => i === 7 ? lerp(22, 17, sm(1.4, 1.8, t)) : 17);
+  const backRun = swinging(JOINT.slice(2), [], [2, ...HOLD.slice(2), J7], [[5, -4], [7, -3], [3, -3], [6, -2], [2, -1.5], [3, -1], [0, 0]], () => 17);
+  const HOME = JOINT.map(([y, z]) => new V(0, y, z)), JF = HOME.map(p => p.clone()), JB = HOME.map(p => p.clone().setX(BACK)), E0 = HOME[1].clone(), E1 = HOME[1].clone(), nodesF = [...JF.slice(2), E0, E1], nodesB = JB.slice(2);
+
+  // the pin with everything that rides on it
+  const pinGeo = kit.lathe([[.0, -.6], [.112, -.6], [.13, -.582], [.13, .582], [.112, .6], [0, .6]], { segments: 36, close: false }).rotateZ(-PI / 2);   // kit-made: a plain round pin, as the script asks
+  const pin = many(pinGeo, 1, CREAM, { uTorn: SHAKE.front }), pins = many(pinGeo, 14, CREAM, { uTorn: SHAKE.back }); kit.name('joint', pin.mesh);
+  const nutList = [0, 1].map(i => ({ at: [i ? .5 : -.5, 25.95, 0], quat: [0, 0, 0, 1], tint: new THREE.Color(0, .3 + i * .2, 0) })), nuts = wear(kit.models(S, 'nut', nutList.map(b => b.at), { size: .45, turn: [0, 0, PI / 2], stretch: [.63, 1, 1], vary: 0, paint: paint(CREAM) }), SHAKE.front); kit.name('joint', nuts);
+  // snow that lies on the bars: a soft ridge along the upper edge of every bar, over the round of the heads
+  const RIDGE = (() => { const nu = 120, nv = 8, P = [], I = [], r = .4335, headY = x => Math.sqrt(Math.max(r * r - x * x, 0)); for (let i = 0; i <= nu; i++) { const x = -.27 + (LINK + .54) * i / nu, a = Math.abs(x), b = Math.abs(LINK - x), near = Math.min(a, b), top = Math.max(headY(near), .252 + .05 * Math.exp(-((near - .40) ** 2) / .012)), end = sm(.29, .16, near < .3 && (x < 0 || x > LINK) ? near : 0), slope = near > .22 && near < .36 && x > 0 && x < LINK ? .55 : 1;
+      const thick = (.027 + .005 * Math.sin(x * 5.1 + 1) + .004 * Math.sin(x * 13.7) + .003 * Math.sin(x * 31.)) * end * slope; for (let j = 0; j <= nv; j++) { const v = j / nv * 2 - 1; P.push(x, top - .012 + thick * Math.pow(1 - v * v * .98, .45) + .012 * (1 - Math.abs(v)), v * (.069 + .003 * Math.sin(x * 23. + v) + .004 * Math.sin(x * 61. + 2 * v))); if (i < nu && j < nv) { const q = i * (nv + 1) + j; I.push(q, q + 1, q + nv + 1, q + 1, q + nv + 2, q + nv + 1); } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; })();
+  const SNOW = 'float s1=noise(kP.xz*vec2(38.,61.)+tint.y*50.), s2=noise(kP.xy*140.+wp.z*9.); base=vec3(.58,.65,.77)*(.84+.22*s1+.10*s2); n=normalize(n+vec3(s1-.5,0.,s2-.5)*.34); rough=.88; soft=.45; softC=vec3(.65,.78,1.);';
+  const caps = many(RIDGE, 30, SNOW), lumps = many(new THREE.SphereGeometry(1, 20, 12), 4, SNOW); kit.name('joint', lumps.mesh);   // kit-made: small heaps of snow on the pin and on its nuts
+  // a strap of flat steel round every pin carries the hanger
+  const strapGeo = (() => { const out = [], inn = [], a = 14; out.push([-.075, -.62], [-.082, -.36], [-.158, -.10]); inn.push([-.055, -.62], [-.062, -.36], [-.136, -.10]); for (let i = 0; i <= a; i++) { const w = PI - PI * i / a; out.push([Math.cos(w) * .158, Math.sin(w) * .158]); inn.push([Math.cos(w) * .136, Math.sin(w) * .136]); } out.push([.158, -.10], [.082, -.36], [.075, -.62]); inn.push([.136, -.10], [.062, -.36], [.055, -.62]); return kit.extrude([...out, ...inn.reverse()], { depth: .076, bevel: .003 }).rotateY(PI / 2); })();   // kit-made: a flat steel band bent round the pin
+  const straps = many(strapGeo, 14, CREAM); kit.name('hangers', straps.mesh);
+
+  // hangers: from every joint straight down to the ends of the cross beams. Even ones at the front chain, odd ones at the back chain
+  const hang = []; for (let k = 1; k <= 7; k++) for (const x of [0, BACK]) hang.push(beam([x, 21.5, JOINT[k][1]], [x, JOINT[k][0] - .3, JOINT[k][1]], .12, [0, 0, 1], { piece: k - 1 }));
+  const hangers = beams('hangers', 'H', hang, CREAM + LINE); hang.forEach(b => { b.p0 = new V(...b.at); b.q0 = new Q4(...b.quat); });
+
+  // every link in its place at second t of beat 2. T: the clock, for the slow swing that stays
+  const LOW = { q: new Q4(), d: new V() }, low = (p, out) => out.copy(p).sub(HOME[0]).applyQuaternion(LOW.q).add(HOME[0]).add(LOW.d), pinQ = new Q4(), pinC = new V(), QC = new Q4(), AZ = new V(0, 0, 1);
+  const ridge = (i, lo, hi, thick) => { dir.subVectors(hi, lo).normalize(); T2.crossVectors(SIDE, dir).normalize(); T3.crossVectors(dir, T2); caps.put(i, [lo.x, thick > .004 ? lo.y : -60, lo.z], quatOf(dir, T2, T3), [1, Math.max(thick, .001), 1], [0, (i * .31) % 1, 0, 0]); };
+  const chains = (t, T) => {
+    frontRun(t, nodesF); backRun(t, nodesB); SHAKE.front.value = sm(1.2, 1.7, t); SHAKE.back.value = sm(2, 2.5, t);
+    const calm = sm(4.6, 6.4, t); if (calm > 0) for (const [L, w] of [[nodesF, 0], [nodesB, 1.7]]) for (const v of L) { const deep = (JOINT[8][0] - v.y) * calm; v.x = (L === nodesF ? 0 : BACK) + deep * .0075 * Math.sin(T * .83 + w); v.z += deep * .0165 * (1 + Math.sin(T * .64 + 1 + w)); } else { for (const v of nodesF) v.x = 0; for (const v of nodesB) v.x = BACK; }
+    const slide = sm(.9, 1.3, t), f = Math.max(0, t - 1.3), hot = t < .6 ? 0 : lerp(1, .22, sm(1.1, 2.4, t)), jolt = t > .6 ? .022 * Math.exp(-(t - .6) * 7) * Math.sin((t - .6) * 62) : 0;
+    LOW.q.setFromAxisAngle(SIDE, -Math.min(.95 * f * f, 2.2)); LOW.d.set(-.15 * f, -4.9 * Math.max(0, f - .1) ** 2 + jolt, .3 * f);
+    const tip = 25 * DEG * slide + (t > .6 ? .05 * Math.exp(-(t - .6) * 6) * Math.sin((t - .6) * 40) : 0) + 2.3 * f * f; pinQ.copy(LOW.q).multiply(QC.setFromAxisAngle(AZ, -tip)); low(HOME[1], pinC);
+    const at = (p, x, dy, out) => { out.copy(p); out.x += x; out.y += dy; return out; };
+    for (let l = 0; l < 8; l++) for (let r = 0; r < 2; r++) { const k = (l * 2 + r) * 2, x = offs(l) * (r ? 1 : -1), id = (k * .137) % 1;
+      if (l === 0) { at(low(HOME[0], lo), x, 0, lo); at(low(HOME[1], hi), x, 0, hi); bar(front, k, lo, hi, 0, 1, id); }
+      else if (l === 1 && !r) { at(E0, x - .5 * sm(.6, 1.5, t) * (1 - sm(4.4, 6, t)), t < .6 ? 0 : jolt, lo); at(JF[2], x, 0, hi); bar(front, k, lo, hi, 1, 0, id, hot); }
+      else if (l === 1) { const free = 1 - sm(1.35, 1.9, t); at(E1, x + .30 * slide * free, -.24 * slide * free, lo); at(JF[2], x, 0, hi); bar(front, k, lo, hi, 1, 0, id); half(lo, dir, false, joint.list[3]).tint.setRGB(2, id, 0); }
+      else { at(JF[l], x, jolt * (1 - l / 8), lo); at(JF[l + 1], x, jolt * (1 - (l + 1) / 8), hi); bar(front, k, lo, hi, 0, 0, id); }
+      ridge(l * 2 + r, lo, hi, l === 1 && !r ? 1 - sm(.6, .68, t) : l < 2 ? 1 - sm(1.02, 1.32, t) : 1 - sm(1.3, 1.5, t)); }
+    for (let r = 0; r < 2; r++) { at(low(HOME[1], lo), .18 * (r ? 1 : -1), 0, lo); dir.subVectors(HOME[0], HOME[1]).normalize().applyQuaternion(LOW.q); half(lo, dir, true, joint.list[r]).tint.setRGB(2, ((r * 2) * .137) % 1, 0); }
+    side.copy(SIDE).applyQuaternion(pinQ); dir.subVectors(HOME[2], HOME[1]).normalize().applyQuaternion(pinQ); lo.copy(pinC).addScaledVector(side, -.35); half(lo, dir, false, joint.list[2], side).tint.setRGB(2, (4 * .137) % 1, hot);
+    for (let l = 1; l < 8; l++) for (let r = 0; r < 2; r++) { const k = ((l - 1) * 2 + r) * 2, x = offs(l) * (r ? 1 : -1), id = ((l * 5 + r) * .211) % 1; at(JB[l], x, 0, lo); at(JB[l + 1], x, 0, hi);
+      if (l === 1 && t > 2) { const g = t - 2, h = Math.max(0, g - .2); T1.copy(HOME[2]).sub(HOME[1]).applyQuaternion(QC.setFromAxisAngle(SIDE, Math.min(1.2 * g * g, 2))); lo.set(BACK + x, HOME[1].y - 4.9 * h * h, HOME[1].z); hi.copy(lo).add(T1); }
+      bar(back, k, lo, hi, 0, 0, id); ridge(16 + (l - 1) * 2 + r, lo, hi, 1 - sm(2, 2.2, t)); }
+    for (const B of [front, joint, back]) B.set.apply(i => B.list[i]);
+    pin.put(0, [pinC.x, pinC.y, pinC.z], pinQ.toArray(), [1, 1, 1], [0, .4, 0, 0]); pin.done();
+    for (let i = 0; i < 7; i++) { const p = JF[i + 2], q = JB[i + 1]; pins.put(i, [p.x, p.y, p.z], null, [.95, 1, 1], [0, .1 * i, 0, 0]); const fall = i === 0 && t > 2.2 ? 4.9 * (t - 2.2) ** 2 : 0; pins.put(7 + i, [q.x, q.y - fall, q.z], null, [.95, 1, 1], [0, .07 * i, 0, 0]); } pins.done(); caps.done();
+    nutList.forEach((b, i) => { const g = i ? Math.max(0, t - 1.24) : 0, off = i ? .5 + .26 * sm(1.0, 1.28, t) : -.5; T1.set(off * Math.cos(tip), -off * Math.sin(tip), 0).applyQuaternion(LOW.q); if (g) T1.set(off * Math.cos(25 * DEG) + 1.6 * g, -off * Math.sin(25 * DEG) - .6 * g - 4.9 * g * g, .5 * g); QA.copy(g ? QC.setFromAxisAngle(AZ, -25 * DEG - 5 * g) : pinQ).multiply(QB.set(0, i ? 0 : 1, 0, i ? 1 : 0)); T2.set(0, -.225, 0).applyQuaternion(QA); const o = g ? HOME[1] : pinC; b.at[0] = o.x + T1.x + T2.x; b.at[1] = o.y + T1.y + T2.y; b.at[2] = o.z + T1.z + T2.z; QA.toArray(b.quat); }); nuts.apply(i => nutList[i]);
+    const lie = 1 - sm(.6, .7, t); [[-.078, .118, .052, .034, .088], [.078, .118, .050, .036, .092], [-.5, .205, .074, .040, .150], [.5, .205, .074, .042, .145]].forEach(([x, y, a, b, c], i) => lumps.put(i, [x, HOME[1].y + y, 0], null, [a, Math.max(b * lie, .0005), c], [0, i * .3, 0, 0])); lumps.done();
+  };
+
+  // ================================================================ the road
+  const PAINT_ROAD = paintOf('#6c7682'), PAINT_TOWER = paintOf('#7c8794'), PAINT_TRUSS = paintOf('#6e7a88');
+  const jag = x => .22 * (Math.sin(x * 3.1) * .5 + Math.sin(x * 7.7 + 1.) * .3 + Math.sin(x * 17. + 2.) * .2);
+  const slabGeo = (() => { const N = 40, P = [], n = [], quad = (a, b, c, d) => { const u = T1.subVectors(b, a), w = T2.subVectors(d, a), m = T3.crossVectors(u, w).normalize(); for (const p of [a, b, c, a, c, d]) { P.push(p.x, p.y, p.z); n.push(m.x, m.y, m.z); } }, L = 7;
+    const x = i => LEFT + (RIGHT - LEFT) * i / N, at = (i, y, e) => new V(x(i), y, (e ? 0 : -1) + jag(x(i)) / L);
+    for (let i = 0; i < N; i++) { quad(at(i, 0, 1), at(i + 1, 0, 1), at(i + 1, 0, 0), at(i, 0, 0)); quad(at(i, -.34, 0), at(i + 1, -.34, 0), at(i + 1, -.34, 1), at(i, -.34, 1)); quad(at(i, -.34, 1), at(i + 1, -.34, 1), at(i + 1, 0, 1), at(i, 0, 1)); quad(at(i, 0, 0), at(i + 1, 0, 0), at(i + 1, -.34, 0), at(i, -.34, 0)); }
+    quad(at(0, -.34, 1), at(0, 0, 1), at(0, 0, 0), at(0, -.34, 0)); quad(at(N, -.34, 0), at(N, 0, 0), at(N, 0, 1), at(N, -.34, 1));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g; })();
+  const SLAB = `vec2 g=vec2(kP.x,kP.z+mark.x), dx=dFdx(g), dy=dFdy(g); if(kN.y>.5){ float wob=.10*(noise(vec2(g.y*.21,3.))-.5), t1=abs(g.x-4.65-wob), t2=abs(g.x-6.35-wob), worn=noise(g*vec2(5.,.9))*.5+noise(g*vec2(11.,2.3))*.5;
+      float track=1.-smoothstep(.20,.40,min(t1,t2)+(worn-.5)*.20), edge=smoothstep(3.4,4.2,abs(g.x-5.5)); vec2 G=vec2(0.); vec4 a=laid(2.,g/2.2,dx/2.2,dy/2.2,G,1.); vec2 H=vec2(0.); vec4 s=laid(3.,g/3.1,dx/3.1,dy/3.1,H,1.);
+      float flat_=smoothstep(.70+.12*worn,.90+.08*worn,n.y); vec3 tar=a.rgb*mix(vec3(.62,.66,.74),vec3(.30),flat_); float thin=(1.-edge)*smoothstep(.45,.75,fbm(g*vec2(1.4,.35)+9.))*.35; float cover=clamp(1.-track*.95-thin,0.,1.); cover*=mix(.92*smoothstep(.34,.58,fbm(g*vec2(.35,1.1)+17.)+.30*edge+.10*(worn-.5)),1.,flat_); base=mix(tar,s.rgb/sMean[3]*vec3(.50,.57,.69),cover); vec2 sl=mix(G,H,cover); n=normalize(n+vec3(sl.x,0.,sl.y)*.6); rough=mix(.86,.92,cover); }
+    else { vec3 G; vec4 c=skinned(2.,kP/2.,kN,dFdx(kP)/2.,dFdy(kP)/2.,G); base=c.rgb*.7; rough=.9; }`;
+  const slabs = many(slabGeo, 7, SLAB); for (let k = 0; k < 7; k++) slabs.put(k, [0, DECK, CUT[k]], null, [1, 1, CUT[k] - CUT[k + 1]], [CUT[k], 0, 0, 0]); slabs.done(); kit.name('road', slabs.mesh);
+  const FAR = 16, slabs2 = many(slabGeo, FAR, SLAB); for (let k = 0; k < FAR; k++) slabs2.put(k, [0, DECK, -46 - 7 * k], null, [1, 1, 7], [-46 - 7 * k, 0, 0, 0]); slabs2.done(); kit.name('road behind the tower', slabs2.mesh);
+  // edge beams, cross beams, stringers and rails of one length of road
+  const under = (z0, z1, piece, zj) => { const L = [], w = [0, 1, 0], b = { piece }; for (const x of [LEFT, RIGHT]) L.push(beam([x, 21.6, z0], [x, 21.6, z1], .8, w, b)); for (const x of [4, 7]) L.push(beam([x, 21.42, z0], [x, 21.42, z1], .45, w, b)); L.push(beam([-.2, 21.35, zj], [11.2, 21.35, zj], .55, w, b)); return L; };
+  const rail = (z0, z1, piece) => { const L = [], b = { piece }, n = Math.round((z0 - z1) / 1.75); for (const x of [LEFT, RIGHT]) { for (const y of [.45, .8, 1.15]) L.push(beam([x, DECK + y, z0], [x, DECK + y, z1], y > 1 ? .1 : .06, [0, 1, 0], b)); for (let i = 0; i < n; i++) { const z = z0 + (z1 - z0) * (i + .5) / n; L.push(beam([x, DECK, z], [x, DECK + 1.15, z], .08, [0, 0, 1], b)); } } return L; };
+  const deckBeams = beams('road', 'I', CUT.slice(0, 7).flatMap((z, k) => under(z, CUT[k + 1], k, JOINT[k + 1][1])), GREY + LINE, { uPaint: PAINT_ROAD }), deckRails = beams('road', 'O', CUT.slice(0, 7).flatMap((z, k) => rail(z, CUT[k + 1], k)), GREY + LINE, { uPaint: PAINT_ROAD });
+  const farBeams = beams('road behind the tower', 'I', Array.from({ length: 16 }, (_, k) => under(-46 - 7 * k, -53 - 7 * k, -1, -49.5 - 7 * k)).flat(), GREY + LINE, { uPaint: PAINT_ROAD }), farRails = beams('road behind the tower', 'O', Array.from({ length: 16 }, (_, k) => rail(-46 - 7 * k, -53 - 7 * k, -1)).flat(), GREY + LINE, { uPaint: PAINT_ROAD });
+
+  // the fall. LIE: how a piece ends, in degrees about z, x and y, and the height of its middle: three of them stay out of the water
+  const LIE = [[80, 10, -12, -6.2], [66, -14, 9, -6.5], [96, 8, 14, -6.4], [58, 9, -10, -.95], [50, -10, 12, -.95], [84, 12, -8, -6.4], [63, 7, 10, -1.15]], HIT = 1.9;
+  const PIECE = CUT.slice(0, 7).map((z, k) => ({ c0: new V(5.5, 21.6, (z + CUT[k + 1]) / 2), c: new V(5.5, 21.6, (z + CUT[k + 1]) / 2), q: new Q4() })), EUL = new THREE.Euler();
+  const tilt = u => 35 * u * u * (2.2 - 1.2 * u), herm = (a, m, b, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + m * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3); };
+  const pieceAt = (k, t) => { const P = PIECE[k], a = t - START[k], f = a - TURN, [ez, ex, ey, low_] = LIE[k]; if (a <= 0) { P.c.copy(P.c0); P.q.identity(); return; }
+    const az = f <= 0 ? tilt(a / TURN) : herm(35, 40 * 2.5, ez, clamp(f / 2.5)); P.q.setFromEuler(EUL.set(ex * sm(0, 2.5, f) * DEG, ey * sm(0, 2.3, f) * DEG, az * DEG, 'XYZ'));
+    const w = Math.min(az, 35) * DEG, y1 = 21.45 - 5.5 * Math.sin(w) + .15 * Math.cos(w); P.c.set(BACK - 5.5 * Math.cos(w) - .15 * Math.sin(w), y1, P.c0.z);
+    if (f > 0) { P.c.x = herm(P.c.x, 2.1 * 2.2, 6.9, clamp(f / 2.2)); P.c.z += (k % 2 ? .5 : -.4) * sm(0, 2.4, f); const g = 4.65, h = Math.min(f, HIT); P.c.y = y1 - 3.2 * h - .5 * g * h * h; if (f > HIT) { const q = f - HIT, lam = low_ > -2 ? 5 : 2.5, A = P.c.y - low_, B = -(3.2 + g * HIT) + lam * A; P.c.y = low_ + (A + B * q) * Math.exp(-lam * q); } } };
+  const carry = (P, p, out) => out.copy(p).sub(P.c0).applyQuaternion(P.q).add(P.c);
+  const riders = [deckBeams, deckRails]; for (const B of riders) B.list.forEach(b => { b.p0 = new V(...b.at); b.q0 = new Q4(...b.quat); });
+  // where the road behind the tower is torn off its rails hang down
+  const bent = [LEFT, RIGHT].flatMap((x, i) => [.45, .8, 1.15].map((y, j) => ({ x, y: DECK + y, w: y > 1 ? .1 : .06, a: 28 + 37 * rnd(i, j), b: 30 * (rnd(i, j + 5) - .5), L: 1.2 + 1.1 * rnd(i, j + 9) }))).concat([4, 7].map((x, i) => ({ x, y: 21.42, w: .4, a: 24 + 20 * i, b: 8, L: 1.5 }))), stubs = beams('road behind the tower', 'O', bent.map(b => beam([b.x, b.y, -46], [b.x, b.y, -46 + b.L], b.w, [0, 1, 0])), GREY + LINE, { uPaint: PAINT_ROAD }); stubs.list.forEach(b => { b.q0 = new Q4(...b.quat); });
+  const falling = t => {
+    PIECE.forEach((_, k) => pieceAt(k, t)); PIECE.forEach((P, k) => slabs.put(k, carry(P, T1.set(0, DECK, CUT[k]), T3).toArray(), P.q.toArray(), [1, 1, CUT[k] - CUT[k + 1]])); slabs.mesh.instanceMatrix.needsUpdate = true;
+    for (const B of riders) { for (const b of B.list) { const P = PIECE[b.piece]; carry(P, b.p0, T1).toArray(b.at); QA.copy(P.q).multiply(b.q0).toArray(b.quat); b.tint.b = sm(START[b.piece] + .2, HOLD[b.piece] + .3, t); } B.apply(i => B.list[i]); }
+    // a hanger topples about its foot as soon as its upper end is loose
+    hang.forEach((b, i) => { const back_ = i % 2, P = PIECE[b.piece], g = Math.max(0, t - (back_ ? HOLD[b.piece] : 1.34 + .15 * b.piece)), a = Math.min((back_ ? 130 : 95) * g * g, 150) * DEG * (back_ ? -1 : 1), c = (rnd(i, 3) - .5) * 40 * DEG * Math.min(g, 1); QB.setFromEuler(EUL.set(c, 0, a, 'XYZ')); carry(P, b.p0, T1); const sink = 3.2 * Math.max(0, t - HOLD[b.piece] - HIT - .1) ** 1.5; T1.y -= sink; T1.toArray(b.at); QC.copy(P.q).multiply(QB); QA.copy(QC).multiply(b.q0).toArray(b.quat);
+      T2.set(back_ ? BACK : 0, JOINT[b.piece + 1][0], JOINT[b.piece + 1][1]).sub(b.p0).applyQuaternion(QB).add(b.p0); carry(P, T2, T3); T3.y -= sink; straps.put(i, T3.toArray(), QC.toArray(), [1, 1, 1], [0, i * .13 % 1, 0, 0]); }); straps.done(); hangers.apply(i => hang[i]);
+    const torn = sm(START[6] + .05, START[6] + .6, t); stubs.list.forEach((b, i) => { const o = bent[i]; QA.setFromEuler(EUL.set(o.a * torn * DEG, o.b * torn * DEG, 0, 'XYZ')).multiply(b.q0).toArray(b.quat); }); stubs.apply(i => stubs.list[i]);
+  };
+
+  // ================================================================ the tower: two lattice legs, a beam on top, four fields of crossed braces
+  const tH = [], tL = []; for (const x of [-1.5, 12.5]) { for (const a of [-.55, .55]) for (const c of [-1.05, 1.05]) tH.push(beam([x + a, 0, TOWER + c], [x + a, 45.6, TOWER + c], .3, [0, 0, 1])); const N = 19, H = 45.6 / N; for (let i = 0; i < N; i++) { const y = i * H; for (const c of [-1.05, 1.05]) { tL.push(beam([x - .55, y, TOWER + c], [x + .55, y + H, TOWER + c], .13, [0, 0, 1]), beam([x + .55, y, TOWER + c], [x - .55, y + H, TOWER + c], .13, [0, 0, 1]), beam([x - .55, y, TOWER + c], [x + .55, y, TOWER + c], .16, [0, 0, 1])); } for (const a of [-.55, .55]) tL.push(beam([x + a, y, TOWER - 1.05], [x + a, y + H, TOWER + 1.05], .13, [1, 0, 0]), beam([x + a, y, TOWER + 1.05], [x + a, y + H, TOWER - 1.05], .13, [1, 0, 0])); } }
+  for (const c of [-.9, .9]) { tH.push(beam([-2.1, 45.35, TOWER + c], [13.1, 45.35, TOWER + c], .5, [0, 1, 0]), beam([-2.1, 44.75, TOWER + c], [13.1, 44.75, TOWER + c], .3, [0, 1, 0]), beam([-1, 20.3, TOWER + c], [12, 20.3, TOWER + c], .5, [0, 1, 0])); for (let i = 0; i < 4; i++) { const y = 29 + i * 3.9; tL.push(beam([-.9, y, TOWER + c], [11.9, y + 3.9, TOWER + c], .24, [0, 0, 1]), beam([11.9, y, TOWER + c], [-.9, y + 3.9, TOWER + c], .24, [0, 0, 1])); tH.push(beam([-.9, y, TOWER + c], [11.9, y, TOWER + c], .32, [0, 1, 0])); } }
+  const towerH = beams('tower', 'H', tH, GREY + LINE, { uPaint: PAINT_TOWER }), towerL = beams('tower', 'L', tL, GREY + LINE, { uPaint: PAINT_TOWER });
+
+  // ================================================================ the second bridge
+  const sH = [], N2 = (x, y, z) => [x, y, z]; for (const z of FACE) { const out = z === FACE[0] ? 1 : -1, zp = z + .05 * out, zd = z + .08 * out; for (let x = -330; x < -31; x += 12) for (const y of [SOFFIT, CROWN]) sH.push(beam([x, y, z], [Math.min(x + 12, -30), y, z], .5, [0, 0, 1]));
+    for (let i = -61; i <= 13; i++) { const x = NODE + i * FIELD; if (x < -330 || x > -30) continue; sH.push(beam([x, SOFFIT, zp], [x, CROWN, zp], .4, [0, 0, 1])); const x1 = x + FIELD; if (x1 > -30) continue; const even = ((i % 2) + 2) % 2 === 0; sH.push(beam(even ? [x, SOFFIT, zd] : [x, CROWN, zd], even ? [x1, CROWN, zd] : [x1, SOFFIT, zd], .3, [0, 0, 1])); } }
+  for (let i = -61; i <= 13; i++) { const x = NODE + i * FIELD; if (x < -330 || x > -30) continue; sH.push(beam([x, 17.7, FACE[0]], [x, 17.7, FACE[1]], .4, [0, 1, 0])); if (i % 2) sH.push(beam([x, CROWN, FACE[0]], [x, CROWN, FACE[1]], .25, [0, 1, 0])); }
+  const truss = beams('second bridge', 'H', sH, GREY + LINE, { uPaint: PAINT_TRUSS });
+  const deck2 = many(new THREE.BoxGeometry(1, 1, 1), 1, 'base=mix(vec3(.10,.11,.12),vec3(.70,.75,.84),step(.5,kN.y)); rough=.9;');   // kit-made: a flat road slab 300 m long
+  deck2.put(0, [-180, 17.95, -170], null, [300, .4, 7.2], [0, 0, 0, 0]); deck2.done(); kit.name('second bridge', deck2.mesh);
+  const piers = kit.models(S, 'pier', PIERS.map(x => [x, -4, -170, PI / 2]), { height: 21.4, stretch: [.82, 1, .8], vary: 0, lift: 1.9, paint: { glsl: 'shine+=max(base,vec3(0.))*vec3(.95,.74,.52)*(1.-smoothstep(-.8,.25,n.y))*.22;' } }); kit.name('piers', piers);   // the bright water lights the undersides
+  { // kit-made: the concrete wall on which the second bridge comes ashore, narrower at the top
+    const W = new THREE.Shape([[-17, -3], [17, -3], [8, 17.5], [-8, 17.5]].map(q => new THREE.Vector2(...q))), g = new THREE.ExtrudeGeometry(W, { depth: 5, bevelEnabled: false }).rotateY(-PI / 2);
+    const wall = many(g, 1, 'float lines=smoothstep(.03,.0,abs(fract(kP.y/2.4)-.5)-.47)+smoothstep(.03,.0,abs(fract(kP.z/3.6)-.5)-.47), wet=smoothstep(3.,.2,wp.y+noise(kP.zy*.7)); base=vec3(.33,.34,.36)*(.62+.62*fbm(kP.zy*vec2(.45,.22)+3.))*(1.-.22*clamp(lines,0.,1.))*(1.-.5*wet); base=mix(base,vec3(.70,.75,.84),smoothstep(.5,.8,n.y)); rough=.9;');
+    wall.put(0, [-25.5, 0, -170], null, [1, 1, 1], [0, 0, 0, 0]); wall.done(); kit.name('far bank', wall.mesh); }
+
+  // ================================================================ land: two banks out of one plan, a village on the slope, woods above it
+  const along = (L, x, z) => { let m = 1e9, s = 1; for (let i = 0; i < L.length - 1; i++) { const [ax, az] = L[i], u = L[i + 1][0] - ax, w = L[i + 1][1] - az, t = clamp(((x - ax) * u + (z - az) * w) / (u * u + w * w)), p = x - ax - u * t, q = z - az - w * t, e = p * p + q * q; if (e < m) { m = e; s = Math.sign(u * (z - az) - w * (x - ax)) || 1; } } return s * Math.sqrt(m); };
+  const farOf = (x, z) => along(SHORE, x, z), leftOf = (x, z) => -along(BANK, x, z);
+  // both bridges come ashore on one steep head of land: the second one at the height of 17.6, the chain bridge at 21.7
+  const head = (x, z, a, h) => { const m = Math.exp(-(((x + 6) / 44) ** 4)) * sm(-262, -214, z); if (m < .003 || a <= 0) return h; const rough = 1.6 * Math.sin(x * .21 + z * .13) + 1.2 * Math.sin(z * .37 - x * .16 + 2) + .7 * Math.sin(x * .63 + 1) * Math.sin(z * .71); return lerp(h, Math.max(h, Math.min(a, 5) * .30 + 22.5 * (1 - Math.exp(-Math.max(a - 4, 0) / 9)) + rough * sm(3, 9, a) * (1 - .6 * sm(18, 30, a))), m); };
+  const cutIn = (x, z, h) => { const r = x > -27 ? Math.abs(z + 170) : 99, q = z < END + 3 ? Math.abs(x - 5.5) : 99; if (r < 15) h = lerp(17.55, h, sm(5.4, 15, r)); if (q < 17 && z > -200) h = lerp(21.7, h, sm(5, 17, q) * (1 - 0)); return h; };
+  const west = (x, z, h) => { if (x > -326) return h; const r = Math.abs(z + 170); return r < 60 ? lerp(Math.max(17.55 * sm(-327, -345, x), Math.min(h, 17.55)), h, sm(5.4, 60, r)) : h; };
+  const relief = (x, z) => { const a = farOf(x, z), b = leftOf(x, z), w = Math.sin(x * .021 + 1.3) * Math.sin(z * .017 + .4), w2 = Math.sin(x * .053 + z * .031) * .5 + Math.sin(z * .071 - x * .023 + 2.) * .5; if (a <= 0 && b <= 0) return Math.max(-5, Math.max(a, b) * .4 - .15);
+    if (a > 0) { const az = Math.atan2(x, -(z - 4)) + .349, dip = Math.exp(-(az * az) / .022), k = Math.pow(Math.min(a, 90) / 90, .9); const h = 34 * k * (1 - .45 * dip) + w2 * 1.3 * up(12, 60, a) - 6 * sm(95, 150, a) + (27 + 11 * w) * sm(150, 290, a) * (1 - .93 * dip); return cutIn(x, z, head(x, z, a, h)); }
+    return west(x, z, 27 * Math.pow(Math.min(b, 60) / 60, .85) + w2 * 1.6 * up(10, 50, b) + (13 + 9 * w) * sm(60, 170, b)); };
+  const land = (() => { const nx = 300, nz = 260, X = [], Z = [], P = [], N = [], I = []; for (let i = 0; i <= nx; i++) { const u = i / nx * 2 - 1; X.push(-24 + 66 * Math.sinh(u * 3.35)); } for (let j = 0; j <= nz; j++) { const u = j / nz * 2 - 1; Z.push(-172 + (u < 0 ? 78 * Math.sinh(u * 2.95) : 62 * Math.sinh(u * 2.9))); }
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) P.push(X[i], relief(X[i], Z[j]), Z[j]); const at = (i, j) => (j * (nx + 1) + i) * 3; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const a = at(Math.max(i - 1, 0), j), b = at(Math.min(i + 1, nx), j), c = at(i, Math.max(j - 1, 0)), d = at(i, Math.min(j + 1, nz)), sx = (P[b + 1] - P[a + 1]) / (P[b] - P[a]), sz = (P[d + 1] - P[c + 1]) / (P[d + 2] - P[c + 2]), l = Math.hypot(sx, 1, sz); N.push(-sx / l, 1 / l, -sz / l); if (i < nx && j < nz) { const q = j * (nx + 1) + i; I.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); const mesh = new THREE.Mesh(g); S.world.add(mesh); return { mesh, heightAt: relief }; })();
+  // houses in rows along the slope: x, y, z, turn, scale
+  const ROWS = [[10, 9], [24, 9], [40, 8], [56, 8], [72, 7], [86, 5]], homes = [], HIGH = 7.5; ROWS.forEach(([d, n], r) => { for (let i = 0; i < n; i++) { const x = 17 + (i + .5 + (rnd(i, r) - .5) * .5 + (r % 2) * .3) * 153 / n; let z = -104; while (farOf(x, z) < d + (rnd(i, r + 9) - .5) * 5) z -= .5; homes.push([x, land.heightAt(x, z) - .5, z, (rnd(i, r + 20) - .5) * .8, (6 + 3 * rnd(i, r + 30)) / HIGH]); } });
+  const lodge = []; for (let i = 0; i < 12; i++) { const t = .10 + .8 * (i + .3 * rnd(i, 50)) / 12, d = 9 + 9 * rnd(i, 51), x = lerp(-260, -330, t) - d * .844, z = lerp(-60, -170, t) + d * .537; lodge.push([x, land.heightAt(x, z) - .4, z, PI / 2 + (rnd(i, 52) - .5) * .6, (6 + 3 * rnd(i, 53)) / HIGH]); }
+  // street lamps of the village: along the rows, and up the way from the bridge
+  const posts = []; for (const [d, n] of [[17, 8], [48, 7], [80, 6]]) for (let i = 0; i < n; i++) { const x = 20 + (i + .5) * 148 / n; let z = -104; while (farOf(x, z) < d) z -= .5; posts.push([x, land.heightAt(x, z) + 5, z]); } for (let i = 0; i < 5; i++) { const t = (i + .5) / 5, x = lerp(-264, -334, t) - 5, z = lerp(-62, -168, t) + 3; posts.push([x, Math.max(land.heightAt(x, z), .6) + 5, z]); }
+  // warm light that lies on the snow round windows and lamps: one small picture of the ground for each bank
+  const spill = (x0, z0, w, d, list) => { const n = 160, a = new Float32Array(n * n * 4); for (const [x, , z, k, r] of list) for (let j = 0; j < n; j++) { const q = z0 + (j + .5) / n * d - z; if (Math.abs(q) > r * 3) continue; for (let i = 0; i < n; i++) { const p = x0 + (i + .5) / n * w - x, e = p * p + q * q; if (e < r * r * 9) a[(j * n + i) * 4] += k / (1 + e / (r * r) * 3) * (1 - e / (r * r * 9)); } } const t = new THREE.DataTexture(Uint16Array.from(a, v => THREE.DataUtils.toHalfFloat(v)), n, n, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return { value: t }; };
+  const glowOf = L => [...L.map(([x, y, z, r]) => [x + Math.sin(r) * 6, y, z + Math.cos(r) * 6, .55, 6]), ...posts.map(q => [...q, 1, 7])];
+  const EARTH = `vec2 G=wp.xz; float px=length(fwidth(G)), a=fbm(G*.022+3.), b=fbm(G*.11), f=noise(G*.8)*(1.-smoothstep(.4,1.6,px));
+    vec3 snow=mix(vec3(.46,.54,.70),vec3(.66,.73,.86),smoothstep(.25,.7,a)); float steep=1.-n.y, layer=noise(vec2(wp.y*1.5+b*2.6,dot(G,vec2(.11,.09)))), crack=noise(vec2(dot(G,vec2(.9,-.7)),wp.y*.35)), bare=smoothstep(.17,.42,steep+(b-.5)*.36+(f-.5)*.14+(layer-.5)*.16);
+    base=mix(snow,mix(vec3(.060,.066,.082),vec3(.20,.19,.185),.45*b+.55*layer)*(.55+.75*crack),bare*.86); base*=.86+.28*b;
+    float y=wp.y+(b-.5)*.5; base=mix(base,vec3(.80,.86,.95),smoothstep(.10,.35,y)*smoothstep(1.7,.7,y)*.9); base=mix(vec3(.045,.055,.070),base,smoothstep(-.05,.22,y));
+    vec2 u=(G-spotA.xy)/spotA.zw, w=(G-spotB.xy)/spotB.zw; float warm=0.; if(min(u.x,u.y)>0.&&max(u.x,u.y)<1.) warm=texture(spillA,u).r; if(min(w.x,w.y)>0.&&max(w.x,w.y)<1.) warm+=texture(spillB,w).r;
+    rough=.92; shine=base*vec3(1.,.60,.28)*warm*.95; soft=.2; softC=vec3(.6,.75,1.);`;
+  { const A = [0, -230, 190, 140], B = [-370, -200, 130, 160];
+    const soil = kit.shader(S, `in vec3 wp, wn; out vec4 o; uniform sampler2D spillA, spillB; uniform vec4 spotA, spotB; void main(){ vec3 n=normalize(wn), base=vec3(.5), shine=vec3(0.); float rough=.9; micro=0.; { ${EARTH} } o=vec4(fogged(surf(base,rough,0.,n,wp,0.)+shine,wp),1.); }`, { spillA: spill(...A, glowOf(homes)), spillB: spill(...B, glowOf(lodge)), spotA: { value: new THREE.Vector4(...A) }, spotB: { value: new THREE.Vector4(...B) } });
+    // the land is one net; its triangles are shared out to the two banks, and what lies under the river is left out
+    const g = land.mesh.geometry, ix = g.index.array, p = g.attributes.position, L = [], R = []; for (let i = 0; i < ix.length; i += 3) { const a = ix[i], b = ix[i + 1], c = ix[i + 2]; if (Math.max(p.getY(a), p.getY(b), p.getY(c)) < -.6) continue; const x = p.getX(a), z = p.getZ(a); if (leftOf(x, z) > farOf(x, z)) L.push(a, b, c); else if (z < -60) R.push(a, b, c); }
+    const g2 = new THREE.BufferGeometry(); for (const k in g.attributes) g2.setAttribute(k, g.attributes[k]); g2.setIndex(L); g.setIndex(R); land.mesh.material = soil; const left = new THREE.Mesh(g2, soil); for (const m of [land.mesh, left]) { m.frustumCulled = false; m.userData.noCast = true; } S.world.add(left); kit.name('far bank', land.mesh); kit.name('left bank', left); }
+  // the woods: pines and bare shrubs, thick on the hills, thin between the houses
+  const plants = (n, seed, far, bushes) => { const L = []; for (let i = 0; L.length < n && i < n * 90; i++) { let x, z; if (far) { const az = lerp(-44, 45, rnd(i, seed)) * DEG, d = lerp(105, 470, Math.sqrt(rnd(i, seed + 1))); x = Math.sin(az) * d; z = 4 - Math.cos(az) * d; } else { const az = lerp(-138, -50, rnd(i, seed)) * DEG, d = lerp(170, 560, Math.sqrt(rnd(i, seed + 1))); x = -80 + Math.sin(az) * d; z = -164 - Math.cos(az) * d; }
+      const d = far ? farOf(x, z) : leftOf(x, z); if (d < 4) continue; if (Math.abs(z + 170) < 9 && (x > -36 && x < 70 || x < -322)) continue; if (Math.abs(x - 5.5) < 9 && z > -200) continue;
+      const grove = Math.sin(x * .034 + 2.) * Math.sin(z * .041 + 1.) + .5 * Math.sin(x * .09 - z * .07), town = far && x > 9 && x < 176 && d < 97, bluff = far && x > -50 && x < 30 && z > -235, k = town ? (bushes ? .30 : .09) : bluff ? .8 : bushes ? .35 : (far ? .22 + .78 * sm(34, 80, d) : .30 + .70 * sm(22, 50, d)) * (grove > -.45 ? 1 : .16); if (rnd(i, seed + 2) > k) continue; if ((far ? homes : lodge).some(h => (h[0] - x) ** 2 + (h[2] - z) ** 2 < 56)) continue; L.push([x, land.heightAt(x, z) - .25, z, rnd(i, seed + 3) * 6.28, (bushes ? 3 + 3 * rnd(i, seed + 4) : 5 + 6 * rnd(i, seed + 4)) / (bushes ? 4 : 8)]); } return L; };
+  const wood = [...plants(700, 60, true), ...plants(300, 70, false)], bush = [...plants(170, 80, true, true), ...plants(40, 90, false, true)];
+  const pines = kit.models(S, 'pine', wood, { height: 8, vary: .12, sat: .55, lift: .42 }), shrubs = kit.models(S, 'shrub', bush, { height: 4, vary: .2, sat: .3, lift: .30 }); kit.name('woods', pines); kit.name('woods', shrubs);
+  const TIMBER = 'base=mix(base,vec3(.30,.27,.25)*(.6+1.2*l),.45); base*=.75;', town = kit.models(S, 'house', homes, { height: HIGH, vary: 0, far: 0, paint: paint(TIMBER) }), town2 = kit.models(S, 'house', lodge, { height: HIGH, vary: 0, far: 0, paint: paint(TIMBER) }); kit.name('town', town); kit.name('left bank', town2); wear(town); wear(town2);
+  // lit windows: the panes of the house, in shares of its height
+  const PANES = [[.57, .248, .226, .124, .13, 1], [.406, .249, .409, .126, .13, 0], [.399, .543, .408, .062, .118, 0], [.57, .543, -.138, .062, .118, 1], [.57, .253, -.138, .062, .118, 1]], lit = (name, L, seed) => { const P = []; L.forEach((h, i) => PANES.forEach((w, k) => { if (rnd(i * 5 + k, seed) < .82) P.push([h, w, .55 + .75 * rnd(i * 5 + k, seed + 1), rnd(i * 5 + k, seed + 2)]); }));
+    const set = many(new THREE.PlaneGeometry(1, 1), P.length, 'vec2 q=abs(kP.xy)/tint.yz; float cross_=1.-.55*max(smoothstep(.10,.03,q.x),smoothstep(.08,.03,q.y)); base=vec3(.02); shine=mix(vec3(1.,.55,.22),vec3(1.,.74,.42),mark.w)*tint.x*2.3*cross_;');   // kit-made: panes of light in the windows of the houses
+    P.forEach(([[x, y, z, r, s], [a, b, c, w, h, side], k, hue], i) => { const H = HIGH * s, co = Math.cos(r), si = Math.sin(r), u = (a + (side ? .02 : 0)) * H, v = (c + (side ? 0 : .02)) * H, turn = r + (side ? PI / 2 : 0); set.put(i, [x + u * co + v * si, y + b * H, z - u * si + v * co], [0, Math.sin(turn / 2), 0, Math.cos(turn / 2)], [w * H * 1.12, h * H * 1.12, 1], [k, w * H * .56, h * H * .56, hue]); }); set.done(); kit.name(name, set.mesh); return set; };
+  lit('town', homes, 40); lit('left bank', lodge, 45);
+
+  // ================================================================ water
+  const RINGS = 7, uRing = { value: Array.from({ length: RINGS }, () => new THREE.Vector4(0, 0, -1, 0)) };   // x, z, seconds since the hit, strength
+  const river = kit.ocean(S, { level: 0, amp: .14, wind: .5, grain: .2, reflect: true, segments: 200, mist: .0006 }); kit.name('river', river.mesh);
+  { const m = river.mesh.material; m.uniforms.uRing = uRing; const f = m.fragmentShader; m.fragmentShader = f.replace('void kMain()', `uniform vec4 uRing[${RINGS}]; vec2 rings(vec2 p){ vec2 s=vec2(0.); for(int i=0;i<${RINGS};i++){ vec4 r=uRing[i]; if(r.w<=0.) continue; vec2 d=p-r.xy; float q=length(d), front=1.5+r.z*4.2; if(q>front+3.||q<.3) continue; float a=r.w*smoothstep(front+2.,front-2.5,q)*exp(-q*.11)*smoothstep(.3,2.,q); s-=d/q*a*(cos(q*3.1-seconds*5.2)+.6*cos(q*1.7-seconds*3.9+1.3)); } return s; }\n void kMain()`).replace('vec2 s=g+ripple(wp.xz,dx,dy,vb)*wind*gust;', 'vec2 s=g+ripple(wp.xz,dx,dy,vb)*wind*gust+rings(wp.xz);').replaceAll('c=mix(c,skyBase(hz),', 'c=mix(c,mix(fogC,skyBase(hz),.22),'); if (m.fragmentShader === f) throw new Error('chain: the water shader has changed'); }
+
+  // ================================================================ lamps: posts, light on the snow, and a glow in the air
+  const POST = { height: 8.6, vary: 0, far: 0, paint: paint('base=mix(vec3(.085,.098,.115),vec3(.15,.16,.17),noise(kP.xy*7.)); rough=.55; float lie=smoothstep(.6,.9,n.y)*step(.3,kN.y); base=mix(base,vec3(.72,.77,.86),lie); if(kP.z<-.28&&kN.y<-.5) shine=vec3(1.,.70,.38)*7.*tint.x;') };
+  const lamps = kit.models(S, 'lamp', LAMPS.map(([x, z]) => [x, DECK, z]), POST);
+  lamps.mesh.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i) * 8.6; p.setZ(i, (z > 1.13 ? z - 1.62 : -.49 + (z - 1.13) * .115) / 8.6); } p.needsUpdate = true; });   // the arm of this lamp is 3.4 m long, the script has the light half a metre from the post
+  const SPAN2 = Array.from({ length: 24 }, (_, i) => -42.6 - 12 * i), lamps2 = kit.models(S, 'lamp', SPAN2.map(x => [x, SOFFIT, -167.9]), POST); wear(lamps); wear(lamps2); kit.name('road lamps', lamps); kit.name('second bridge', lamps2);
+  const RIDE = [0, 0, 2, 2, 4, 4, 6, 6], mast = LAMPS.map(([x, z, r], i) => ({ p0: new V(x, DECK, z), q0: new Q4().setFromAxisAngle(new V(0, 1, 0), -r * PI / 2), at: [x, DECK, z], quat: [0, 0, 0, 1], tint: new THREE.Color(1, 0, 0) })); mast.forEach(b => b.q0.toArray(b.quat)); lamps.apply(i => mast[i]); lamps2.apply(() => ({ s: 1.16, rotY: 0, tint: new THREE.Color(1, 0, 0) }));
+  const HEAD = LAMPS.map(([x, z, s]) => [x + s * .45, DECK + 7.62, z]);
+  // is the lamp on? It dies in a flicker when its piece of road lets go
+  const alive = (i, t) => { if (i > 7) return 1; const a = t - START[RIDE[i]]; return a < 0 ? 1 : a > .24 ? 0 : (Math.sin(a * 95 + i) > -.1 ? .9 : .12) * (1 - a * 1.6); };
+  const LAMP = .5, light = kit.lamps(S, [
+    ...[2, 3, 4, 5, 6, 7, 1].map(i => ({ at: HEAD[i], to: [HEAD[i][0], 0, HEAD[i][2]], color: '#ffd096', power: LAMP, reach: 7.6, range: 20, angle: 54, size: .3 })),
+    { at: HEAD[8], to: [HEAD[8][0], 0, HEAD[8][2]], repeat: { x: [2, 7.5], z: [3, -15] }, color: '#ffd096', power: LAMP, reach: 7.6, range: 20, angle: 54, size: .3 },
+    { at: [-42.6, 27.6, -168.8], to: [-42.6, 0, -168.8], repeat: { x: [24, -12], z: [1, 1] }, color: '#ffc983', power: .42, reach: 9.5, range: 24, angle: 72, size: .3 }]);
+  // the glow: a sprite per lamp, a bright heart and a wide soft veil, a little towards the lens so that post and head do not cut it
+  const HALO = []; HEAD.forEach(([x, y, z], i) => HALO.push([x, y, z, .95, 1.5, i])); SPAN2.forEach(x => HALO.push([x, 27.35, -168.8, 2.1, 2.2, -1])); posts.forEach(([x, y, z]) => HALO.push([x, y, z, 1.7, 1.1, -1])); homes.concat(lodge).forEach(([x, y, z, r, s], i) => { if (i % 2) HALO.push([x + Math.sin(r) * 4, y + 2.2, z + Math.cos(r) * 4, 2.6, .16, -1]); });
+  const halo = (() => { const g = new THREE.InstancedBufferGeometry(), n = HALO.length, on = new Float32Array(n).fill(1); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const at = new Float32Array(n * 3), k = new Float32Array(n * 2); HALO.forEach((h, i) => { at.set(h.slice(0, 3), i * 3); k.set([h[3], h[4]], i * 2); });
+    const aAt = new THREE.InstancedBufferAttribute(at, 3), aOn = new THREE.InstancedBufferAttribute(on, 1); g.setAttribute('aAt', aAt); g.setAttribute('aK', new THREE.InstancedBufferAttribute(k, 2)); g.setAttribute('aOn', aOn); g.instanceCount = n;
+    const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { fogDensity: S.shared.fogDensity, tall: { value: 1000 } },
+      vertexShader: 'precision highp float; in vec3 position, aAt; in vec2 aK; in float aOn; uniform mat4 viewMatrix, projectionMatrix; uniform float fogDensity, tall; out vec2 q; out float b, heart, core; void main(){ vec4 e=viewMatrix*vec4(aAt,1.); float d=length(e.xyz), s=max(aK.x,d*5.5/tall); e.xyz*=1.-min(.7/d,.3); e.xy+=position.xy*s; q=position.xy; b=aK.y*aOn*exp(-d*fogDensity*.6)*smoothstep(.6,2.5,d)*mix(1.,pow(aK.x/s,1.4),.7); heart=step(.5,aK.y); core=max(.072*aK.x,1.9*.86*d/tall)/s; gl_Position=projectionMatrix*e; }',
+      fragmentShader: 'precision highp float; in vec2 q; in float b, heart, core; out vec4 o; void main(){ float r=dot(q,q); if(r>1.) discard; float w=(1.-r)*(1.-r); o=vec4((vec3(1.,.66,.33)*(.34*w*exp(-r*2.2)+.42*exp(-r*22.))+vec3(1.,.86,.62)*heart*3.2*exp(-r/(core*core)))*b,1.); }' });
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 6; mesh.userData.noCast = mesh.userData.noProbe = true; S.world.add(mesh); kit.name('road lamps', mesh); return { mesh, tall: m.uniforms.tall, at, on, done() { aAt.needsUpdate = aOn.needsUpdate = true; } }; })();
+
+  // ================================================================ snow in the air: boxes of flakes that go with the lens, slanting to the left
+  const flake = (count, box, size, seed, fall, soft = 0) => { const f = kit.flakes(S, { count, area: [-box, box, -box * .7, box * .7, -box, box], size, fall, drift: .25, seed, wind: [-fall * .6, fall * .1], follow: true, tint: '#dfe8f6' }), m = f.mesh.material; if (soft) m.fragmentShader = m.fragmentShader.replace('(1.-smoothstep(.45,1.,d))*a*.9', 'pow(max(1.-d,0.),2.)*(1.+2.*d)*a*' + soft.toFixed(2)); return kit.name('snow', f.mesh); };
+  flake(1500, 36, .075, 5, 1.1); flake(760, 14, .042, 8, .9, .95); flake(120, 5, .026, 11, .8, .8); flake(20, 1.7, .040, 14, .55, .13);
+
+  // ================================================================ what flies in beat 2: every grain knows its second, its way and its size
+  const GRAIN = { p: [], v: [], t: [], c: [], d: [] }, WHITE = [.74, .80, .90], RUST = [.36, .17, .075], CREME = [.62, .56, .44], WATER = [.50, .57, .68];
+  const grain = (birth, life, p, v, size, grow, drag, fall, col, alpha) => { GRAIN.p.push(...p); GRAIN.v.push(...v); GRAIN.t.push(birth, life, size, grow); GRAIN.c.push(...col, alpha); GRAIN.d.push(drag, fall); };
+  { let n = 0; const r = (k = 0) => rnd(n, 60 + k), ball = q => { n++; const a = r(1) * 6.283, h = r(2) * 2 - 1, w = Math.sqrt(1 - h * h); return [Math.cos(a) * w * q, h * q, Math.sin(a) * w * q]; }, plus = (a, b) => a.map((v, i) => v + b[i]), bit = () => { const k = r(9); return k < .45 ? WHITE : k < .8 ? RUST : CREME; };
+    // .6 s: the puff at the break
+    const J = [-.35, 25.98, -.30]; for (let i = 0; i < 80; i++) { const v = ball(1); grain(.6 + .05 * r(3), .9 + 1.1 * r(4), plus(J, v.map(a => a * .10)), v.map(a => a * (1.2 + 2.6 * r(5))), .10 + .12 * r(6), 3.6, 3.2, .7, r(7) < .55 ? WHITE : RUST.map(a => a * 1.5), .17); }
+    for (let i = 0; i < 260; i++) { const v = ball(1); grain(.6, .7 + .9 * r(4), plus(J, v.map(a => a * .08)), v.map((a, k) => a * (2 + 6.5 * r(5)) + (k === 1 ? 1.4 : 0)), .012 + .030 * r(6) ** 2, 0, .5, 9.8, bit(), .95); }
+    // the jerk runs up the chain and shakes the snow off, first a little, at 1.3 s all of it; at 2.0 s from the back chain
+    const shake = (t0, x0, L0, dt, count, up, soft) => { for (let l = L0; l < 8; l++) for (let i = 0; i < count; i++) { n++; const u = r(1), a = JOINT[l], b = JOINT[l + 1], q = [x0 + (r(2) < .5 ? -1 : 1) * offs(l) + (r(3) - .5) * .15, lerp(a[0], b[0], u) + .28, lerp(a[1], b[1], u)], cloud = i % 6 === 0; grain(t0 + dt * (l - 1 + u) + .1 * r(4), cloud ? 1.6 + r(5) : 1.3 + .9 * r(5), q, [(r(6) - .5) * 1.4, up * r(7), (r(8) - .5) * 1.2 - .5 * up * r(4)], cloud ? .16 + .16 * r(9) : .012 + .034 * r(9) ** 2, cloud ? 4 : 0, cloud ? 2.4 : 1.1, cloud ? 1.1 : 8, cloud ? WHITE : r(3) < .72 ? WHITE : bit(), cloud ? .13 * soft : .9); } };
+    shake(.61, 0, 1, .030, 54, .4, 1); shake(1.3, 0, 0, .035, 84, 4.2, 1.3); shake(2.0, BACK, 1, .05, 48, 2.4, 1.2);
+    // snow and grit slide off every piece that tips, and water stands up where it hits
+    PIECE.forEach((P, k) => { for (let i = 0; i < 130; i++) { n++; const u = r(1), cloud = i % 5 === 0, x = lerp(LEFT - .4, 7.5, r(2) ** 1.6), t0 = START[k] + .22 + .75 * r(3); grain(t0, cloud ? 2 + 1.2 * r(5) : 1.7 + .8 * r(5), [x, 21.9 - (BACK - x) * .22 * r(4), lerp(CUT[k], CUT[k + 1], u)], [-1.8 * r(6) - .4, -2.2 * r(7), (r(8) - .5) * 1.6], cloud ? .34 + .4 * r(9) : .02 + .06 * r(9) ** 2, cloud ? 3.4 : 0, cloud ? 1.5 : .7, cloud ? 2.4 : 8.6, r(4) < .86 ? WHITE : [.16, .17, .19], cloud ? .16 : .9); }
+      const h = HOLD[k] + HIT - .06; for (let i = 0; i < 64; i++) { const v = ball(1); grain(h + .15 * r(3), (6.7 - h) * (.62 + .36 * r(4)) , [4.6 + v[0] * 2.2, .1, P.c0.z + v[2] * 2.6], [v[0] * 2.6, 5 + 6.5 * r(5) ** 1.5, v[2] * 2.6], .7 + .6 * r(6), 2.6, 1.15, 7.2, WATER, .20); } }); }
+  const flying = (() => { const g = new THREE.BufferGeometry(), put = (k, a, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); put('position', GRAIN.p, 3); put('aV', GRAIN.v, 3); put('aT', GRAIN.t, 4); put('aC', GRAIN.c, 4); put('aD', GRAIN.d, 2); const q = S.shared, u = { now: { value: 0 }, px: S.pixels ||= { value: 1000 }, keyC: q.keyC, fillC: q.fillC, fogC: q.fogC, fogDensity: q.fogDensity, ...U };
+    const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, uniforms: u,
+      vertexShader: `precision highp float; in vec3 position, aV; in vec4 aT, aC; in vec2 aD; uniform mat4 viewMatrix, projectionMatrix; uniform float now, px, fogDensity; uniform vec3 keyC, fillC, fogC; ${NEAR} out vec4 col; out float cloud; out vec2 own; void main(){ own=fract(vec2(aT.x*37.7+aT.z*91.3,aT.y*53.1+position.x*7.3))*40.; float t=now-aT.x; if(t<=0.||t>aT.y){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=1.; col=vec4(0.); cloud=0.; return; }
+        float e=(1.-exp(-aD.x*t))/aD.x, s=aT.z*(1.+aT.w*(1.-exp(-1.8*t))); vec3 w=position+aV*e; w.y-=aD.y*(t-e)/aD.x; vec4 v=viewMatrix*vec4(w,1.); float d=max(-v.z,.05); cloud=step(.5,aT.w); float grey=dot(fillC,vec3(.3,.5,.2)); vec3 lit=mix(vec3(grey),fillC,.40)*.95+vec3(.06,.055,.05)+keyC*min(nearLamp(w),2.2)*.34; col=vec4(mix(fogC*.9,aC.rgb*lit,exp(-d*fogDensity)),aC.a*smoothstep(aT.y,aT.y*.35,t)*smoothstep(0.,.05,t)*smoothstep(-.1,.1,w.y)*smoothstep(.12,.5,d)); float pt=px*s/d; if(pt<1.3){ col.a*=pt/1.3; pt=1.3; } gl_PointSize=min(pt,340.); gl_Position=projectionMatrix*v; }`,
+      fragmentShader: 'precision highp float; in vec4 col; in float cloud; in vec2 own; out vec4 o; float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y); } void main(){ float r=length(gl_PointCoord-.5)*2.; if(cloud>.5){ vec2 q=gl_PointCoord*3.+own; float w=vn(q)*.5+vn(q*2.3+7.)*.3+vn(q*5.1+3.)*.2; r+=(w-.5)*1.1; if(r>1.) discard; r=max(r,0.); o=vec4(col.rgb,col.a*(1.-r)*(1.-r)*(1.+2.*r)*smoothstep(.22,.62,w)*1.7); return; } if(r>1.) discard; o=vec4(col.rgb,col.a*mix(1.-smoothstep(.55,1.,r),(1.-r)*(1.-r)*(1.+2.*r),cloud)); }' });
+    const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 7; p.userData.noCast = p.userData.noProbe = true; S.world.add(p); return { set(t) { u.now.value = t; p.visible = t > .55 && t < 7; } }; })();
+  const HITS = HOLD.map(t => t + HIT), sprays = HITS.map((t, k) => kit.splash(S, { at: [4.6, 0, PIECE[k].c0.z], size: 4.2, height: 6 + 3 * rnd(k, 8), count: 2200, drop: .085, seed: 3 + k, tint: '#fff0da' }));
+
+  // ================================================================ beat 3: the plate where five members meet, and the torch
+  const PX = NODE, PZ = -165.71, plateGeo = kit.extrude([[-.75, -.40], [-.52, -.65], [.52, -.65], [.75, -.40], [.75, .30], [.43, .65], [-.43, .65], [-.75, .30]], { depth: .056, bevel: .012 });   // kit-made: a steel plate with cut corners, as the script asks
+  // where its 44 rivets sit: two rows along the chord, two up the post, two along each diagonal
+  const BOLTS = []; for (const a of [-1, 1]) { for (let i = 0; i < 5; i++) for (const y of [-.16, .16]) BOLTS.push([a * (.10 + .14 * i), y]); for (let i = 0; i < 4; i++) { BOLTS.push([a * .06, .30 + .1 * i]); for (const [o, d] of [[.02, .39], [.14, .36]]) { const w = d + .1 * i; BOLTS.push([a * (w * .447 + o * .894), w * .894 - o * .447]); } } }
+  const PLATE = `vec2 q=vec2(abs(kP.x),kP.y); float al=dot(q,vec2(.447,.894)), of=dot(q,vec2(.894,-.447)); vec2 c1=vec2(q.x-(.10+.14*clamp(floor((q.x-.10)/.14+.5),0.,4.)),abs(q.y)-.16), c2=vec2(q.x-.06,q.y-(.30+.1*clamp(floor((q.y-.30)/.1+.5),0.,3.)));
+    vec2 c3=vec2(of-.02,al-(.39+.1*clamp(floor((al-.39)/.1+.5),0.,3.))), c4=vec2(of-.14,al-(.36+.1*clamp(floor((al-.36)/.1+.5),0.,3.))); float d=min(min(length(c1),length(c2)),min(length(c3),length(c4)));
+    vec2 e=vec2(.75,.65)-abs(kP.xy); float cut=min(min(e.x,e.y),dot(vec2(.75,kP.y>0.?.30:-.40)*vec2(1.,sign(kP.y))-q*vec2(1.,sign(kP.y)),normalize(vec2(kP.y>0.?.35:.25,kP.y>0.?.32:.23)))), id=mark.y*37., big=fbm(kP.xy*2.3+id), fine=fbm(kP.xy*13.+id);
+    float rim_=1.-step(.5,abs(kN.z)); float flake=smoothstep(.10,.02,cut+.11*(fine-.5)+.05*(big-.5)); flake=max(flake,smoothstep(.60,.68,big*.62+fine*.42)); float run=smoothstep(.030,.0,abs(d-.028))*smoothstep(.40,.75,fine)*.8, drip=smoothstep(.55,.8,noise(vec2(kP.x*46.+id,kP.y*2.1)))*smoothstep(.1,.5,big)*.35;
+    base=mix(uPaint*(.80+.36*big),vec3(.20,.085,.040)*(.6+.9*fine),clamp(flake+run+drip*.6,0.,1.)); if(rim_>.5){ float w1=fbm(vec2(dot(kP.xy,vec2(1.,1.7))*5.+id,kP.z*22.+kP.y*3.)); base=mix(uPaint*.95,vec3(.17,.080,.045),smoothstep(.40,.62,w1)); flake=.25; run=0.; d=1.; } rough=mix(.40,.86,clamp(flake+run,0.,1.)); vec2 g=vec2(noise(kP.xy*90.+id),noise(kP.yx*90.+id+7.))-.5; n=normalize(n+(kX*g.x+kY*g.y)*(.10+.5*flake));
+    base*=mix(.30,1.,smoothstep(.022,.050,d)); if(mark.x<.5&&d<.027&&kN.z*kN.z>.5){ base=uPaint*(.9+.3*big); vec2 t=fwidth(kP.xy); n=normalize(n+(1.-smoothstep(.01,.03,max(t.x,t.y)))*(kX*sign(kP.x)*.3+kY*.5)); }
+    float lie=smoothstep(.5,.8,n.y); base=mix(base,vec3(.74,.80,.9),lie);`;
+  const plate = many(plateGeo, 1, PLATE, { uPaint: PAINT_TRUSS }, 'uniform vec3 uPaint;'), more = []; for (let i = -40; i <= 13; i++) { const x = NODE + i * FIELD; for (const [y, f] of [[SOFFIT, 1], [CROWN, -1]]) if (i || y !== SOFFIT) more.push([x, y, f]); }
+  plate.put(0, [PX, SOFFIT, PZ], null, [1, 1, 1], [1, 0, 0, 0]); plate.done(); kit.name('plate', plate.mesh); const plates2 = many(plateGeo, more.length, PLATE, { uPaint: PAINT_TRUSS }, 'uniform vec3 uPaint;'); more.forEach(([x, y, f], i) => plates2.put(i, [x, y, PZ], f > 0 ? null : [0, 0, 1, 0], [1, 1, 1], [0, (i * .37) % 1, 0, 0])); plates2.done(); kit.name('second bridge', plates2.mesh);
+  const bolts = kit.models(S, 'girders', BOLTS.map(() => [0, -50, 0]), { part: 'Rivet_low4', size: .054, vary: 0, far: 0, paint: paint('float b1=fbm(kP.xz*30.+tint.y*40.); base=mix(uPaint*1.12,vec3(.20,.085,.040),smoothstep(.56,.72,b1+.12*tint.y)); rough=.36; base*=mix(.55,1.,smoothstep(.0,.008,kP.y));', { uPaint: PAINT_TRUSS }) }); wear(bolts); kit.name('plate', bolts);
+  bolts.apply(i => ({ at: [PX + BOLTS[i][0], SOFFIT + BOLTS[i][1], PZ + .038], quat: [Math.SQRT1_2, 0, 0, Math.SQRT1_2], tint: new THREE.Color(0, rnd(i, 70), 0) }));
+  // the torch. Its head stands beside our eye; the pool of light is the key light of this beat
+  const torchList = [{ at: [0, -60, 0], quat: [0, 0, 0, 1], tint: new THREE.Color(0, 0, 0) }], torch = kit.models(S, 'torch', [[0, -60, 0]], { size: .24, vary: 0, paint: paint('float l=dot(base,vec3(.3,.6,.1)), dark=smoothstep(.20,.12,l)*(1.-smoothstep(-.122,-.114,kP.z)*smoothstep(.045,.035,kP.z)*step(kP.y,.0815)); base=mix(vec3(.80,.42,.030),vec3(.020,.021,.024),dark); rough=mix(.38,.62,dark); coat=.35*(1.-dark); shine+=base*(.05+.20*clamp(.5+.5*n.y,0.,1.)); shine+=vec3(1.,.72,.36)*tint.x*smoothstep(.150,.166,kP.z)*2.2;') }); torch.mesh.traverse(o => { o.userData.noCast = true; }); kit.name('flashlight', torch);
+  const beam3 = (() => { const L = 3.02, g = new THREE.CylinderGeometry(.385, .0254, L, 48, 1, true).rotateX(PI / 2).translate(0, 0, L / 2);   // kit-made: the faint cone of light in the falling snow
+    const m = kit.shader(S, 'in vec3 wp, wn; in vec2 suv; out vec4 o; uniform float on; void main(){ vec3 v=normalize(camPos-wp); float a=pow(abs(dot(normalize(wn),v)),1.4), u=clamp(suv.y,0.,1.), dusty=.55+.9*noise(wp.xy*7.+vec2(seconds*.35,seconds*.6)); o=vec4(vec3(1.,.80,.50)*on*a*dusty*(.16*exp(-u*2.6)+.030)*smoothstep(0.,.03,u),1.); }', { on: 0 }, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 8; mesh.userData.noCast = mesh.userData.noProbe = mesh.userData.noReflect = true; S.world.add(mesh); return { mesh, on: m.uniforms.on }; })();
+  kit.shadows(S, { center: [0, 25.6, 0], radius: 6, size: 2048 });
+  const TR = new V(), TU = new V(), TF = new V(), TH = new V(), TD = new V(), KEY0 = S.shared.keyDir.value.clone();
+  // key light and shadow: the road lamp beside the joint until its piece of road goes, from the click on the torch
+  const FILL = S.shared.fillC.value.clone(), SUN = S.shared.sunDir.value.clone(), RISE = S.shared.skyRise.value.clone(); const shine = (b, t2, t3, T) => { const w = b === 2 ? sm(1.2, 3.4, t3) : 0; S.shared.sunDir.value.copy(SUN).applyAxisAngle(T3.set(0, 1, 0), 24 * DEG * w); S.shared.skyRise.value.set(lerp(RISE.x, .34, w), lerp(RISE.y, .62, w), lerp(RISE.z, 7, w)); sky.set({ edge: lerp(.1, .27, w) }); S.shared.fillC.value.copy(FILL).multiplyScalar(b === 2 ? 1 + .55 * Math.max(sm(2, 3.4, t3), 1 - sm(0, 1.4, t3)) : b === 1 ? 1 + .55 * sm(3.4, 5.6, t2) : 1); const k = U.uKeyK.value, L = S.shadow;
+    if (b < 2) { const on = alive(0, t2); U.uKeyAt.value.set(1.6, 29.8, 3.6); U.uKeyAim.value.set(-.10, -1, -.12).normalize(); k.set(30 * on, .80, .12, 0); S.shared.keyDir.value.copy(KEY0); L.center.set(0, 25.6, 0); if (L.cam.right !== 6) { L.cam.right = L.cam.top = 6; L.cam.left = L.cam.bottom = -6; L.radius = 6; L.cam.updateProjectionMatrix(); } S.shared.shadowOn.value = on > .01 ? 1 : 0; torch.mesh.visible = beam3.mesh.visible = false; return; }
+    const M = S.camera.matrixWorld.elements, rise = sm(3.4, 4.2, t3), on = t3 < 4.3 ? 0 : 1, go = sm(4.3, 5, t3); TR.set(M[0], M[1], M[2]); TU.set(M[4], M[5], M[6]); TF.set(-M[8], -M[9], -M[10]); torch.mesh.visible = t3 > 3.35;
+    TH.copy(S.camera.position).addScaledVector(TR, .2005 + .021 * (1 - rise) + .0011 * Math.sin(T * 1.3)).addScaledVector(TU, -.1398 - .24 * (1 - rise) + .0013 * Math.sin(T * 1.7 + 1)).addScaledVector(TF, .565 - .07 * (1 - rise));
+    T1.set(PX - .36 + .30 * go + .006 * Math.sin(T * 6.1) + .004 * Math.sin(T * 10.7 + 2), SOFFIT - .10 + .06 * go + .005 * Math.sin(T * 7.3 + 1) + .004 * Math.sin(T * 12.1), PZ + .04); if (rise < 1) T1.y -= .5 * (1 - rise); TD.subVectors(T1, TH).normalize();
+    T2.crossVectors(T3.set(0, 1, 0), TD).normalize(); T3.crossVectors(TD, T2); const q = torchList[0]; q.quat = quatOf(T2, T3, TD); const o = T1.copy(TH).addScaledVector(TD, -.1186).addScaledVector(T3, -.029); q.at[0] = o.x; q.at[1] = o.y; q.at[2] = o.z; q.tint.setRGB(on, 0, 0); torch.apply(() => q);
+    U.uKeyAt.value.copy(TH).addScaledVector(TD, -.05); U.uKeyAim.value.copy(TD); k.set(6.4 * on, .9996, .9897, .05); S.shared.keyDir.value.copy(TD).negate(); L.center.set(PX, SOFFIT, PZ); if (L.cam.right !== 1.6) { L.cam.right = L.cam.top = 1.6; L.cam.left = L.cam.bottom = -1.6; L.radius = 1.6; L.cam.updateProjectionMatrix(); } S.shared.shadowOn.value = 0;
+    beam3.mesh.visible = on > 0; beam3.on.value = on; beam3.mesh.position.copy(TH); beam3.mesh.quaternion.setFromRotationMatrix(M4.makeBasis(T2, T3, TD)); };
+
+  // ================================================================ the lens
+  const angles = ([, at, to]) => { const d = [to[0] - at[0], to[1] - at[1], to[2] - at[2]], l = Math.hypot(...d); return [Math.atan2(d[0], -d[2]), Math.asin(d[1] / l)]; };
+  const WAY = PATH.map((K, b) => { const T = K.map(k => k[0]), n = T.length, Y = K.map(k => [...k[1], ...angles(k), k[3]]), d = T.slice(1).map((t, i) => Y[i].map((v, c) => (Y[i + 1][c] - v) / (t - T[i])));
+    const M = Y.map((_, i) => Y[0].map((_, c) => { if (i === 0) return b === 0 ? d[0][c] * 2.3 : b === 1 ? d[0][c] : 0; if (i === n - 1) return b === 2 ? d[n - 2][c] : 0; const a = d[i - 1][c], e = d[i][c]; if (a * e <= 0) return 0; const h0 = T[i] - T[i - 1], h1 = T[i + 1] - T[i], m = (a * h1 + e * h0) / (h0 + h1); return Math.sign(m) * Math.min(Math.abs(m), 3 * Math.abs(a), 3 * Math.abs(e)); })); return { T, Y, M, n }; });
+  const lens = (b, t) => { const { T, Y, M, n } = WAY[b]; t = clamp(t, 0, T[n - 1]); let i = 0; while (i < n - 2 && t > T[i + 1]) i++; const h = T[i + 1] - T[i], u = (t - T[i]) / h, u2 = u * u, u3 = u2 * u; return Y[0].map((_, c) => (2 * u3 - 3 * u2 + 1) * Y[i][c] + (u3 - 2 * u2 + u) * h * M[i][c] + (3 * u2 - 2 * u3) * Y[i + 1][c] + (u3 - u2) * h * M[i + 1][c]); };
+  const aim = (b, t) => { const [x, y, z, yaw, pitch, fov] = lens(b, t), c = S.camera, g = ctx.gfx; c.position.set(x, y, z); c.up.set(0, 1, 0); c.lookAt(x + Math.sin(yaw) * Math.cos(pitch), y + Math.sin(pitch), z - Math.cos(yaw) * Math.cos(pitch)); c.aspect = g.W / g.H; c.fov = fov * (c.aspect < 1.58 ? 1.15 : 1); c.updateProjectionMatrix(); c.updateMatrixWorld(); S.ready = true; };
+
+  // ================================================================ words
+  const say = (text, font, size, x, y, more = {}) => { const { color = '#fbf7ef', maxWidth = 900, leading = 1.12, style = 'rise' } = more, t = ctx.text(text, { font, size, color, maxWidth, x, y, leading }); S.overlay.add(t); return { t, style, text, size, x, y, bottom: y + (t.height ?? size) }; };
+  const [B1, B2, B3] = spec.beats, rows = t => String(t).split('\n'), WORDS = [[], [], []];
+  rows(B1.caption).reduce((y, line, i) => { const w = say(line, 'display', 56, 115, y); WORDS[0].push([w, .4 + .4 * i, .6]); return w.bottom; }, 92);
+  rows(B2.caption).reduce((y, line, i) => { const w = say(line, 'display', 52, 115, y); WORDS[1].push([w, 3 + .4 * i, .8]); return w.bottom; }, 84);
+  { const f = say(String(B3.figure), 'display', 210, 109, 62, { leading: .95 }), u = say(B3.unit, 'display', 44, 115, 266), c = say(B3.caption, 'textMed', 60, 115, 350, { maxWidth: 691, leading: 1.14 }), q = say(B3.source, 'text', 24, 115, c.bottom + 24, { color: '#e6dfd3', style: 'fade' }); WORDS[2].push([f, 4.4, .7], [u, 4.65, .65], [c, 4.85, .7], [q, 5.2, .6]); }
+  const BOX = WORDS.map(L => { const w = L.map(l => l[0]); return [91, Math.min(...w.map(a => a.y)) - 20, Math.max(...w.map(a => a.x + (a.t.width ?? 700))) + 30, Math.max(...w.map(a => a.bottom)) + 20]; });
+  const words = (b, t) => { let vis = 0; WORDS.forEach((L, i) => L.forEach(([w, from, dur], k) => { if (i === b) { const u = sm(from, from + dur, t); w.t.alpha = 1; w.t.show(u, { style: w.style }); if (!k) vis = u; } else if (i === b - 1 && t < .7) { w.t.alpha = 1; w.t.show(1, { style: w.style, q: clamp((t - .04 * k) / .55) }); } else w.t.show(0, { style: w.style }); }));
+    const wait = b ? sm(.2, 1.4, t) : 1, box = b ? BOX[b].map((v, k) => lerp(BOX[b - 1][k], v, wait)) : BOX[0]; S.captionBox = box; S.captionVis = b ? 1 : vis; S.captionInk = 1; S.shade = { box, ink: 1, vis: 1 }; S.scrim = .8;
+    globalThis.__cinemaCaption = vis > .5 ? { box: BOX[b], ink: 1, lines: WORDS[b].map(([w]) => ({ text: String(w.text), size: w.size, rows: w.t.lines?.length || 1, box: [w.x, w.y, w.x + (w.t.width ?? 700), w.bottom], ink: 1 })) } : null; };
+
+  // ================================================================ one moment of the scene
+  // haze: blue-grey, with less of the bright strip in it than the kit gives, so that the second bridge and the hills stand cool against it
+  S.world.traverse(o => { for (const m of [].concat(o.material || [])) if (m.fragmentShader?.includes('mix(fogC,hz,fogSky)')) { m.fragmentShader = m.fragmentShader.replaceAll('mix(fogC,hz,fogSky)', 'mix(fogC,hz,.26)'); m.needsUpdate = true; } });
+  const cues = kit.cues(); let posed = '', moved = '', sum = 0;
+  const pose = s => {
+    const b = Math.min(s.beat, 2), now = i => clamp(s.p[i] ?? 0) * SEC[i], t2 = b === 0 ? 0 : b === 1 ? now(1) : SEC[1], t3 = b === 2 ? now(2) : 0, T = s.t || 0; posed = [b, ...s.p, s.t].join(); aim(b, now(b));
+    if (b === 1 && t2 > .6 && t2 < 1.4) { const a = .011 * Math.exp(-(t2 - .6) * 7); S.camera.position.y += a * Math.sin((t2 - .6) * 70); S.camera.rotateZ(a * .35 * Math.sin((t2 - .6) * 58)); S.camera.updateMatrixWorld(); }   // the blow goes through the bridge, and we stand on it
+    const key = b === 2 ? (t3 < 1.6 ? T.toFixed(3) : 'still') : t2 > 4.5 ? t2.toFixed(4) + '|' + T.toFixed(3) : t2.toFixed(4); if (key !== moved) { moved = key; chains(t2, T); falling(t2); mast.forEach((q, i) => { const on = alive(i, t2); if (i < 8) { const P = PIECE[RIDE[i]]; carry(P, q.p0, T1).toArray(q.at); QA.copy(P.q).multiply(q.q0).toArray(q.quat); } q.tint.setRGB(on, 0, 0); halo.on[i] = on; }); lamps.apply(i => mast[i]); halo.done(); }
+    const now8 = [2, 3, 4, 5, 6, 7, 1].map(i => alive(i, t2)), code = now8.join(); if (code !== sum) { sum = code; now8.forEach((v, i) => light.set(i, { power: LAMP * v })); }
+    flying.set(b === 1 ? t2 : 0); sprays.forEach((q, k) => { q.set(b === 1 ? (t2 - HITS[k]) * q.last / (6.9 - HITS[k]) : -1); const a = t2 - HITS[k]; uRing.value[k].set(4.9, PIECE[k].c0.z, Math.max(a, 0), a > 0 ? .70 * Math.exp(-a * .40) + .20 : 0); });
+    shine(b, t2, t3, T); words(b, now(b));
+    cues.update(s, [[b === 0 && now(0) > 1, 'creak', { gain: .35, pitch: .55 }], [b === 1 && t2 > .2, 'creak', { gain: .7, pitch: .42 }], [b === 1 && t2 > .6, 'slam', { gain: 1, pitch: .8 }], [b === 1 && t2 > .6, 'snap', { gain: 1, pitch: .7 }], [b === 1 && t2 > 1.3, 'thud', { gain: .8, pitch: .7 }],
+      ...HITS.flatMap((h, k) => [[b === 1 && t2 > h, 'splash', { gain: .75, pitch: 1 - .06 * k, pan: -.1 + .03 * k }], [b === 1 && t2 > h, 'thud', { gain: .5, pitch: .8 - .05 * k }]]), [b === 2 && t3 > 4.3, 'switch', { gain: .9 }]]);
+    if (s.dt > 0 && !ctx.headless) { ctx.audio.param('water', b === 1 ? .8 * sm(1.6, 4.2, t2) * (1 - .8 * sm(5.5, 7, t2)) : 0); ctx.audio.param('wind', b === 2 ? Math.sin(PI * clamp(t3 / 3.6)) : 0); }
+  };
+  return {
+    enter() { cues.reset(); },
+    update(s) { pose(s); },
+    render(target, s) { if (posed !== [Math.min(s.beat, 2), ...s.p, s.t].join()) pose(s); kit.tick(S, s); halo.tall.value = S.frame.height; kit.finish(S, target, s); },
+  };
 }

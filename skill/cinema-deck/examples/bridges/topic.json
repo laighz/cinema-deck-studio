@@ -752,14 +752,14 @@
    "options": {},
    "beats": [
     {
-     "caption": "Each link was two bars. There was no third.",
+     "caption": "Each link was two bars.\nThere was no third.",
      "fact": "pair",
      "ink": "light",
      "notes": "How can a crack that small take a whole bridge? The road hung from a chain. Every link in it was two steel bars, side by side, on a pin. Older bridges like this one often had four or more. The new steel was stronger, so two seemed enough.",
      "seconds": 6
     },
     {
-     "caption": "One broke, and the chain had nothing left.",
+     "caption": "One broke, and the chain\nhad nothing left.",
      "fact": "no-spare",
      "ink": "light",
      "say": 0.45,

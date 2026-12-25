@@ -14,14 +14,14 @@
 | road | 5.5, 21.2, -21 | 8.6 × 0.8 × 50 | x 1.2 to 9.8. Seven pieces, one under every joint J0 to J6, cut halfway between two joints at z = 3.6, -3.6, -10.9, -18, -25, -31.8, -38.5, -46. What lies nearer than z = 3.6 never comes into the picture and is not built |
 | tower | 5.5, 0, -48.2 | 15.4 × 45.6 × 2.4 | two lattice legs, 1.4 m wide, at x = -1.5 and x = 12.5; a top beam from leg to leg at y 44.6 to 45.6, on which the chains lie at x = 0 and x = 11, 1.5 m inside the legs; from y = 29 upwards four fields of crossed braces between the legs |
 | road behind the tower | 5.5, 21.2, -102 | 8.6 × 0.8 × 112 | begins at z = -46 between the legs, runs level to z = -158, where the slope of the far bank has risen to 22 m and takes it; piers under it at z = -108 and z = -134; two more chains run from the top beam down to its edges at z = -108, with a hanger every 7 m |
-| second bridge | -180, 18, -170 | 300 × 10 × 8 | from x = -330 to x = -30, without its piers; two trusses at z = -166 and z = -174, lower chord y 18, upper chord y 26, a post at x = -83 and every 4 m from there; road between them at y = 18, .4 m thick on cross beams; piers from the water up to y 18 at x = -71, -119, -167, -215, -263, -311 |
+| second bridge | -180, 18, -170 | 300 × 10 × 8 | from x = -330 to x = -30, without its piers; two trusses at z = -166 and z = -174, lower chord y 18, upper chord y 26, a post at x = -83 and every 4 m from there; road between them at y = 18, .4 m thick on cross beams; piers from the water up to y 18 at x = -31, -71, -119, -167, -215, -263, -311; at x = -27 it comes ashore on a wall of pale concrete, 16 m wide at the top, 34 m at the water |
 | plate | -83, 17.35, -166 | 1.5 × 1.3 × 0.08 | on the outer face of the front truss, its middle on the lower chord |
 
 ## Things
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
 | joint | solid | round pin: a plain kit cylinder. Both ends: `nut` of this deck (hex nut out of "Nuts And Bolts"), same paint as the bars | pin 26 cm thick, 1.2 m long, x -.6 to .6; nuts 45 cm wide, 16 cm thick, at x = -.5 and .5. On the pin from left to right: bar of the upper link at x -.35, of the lower link at -.18, a gap of 21 cm, lower link at .18, upper link at .35. In the gap a flat steel strap, 8 cm wide, lies round the pin and carries the hanger | The hero. Without the pin two bars are only two bars; with it one sees what they hang on | its halves leave the pin in beat 2 |
-| front chain | solid | `eyebar` of this deck (rod of a locomotive), `kit.models` with `size` 8.3 and `stretch` [1, 1, .5]; paint and rust with `paint` | 8 links, each of two equal bars side by side. The links take turns: J0 to J1 bars at x = -.35 and .35, J-1 to J0 and J1 to J2 at -.18 and .18, and so on. Bar 8.3 m long, 7.45 m from pin to pin, head 85 cm high, shaft 50 cm high, 15 cm thick. A plain pin without nuts at every other joint | Two rails that run up to the tower: the count of two is the whole message. The gap between them shows the pale snow of the road and, higher up, the strip of light | broken; 7 links hang from the tower, the lower one falls out of the picture |
+| front chain | solid | `eyebar` of this deck (rod of a locomotive), `kit.models` with `size` 8.3 and `stretch` [1, 1, .5]; paint and rust with `paint` | 8 links, each of two equal bars side by side. The links take turns: J0 to J1 bars at x = -.35 and .35, J-1 to J0 and J1 to J2 at -.18 and .18, and so on. Bar 8.3 m long, 7.45 m from pin to pin, head 85 cm high, shaft 50 cm high, 15 cm thick. A plain pin without nuts at every joint except J0 | Two rails that run up to the tower: the count of two is the whole message. The gap between them shows the pale snow of the road and, higher up, the strip of light | broken; 7 links hang from the tower, the lower one falls out of the picture |
 | back chain | solid | the same bars | 7 links from J0 on | Shows that the road hangs on both sides. Without it the bridge looks like half of one | breaks too, 6 links hang from the tower |
 | hangers | solid | `girders` of this deck, a thin one, stretched | 14: from J0 to J6 of both chains straight down to the ends of the cross beams, 12 cm thick. So every piece of road hangs on two: one at the front chain (x = 0), one at the back chain (x = 11) | Say that the road hangs on the chain. Without them the road floats | fall with the road |
 | road | solid | `kit.surface` asphalt with thin snow and two wheel tracks; edge beams, cross beams and rails from `girders` | 7 pieces, 7 m long; edge beam 80 cm high; under every joint a cross beam 11.4 m long that sticks out on both sides to x = 0 and x = 11 | The weight on the chain, and what is lost | falls into the river |
@@ -34,12 +34,12 @@
 | far bank | solid | `kit.terrain` with a plan; pines and bare shrubs from the library | shore through x, z: 60, -100 · 10, -104 · -30, -172 · -60, -330 · -200, -430 · -460, -560; from the shore up to 34 m at 90 m behind it, hills of 45 to 60 m farther back; 700 trees, 5 to 11 m | The far side has weight and an end. Without it the bridge leads into fog | stays |
 | left bank | solid | the same terrain | shore through x, z: -180, 40 · -260, -60 · -330, -170 · -420, -330 · -600, -480; hills 25 to 50 m high, 60 m behind it | Closes the picture in beat 3. Before that it lies outside on the left | stays |
 | town | solid | library house, lit windows | 46 houses, 6 to 9 m high, on the slope of the far bank, x 14 to 170, z -112 (4 m above the water) to -190 (34 m above it), in rows; 12 more at the foot of the left bank | People live here. Small warm dots give the scale | stays |
-| sky | air | `kit.sky` with a ceiling, cover .8, edge .1; the last light lies on the horizon as a bright strip: brightest 0 to 2° above it and 20° to the left of -z, faded out 8° above it and 57° to both sides | whole width | Dark, calm ground for the words; the bright strip below it lets every bar stand out | stays |
+| sky | air | `kit.sky` with a ceiling, cover .8, edge .1; the last light lies on the horizon as a bright strip: brightest 2 to 4° above it, where it looks over the hills, and 20° to the left of -z, faded out 10° above it and 57° to both sides | whole width | Dark, calm ground for the words; the bright strip below it lets every bar stand out | stays |
 | snow | air | `kit.flakes`, three sizes | 2400 flakes, slow, slanting to the left | The same evening as before. Near flakes are large and soft and give air between the layers | keeps falling |
-| flashlight | solid | `torch` of this deck, yellow plastic | 34 cm long, 6 cm thick, head 8 cm | The one thing that runs through the talk: somebody is here and looks. It is beside our eye, as if in our own hand | stays, its tail below the lower edge |
+| flashlight | solid | `torch` of this deck, yellow plastic | 24 cm long, 4 cm thick, head 6 cm, a cord at its tail | The one thing that runs through the talk: somebody is here and looks. It is beside our eye, as if in our own hand | stays, its tail below the lower edge |
 | light on the steel | light | a spot from the head of the torch, half angle 7°, with a faint cone in the snow | round in the picture, because the torch is beside our eye | Says "this close" and is the door to the next scene | grows into the next scene |
 
-## Beat 1 · 6 s · "Each link was two bars. There was no third."
+## Beat 1 · 6 s · "Each link was two bars. / There was no third."
 
 ### Says
 Look at what held the road: two bars on a pin, and again two, all the way up. The eye runs along them and counts.
@@ -99,7 +99,7 @@ Key: the lamp of the left row at z = 4, its head at 1.6, 29.8, 3.6, above the pi
 - front chain, back chain, hangers, road, road lamps, tower, road behind the tower, second bridge, plate, river, far bank, left bank, town, sky, snow: enter by the cut, all of it is there at second 0
 
 ### Words and sound
-Caption x 6, y 9–24, 66 px, two lines: "Each link was two bars." and "There was no third.", white, on the dark cloud left of the tower. Sound: place `snow` (almost nothing, gusts), one low `creak` at 1.0 s.
+Caption x 6, y 9–22, 56 px, two lines: "Each link was two bars." and "There was no third.", white, on the dark cloud left of the tower. Sound: place `snow` (almost nothing, gusts), one low `creak` at 1.0 s.
 
 ### Not like this
 The chain from the side, so that the back bar hides behind the front one. A chain of rings. Bars in the empty air without road and river. Everything grey in grey. A label with an arrow.
@@ -107,7 +107,7 @@ The chain from the side, so that the back bar hides behind the front one. A chai
 ### Hand-over
 The joint and the lens. The next beat breaks exactly the bar that is nearest to us.
 
-## Beat 2 · 7 s · "One broke, and the chain had nothing left."
+## Beat 2 · 7 s · "One broke, and the chain / had nothing left."
 
 ### Says
 The left bar tears, the right one slips off the pin. The chain is open, and the chain was the bridge. The damage runs from one spot to the whole, and the lens gives way with it.
@@ -181,7 +181,7 @@ As in beat 1, from the same side. When a piece of road goes, the lamps on it fli
 - tower, road behind the tower, second bridge, plate, river, far bank, left bank, town, sky, snow: stay
 
 ### Words and sound
-Caption x 6, y 8–22, 66 px, two lines, white, on the dark cloud. Sound: `creak`, low, at .2 s; `slam` and `snap` together at .6 s, then half a second of nothing; `thud` at 1.3 s when the chain opens; `param('water')` rises from 1.6 s and falls after 5.5 s; one `splash` with a `thud` under it for every piece that hits the river, each a little lower; at the end only the place.
+Caption x 6, y 8–20, 52 px (at 56 the first line touches the tower), two lines, white, on the dark cloud. Sound: `creak`, low, at .2 s; `slam` and `snap` together at .6 s, then half a second of nothing; `thud` at 1.3 s when the chain opens; `param('water')` rises from 1.6 s and falls after 5.5 s; one `splash` with a `thud` under it for every piece that hits the river, each a little lower; at the end only the place.
 
 ### Not like this
 An explosion with fire. Cars or people in the fall. The whole bridge sinking as one piece. Pieces that fade out. Everything breaking at the same moment, so that nobody sees that it began with one bar. A red crack drawn on the steel.
@@ -211,7 +211,7 @@ First frame = last frame of beat 2.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
-| Torch | 0.5 to 0.8 m | 76–100 | The front half of the flashlight, a little out of focus |
+| Torch | 0.3 to 0.6 m | 76–100 | The front half of the flashlight, a little out of focus |
 | Air | 0.5 to 3 m | 0–100 | Flakes; those in the cone of the torch glitter |
 | Hero | 2.8 to 4.3 m | 0–72 | Plate with its bolts, the five members that meet there |
 | Middle | 7 to 60 m | 0–57 | Field after field of the front truss; behind it the road with its lamps and the back truss |
