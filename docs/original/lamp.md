@@ -40,9 +40,9 @@ Script of a scene that exists, written from its film, its code and its measureme
 | valley floor | -400000 to 400000, -62000 to 0, -200000 to 338000 | 1000 × 1000 × 1000 | level behind the lantern, falls towards the lens in steps |
 | cloud falls | -300000 to -60000, -40000 to 0, 40000 to 240000 | 25000 × 110000 × 25000 | one beside every arch, on the left wall |
 
-**The measure of the valley.** Everything in the valley grows towards the lens. Its measure is the height of an arch that would stand at that place, called "arch height" from here on: 30.7 km at the first arch, 1.09 km more for every km towards the lens, behind the first arch .5 to .75 km more for every km away from it. Walls, steps, relief, snow, mist and falls are all counted in it. So the lens can fly back for ever, and the rock beside it shows the same fineness at every second.
+**The measure of the valley.** Everything in the valley grows towards the lens. Its measure is the height of an arch that would stand at that place, called "arch height" from here on: 30.7 km at the first arch, 1.09 km more for every km towards the lens; behind it, from z -20000 on, .75 and later .5 km more for every km away. Walls, steps, relief, snow, mist and falls are all counted in it. So the lens can fly back for ever, and the rock beside it shows the same fineness at every second.
 
-**The shape of an arch**, in parts of its height: 1.33 wide at the feet (a gate: 1.5), the opening .95 wide at its widest place and .87 high. The legs go straight up to .18, above that two arcs lean against each other and meet in a blunt point, like a church window, not like a half circle. The band of rock is .13 thick at the top and .22 at the feet, .1 deep at the top and .17 at the feet. A small pointed side opening, .08 high, goes through each foot. No straight edge anywhere: the whole shape is bent by slow waves of 2 %. The feet flow into the snow.
+**The shape of an arch**, in parts of its height: 1.33 wide at the feet (a gate: 1.5), the opening .95 wide at its widest place (a gate: 1.07) and .87 high. The legs go straight up to .18, above that two arcs lean against each other and meet in a blunt point, like a church window, not like a half circle. The band of rock is .13 thick at the top and .22 at the feet, .1 deep at the top and .17 at the feet. A small pointed side opening, .11 high and .07 wide (a gate: .15 high), goes through each foot. No straight edge anywhere: the whole shape is bent by slow waves of 2 %. The feet flow into the snow.
 
 **The steps.** The floor falls by 179 m per km towards the lens, but as a staircase: level snow, then one dark edge of bare rock from wall to wall, wavy by 2 % of the arch height. The edges lie at z 5800, 32900, 76700, 147400 and 261700 and are 3.1, 5, 8.1, 13.1 and 21.2 km high. One lies under the feet of every arch like a threshold, one halfway between two arches.
 
@@ -58,15 +58,15 @@ Script of a scene that exists, written from its film, its code and its measureme
 | ground | solid | `kit.surface` soil | 44 × 44 m, bumps of 9 cm, dark brown earth, patches of frost as wide as a hand, tiny glints of frost within 7 m | Swallows the light so that the blades stand out. A pale or green ground turns the night into dusk and shows an edge | leaves by camera in beat 2 |
 | moths | solid, tiny | library "Fairy Moth" with `kit.models`, or two bent wings each | 7; 2.6 to 4.2 cm from tip to tip, circling 16 to 50 cm round the flame, 6 to 7 wing beats a second | The only living things. They give the lantern its size and make the air around it a space. Wider than .8 % of the picture they become birds | leave by camera in beat 2 |
 | glow | air | `halo` in `kit.world` (the exact brightness of a lamp in haze along a ray) | a soft ball round each lantern, to be seen for 60 cm to all sides, with slowly moving thinner places | Night air. Without it the lantern is cut out of black paper; twice as strong and the black is gone | leaves by light in beat 3 |
-| field of lights | light | world `lanterns` comes closest; own points of light on the ground of the plain | 52,000 lamps, 4 to 7 m above the ground, never closer than 14 m to each other. 1500 within 500 m of the lantern (67 within 20 m, 271 within 50 m, 483 within 100 m); 25,400 in 65 towns with a radius of 100 to 650 m, six in ten of these along streets 75 m apart; 13,200 on slightly bent roads between the towns; 7900 on the river; 4000 scattered, thinner away from the river. One in ten is bright, half of them burn at a quarter to a third of that. Amber: red 1, green .4 to .62, blue .1 to .28. A lamp is a soft round point, never smaller than 1.4 px of 1080, never larger than 5.5; far ones do not vanish, they crowd together. The nearest 5200, within 2.6 km, also light a round pool of 14 m on the ground. Largest towns as (x, z; radius) in km: (-.4, -.5; .5) round the lantern, (-1.6, .1; .55), (1.4, .1; .35), (-1, -5.9; .63), (-4.2, -5.3; .5), (.5, -12.1; .61), (2.1, -20; .52), (-1.2, -24.7; .51), (.1, -26.3; .57), (-3.5, -31.6; .57) | The second hero. Towns, roads and river make it a country; an even carpet of dots makes it a starry sky | stays, shrinks to 2.5 % of the width |
+| field of lights | light | world `lanterns` comes closest; own points of light on the ground of the plain | 52,000 lamps, 4 to 7 m above the ground, never closer than 14 m to each other. 1500 within 500 m of the lantern (67 within 20 m, 271 within 50 m, 483 within 100 m); 25,400 in 65 towns with a radius of 100 to 650 m, six in ten of these along streets 75 m apart; 13,200 on slightly bent roads between the towns; 7900 on the river; 4000 scattered, thinner away from the river. One in ten is bright, half of them burn at a fifth to a third of that. Amber: red 1, green .4 to .62, blue .1 to .28. A lamp is a soft round point, never smaller than 1.4 px of 1080, never larger than 5.5; far ones do not vanish, they crowd together. The nearest 5200, within 2.6 km, also light a round pool of 14 m on the ground. Largest towns as (x, z; radius) in km: (-.4, -.5; .5) round the lantern, (-1.6, .1; .55), (1.4, .1; .35), (-1, -5.9; .63), (-4.2, -5.3; .5), (.5, -12.1; .61), (2.1, -20; .52), (-1.2, -24.7; .51), (.1, -26.3; .57), (-3.5, -31.6; .57) | The second hero. Towns, roads and river make it a country; an even carpet of dots makes it a starry sky | stays, shrinks to 2.5 % of the width |
 | river | light | part of the field of lights: two rows of lamps and nothing between them | 7900 lamps in two rows, 100 to 200 m to both sides of the middle line, none within 70 m of it. Middle line (x, z) in km: (2, 6) (.9, 3) (-2.1, 0) (-2.2, -3) (-.9, -6) (-1.3, -9) (-.4, -12) (2.4, -15) (2.6, -18) (.6, -21) (.4, -24) (-.1, -27) (-2.5, -30) (-2.7, -33) (-.2, -36) | The only long line of beat 2. It leads from the lower edge to the horizon and shows how far the plain goes. No water is ever seen, the black between the rows is the river | stays, cannot be told apart from 3 s of beat 3 on |
 | valley floor | solid | computed per pixel, `kit.world` | 1; the plain at the lantern, 5 to 22 m high 1 km away, up to 560 m at 5 km, up to 760 m at its sides; farther out snow with soft swells of half a percent of the arch height, level between the steps | By night the black that carries the lights, by day the blue and rose snow that carries the arches. One ground for both, or the plain and the valley are two places | stays |
-| first arch | solid | computed per pixel, `kit.world`, the way of the world `traced` | 1; 30.7 km high | The door behind the garden: the first thing the day shows round the lights. Without it the last picture has no smallest ring | stays |
-| back arch | solid | the same | 1; 43 km high | Second ring inside the first one: says that it goes on behind us too | stays |
+| first arch | solid | computed per pixel, `kit.world`, the way of the world `traced` | 1; 30.7 km high | The door behind the garden: all lights lie in it, from 2.5 s of beat 3 on it stands black round them. Without it the last picture has no smallest door | stays |
+| back arch | solid | the same | 1; 43 km high | The first shape of the day: at 2 s of beat 3 a black ring against dark red sky, seen through the first arch. At the end the ring round the first arch: says that it goes on behind the plain too | stays |
 | second arch | solid | the same | 1; 80 km high | Comes in from both sides from 5.3 s of beat 3 on and turns the first arch into a toy: the first proof of the rule | stays |
 | third arch | solid | the same, the only one that is seen large at the end | 1; 194 km high. Beds 3 to 4 % of its height thick, wavy, red-brown, ochre, cream and blue-violet by turns; fine layers of .8 and .4 % in them; upright flutes 3.5 % wide and two finer sizes; the relief is 1 to 2 % deep. Thin lines of snow on every ledge | Second proof, and the frame of the last picture. Its left leg separates the blue half from the golden half | stays |
 | fourth arch | solid | the same | 1; 547 km high | Only in the hold: the lens passes it at 12.5 s, at 19 s it frames everything. Without it the flight has an end | stays |
-| first gate | solid | the same shape, wider | 1; 99 km high | Its two edges are the first thing the sun hits, at .6 s of beat 3. Later it stands right behind the second arch and makes a double ring with it | stays |
+| first gate | solid | the same shape, wider | 1; 99 km high | Beat 3 begins right in front of it. Its left leg with the burning inner edge comes in from 4 s on and is the largest thing at 5 s; from 8 s on it stands right behind the second arch and makes a double ring with it | stays |
 | second gate | solid | the same shape, wider | 1; 674 km high | Only in the hold, its left leg at the upper left. Fills the edge while the third arch gets small | stays |
 | great gate | solid | the same shape, wider | 1; 370 km high | Two pale legs behind the third arch that leave the picture at the top: the last thing one understands, and the largest | stays |
 | far gate | solid | the same shape, wider | 1; 693 km high | One leg, hardly lighter than the sky. Says that behind all this there is more | stays |
@@ -130,7 +130,7 @@ Dark earth with clods and frost, blades from the feet of the lens to the last li
 | 1.6 | -0.07, 1.31, 4.28 | -1, 0.84, 0 | 36° |
 | 3.4 | -0.13, 1.32, 4.28 | -1.06, 0.86, 0 | 36° |
 | 6.1 | -0.15, 1.3, 4.28 | -1.08, 0.83, 0 | 36° |
-The eyes of a person who stands 4.3 m before the lantern: sways by 5 cm, does not walk. Looks 12° to the left past the lantern and 6° down, so the lantern hangs right of the middle and the black left half is half of the picture. Everything is sharp.
+The eyes of a person who stands 4.3 m before the lantern: sways by 5 cm, does not walk. Looks 12° to the left of straight ahead, past the lantern, and 6° down, so the lantern hangs right of the middle and the black left half is half of the picture. Everything is sharp.
 
 ### Light and air
 One flame, 1.05 m above the ground, red 1, green .5, blue .18, no second light, no moon, no fill. It falls with the square of the distance: at 90 cm a stone is #f1d17d, at 1.8 m #e0b359, a tuft at 2.3 m #73430e, blades at 5 m #2f1300, then nothing. It flickers by 5 %. The foot of the lantern makes a dark spot right below, the roof cuts the light off above 45°, so the bow of the pole is dull; the four rods throw broad dark bars that turn over the ground. Every blade, stone and pole throws its shadow away from the lantern: behind boulder 3 a black wedge at x 25–44, y 50–62. Blades between lantern and lens are lit from behind and shine. Half of the picture is darker than 5 of 255, three quarters darker than 20. Lightest #fbfbf5 in the flame, darkest #000000 in the whole upper left.
@@ -194,7 +194,7 @@ First frame = last frame of beat 1. The eye falls on the core of the town, finds
 | Sky | without end | 0–39 | nothing |
 
 ### Ground
-Three grounds in one flight. Until 4.5 s the garden, as in beat 1. From 3.7 to 4.8 s black earth with round pools of light, 14 m each, that lie flat as ellipses and overlap in the town. From 4.8 s on the plain: low hills up to 760 m that are only seen where the shine of a town runs over their slopes, as brown streaks lying on their side. The garden hands over to the plain between 4.3 and 4.95 s, while the lens climbs from 18 to 150 m: relief and towns of the plain fade in until 4.9 s, grass, boulders, sheet and poles fade out from 4.6 s, when they are smaller than 3 px. The horizon is no line, it is the place where the lamps end.
+Three grounds in one flight. Until 4.5 s the garden, as in beat 1. From 3.7 to 4.8 s black earth with round pools of light, 14 m in radius, that lie flat as ellipses and overlap in the town. From 4.8 s on the plain: low hills up to 760 m that are only seen where the shine of a town runs over their slopes, as brown streaks lying on their side. The garden hands over to the plain between 4.3 and 4.95 s, while the lens climbs from 18 to 150 m: relief and towns of the plain fade in until 4.9 s, grass, boulders, sheet and poles fade out from 4.6 to 4.95 s; a pole is 14 px high at the start of that, 4 px at its end (of 1080). The horizon is no line, it is the place where the lamps end.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
@@ -215,7 +215,7 @@ Three grounds in one flight. Until 4.5 s the garden, as in beat 1. From 3.7 to 4
 | 6 | -68.1, 1766, 3690 | -134, 1079, 0 | 62° |
 | 6.5 | -94.4, 2480, 5180 | -198, 1562, 0 | 62° |
 | 7 | -94.7, 2530, 5300 | -201, 1594, 0 | 62° |
-First one step back by 1.7 m, then a rise backwards. Height and distance are multiplied, not added: at its fastest, from 4 to 5.5 s, the lens is five times higher every half second, slow at both ends. It looks past the lantern the whole time, 6 to 15° down. Steps between the rows have to follow this multiplication, a straight line between them jerks. Everything is sharp.
+First one step back by 1.7 m, then a rise backwards. Height and distance are multiplied, not added: at its fastest, from 4 to 5.5 s, the lens is four to five times higher every half second, slow at both ends. It looks past the lantern the whole time: 6° down until 3.5 s, 15° at 4 s, 20° at 5 s, 10° at the end. Steps between the rows have to follow this multiplication, a straight line between them jerks. Everything is sharp.
 
 ### Light and air
 Only lamps, all of them below us. Until 3 s two flames as in beat 1, the second one 1.18 times as strong, behind and left of the first; between the two circles a dark gap remains. Then 52,000 ambers. Their light goes to the ground and into a thin haze, never into the sky: above the horizon there is only the red-brown breath #3e1600 over the far end. Lamps lose no more than three quarters of their light with the distance, so the far end is the brightest strip although its lamps are the smallest. Four fifths of the last picture are darker than 5 of 255. Lightest #fffcdd in the core of the town, darkest #000000 in the whole sky and in the left third of the ground.
@@ -242,12 +242,12 @@ Only lamps, all of them below us. Until 3 s two flames as in beat 1, the second 
 | 5.3 | Horizon at y 23.5–29, about 2000 points over the whole width |
 | 5.6 | Horizon at y 33–41, the river is a double line from (46, 33) to (0, 62) |
 | 6 | Horizon at y 39–41, the river is an S: (57, 41) (47, 44) (46, 49) (30, 56) (25.5, 64) (28, 75) (32, 87) |
-| from 6.8 | The picture stands. Every lamp twinkles by a fifth at its own pace, the lens glides by 50 m |
+| from 6.8 | The picture stands. Every lamp twinkles by a fifth at its own pace, the lens comes to rest over its last 50 m |
 
 ### Things
 - lantern: stays where it hangs, seen from 2.5 km it is one point
 - second lantern: changes, it is lit, then it is one point with the first
-- pole, sheet, boulders, grass, ground, moths: leave by camera, from 4.6 s they are smaller than 3 px and fade until 4.95 s
+- pole, sheet, boulders, grass, ground, moths: leave by camera; at 4.6 s the lens is 48 m up, they are 3 to 14 px high and fade until 4.95 s
 - glow: changes, it shrinks with the lanterns; over the far end of the field a red-brown breath stays
 - field of lights, river: change, they light up from the lantern outwards
 - valley floor: stays, seen where lamps light it
@@ -292,18 +292,18 @@ Put all the small lights together and you still see only lamps. Then it gets day
 | valley floor, middle | 44–80 | 61–76 | #bb9bb5 #5e65a0 | blue-violet snow with rose drifts 5 to 10 % wide; sunlit patches x 52–65, y 62–67 #fad7d1 #aa7986; three edges of steps as dark level lines at y 61–62, 63–64.5, 68–70 |
 | valley floor, step between the feet | 43–80 | 76–84 | #867ab1 #302439 | a dark band of rock from foot to foot, wavy, with a thin bright blue upper edge |
 | valley floor, front | 0–100 | 84–100 | #455584 #091027 | deep blue snow in the shade, darkened for the words: bottom #36376a #0e1b48 |
-| birds | 47–100 | 13.5–41 | #14162b #3b2f45 | near ones x 47–75, y 13.5–35, in front of the bright opening and the top of the arch; far ones x 76–100, y 28–41 |
+| birds | 47–100 | 13.5–41 | | nearly black-blue; near ones x 47–75, y 13.5–35, in front of the bright opening and the top of the arch; far ones x 76–100, y 28–41 |
 | caption | 6.3–89.1 | 85.6–93 | #ffffff | on the blue shade |
 First frame = last frame of beat 2. The eye goes through the third arch to the sun, then down through ring after ring to the bright spot.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
-| Front | 165 to 185 km | 84–100 | level snow in the shade of the third arch, blue; the lens flies 120 km above it |
-| Hero | 185 to 205 km | .7–85 | the third arch, the dark step between its feet |
+| Front | 165 to 205 km | 84–100 | level snow in the shade of the third arch, blue; the lens flies 100 km above it |
+| Hero | 185 to 210 km | .7–85 | the third arch, the dark step between its feet |
 | Side | 150 to 330 km | 20–85 | the mountain wall with its cloud fall, left of the arch and again in its opening; the right ridge in its opening on the right |
-| Middle | 230 to 340 km | 38–76 | floor in steps, second arch and first gate, great gate behind the top of the third arch |
-| Light | 338 to 375 km | 50–61 | the plain with its lamps, first arch, back arch |
+| Middle | 230 to 345 km | 38–76 | floor in steps, second arch and first gate, great gate behind the top of the third arch |
+| Light | 345 to 390 km | 50–61 | the plain with its lamps, first arch, back arch |
 | Back | 540 km | 0–35 | the far gate |
 | Sky | without end | 0–55 | sun, halo, four colours of air |
 
@@ -327,7 +327,7 @@ Snow, level between the steps, with soft drifts. Every step seen from above is a
 | 9 | -7220, 40600, 195800 | -34800, 33500, 0 | 66° |
 | 10 | -8100, 54500, 258700 | -44500, 39300, 0 | 66° |
 | 11 | -8890, 69800, 338400 | -56600, 46800, 0 | 66° |
-Flies backwards without a stop, again by multiplication, and keeps the lights in the picture: level at first, 5 to 6° up from 3 to 4.5 s, 4° down at the end. Its height over the floor is always about a third of the arch height. It does not stop at 11 s, it only gets slower: z 420000 at 12 s, 558000 at 14 s, 701000 at 19 s. Every arch is behind the lens before it is passed; it comes in at both edges of the picture about 1.2 s after that. Everything is sharp, only haze takes the contrast.
+Flies backwards without a stop, again by multiplication, and keeps the lights in the picture: 10° down at 0 s, level at 2 s, 6° up at 4 s, level again at 8 s, 4° down at 11 s. Its height over the floor grows from a ninth of the arch height at 0 s over a sixth at 4 s and a quarter at 6 s to a third at 11 s. It does not stop at 11 s, it only gets slower: z 420000 at 12 s, 558000 at 14 s, 701000 at 19 s. An arch cannot be seen before the lens has passed it, because it stands behind the lens; .6 to 1.2 s later it comes in at both edges of the picture, inner edge of the legs first. Everything is sharp, only haze takes the contrast.
 
 ### Light and air
 The sun stands behind the arches, 34° right of straight ahead and 10.4° high at 0 s, 15° right and 13° high at 11 s. In the picture: (83.5, 38.5) at 3 s, (80.9, 36.9) at 5, (76.7, 32) at 7, (72, 27.1) at 9, (68.7, 24.9) at 11. Its light is orange, red 1, green .47, blue .2, and 40 times as strong as the fill, so what it hits burns: the inner side of every left leg, edges of ledges, streaks on the mountain wall. Everything else is shade, and we see the shaded side of all rock. The fill is blue from above, a weaker blue-green from the left behind the lens, red-brown from below, warm from the side of the sun; along the line between light and shade the rock glows red.
@@ -339,14 +339,14 @@ The air has a colour by distance and direction: ultramarine near, rose in the mi
 |---|---|
 | 0–1.1 | The second caption leaves from the left |
 | .2–3.2 | The sun gets three quarters of its light, but only the tops get it |
-| .4–8 | Event: it gets day while the lens flies back; out of the black come arch, mountains, sky and snow, in this order |
+| .4–8 | Event: it gets day while the lens flies back; out of the black come burning pieces of rock, then the sky inside an arch, then the mountains, the snow last |
 | .4–1.8 | The small line "Illustration" is written |
-| .6 | Two pieces of the first gate glow in the black: a dark red sliver x 9–17, y 0–15, a brown one x 84–87, y 12–21 |
-| 1.1 | They burn: x 12.7–19, y 4–21 #5d2306 and x 82.8–84.4, y 18–26 #a68457. The far edge of the lights is at y 45 |
-| 1.6 | The left piece x 17.8–27.5, y 12–36 #9c430d; the sky gets dark red inside an arch, x 45–72, y 0–42 #230900 |
-| 2 | The first arch can be read: opening x 40–71.5, y 1–50, red-brown sky in it #361200, its legs black, the lights at y 54–91 |
-| 2.5 | A second, smaller arch in the opening; sky #451b07 to #6d3614; a burning cliff x 2–17, y 0–26 |
-| 3 | The sun comes out behind the right leg, x 84–86.5, y 34–41. First arch x 20–89, its top at the upper edge. Floor #000014, one black step at y 70–88 |
+| .6 | Two dull glows in the black: at the left the top of the mountain wall far behind the arches, a dark red sliver x 9–17, y 0–15; at the right the sun itself in a narrow gap between two rocks, still brown, x 84–87, y 12–21 |
+| 1.1 | They get brighter: the wall x 12.7–19, y 4–21 #5d2306, the sun in its gap x 82.8–84.4, y 18–26 #a68457. The far edge of the lights is at y 45 |
+| 1.6 | The piece of wall burns, x 17.8–27.5, y 12–36 #9c430d; the sky gets dark red inside the back arch, x 45–72, y 0–42 #230900, everything round it is black |
+| 2 | The back arch can be read as a ring: opening x 40–71.5, y 1–50, red-brown cloud in it #361200, its legs black, the left one with a burning inner edge. Pieces of wall burn at x 0–7.6, y 0–13 #8b4515 and x 22–30, y 22–41 #903506. The lights at y 54–91 |
+| 2.5 | The first arch stands black in front of it, its top above the picture; opening of the back arch x 41–70.5, y 7–54; sky #451b07 to #6d3614; the wall burns at x 2–17, y 0–26 #9f501c |
+| 3 | The sun comes out right of the right leg of the first arch, x 84–86.5, y 34–41, and is free at 3.5 s. First arch x 20–89, its top at the upper edge, opening x 32–70, y 1.5–60, the back arch in it. Floor #000014, one black step at y 70–88 |
 | 4 | First arch x 32.5–78, y 10–65. Mountain wall x 0–33, y 13–45, right ridge x 80–100, y 50–64. Floor #061749, sky #37393e left, #a46c46 right. Lights x 47–70, y 63–71.5. A burning leg of the first gate comes in at the upper left |
 | 4.2–7.5 | The birds appear |
 | 5 | First arch x 41–72, y 26.5–66. The leg of the first gate x 0–29, y 0–72, dark, with a burning inner edge #e8b976 at x 10–30. The front snow lies in the sun, y 73–98 #cba193, its hollows blue #213c79. Sky #696f77 left, #b48165 right |
@@ -355,7 +355,7 @@ The air has a colour by distance and direction: ultramarine near, rose in the mi
 | 7–9.4 | The third caption is written letter by letter |
 | 8 | Second arch x 38–83, y 18–77.5, the first gate right behind it: a double ring |
 | 9 | The left leg of the third arch comes in, x 0–13, dark red #5d272f; beside it a leg of the great gate x 10–24, y 0–35. Double ring x 45–78, y 23.5–71.5 |
-| 10 | Third arch: left leg x 15–55, opening x 33–97, right leg x 88–100. Double ring x 47.5–72, y 31.5–67.5 |
+| 10 | Third arch: left leg and shoulder x 15–55, opening from x 33 to 97 at its widest, right leg from x 88 on. Double ring x 47.5–72, y 31.5–67.5 |
 | from 11 | The picture does not stand, it goes on ever slower: the fourth arch passes the lens at 12.5 s, at 14 s the third arch is x 45–74, y 32.5–71, at 19 s the fourth frames everything with legs at x 0–21 and 88–100. Falls, mist, birds and lamps move all the time |
 
 ### Things
