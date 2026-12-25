@@ -347,7 +347,7 @@
      "change": "the fog sinks and uncovers the road that hangs between the towers"
     },
     {
-     "frame": "Straight down on the lanes: the road stands beside a dashed line, a white measure between them",
+     "frame": "Straight down on the lanes from a height above the water: the road stands beside a dashed line, a white measure between them, teal water far below",
      "view": "from straight above, the lanes fill the frame",
      "change": "the fog swallows the picture and gives the road back from above; then the road slides sideways away from the dashed line and stays there",
      "fact": "gg-side"
@@ -385,7 +385,7 @@
    },
    "beats": [
     {
-     "frame": "The steel eye of the joint with its pin, rust under old paint, the yellow flashlight on the ledge lights it, snow",
+     "frame": "The steel eye of the joint with its pin, rust under old paint, the yellow flashlight in the hand lights it, snow; through the rail the height above the water: the river far below",
      "view": "in front of the joint, two arm's lengths away",
      "change": "the flashlight comes on and its circle finds the joint",
      "fact": "evening"
@@ -691,7 +691,7 @@
   "crack": {
    "title": "A tenth of an inch",
    "module": "./scenes/crack.js",
-   "transition": "slam",
+   "transition": "fade",
    "sound": {
     "scheme": "dread",
     "place": "cave",

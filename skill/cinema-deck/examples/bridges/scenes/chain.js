@@ -213,8 +213,8 @@
   const deck2 = many(new THREE.BoxGeometry(1, 1, 1), 1, 'base=mix(vec3(.10,.11,.12),vec3(.70,.75,.84),step(.5,kN.y)); rough=.9;');   // kit-made: a flat road slab 300 m long
   deck2.put(0, [-180, 17.95, -170], null, [300, .4, 7.2], [0, 0, 0, 0]); deck2.done(); kit.name('second bridge', deck2.mesh);
   const piers = kit.models(S, 'pier', PIERS.map(x => [x, -4, -170, PI / 2]), { height: 21.4, stretch: [.82, 1, .8], vary: 0, lift: 1.9, paint: { glsl: 'shine+=max(base,vec3(0.))*vec3(.95,.74,.52)*(1.-smoothstep(-.8,.25,n.y))*.22;' } }); kit.name('piers', piers);   // the bright water lights the undersides
-  { // kit-made: the concrete wall on which the second bridge comes ashore, narrower at the top
-    const W = new THREE.Shape([[-17, -3], [17, -3], [8, 17.5], [-8, 17.5]].map(q => new THREE.Vector2(...q))), g = new THREE.ExtrudeGeometry(W, { depth: 5, bevelEnabled: false }).rotateY(-PI / 2);
+  { // the concrete wall on which the second bridge comes ashore
+    const W = new THREE.Shape([[-17, -3], [17, -3], [8, 17.5], [-8, 17.5]].map(q => new THREE.Vector2(...q))), g = new THREE.ExtrudeGeometry(W, { depth: 5, bevelEnabled: false }).rotateY(-PI / 2);   // kit-made: a concrete wall, narrower at the top
     const wall = many(g, 1, 'float lines=smoothstep(.03,.0,abs(fract(kP.y/2.4)-.5)-.47)+smoothstep(.03,.0,abs(fract(kP.z/3.6)-.5)-.47), wet=smoothstep(3.,.2,wp.y+noise(kP.zy*.7)); base=vec3(.33,.34,.36)*(.62+.62*fbm(kP.zy*vec2(.45,.22)+3.))*(1.-.22*clamp(lines,0.,1.))*(1.-.5*wet); base=mix(base,vec3(.70,.75,.84),smoothstep(.5,.8,n.y)); rough=.9;');
     wall.put(0, [-25.5, 0, -170], null, [1, 1, 1], [0, 0, 0, 0]); wall.done(); kit.name('far bank', wall.mesh); }
 

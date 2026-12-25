@@ -28,6 +28,26 @@ Which rules helped here, and which did not:
 
 Two faults were faults of the text, and both had passed the checker: an amount that contradicts itself in words, and a glow whose reach was understated by half ("for 60 cm" instead of a curve down to black at 2 m). Rule 8 comes from the second one.
 
+## What two strangers say
+
+Two critics, the smaller model, each saw nine pairs: the same second of the original and of the rebuild, sides mixed by a coin, for the second critic swapped. They did not know what the pictures were or that one side was built from a text. The question was: which side looks cheaper, and what decides it?
+
+![above the original, below the rebuild, nine moments](rebuild/verdict.jpg)
+
+| Moment | Critic 1 | Critic 2 | What decided it |
+|---|---|---|---|
+| boat, beat 1 | cannot tell | **the original** looks cheaper, slightly | better water there, better paper here: "clearly paper", the original's hull "like thin plastic" |
+| boat, beat 2 | rebuild, clearly | rebuild, clearly | the weed "flat black blades", the anchor "a flat black stick figure", the waterline a drawn double stripe |
+| boat, beat 3 | rebuild, clearly | rebuild, clearly | "one brown sheet": no swell, no second colour in the water |
+| futures, beat 1 | rebuild, clearly | rebuild, clearly | houses "like stickers" on a smooth hill, pale mountains |
+| futures, beat 2 | rebuild, clearly | rebuild, clearly | thin tree without a trunk base; the same hill |
+| futures, beat 3 | rebuild, by far | rebuild, by far | round crowns "like lollipops", glare that bleaches sky and mountains |
+| lamp, beat 1 | **the original**, slightly | **the original**, slightly | the rebuild has the better lantern and the sharper stones, the original the better haze |
+| lamp, beat 2 | rebuild, slightly | cannot tell | atmosphere there, clear drawing here |
+| lamp, beat 3 | rebuild, clearly | rebuild, clearly | striped bands with hard edges instead of worn rock |
+
+**Three of nine moments are on a par or better, six are not.** No critic complained about a wrong thing, a wrong place or a wrong moment: what a script can say with numbers arrived. What is missing is the same in all six: **the surface of things that fill a large area** (rock, hill, sea, wood). A script names their size, place and two colours. How such a surface breaks the light is work with the running picture, round after round, and one round is not enough for it.
+
 ## Rules that came out of it
 
 Rules 1 to 7 were a visible fault in one round and are gone in a later one. The pictures show the original, the rebuild before the rule and the rebuild after it. Rule 8 came out of the last round, so its picture is the first pair of the proof above: the fault is seen there, the repair is not.

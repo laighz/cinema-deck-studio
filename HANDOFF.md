@@ -20,12 +20,20 @@ The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `r
 | Step | State |
 |---|---|
 | 1 grass and cuts | done. `meadow.mjs` plants where the lens looks in every beat, also in computed worlds; bare ground and senseless `grass` values are reported. `fold` is gone, `carry` took its place, every cut has to carry something (`cuts.mjs`) |
-| 2 the reference as scripts | `xray.mjs` takes a running scene apart. [docs/original/scheme.md](docs/original/scheme.md) is the scheme of all thirteen scenes on one page, `docs/original/<scene>.md` the scripts: twelve of thirteen, `lamp` last because it tests the rules |
-| 3 rebuild from the text alone | `boat` and `futures`: two rounds by the smaller model, seen frame by frame, the third runs. What the kit could not do went into the kit: ceiling of clouds that opens, spray, the sea (long swell, dark surface, teal depth), shade under trees, land from a plan. Rebuilds stay in `out/rebuild/`, never in the skill |
-| 4 the format in the skill | [references/script.md](skill/cinema-deck/references/script.md), `script.mjs` (`new`, `check`, `draw`, `gaps`, `brief`, `compare`), the build refuses a scene without a complete script and with open gaps. Rules that asked for flat scenes or praised things that vanish are out of `board.mjs`, `storyboard.md`, `flat.md`, `choreography.md` |
-| 5 the bridges deck | `chain` has its script (two gap tests, 18 gaps closed); two builders, the stronger and the smaller model, build it from the same text, then a blind comparison. The other six scripts are being written; `call`, `stopped` and `charts` get repaired, `fog`, `crack` and `film` stay |
+| 2 the reference as scripts | done. `xray.mjs` takes a running scene apart. [docs/original/scheme.md](docs/original/scheme.md) is the scheme of all thirteen scenes on one page, `docs/original/<scene>.md` the thirteen scripts |
+| 3 rebuild from the text alone | `boat` and `futures` three rounds, `lamp` one round as the proof (a scene nobody had used, one builder, one attempt). Eight rules came out of it, each with pictures: [docs/rebuild-test.md](docs/rebuild-test.md). Two blind critics judge the last rebuilds against the original; their verdict belongs into that file |
+| 4 the format in the skill | done. [references/script.md](skill/cinema-deck/references/script.md), `script.mjs` (`new`, `check`, `draw`, `gaps`, `brief`, `compare`), the build refuses a scene without a complete script and with open gaps. Rules that asked for flat scenes or praised things that vanish are out of `board.mjs`, `storyboard.md`, `flat.md`, `choreography.md` |
+| 5 the bridges deck | all seven scripts written, 0 errors, 0 warnings, each with its gap list. `chain` new (two models built it from the same text, the stronger one won 17 of 18 blind pairs), `film` and `call` repaired, `fog` stays (its clouds now stream the right way), `crack` got one unbroken way into the joint. `stopped` and `charts` are being built by the stronger model in `out/build/stopped` and `out/build/charts` |
 
-**Red on purpose until step 5 is done:** `npm run build:examples` refuses the bridges deck because scripts are missing.
+**Left to do, in this order:**
+
+1. Take `stopped` and `charts` over from `out/build/`: read the code, film the moments, copy scenes, models, `credits.json` entries and `assets` of the topic into `skill/cinema-deck/examples/bridges/`. Adapt the hint to `stopped.js` in `references/choreography.md`.
+2. `references/example-deck.md` still describes the old flat `chain`, the old `stopped` and the old `charts`.
+3. Blind pairs old against new for the bridges scenes (`pairs.mjs`, two critics of the smaller model, neutral folder), verdicts into `docs/findings.md`.
+4. Build the bridges deck without `--draft`, look at every beat, new `contact.jpg`, texts through `/humanize`, a bench file (`--bench`) for the user: there is no graphics card here, so the pace is unmeasured.
+5. `npm run check` and the full tests, `docs/findings.md`, `CHANGELOG.md`, layout in `CLAUDE.md`.
+
+**Red on purpose until then:** `npm run build:examples`, because the running `stopped` and `charts` do not yet show what their scripts say.
 
 ## State v14, what had to change
 

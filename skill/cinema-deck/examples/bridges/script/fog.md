@@ -277,4 +277,4 @@ Figure "27.7 ft" 210 px at x 6, y 10–27; below it "sideways in the middle, and
 A white that comes up evenly like a lamp and shows that a cut hides in it. A fall that gets slower in the white. A drawing of the bridge from above with an arrow for the wind. A road that swings back and forth: it goes once and stays. A road that slides on its own while cables and lamps stay behind. A flat blue surface as water. A warning colour: nothing is wrong here.
 
 ### Hand-over
-The height above the dark water. The sun goes out of the picture and the deep teal turns into the cold blue of a dusk: the next scene stands high above a dark river in the snow. The cut hits like a sheet that is slammed on a table.
+The height above the dark water. The sun goes out of the picture and the deep teal turns into the cold blue of a dusk: the next scene stands high above a dark river in the snow. The cut is quiet: the picture goes out of focus, and the river of the next scene lies where the strait was.

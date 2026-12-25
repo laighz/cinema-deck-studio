@@ -93,7 +93,7 @@ Two lights. The dusk is blue, comes from everywhere and most from above, and sho
 ### Seconds
 | s | What happens |
 |---|---|
-| 0–1.6 | The cut (slam): a white sheet comes at the old picture, the red bridge over teal water, hits it at .5 s, and this picture is printed on it. Its ripples and its dust are gone at 1.6 s. The clock of this scene starts with the cut |
+| 0–.85 | The cut (fade): the old picture, the red bridge over teal water, goes out of focus, and out of the blur comes the dusk. Quiet on purpose: nobody heard this either, and the one hard sound belongs to beat 3. The clock of this scene starts with the cut |
 | .5–1 | Dusk and snow, the joint is only a shape |
 | 1–3 | Event: a click, the flashlight comes on: weak at 1 s, nearly out at 1.1 s, full from 1.2 s on. Its pool first lies low on the left of the eye, its middle at 60, 60, then the hand lifts it until it lies on the pin at 3 s, its middle at 73, 44. Out of the blue come paint, rust and the way this joint holds |
 | 1.6–3.8 | The caption rises, word by word |
