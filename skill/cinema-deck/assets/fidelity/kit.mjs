@@ -534,7 +534,7 @@ ${LX.BODY}`;
       const inside = (x, z) => { let m = 1e9; for (const [ax, az, u, v] of P) { const t = clamp(((x - ax) * u + (z - az) * v) / (u * u + v * v || 1)), p = x - ax - u * t, q = z - az - v * t, e = p * p + q * q; if (e < m) m = e; } return half - Math.sqrt(m); };
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[j * n + i] = Math.max(inside(x0 + (i + .5) / n * side, z0 + (j + .5) / n * side), -5);
       const t = new THREE.DataTexture(Uint16Array.from(d, v => THREE.DataUtils.toHalfFloat(v)), n, n, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
-      return { t, at: new THREE.Vector4(x0, z0, side, 1), depth: (x, z) => { const i = Math.floor((x - x0) / side * n), j = Math.floor((z - z0) / side * n); return i < 0 || j < 0 || i >= n || j >= n ? -5 : d[j * n + i]; } }; })() : null;
+      return { t, at: new THREE.Vector4(x0, z0, side, Math.min(1, half * 2 / 1.2)), depth: (x, z) => { const i = Math.floor((x - x0) / side * n), j = Math.floor((z - z0) / side * n); return i < 0 || j < 0 || i >= n || j >= n ? -5 : d[j * n + i]; } }; })() : null;
     Object.assign(u, { wayT: { value: trail ? trail.t : blankDepth }, wayAt: { value: trail ? trail.at : new THREE.Vector4(0, 0, 1, 0) }, wayC: { value: color(path?.tint || '#a59c88') }, turfK: { value: 0 }, turfNear: { value: 0 }, shoreY: { value: new THREE.Vector2(0, 1) } });   // shoreY: level of the water and how high its wet band reaches
     // Scanned grounds from the library: 0 meadow, 1 soil, 2 straw, 3 rock face, 4 snow. The palette tints them, the photo gives the rest.
     if (!S.painted) { const T = LIB.stack(['meadow', 'soil', 'crop', 'rock', 'snow', 'pasture']); ctx.cinema.pending.push(T.ready); Object.assign(u, LIB.scanUniforms(T)); }   // a painted world has no photographs in it
@@ -594,7 +594,7 @@ ${LX.BODY}`;
         // wet shore around the water
         base=mix(base,base*.45+vec3(.05,.06,.05),shoreK*smoothstep(1.6,.6,(wp.y-shoreY.x)/shoreY.y)*(1.-flatK*.5));
         // the trodden way: pale earth with grit, worn deeper in the middle, its edge eaten by grass
-        float way=0.; if(wayAt.w>.5){ vec2 wq=(G-wayAt.xy)/wayAt.z; if(min(wq.x,wq.y)>.002&&max(wq.x,wq.y)<.998){ float wd=texture(wayT,wq).r, ws=max(px*.6,.06); wd+=(noise(G*1.3)-.5)*.36+(noise(G*4.7+2.)-.5)*.22; way=smoothstep(-ws,ws,wd)*(1.-rocky*.6);
+        float way=0.; if(wayAt.w>0.){ vec2 wq=(G-wayAt.xy)/wayAt.z; if(min(wq.x,wq.y)>.002&&max(wq.x,wq.y)<.998){ float wd=texture(wayT,wq).r, ws=max(px*.6,.06); wd+=((noise(G*1.3)-.5)*.36+(noise(G*4.7+2.)-.5)*.22)*wayAt.w;   /* a path of 30 cm frays by a few centimetres, a road by a hand */ way=smoothstep(-ws,ws,wd)*(1.-rocky*.6);
           if(way>.001){ Scan so=scan(1,G*1.7,dx*1.7,dy*1.7,2.2); float worn=.5+.5*noise(G*.45+7.); base=mix(base,wayC*mix(vec3(1.),so.c,.55)*(.80+.26*worn)*(.9+.2*smoothstep(0.,.5,wd)),way); slopeG=mix(slopeG,so.g*1.1,way); } } }
         // snow cover: drifts settle on flat ground first, steep rock stays dark; a blue cast in shadow
         float sn=snowCover*smoothstep(.62,.3,slope+(fbm(G*.11)-.5)*.35); if(snowCover>0.){ Scan sw=scan(4,G,dx,dy,4.); sn=clamp(sn*1.15,0.,1.)*smoothstep(-.42,-.1,rh+.35*(1.-smoothstep(.1,.5,slope))); base=mix(base,vec3(.9,.92,.96)*(.84+.12*fbm(G*.03))*sw.c,sn); slopeG=mix(slopeG,sw.g*.7,sn); gloss=max(gloss,sn*.25); }
@@ -713,13 +713,25 @@ ${LX.BODY}`;
       v.multiplyScalar(1 + .22 * n); v.y *= squash; p.setXYZ(i, v.x, v.y, v.z); }
     g.computeVertexNormals(); return g;
   }
-  // A box with rounded edges (radius r): real objects catch a highlight on their edges, primitives do not.
+  // A box with rounded edges (radius r): real objects catch a highlight on their edges, primitives do not. The grid of every face lies in the rounding, the face between stays flat: with an even grid the soft edge was as wide as a cell and every box a pillow.
   function roundedBox(w, h, d, r = .1, seg = 3) {
-    const g = new THREE.BoxGeometry(w, h, d, seg * 2, seg * 2, seg * 2), p = g.attributes.position, nrm = g.attributes.normal, v = V(), c = V(), o = V();
+    const s = Math.max(1, seg - 1), m = s * 2 + 1, g = new THREE.BoxGeometry(w, h, d, m, m, m), p = g.attributes.position, nrm = g.attributes.normal, v = V(), c = V(), o = V();
     const lim = V(Math.max(0, w / 2 - r), Math.max(0, h / 2 - r), Math.max(0, d / 2 - r)), neg = lim.clone().negate();
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.copy(v).clamp(neg, lim); o.subVectors(v, c); if (o.lengthSq() < 1e-12) continue;
+    const line = (x, size, flat) => { const k = Math.round((x / size + .5) * m), j = k <= s ? s - k : k - s - 1; return (k <= s ? -1 : 1) * (flat + (size / 2 - flat) * Math.tan(Math.PI / 4 * j / s)); };
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.set(line(v.x, w, lim.x), line(v.y, h, lim.y), line(v.z, d, lim.z)); c.copy(v).clamp(neg, lim); o.subVectors(v, c); if (o.lengthSq() < 1e-12) { p.setXYZ(i, v.x, v.y, v.z); continue; }
       o.normalize(); v.copy(c).addScaledVector(o, r); p.setXYZ(i, v.x, v.y, v.z); nrm.setXYZ(i, o.x, o.y, o.z); }
     return g;
+  }
+  // The same box for thousands of copies: six faces, twelve slanted edges, eight corners, 44 triangles instead of 432.
+  function slimBox(r = .035) {
+    const P = [], N = [], I = [], at = (s, a) => { const i = P.length / 3; for (let k = 0; k < 3; k++) { P.push(s[k] * (k === a ? .5 : .5 - r)); N.push(k === a ? s[k] : 0); } return i; };
+    const C = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z]))), id = C.map(s => [0, 1, 2].map(a => at(s, a))), find = s => id[C.findIndex(c => c.every((v, k) => v === s[k]))], p = i => V(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+    const tri = (a, b, c) => { const n = p(b).sub(p(a)).cross(p(c).sub(p(a))), out = p(a).add(p(b)).add(p(c)); I.push(...(n.dot(out) > 0 ? [a, b, c] : [a, c, b])); }, quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
+    for (let a = 0; a < 3; a++) { const b = (a + 1) % 3, c = (a + 2) % 3, s = (x, y, z) => { const o = []; o[a] = x; o[b] = y; o[c] = z; return find(o); };
+      for (const x of [-1, 1]) quad(s(x, -1, -1)[a], s(x, 1, -1)[a], s(x, 1, 1)[a], s(x, -1, 1)[a]);
+      for (const x of [-1, 1]) for (const y of [-1, 1]) quad(s(x, y, -1)[a], s(x, y, 1)[a], s(x, y, 1)[b], s(x, y, -1)[b]); }
+    for (const q of id) tri(q[0], q[1], q[2]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); return g.translate(0, .5, 0);
   }
   const SHAPES = {
     box: () => roundedBox(1, 1, 1, .04).translate(0, .5, 0),
@@ -753,7 +765,7 @@ ${LX.BODY}`;
     if (LIB.has?.(shape)) { const m = models(S, shape, layout, { height: size[1], vary: rotate ? .1 : 0, sway, variants: shape === 'tree', ...(PLANTS[shape] || {}) });   // trees, rocks and houses are library objects
       return { mesh: m.mesh, count: m.count, apply: fn => m.apply(i => { const r = fn ? fn(i) || {} : {}, s = r.s ?? 1; return { ...r, s, h: (r.h ?? 1) / Math.max(s, 1e-4) }; }) }; }
     let trunk = trunkTint;
-    const geo = (SHAPES[shape] || SHAPES.box)();
+    const geo = shape === 'box' && layout.length > 1200 ? slimBox() : (SHAPES[shape] || SHAPES.box)();
     const n = layout.length, tints = new Float32Array(n * 3), glows = new Float32Array(n);
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tints, 3)); geo.setAttribute('aGlow', new THREE.InstancedBufferAttribute(glows, 1));
     const organic = shape === 'pine' || shape === 'tree' || shape === 'oak';

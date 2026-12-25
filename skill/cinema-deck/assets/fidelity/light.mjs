@@ -185,13 +185,14 @@ export function cinemaLight(ctx, K) {
   function ao(S, { radius = 1, strength = .85 } = {}) {
     S.ao = { radius, strength, half: gfx.target({ scale: .5 }), t: gfx.target({}),
       find: gfx.pass(`${DEPTH} uniform float uR; const float PI=3.14159265; float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
-        vec3 at(vec2 u){ float z=lin(textureLod(tD,u,0.).r); return vec3((u*2.-1.)*uCam.zw*z,-z); }
-        void main(){ float zb=textureLod(tD,vUv,0.).r; if(zb>=1.){ o=vec4(1.,1e4,0.,1.); return; } vec2 px=1./vec2(textureSize(tD,0)); vec3 P=at(vUv), l=at(vUv-vec2(px.x,0.)), r=at(vUv+vec2(px.x,0.)), b=at(vUv-vec2(0.,px.y)), t=at(vUv+vec2(0.,px.y));
+        // place and depth come from the same cell: a half-size pixel lies between two of them, and rounding to one or the other drew stripes across every slanted plain face
+        vec3 at(vec2 u){ vec2 n=vec2(textureSize(tD,0)); u=(floor(u*n)+.5)/n; float z=lin(textureLod(tD,u,0.).r); return vec3((u*2.-1.)*uCam.zw*z,-z); }
+        void main(){ vec2 px=1./vec2(textureSize(tD,0)), uv=(floor(vUv/px-.25)+.5)*px; float zb=textureLod(tD,uv,0.).r; if(zb>=1.){ o=vec4(1.,1e4,0.,1.); return; } vec3 P=at(uv), l=at(uv-vec2(px.x,0.)), r=at(uv+vec2(px.x,0.)), b=at(uv-vec2(0.,px.y)), t=at(uv+vec2(0.,px.y));
           vec3 N=cross(abs(r.z-P.z)<abs(P.z-l.z)?r-P:P-l,abs(t.z-P.z)<abs(P.z-b.z)?t-P:P-b), E=normalize(-P); float nn=dot(N,N), rad=min(uR/(-P.z*uCam.w*2.),.22); if(nn<=0.||rad*uRes.y<1.){ o=vec4(1.,-P.z,0.,1.); return; } N*=inversesqrt(nn);
           float n1=ign(gl_FragCoord.xy), n2=ign(gl_FragCoord.yx+vec2(31.7,11.3)), vis=0.;
           for(int s=0;s<2;s++){ float ph=(float(s)+n1)*PI*.5; vec2 w=vec2(cos(ph),sin(ph)); vec3 D=vec3(w,0.), F=D-dot(D,E)*E, A=normalize(cross(F,E)), M=N-A*dot(N,A); float len=max(length(M),1e-4), g=sign(dot(F,M))*acos(clamp(dot(M,E)/len,-1.,1.));
             vec2 low=vec2(cos(g+PI*.5),cos(g-PI*.5)), h=low;
-            for(int j=0;j<5;j++){ float k=(float(j)+n2)/5.; k=k*k+1.3/(rad*uRes.y); vec2 d=w*vec2(uRes.y/uRes.x,1.)*rad*k; vec3 a=at(vUv+d)-P, c=at(vUv-d)-P; float la=max(length(a),1e-6), lc=max(length(c),1e-6);
+            for(int j=0;j<5;j++){ float k=(float(j)+n2)/5.; k=k*k+1.3/(rad*uRes.y); vec2 d=w*vec2(uRes.y/uRes.x,1.)*rad*k; vec3 a=at(uv+d)-P, c=at(uv-d)-P; float la=max(length(a),1e-6), lc=max(length(c),1e-6);
               h.x=max(h.x,mix(low.x,dot(a,E)/la,clamp(2.-la/uR*1.6,0.,1.))); h.y=max(h.y,mix(low.y,dot(c,E)/lc,clamp(2.-lc/uR*1.6,0.,1.))); }
             float h0=-acos(clamp(h.y,-1.,1.)), h1=acos(clamp(h.x,-1.,1.)), cg=cos(g), sg=sin(g); vis+=len*((cg+2.*h0*sg-cos(2.*h0-g))+(cg+2.*h1*sg-cos(2.*h1-g)))*.25; }
           o=vec4(clamp(vis*.5,0.,1.),-P.z,0.,1.); }`, { tD: null, uCam: new THREE.Vector4(), uR: radius }),
