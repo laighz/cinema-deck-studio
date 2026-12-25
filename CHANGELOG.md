@@ -264,3 +264,11 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **Sound on the picture:** `motion.mjs` notes every effect with its second and reports large movements without a sound and blows that hit nothing. `sounds.mjs --deck --cues` writes the soundtrack with all effects.
 - The bridges deck plays eight sounds of its own (steel under load, breaking metal, splash, switch, pen, paper, gust, crash).
 - The tools stop at the first page error instead of waiting for a deck that will never be ready (`open.mjs`).
+
+## Round 9: every scene of the reference rebuilt from its script
+- **No dark rim round light type any more.** The build gave every light caption a hard shadow. Two strangers called it "a default text effect". The kit already darkens the picture behind the words, so the rim is off (`captionShadow`, default 0).
+- **The shade goes with the words.** Where no line stands for more than a second the picture behind it is as bright as it was. `until` lets a caption leave inside its beat.
+- **Colours by their look on the screen:** `S.seen('#rrggbb')`, `S.seen.glsl()` and `SEEN(#rrggbb)` in worlds give the light that the grade turns into this colour.
+- **The script checker asks for the typeface** of everything that carries type, counts how many lines the box of a caption holds, and reads the caption box from the frame table (it never did before).
+- `references/script.md`: the style of a scene stands in every row of its things, not only in the head.
+- **The script runs.** `script.mjs code topic.json <scene>` writes a scene of grey boxes in which every number is the script's: camera, places, sizes, colours, words. The build hands the numbers to every scene that reads `spec.script`, so nobody types them off any more.

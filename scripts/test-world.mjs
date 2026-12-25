@@ -5,6 +5,7 @@
 // 6: undefined maths (a square written as pow() of a negative number) leaves no hole, on cards that take the rule literally. The whole file runs on such a card.
 // 7: a colour named by its look on the screen (SEEN) comes out as that colour.
 // 4: at a click the picture does not jump: the shade behind the type stays and the old caption leaves in its own time.
+// 8: the shade behind the type is there only while there are words.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -55,4 +56,10 @@ try {
   assert.ok(gap(old, click) < 1, 'the picture jumps at the click: ' + gap(old, click)); assert.ok(gap(old, later) > 1, 'the old caption is still there after .75 s');
   const low = f => f.slice(90 * 22).reduce((a, b) => a + b, 0) / (f.length - 90 * 22); assert.ok(Math.abs(low(open) / low(old) - 1) < .04, 'the picture gets darker when the caption arrives: ' + [low(open), low(old)]);
   console.log('world: a click moves nothing by itself (' + gap(old, click).toFixed(2) + '), the caption darkens nothing (' + low(open).toFixed(0) + ' and ' + low(old).toFixed(0) + ')');
+  // the shade belongs to the words: none between two lines that are seconds apart, none after a line that ends inside its beat
+  const wall = async (beat, t) => { await page.evaluate(([b, t]) => window.__deck.test.seek('pause', b, t), [beat, t]); const shot = (await page.screenshot()).toString('base64');
+    return page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(960, 540).getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(300, 100, 1, 1).data[0]; }, shot); };
+  const lit = [await wall(0, 3.5), await wall(1, 2), await wall(1, 5.8), await wall(1, 7.8)];
+  assert.ok(lit[0] < 215 && lit[2] < 215, 'no shade behind light type on a white wall: ' + lit); assert.ok(Math.abs(lit[1] - 233) <= 4, 'a shade without words, between two lines: ' + lit); assert.ok(Math.abs(lit[3] - 233) <= 4, 'a shade without words, after a line that has ended: ' + lit);
+  console.log('world: the shade comes and goes with the words (' + lit.join(', ') + ')');
 } finally { await browser.close(); await rm(dir, { recursive: true, force: true }); }

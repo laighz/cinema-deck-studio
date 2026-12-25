@@ -271,7 +271,7 @@ As beat 1. The picture gets a tenth brighter while the line moves, and the wind 
 - front hill, lawn, path, people, lake, boats, island, arched bridge, left slope, fields, headland, town, woods, waterfalls, mountains, clouds, hanging bridge, towers, birds and gliders: stay to the end
 
 ### Words and sound
-Caption x 6, y 11–18, 90 px, one line, 72 % wide, white, in the calm blue above the crown; its right end passes over the pale sky beside the sun and needs a little shade there. The hum dies with the grey world, the wind gets louder. A bright shimmer at the start.
+Caption x 6, y 11–18, 78 px, one line, 72 % wide, white, in the calm blue above the crown; its right end passes over the pale sky beside the sun and needs a little shade there. The hum dies with the grey world, the wind gets louder. A bright shimmer at the start.
 
 ### Not like this
 A crossfade from grey to green. Leaves that grow out of the branches one by one. A camera flight over the lake.

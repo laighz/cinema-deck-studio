@@ -18,6 +18,7 @@ import { applyFacts, checkFacts } from './facts.mjs';
 import { checkStory, deckSeconds } from './story.mjs';
 import { bareSkin, checkBoard, cutNeeds, handMade, boardText } from './board.mjs';
 import { copied } from './copied.mjs';
+import { scriptData } from './script.mjs';
 import { closeUp, restPose } from './closeup.mjs';
 import { checkSound, cuesIn, patchSound, soundConf } from './sounddeck.mjs';
 import { checkOwn, creditOf, ownSounds } from './ownsound.mjs';
@@ -147,6 +148,8 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   for (const warning of checked.warnings) console.warn('Cinema Deck: ' + warning);
   if (checked.errors.length) throw new Error('Fix the facts, storyline, storyboard and scripts first (or build with --draft while you work):\n  ' + checked.errors.join('\n  '));
   const content = applyFacts(counted);
+  // a scene that reads spec.script gets the numbers of its script as they stand there
+  for (const [id, file] of customFiles) if (/\bspec\.script\b/.test(file.expression)) { const text = read?.(id); if (!text) throw new Error('Scene ' + id + ' reads spec.script, and script/' + id + '.md is missing.'); file.script = scriptData(text); }
   const custom = new Set(content.sequence.filter(id => !Object.hasOwn(beatCounts, id)));
   for (const warning of lintCaptions(content, custom)) console.warn('Cinema Deck: caption ' + warning);
   // Every reference scene is rebound, also the ones the deck does not use: their code stays in the

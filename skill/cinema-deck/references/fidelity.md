@@ -16,7 +16,7 @@ The scenes of the reference talk are still inside the renderer, but they stay ou
 
 - `pages`: `"count"` (default) numbers the beats in order. Any beat can set its own `page` text.
 - `locale` sets the document language and the number formats.
-- Captions shrink to fit their slot. The build prints a warning when a line would end up too small to read (under about 40 px for captions, 22 px for small print on the 1920 × 1080 stage). Shorten the line or break it with `\n`, then build again. German and other long-word languages need this check most. Light captions get a soft dark shadow so they stay readable over bright parts of a picture; `captionShadow` sets its strength from 0 (off) to 1, default 0.8. Dark text is unchanged.
+- Captions shrink to fit their slot. The build prints a warning when a line would end up too small to read (under about 40 px for captions, 22 px for small print on the 1920 × 1080 stage). Shorten the line or break it with `\n`, then build again. German and other long-word languages need this check most. Type has no shadow of its own: a dark rim round the letters looks like a default text effect, two strangers named it as the cheap thing in a frame. The kit darkens the picture behind the words instead, only as far as needed. `captionShadow` (0 to 1, default 0) brings the rim back for a scene that draws its own type.
 - The build empties the texts of every reference scene in the renderer and renames the reference talk's chart data. No caption, note, label or source line of the reference talk stays in the file. If the build ever prints `reference text still in the file`, a new reference string slipped through: blank it in `localize.mjs` before you ship.
 
 ## Local verification

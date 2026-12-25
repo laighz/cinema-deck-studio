@@ -254,7 +254,7 @@ As beat 3.
 - selection frame: moves, a new place every 1.2 s
 - gold line, aimed line, light fan, starry sky, goal star: stay
 ### Words and sound
-Menu: the one that every program has for changing things, with its name in the title bar and its five commands: take back, in grey, then cut, copy, insert, a thin line, mark everything, in black. Caption at x 26–74, y 74–83, 96 px, cream, centred, on the calm dark of the light fan. 0.2 s: a mouse click. 1.4 to 2.4 s: five ticks. 3 s and 3.7 s: two low ticks with the shaking.
+Menu: the one that every program has for changing things, with its name in the title bar and its five commands: take back, in grey, then cut, copy, insert, a thin line, mark everything, in black. Caption at x 26–74, y 74–83, one line, 86 px, cream, centred, on the calm dark of the light fan. 0.2 s: a mouse click. 1.4 to 2.4 s: five ticks. 3 s and 3.7 s: two low ticks with the shaking.
 ### Not like this
 A red warning sign. A transparent glass menu with rounded corners that fits the stars: it has to be ugly, grey and out of place. A new background for the menu.
 ### Hand-over

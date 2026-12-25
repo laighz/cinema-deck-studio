@@ -254,7 +254,7 @@ The sun gets twice as strong and warm orange from 1.5 to 5.5 s. Light from the f
 - selection frame: enters by action at .1 s, leaves by action with the link at 1.15 s
 
 ### Words and sound
-Caption x 6, y 19–26, 73 px, one line up to 86 % wide, white on the dark clouds. Sounds: a click for the frame at .1 s, a snap for the link at 1.15 s, a splash with a deep thud at 1.5 s, a second splash at 2.9 s; the low tone is gone; wind comes up from 3 s.
+Caption x 6, y 19–26, 71 px, one line up to 86 % wide, white on the dark clouds. Sounds: a click for the frame at .1 s, a snap for the link at 1.15 s, a splash with a deep thud at 1.5 s, a second splash at 2.9 s; the low tone is gone; wind comes up from 3 s.
 
 ### Not like this
 The chain fades out. The boat glides up slowly. A new, second sunset picture after a cut. A sky that changes its colour everywhere at the same time. A yellow fog instead of a sky.

@@ -6,6 +6,7 @@
 //   node script.mjs draw topic.json [scene]           script/<scene>.png: first and last frame of every beat and the ground from above, drawn from the numbers. Look at it before you build
 //   node script.mjs gaps topic.json scene             the question for somebody who knows nothing but the script: what would you have to guess?
 //   node script.mjs brief topic.json scene            everything the builder of this scene needs, on one page
+//   node script.mjs code topic.json [scene]           scenes/<scene>.js, a scene that runs: the camera, the places, sizes, colours and words of the script, a grey box for every thing
 //   node script.mjs compare topic.json deck.html [scene]   where the built scene differs from its script (measured with xray.mjs)
 //   node script.mjs draft xray/<scene>.json > <scene>.md   a scene that exists as a first script: everything that can be measured is filled in, names and reasons are missing
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -102,6 +103,8 @@ export function standsOut(thing, ground) { const mean = l => l.map(lab).reduce((
 const EM = Object.fromEntries([...Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)), ...'’‘“”–—…×°€äöüÄÖÜßé'].map((c, i) => [c, [28, 26, 38, 81, 75, 117, 85, 21, 30, 30, 51, 62, 23, 33, 24, 40, 88, 44, 77, 79, 77, 76, 81, 67, 83, 81, 27, 28, 62, 62, 62, 63, 100, 87, 83, 90, 88, 75, 72, 93, 89, 27, 76, 81, 72, 115, 92, 94, 76, 94, 79, 79, 77, 85, 86, 130, 75, 85, 75, 35, 40, 35, 62, 48, 29, 77, 77, 71, 77, 70, 51, 76, 71, 24, 24, 66, 24, 113, 72, 75, 77, 77, 48, 66, 53, 71, 69, 108, 61, 69, 62, 38, 27, 38, 62, 24, 23, 41, 42, 63, 113, 64, 62, 40, 50, 77, 75, 71, 87, 94, 85, 80, 70][i]]));
 /** How wide words of the caption font are, in percent of the picture (px of 1920 × 1080). */
 export const wordWidth = (text, px) => [...String(text)].reduce((a, c) => a + (EM[c] ?? 74), 0) * px / 1920;
+// the shortest stretch from the word "caption" to a size: "year 176 px, caption 70 px" is 70
+const captionPx = said => [...said.matchAll(/(?=(\bcaption\b[^.]*?\d+(?:\.\d+)?\s*px))/gi)].map(m => m[1]).sort((a, z) => a.length - z.length)[0];
 /** Does a caption fit where the script puts it? text: ' / ' marks a wanted break. Answers with a sentence, or nothing. */
 export function captionFit(text, px, room, lines) {
   const parts = String(text).replace(/^["“]|["”]$/g, '').split(/\s+\/\s+/), wide = p => wordWidth(p, px), fits = v => v <= room + 2;
@@ -165,8 +168,9 @@ export function checkScript(id, source, { deck = null, flat = false, next = null
     there = new Map([...now].filter(([, l]) => !l.gone));
     const hero = all[0]; if (rows.length && hero && there.has(hero) && !rows.some(r => stem(r.cells[0]).includes(stem(hero).split(' ').at(-1)))) bad(w, 'First and last frame: the hero ("' + hero + '", the first row of the things) is not in it. If it has left the picture, say so under Things.');
     if (deck?.beats[i]) { const d = deck.beats[i], say = [d.figure?.value ?? d.figure, d.unit, d.caption].filter(v => typeof v === 'string' || typeof v === 'number').join(' '); if (say && b.caption && !key(b.caption).includes(key(d.caption || say).slice(0, 24))) odd(w, 'the heading says ' + b.caption.slice(0, 60) + ', the deck says "' + say.slice(0, 60) + '".'); if (d.seconds && Math.abs(d.seconds - b.seconds) > .6) odd(w, b.seconds + ' s in the script, ' + d.seconds + ' s in the deck.'); }
-    { const said = plain(own('words and sound')), m = said.match(/\bcaption\b[^.]*?\d+(?:\.\d+)?\s*px/i)?.[0], box = rows.findLast?.(r => !r.first && /^caption\b(?! (?:strip|left|right))/i.test(r.name) && r.x), px = m && +m.match(/(\d+(?:\.\d+)?)\s*px/)[1], x = m && m.match(/\bx\s*(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/), d = deck?.beats[i];
-      if (px && b.caption && !d?.figure && !/typewriter|handwrit|hand-writ|capitals|serif|printed|turned|\bfigure\b/i.test(said.slice(0, said.indexOf(m) + m.length + 160))) { const room = box ? box.x[1] - box.x[0] : x ? x[2] - x[1] : 0, lines = /\bone line\b/i.test(said) ? 1 : /\bthree lines\b/i.test(said) ? 3 : 2, wrong = room && captionFit(b.caption, px, room, lines); if (wrong) bad(w, 'Words and sound: ' + wrong); }
+    { const said = plain(own('words and sound')), m = captionPx(said), box = F.findLast(r => !r.first && /^caption\b(?! (?:strip|left|right))/i.test(r.name) && r.x), px = m && +m.match(/(\d+(?:\.\d+)?)\s*px/)[1], x = m && m.match(/\bx\s*(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/), d = deck?.beats[i];
+      if (px && b.caption && !d?.figure && !/typewriter|handwrit|hand-writ|capitals|serif|printed|turned|\bfigure\b/i.test(said.slice(0, said.indexOf(m) + m.length + 160))) { const room = box ? box.x[1] - box.x[0] : x ? x[2] - x[1] : 0, high = box?.y || said.slice(said.indexOf(m)).match(/\by\s*(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/)?.slice(1).map(Number), hold = high ? 1 + Math.max(0, Math.floor(((high[1] - high[0]) * 10.8 - .6 * px) / (1.05 * px))) : 9,   // as many lines as the height of the box holds
+        lines = Math.min(hold, /\bone line\b/i.test(said) ? 1 : /\bthree lines\b/i.test(said) ? 3 : 2), wrong = room && captionFit(b.caption, px, room, lines); if (wrong) bad(w, 'Words and sound: ' + wrong); }
       if (d?.caption && / \/ /.test(b.caption) && !/\n/.test(d.caption)) bad(w, 'the heading breaks the caption with " / ", the topic does not. Write it there as "' + plain(b.caption).replace(/^["“]|["”]$/g, '').replace(/ \/ /g, '\\n') + '", or the kit breaks it where it likes.'); }
     { const said = deck?.beats[i]?.source; if (said && own('words and sound') && !/\bsource line\b/i.test(own('words and sound')) && !key(own('words and sound')).includes(key(said))) bad(w, 'Words and sound: the beat rests on a fact and shows the source line "' + said + '". Say where it stands and how large it is; what the script does not mention, the builder leaves out.'); }
     if (own('words and sound') && b.caption && !/\bx\s*\d|\by\s*\d|percent|%/i.test(own('words and sound'))) odd(w, 'Words and sound: where do the words stand (x, y)?'); });
@@ -254,6 +258,94 @@ export function compareScript(id, source, one) {
   return out.sort((a, z) => z.bad - a.bad).map(x => x.text);
 }
 
+// ---- the script runs: its numbers go to the scene as they are, nobody types them off
+const r4 = v => +(+v).toFixed(4), bodyIn = (s, n) => { const r = s.things.find(t => stem(t.thing || t.cells[0]) === stem(n)); return { row: r, body: (plain(Object.entries(r || {}).find(([k]) => /^body/.test(k))?.[1]).match(/^(solid|flat|light|air)/i)?.[1] || 'solid').toLowerCase() }; };
+/** The numbers of a script. The build hands them to a scene that asks for them, as spec.script:
+ *  { unit (metres), places: { thing: { at, from, to, size, body, light, shade } }, beats: [{ seconds, caption, camera: rows for kit.track, words: a place for kit.captions or null, ink: the colour of the caption, frame: { thing: { x, y, light, shade } }, first: the same for the first frame, events: [[from, to, text]] }] } */
+export function scriptData(source) {
+  const s = readScript(source), out = { unit: metresOf(s.head?.units), places: {}, beats: [] };
+  const mix = (a, b, k) => a.map((v, i) => r4(v + (b[i] - v) * k));
+  s.beats.forEach((b, i) => { const end = b.seconds || 4, again = (b.fields.camera?.text || '').match(/^as (?:in )?beat (\d+)/i), rows = way(b).map((c, k) => [c.t ?? (k ? end : 0), c.at.map(r4), c.look.map(r4), c.angle]).sort((a, z) => a[0] - z[0]).filter((r, k, l) => !k || r[0] > l[k - 1][0] + 1e-6);
+    let camera = rows; const past = rows.findIndex(r => r[0] > end + 1e-6);   // a table that runs on past its beat (the cut before it took time) stops at the beat, on its own way
+    if (past > 0) { const p = rows[past - 1], q = rows[past], k = (end - p[0]) / (q[0] - p[0]); camera = [...rows.slice(0, past), ...(end - p[0] > 1e-6 ? [[end, mix(p[1], q[1], k), mix(p[2], q[2], k), r4(p[3] + (q[3] - p[3]) * k)]] : [])]; } else if (past === 0) camera = [[0, ...rows[0].slice(1)]];
+    if (!camera.length) { const was = out.beats[again ? +again[1] - 1 : i - 1]?.camera.at(-1); camera = was ? [[0, ...was.slice(1)]] : []; }
+    const F = frameRows(b), pick = first => Object.fromEntries(F.filter(r => r.first === first && r.x && r.y).map(r => [r.name, { x: r.x, y: r.y, ...(r.colours[0] ? { light: r.colours[0], shade: r.colours[1] || r.colours[0] } : {}) }]));
+    const said = plain(b.fields['words and sound']?.text), m = captionPx(said), rest = m ? said.slice(said.indexOf(m)) : '', box = F.findLast(r => !r.first && /^caption\b(?! (?:strip|left|right))/i.test(r.name) && r.x && r.y), num = re => rest.match(re)?.slice(1).map(Number), px = m && +m.match(/(\d+(?:\.\d+)?)\s*px/)[1];
+    const x = box?.x || num(/\bx\s*(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/), y = box?.y || num(/\by\s*(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/);
+    out.beats.push({ seconds: end, caption: String(b.caption || '').replace(/^["“]|["”]$/g, ''), camera, words: px && x && y ? { x: Math.round(x[0] * 19.2), y: Math.round(y[0] * 10.8), size: px, maxWidth: Math.round((x[1] - x[0]) * 19.2) } : null, ink: box?.colours[0] || null, frame: pick(false), first: pick(true),
+      events: (b.fields.seconds?.rows || []).map(r => { const t = span(r.cells[0]); return t ? [t[0], /^from\b/i.test(plain(r.cells[0])) ? end : t[1], plain(r.cells[1])] : null; }).filter(Boolean) }); });
+  for (const [n, p] of places(s)) { const c = out.beats.map(b => b.frame[n] || b.first[n]).find(f => f?.light); out.places[n] = { at: [0, 1, 2].map(i => r4(i === 1 ? p.from[1] : (p.from[i] + p.to[i]) / 2)), from: p.from.map(r4), to: p.to.map(r4), size: p.size.map(r4), body: bodyIn(s, n).body, light: c?.light || '#b9b6b0', shade: c?.shade || '#5f5c58' }; }
+  return out;
+}
+/** The first version of a scene: it runs, every number is the script's, and a grey box in the colour of the script stands for every thing that is not built yet. */
+export function codeScript(id, source) {
+  const s = readScript(source), D = scriptData(source), q = v => "'" + String(v).replace(/[\\']/g, '\\$&') + "'", line = (t, n = 200) => { const v = plain(t).replace(/\*\//g, '* /').replace(/`/g, "'"); return v.length > n ? v.slice(0, n - 1).replace(/\s+\S*$/, '') + ' …' : v; };
+  const seconds = D.beats.map((b, i) => '      // beat ' + (i + 1) + ', ' + b.seconds + ' s' + (b.caption ? ': ' + line(b.caption, 90) : '') + b.events.map(e => '\n      //   ' + e[0] + '–' + e[1] + '  ' + line(e[2], 230)).join('')).join('\n'), cell = (row, k) => plain(Object.entries(row || {}).find(([h]) => k.test(h))?.[1]);
+  const cams = D.beats.flatMap(b => b.camera); if (!cams.length || !Object.keys(D.places).length) { if (!D.beats.some(b => Object.keys(b.frame).length)) throw new Error('script/' + id + '.md has neither places in metres nor frames in percent. Run script.mjs check first.');
+    return `// ${id}: the script, running. spec.script is script/${id}.md as numbers: the box of every thing in percent of the sheet, its colours, the place of the words. Change the script and the picture changes; type nothing off.
+// Build: replace box after box by the real drawing (the list says with what). A number that has to change is changed in the script. Several sheets that lie in each other: one F.poster or F.shader per sheet with a slot (references/flat.md).
+(ctx, spec) => {
+  const { kit } = ctx, D = spec.script, S = kit.stage({ palette: 'studio' }), F = kit.flat(S), { clamp, smooth, lerp } = kit;
+
+  // ${line(s.head.style, 300)}
+${s.things.map(t => '  // ' + plain(t.thing || t.cells[0]) + ' | ' + line([cell(t, /^body/), cell(t, /^made/), cell(t, /number|size/)].filter(Boolean).join(' | '), 260)).join('\n')}
+
+  // the box of a thing at the end of beat i (0 is the first beat), or in its first frame, in px of the sheet of 1920 x 1080
+  const at = (i, n, first) => { const f = D.beats[i]?.[first ? 'first' : 'frame'][n]; return f && { x: f.x[0] * 19.2, y: f.y[0] * 10.8, w: (f.x[1] - f.x[0]) * 19.2, h: (f.y[1] - f.y[0]) * 10.8, light: f.light, shade: f.shade }; };
+  const lines = [${[...new Set(D.beats.flatMap(b => Object.keys(b.frame)))].filter(n => bodyIn(s, n).body === 'light').map(q).join(', ')}];   // drawn as an outline: they lie round a thing and never cover it
+  let beat = 0, now = 0;   // the beat that runs and its second
+  F.poster(d => { const names = Object.keys(D.beats[beat].frame).filter(n => !/^caption/i.test(n)).sort((a, z) => at(beat, z).w * at(beat, z).h - at(beat, a).w * at(beat, a).h), go = smooth(clamp(now / 1.2)); d.field('white');
+    for (const n of names) { const b = at(beat, n), a = at(beat, n, true) || at(beat - 1, n) || b; const X = lerp(a.x, b.x, go), Y = lerp(a.y, b.y, go), W = lerp(a.w, b.w, go), H = lerp(a.h, b.h, go); if (lines.includes(n)) for (const l of [[X, Y, W, 4], [X, Y + H - 4, W, 4], [X, Y, 4, H], [X + W - 4, Y, 4, H]]) d.rect(...l, b.light); else d.rect(X, Y, W, H, b.light || '#b9b6b0'); d.text(n, b.x + 10, b.y + Math.min(30, b.h * .8), { size: 22, c: b.shade === b.light ? 'ink' : b.shade || 'ink' }); }
+    const w = D.beats[beat].words; if (w) d.text(spec.beats[beat].caption || '', w.x, w.y + w.size * .8, { size: w.size, c: D.beats[beat].ink || 'ink' }); });
+  const flight = F.flight(spec.beats, { sheets: spec.beats.map(() => 0), captions: false }), cues = kit.cues();
+  kit.hero(S, () => at(beat, ${q(Object.keys(D.beats[0].frame).find(n => stem(n) === stem(plain(s.things[0]?.thing || s.things[0]?.cells[0]))) ?? Object.keys(D.beats[0].frame)[0])}) || { x: 480, y: 270, w: 960, h: 540 });
+
+  return {
+    enter() { cues.reset(); },
+    update(s) {
+      beat = Math.min(s.beat, D.beats.length - 1); now = clamp(s.p[beat] ?? 0) * D.beats[beat].seconds;
+${seconds}
+      flight.update(s); kit.tick(S, s, 0);
+      cues.update(s, []);
+    },
+    render(target, s) { kit.finish(S, target, s); },
+  };
+}
+`; }
+  const P = Object.entries(D.places), far = Math.max(...cams.flatMap(c => P.flatMap(([, p]) => [p.from, p.to].map(v => Math.hypot(...sub(v, c[1])) + Math.hypot(...p.size))))), near = Math.min(...cams.map(c => Math.hypot(...sub(c[1], c[2])))), area = f => (f.x[1] - f.x[0]) * (f.y[1] - f.y[0]), back = Object.entries(D.beats[0].frame).filter(([n, f]) => f.light && !/^caption/i.test(n)).sort((a, z) => /\b(sky|air|haze|fog|dark)\b/i.test(z[0]) - /\b(sky|air|haze|fog|dark)\b/i.test(a[0]) || area(z[1]) - area(a[1]))[0]?.[1];
+  const made = n => { const { row } = bodyIn(s, n), c = k => plain(Object.entries(row || {}).find(([h]) => k.test(h))?.[1]); return row ? line([c(/^made/), c(/number|size/)].filter(Boolean).join(' | '), 260) : 'not in the table of things'; }, loose = s.things.map(t => plain(t.thing || t.cells[0])).filter(n => !P.some(([p]) => stem(p) === stem(n)));
+  return `// ${id}: the script, running. spec.script is script/${id}.md as numbers: places, sizes, colours, the way of the lens, the place of the words. Change the script and the picture changes; type nothing off.
+// Build: replace box after box by the real thing (its line says with what) and keep the name, script.mjs compare finds it by that. A number that has to change is changed in the script.
+(ctx, spec) => {
+  const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, D = spec.script, at = n => D.places[n];
+
+  // ${line(s.head.style, 300)}
+  const S = kit.stage({ palette: { base: 'day', bg: ${q(back?.shade || '#8d9299')} }, fov: ${cams[0][3]}, near: ${r4(Math.max(near * .01, .001))}, far: ${Math.ceil(far * 1.3)}, fog: 0 });
+
+  // a box as large as the plan has it, standing where the plan has it. A field of many, or a thing that moves over a distance, is a frame of lines
+  const box = n => { const p = at(n), wide = [0, 1, 2].map(i => Math.max(p.size[i] + p.to[i] - p.from[i], .002)), many = p.from.some((v, i) => p.to[i] - v > p.size[i]), g = new THREE.BoxGeometry(...wide).translate(0, wide[1] / 2, 0);
+    const m = many ? new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: p.light })) : new THREE.Mesh(g, kit.material(S, { tint: p.light })); m.position.set(...p.at); S.world.add(m); return kit.name(n, m); };
+  const T = {
+${P.map(([n]) => '    ' + q(n) + ': box(' + q(n) + '),   // ' + D.places[n].body + ' | ' + made(n)).join('\n')}
+  };${loose.length ? '\n' + loose.map(n => '  // no box, it has no place in the plan: ' + n + ' | ' + bodyIn(s, n).body + ' | ' + made(n)).join('\n') : ''}
+
+  const cam = kit.track(S, spec.beats, D.beats.map(b => b.camera)), captions = kit.captions(S, spec.beats.map((b, i) => ({ ...b, ink: D.beats[i].ink })), { places: D.beats.map(b => b.words) }), cues = kit.cues();
+  kit.hero(S, T[${q(P.find(([n]) => stem(n) === stem(plain(s.things[0]?.thing || s.things[0]?.cells[0])))?.[0] ?? P[0][0])}]);
+
+  return {
+    enter() { cues.reset(); },
+    update(s) {
+      const now = i => clamp(s.p[i] ?? 0) * D.beats[i].seconds, go = (i, a, b) => smooth(clamp((now(i) - a) / (b - a)));   // seconds of a beat; go(0, 1.2, 3) runs from 0 to 1 between second 1.2 and 3 of beat 1
+${seconds}
+      cam.pose(s); captions.update(s);
+      cues.update(s, []);
+    },
+    render(target, s) { kit.tick(S, s); kit.finish(S, target, s); },
+  };
+}
+`;
+}
+
 // ---- texts for the people who work with a script
 const READING = 'How to read it: x, y, z in the plan is the middle of the foot of a thing, its lowest point, so half its height lies above it. x and y in the frame tables are percent of the picture (16:9) from the left and from the top; "joint, first" is the first frame of the beat, everything else the last one. A box is the visible part of a thing, whatever hides it. The angle of the lens runs from the lower to the upper edge. A name in `code` is a part of the kit, you can take it as given.';
 export const gapsPrompt = (id, source) => `You are going to build this scene for a presentation in 3D. You know nothing but the script below: no pictures, no other files, and nobody answers questions.
@@ -273,7 +365,7 @@ Effect is one of: large (somebody in the last row sees the difference at once), 
 
 ${source}`;
 export const RULES = ['Build what the script says. If something is missing or contradicts itself, stop and ask the author instead of guessing; note it in script/<scene>.gaps.md.', 'Call every thing by its name from the script: kit.name("boat", mesh). Then script.mjs compare can measure whether it stands where it was planned.', 'Solid things are solid: from the 3D library (models.mjs) or from the kit. No own models, no drawings instead of bodies.', 'Everything that a later beat needs stands in the picture, or just outside of it, from the first second. Nothing is switched off: a thing goes by camera, by action, by light or by the cut.', 'First the ground, the horizon and the light, then the hero, then everything else from near to far. Look at the picture after each of these steps: film.mjs deck.html look/ <scene> --at 1:0,2:1.4 renders single moments (beat:second).', 'After building: film.mjs for the whole scene, then script.mjs compare. Correct the largest difference first.'];
-export const briefOf = (id, source, scene) => ['# Build the scene ' + id, '', 'What you get: this page, the folder of the skill, the topic file. What you hand over: scenes/' + (scene?.module?.replace(/^.*\//, '') || id + '.js') + ', a film of the scene, the output of script.mjs compare, and the list of what you had to guess.', '', ...RULES.map((r, i) => (i + 1) + '. ' + r), '', READING, '', 'Read references/script.md for the units of the tables and references/custom-scenes.md for the kit. kit.track takes the camera tables row for row, kit.captions takes places for the words of single beats.', '', '---', '', source].join('\n');
+export const briefOf = (id, source, scene) => ['# Build the scene ' + id, '', 'What you get: this page, the folder of the skill, the topic file. What you hand over: scenes/' + (scene?.module?.replace(/^.*\//, '') || id + '.js') + ', a film of the scene, the output of script.mjs compare, and the list of what you had to guess.', '', ...RULES.map((r, i) => (i + 1) + '. ' + r), '', READING, '', 'Read references/script.md for the units of the tables and references/custom-scenes.md for the kit. Start with script.mjs code topic.json '+id+': it writes a scene that runs, with the camera, the places, sizes, colours and words of this script in it as spec.script and a grey box for every thing. Replace box after box, keep the names, and never type a number off.', '', '---', '', source].join('\n');
 /** An empty script for a scene of the topic: what the storyboard knows is filled in, everything else is TODO. */
 export function newScript(id, scene, board = {}, next = null) {
   const todo = what => 'TODO: ' + what, b0 = scene.beats, own = (b, i) => { const say = [b.figure?.value ?? b.figure, b.unit, b.caption].filter(v => typeof v === 'string' || typeof v === 'number').join(' '), plan = board.beats?.[i] || {};
@@ -284,7 +376,7 @@ export function newScript(id, scene, board = {}, next = null) {
 export const openGaps = text => tableOf(String(text || '').split('\n')).filter(r => { const c = Object.entries(r), e = c.find(([k]) => /^effect/.test(k))?.[1], done = c.find(([k]) => /^closed/.test(k))?.[1]; return /^\W*(large|medium)/i.test(plain(e)) && !plain(done); }).map(r => plain(r.cells[1] || r.cells[0]));
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
-  const [cmd, file, ...rest] = process.argv.slice(2), usage = 'Usage: node script.mjs new|check|draw topic.json [scene] · gaps|brief topic.json scene · compare topic.json deck.html [scene] · draft xray/<scene>.json';
+  const [cmd, file, ...rest] = process.argv.slice(2), usage = 'Usage: node script.mjs new|check|draw|code topic.json [scene] · gaps|brief topic.json scene · compare topic.json deck.html [scene] · draft xray/<scene>.json';
   const browser = async f => { const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright'), b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 }); try { return await f(b); } finally { await b.close(); } };
   try {
     if (!file || !existsSync(file)) throw new Error(usage);
@@ -297,6 +389,7 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
       if (cmd === 'new') { await mkdir(dir, { recursive: true }); for (const id of ids) { if (read(id)) { console.log('script/' + id + '.md exists, left as it is'); continue; } const next = topic.sequence[topic.sequence.indexOf(id) + 1]; await writeFile(at(id), newScript(id, topic.scenes[id], topic.board?.[id], next)); console.log('script/' + id + '.md'); } }
       else if (cmd === 'check') { const r = checkScripts({ ...topic, sequence: rest.length ? topic.sequence.filter(id => ids.includes(id)) : topic.sequence }, read); for (const e of r.errors) console.log('✗ ' + e); for (const w of r.warnings) console.log('· ' + w); console.log(r.errors.length + ' errors, ' + r.warnings.length + ' warnings in ' + ids.length + ' scenes'); if (r.errors.length) process.exitCode = 1; }
       else if (cmd === 'draw') await browser(async b => { const p = await b.newPage({ viewport: { width: 1314, height: 800 } }); for (const id of ids) { await p.setContent(drawScript(id, need(id))); await p.screenshot({ path: join(dir, id + '.png'), fullPage: true }); console.log('script/' + id + '.png'); } });
+      else if (cmd === 'code') for (const id of ids) { const f = resolve(dirname(resolve(file)), topic.scenes[id].module); if (existsSync(f) && !rest.includes(id)) { console.log(topic.scenes[id].module + ' exists, left as it is'); continue; } if (existsSync(f)) throw new Error(topic.scenes[id].module + ' exists. Move it away first.'); const text = codeScript(id, need(id)); await mkdir(dirname(f), { recursive: true }); await writeFile(f, text); console.log(topic.scenes[id].module); }
       else if (cmd === 'gaps') for (const id of ids.slice(0, 1)) console.log(gapsPrompt(id, need(id)));
       else if (cmd === 'brief') for (const id of ids.slice(0, 1)) console.log(briefOf(id, need(id), topic.scenes[id]));
       else if (cmd === 'compare') { if (!deck || !existsSync(deck)) throw new Error(usage); const { xray } = await import('./xray.mjs'), { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright'), out = join(dirname(resolve(deck)), 'xray'), m = await xray({ deck, out, only: ids, at: [0, 1], chromium }); for (const id of ids) { const l = compareScript(id, need(id), m[id]); console.log('## ' + id + ': ' + (l.length ? l.length + ' differences, largest first' : 'stands as planned')); for (const x of l) console.log('- ' + x); } }

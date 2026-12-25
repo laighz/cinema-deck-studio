@@ -7,7 +7,8 @@
   "steps",
   "sun",
   "powers",
-  "seen"
+  "seen",
+  "pause"
  ],
  "scenes": {
   "opaque": {
@@ -111,6 +112,24 @@
      "caption": "",
      "notes": "Test scene.",
      "seconds": 3,
+     "hold": 1
+    }
+   ]
+  },
+  "pause": {
+   "title": "Pause",
+   "module": "./scenes/pause.js",
+   "beats": [
+    {
+     "caption": "The old line",
+     "notes": "Test scene.",
+     "seconds": 4,
+     "hold": 1
+    },
+    {
+     "caption": "The new line",
+     "notes": "Test scene.",
+     "seconds": 8,
      "hold": 1
     }
    ]

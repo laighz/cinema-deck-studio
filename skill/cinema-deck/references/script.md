@@ -10,6 +10,7 @@ node assets/fidelity/script.mjs check topic.json fog        # gaps, contradictio
 node assets/fidelity/script.mjs draw topic.json fog         # script/fog.png: every first and last frame drawn from the numbers alone
 node assets/fidelity/script.mjs gaps topic.json fog         # the question for a stranger: what would you have to guess?
 node assets/fidelity/script.mjs brief topic.json fog        # one page for the builder
+node assets/fidelity/script.mjs code topic.json fog         # scenes/fog.js: the script as a scene that runs, a grey box for every thing
 node assets/fidelity/script.mjs compare topic.json deck.html fog   # the built scene, measured against its script
 ```
 
@@ -23,6 +24,25 @@ node assets/fidelity/script.mjs compare topic.json deck.html fog   # the built s
 6. **`check`** until it is clean, then the [gap test](#the-gap-test).
 
 The script fixes the picture and names the technique for every thing. How the code does it is up to the builder.
+
+## The script runs
+
+Nobody types numbers off a script. `script.mjs code topic.json <scene>` writes a scene that runs at once: the lens follows the camera tables, the words stand in their places, and every thing of the plan is a grey box of the right size, at the right place, in the colour of the frame table. Its line says with what to replace it. The events of every beat stand with their seconds where `update` needs them.
+
+The scene reads `spec.script`, and the build fills that from `script/<scene>.md`:
+
+```js
+const D = spec.script, tower = D.places['near tower'];   // { at, from, to, size, body, light, shade }, in units of the plan
+kit.track(S, spec.beats, D.beats.map(b => b.camera));     // the camera tables, row for row
+kit.captions(S, spec.beats.map((b, i) => ({ ...b, ink: D.beats[i].ink })), { places: D.beats.map(b => b.words) });
+D.beats[1].frame['near tower'];                           // { x, y, light, shade } in the last frame, percent of the picture
+```
+
+- Move a tower in the script, build, and it has moved in the picture. A number that has to change is changed in the script, never beside it in the code.
+- Look at the boxes before you build anything: is the hero where the eye goes, does the lens run into a wall, does a caption cover something? This costs a minute here and an hour later.
+- Replace box after box and keep the names: `T['near tower'] = kit.name('near tower', kit.model(S, …))`. After each one the scene still runs.
+- A box is no design. A scene with boxes left in it is not finished, and `light` and `air` never get one.
+- A scene planned in percent gets one sheet with a coloured field for every row of the frame table. Several sheets that lie in each other are built as in the template `poster`, with the places from `at(beat, 'red block')`.
 
 ## The gap test
 

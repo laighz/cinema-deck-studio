@@ -17,7 +17,7 @@ import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sourc
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import { cinemaMeadow } from '../skill/cinema-deck/assets/fidelity/meadow.mjs';
-import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates, emptyAt, standsOut, captionFit, metresOf, places, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import { builtIns, unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
@@ -199,6 +199,22 @@ test('script: captions fit into their boxes, sizes follow the unit of the plan',
   assert.match(captionFit('Same beds, same rain, half the water.', 90, 40, 2), /needs \d+ % of the width for 2 lines/); assert.equal(captionFit('Same beds, same rain, half the water.', 60, 45, 2), '');
   assert.deepEqual(['1 unit is 1 m. x to the right', '1 unit is 1 cm', '1 unit is 10 cm, because', '1 unit is about 3 cm', '1 unit is 1 inch (2.54 cm)', 'Percent of the sheet'].map(metresOf), [1, .01, .1, .03, .0254, 1]);
   const s = readScript('# a\n**Units:** 1 unit is 1 cm. x to the right\n\n## Plan\n\n| Thing | x, y, z | Size | Note |\n|---|---|---|---|\n| reel | 0, 0, 0 | 38 cm | |\n| table | 0, 0, 0 | 120 × 70 × 60 | |\n'); assert.deepEqual([...places(s).values()].map(p => p.size.map(Math.round)), [[38, 38, 38], [120, 70, 60]]);
+});
+test('script: a caption box one line high holds one line', () => {
+  const swarm = readFileSync('docs/original/swarm.md', 'utf8'), wide = swarm.replace(/Caption x 6–93, y 9–18, one line, \d+ px/, 'Caption x 6–93, y 9–18, 108 px');
+  assert.match(checkScript('swarm', wide, { last: true }).errors.join(), /beat 2: Words and sound: .*Take (?:8\d|9\d) px/); assert.deepEqual(checkScript('swarm', swarm, { last: true }).errors, []);
+});
+test('script: the numbers of a script run as they are', () => {
+  const D = scriptData(boat), s = readScript(boat); assert.equal(D.beats.length, 3); assert.equal(D.unit, metresOf(s.head.units));
+  for (const [i, b] of D.beats.entries()) { assert.ok(b.camera.length >= 1, 'beat ' + (i + 1)); b.camera.forEach((r, k) => { assert.equal(r.length, 4); assert.ok(r[0] <= b.seconds + 1e-6 && (!k || r[0] > b.camera[k - 1][0])); assert.ok(r[1].length === 3 && r[2].length === 3 && r[3] > 0); }); }
+  const first = way(s.beats[0])[0]; assert.deepEqual(D.beats[0].camera[0].slice(1), [first.at, first.look, first.angle]);
+  const [n, p] = [...places(s)][0]; assert.deepEqual(D.places[n].size, p.size); assert.equal(D.places[n].body, 'solid');
+  const w = D.beats[2].words; assert.equal(w.size, 71); assert.equal(w.x, Math.round(6 * 19.2)); assert.ok(w.maxWidth > 1500); assert.equal(D.beats[2].ink, '#e0d7d1'); assert.equal(scriptData(readFileSync('docs/original/calendar.md', 'utf8')).beats[0].words.size, 70);
+  // a camera table that runs on past the beat ends at the beat, on its own way
+  const long = scriptData('# a\n**Units:** 1 unit is 1 m\n\n## Plan\n\n| Thing | x, y, z | Size | Note |\n|---|---|---|---|\n| box | 0, 0, 0 | 1 × 1 × 1 | |\n\n## Beat 1 · 4 s · "A"\n\n### Camera\n| s | Lens at | Looks at | Angle |\n|---|---|---|---|\n| 0 | 0, 1, 10 | 0, 0, 0 | 40° |\n| 8 | 0, 1, 2 | 0, 0, 0 | 40° |\n\n## Beat 2 · 3 s · "B"\n\n### Camera\nAs beat 1.\n');
+  assert.deepEqual(long.beats[0].camera, [[0, [0, 1, 10], [0, 0, 0], 40], [4, [0, 1, 6], [0, 0, 0], 40]]); assert.deepEqual(long.beats[1].camera, [[0, [0, 1, 6], [0, 0, 0], 40]]);
+  const code = codeScript('boat', boat); assert.match(code, /spec\.script/); assert.match(code, /kit\.track\(S, spec\.beats/); assert.match(code, /'boat'/); assert.doesNotThrow(() => new Function('return ' + code));
+  const flat = codeScript('loop', readFileSync('docs/original/loop.md', 'utf8')); assert.match(flat, /kit\.flat\(S/); assert.match(flat, /red block/); assert.doesNotMatch(flat, /kit\.track/); assert.doesNotThrow(() => new Function('return ' + flat));
 });
 test('script: every script of the reference holds the rules', () => {
   const sheets = new Set(['office', 'loop', 'questions']), all = readdirSync('docs/original').filter(f => /\.md$/.test(f) && f !== 'scheme.md').map(f => f.slice(0, -3)); assert.ok(all.length >= 12, all.join());

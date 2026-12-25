@@ -132,7 +132,7 @@ The panels are the light. Lit circle first, lens second: every new row is lit be
 - light waves, arcs: enter by light, together with the panels they run on
 - water, hills, haze, sky: stay
 ### Words and sound
-Caption x 6–93, y 9–18, 108 px, on the sky; a dark veil of 45 % lies between it and the hills. Sound: a riser in the first second, the hum rises to three times its value.
+Caption x 6–93, y 9–18, one line, 90 px, on the sky; a dark veil of 45 % lies between it and the hills. Sound: a riser in the first second, the hum rises to three times its value.
 ### Not like this
 A grid of equal rectangles, all facing the lens. All lights on at once. A cut from the one page to the city: then nobody knows that it is the same page. A number that counts up instead of the lights.
 ### Hand-over

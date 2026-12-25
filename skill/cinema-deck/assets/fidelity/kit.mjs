@@ -1147,7 +1147,7 @@ ${LX.BODY}`;
   function captions(S, beats, { x = 110, y = 104, size = 76, maxWidth = 1200, figureSize = 210, scrim = 1, style = 'rise', delay = 0, ink: inkAll, places = [] } = {}) {
     // style: how the headline comes: 'rise' (up out of the line), 'blur' (letter by letter into focus: quiet scenes, night, water), 'track'
     // (closes up), 'fade'. delay: seconds before it starts, so the picture speaks first. Per beat: `entry` and `wait` overrule both,
-    // places: [null, { x, y, size, maxWidth }, …]: another place for the words of single beats, as the script has it. ink ('dark', 'light' or a colour; also as an option for the whole scene) for type on a bright or dark picture, say (0-1) starts the caption at that share of the beat.
+    // places: [null, { x, y, size, maxWidth }, …]: another place for the words of single beats, as the script has it. ink ('dark', 'light' or a colour; also as an option for the whole scene) for type on a bright or dark picture, say (0-1) starts the caption at that share of the beat, until (seconds) lets it leave inside its beat.
     const INK = { dark: ['#15181d', '#2d343d'], light: ['#fbf7ef', '#e6dfd3'] };
     const lum = v => (c => .2126 * c.r + .7152 * c.g + .0722 * c.b)(color(v));
     const rows = beats.map(({ caption, source, figure, unit, ink: inkOf = inkAll, entry = style }, at) => { const own = places[at] || {}; for (const k of Object.keys(own)) if (!['x', 'y', 'size', 'maxWidth', 'figureSize'].includes(k) || !Number.isFinite(own[k])) throw new Error('kit.captions: places[' + at + '].' + k + ' is ' + own[k] + '. Known are x, y, size, maxWidth and figureSize, in pixels of 1920 × 1080.');
@@ -1166,18 +1166,21 @@ ${LX.BODY}`;
     S.captionInk = rows[0]?.ink ?? 1; S.scrim = scrim;
     // Every caption has an exit, as in the reference: at the next step the old line leaves upwards within .7 s while the picture already moves, and the new one waits
     // for it. The shade behind the type belongs to the scene, not to the letters: it stands from the first frame and slides to the next block just before the new line comes.
-    // Tied to the letters it made the whole picture a third brighter at every click.
+    // Tied to the letters it made the whole picture a third brighter at every click. Only where no word stands for more than a second (a line that waits, a line that ends
+    // inside its beat) it goes with the last one and comes back with the next: on white paper it was a brown stain without a reason.
     const QUIT = .7, has = i => i >= 0 && !!rows[i]?.length;
     return { update(state) { const b = state.beat, now = (state.p[b] ?? 0) * (beats[b]?.seconds ?? 4), begin = (i, dur) => clamp(Math.max(has(i - 1) ? QUIT * .6 / dur : 0, (beats[i].say ?? 0) + (beats[i].wait ?? delay) / dur + (i ? 0 : arriving(state) / dur)), 0, .9);
-      const u = b ? smooth(clamp((now - (has(b) ? Math.max(0, begin(b, beats[b].seconds ?? 4) * (beats[b].seconds ?? 4) - 1) : 0)) / 1.2)) : 1; let shown = 0;
+      const span = beats[b]?.seconds ?? 4, off = i => (Number.isFinite(beats[i]?.until) && has(i) ? beats[i].until : 1e9), gone = clamp((now - off(b)) / QUIT), left = off(b - 1) < 1e9, wait = has(b) ? begin(b, span) * span : 0, pause = b > 0 && has(b - 1) && !left && has(b) && wait > QUIT + 1.2;
+      const u = pause ? +(now > QUIT) : b ? smooth(clamp((now - (has(b) ? Math.max(0, begin(b, beats[b].seconds ?? 4) * (beats[b].seconds ?? 4) - 1) : 0)) / 1.2)) : 1; let shown = 0;
       rows.forEach((items, i) => { const dur = beats[i].seconds ?? 4, say = begin(i, dur), soft = (beats[i].entry || style) === 'blur' ? 1.35 : 1, t = i === b ? smooth(clamp(((state.p[i] ?? 0) - say) / Math.min(.37 * soft, 1 - say))) : 0;
-        if (i === b) { shown = t; globalThis.__cinemaCaption = items.length && t > .5 ? { box: items.box, ink: items.ink, lines: items.lines } : null; }
-        const q = i === b - 1 ? clamp(now / QUIT) : 0, goes = i === b - 1 && q < 1, stays = i === b ? leaving(state) : 1;
+        if (i === b) { shown = t; globalThis.__cinemaCaption = items.length && t > .5 && gone < .5 ? { box: items.box, ink: items.ink, lines: items.lines } : null; }
+        const q = i === b - 1 ? (left ? 1 : clamp(now / QUIT)) : i === b ? gone : 0, goes = q < 1 && (i === b - 1 || (i === b && q > 0)), stays = i === b ? (gone < 1 ? leaving(state) : 0) : 1;
         items.forEach(([text, style], k) => { text.alpha = stays; if (goes) text.show(1, { style, q }); else text.show(stays > .001 ? smooth(Math.min(1, t * 1.4 - k * .12)) : 0, { style }); }); });
-      const A = rows[b - 1], B = rows[b], a = has(b - 1), c = has(b), same = a && c && (A.ink > .5) === (B.ink > .5), mix = (x, y, k) => x.map((v, n) => v + (y[n] - v) * k);
+      const A = rows[b - 1], B = rows[b], a = has(b - 1) && !left, c = has(b), same = a && c && (A.ink > .5) === (B.ink > .5), mix = (x, y, k) => x.map((v, n) => v + (y[n] - v) * k);
       const box = a && c ? mix(A.box, B.box, u) : c ? B.box : a && u < .98 ? A.box : null;
       S.captionBox = c && !a && shown <= .02 ? null : box; S.captionVis = !box ? 0 : a && c ? 1 : c ? shown : 1 - u; S.captionInk = c && (same || !a || u > .5) ? B.ink : a ? A.ink : 1;
-      S.shade = box && { box, ink: S.captionInk, vis: a && c ? (same ? 1 : Math.abs(1 - 2 * u)) : c ? u : 1 - u }; } };
+      const stay = (pause ? Math.max(1 - smooth(now / QUIT), smooth((now - wait + .8) / .8)) : 1) * (1 - smooth(gone));
+      S.captionVis *= stay; S.shade = box && { box, ink: S.captionInk, vis: (a && c ? (same ? 1 : Math.abs(1 - 2 * u)) : c ? u : 1 - u) * stay }; } };
   }
 
   // A label pinned to a point in 3D. It slides below the visible caption block instead of running into it.
@@ -1401,5 +1404,5 @@ ${LX.BODY}`;
   const name = (what, ...parts) => { if (typeof what !== 'string' || !what.trim() || !parts.length) throw new Error("kit.name('boat', mesh, …): the name of the thing in the script first, then its parts."); for (const p of parts) { const o = p?.isObject3D ? p : p?.mesh; if (!o?.isObject3D) throw new Error('kit.name(' + JSON.stringify(what) + ', …): that is no part of the scene.'); o.userData.thing = what; } return parts[0]; };
   const known = (kind, f) => (S, ...a) => { const n = S.world?.children.length ?? 0, r = f(S, ...a); for (const c of S.world?.children.slice(n) || []) c.userData.kind ??= typeof kind === 'function' ? kind(...a) : kind; return r; };
   sky = known('sky', sky); ocean = known('sea', ocean); terrain = known('ground', terrain); clouds = known('clouds', clouds); room = known('room', room); scatter = known((l, o) => o?.model || o?.shape || 'pine', scatter); dust = known('dust', dust); flakes = known('flakes', flakes); splash = known('splash', splash); line = known('line', line); print = known('print', print);
-  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), crown: known('crown', crown), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, table, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
+  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), crown: known('crown', crown), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, table, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX /* flat, POSTER */, ...TX /* type */, ...MX /* measure, note, frame, fly, pages */, ...BX /* tumble */, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
 }

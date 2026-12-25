@@ -127,7 +127,7 @@ function customBindings(content, files) {
     const variable = '__cinemaCustomScene' + index;
     const spec = {
       ...scene, id, locale: content.locale || 'en', transition: scene.transition ?? 'fade',
-      options: scene.options || {}, assets: embed(file.assets || {}),
+      options: scene.options || {}, assets: embed(file.assets || {}), ...(file.script ? { script: file.script } : {}),
     };
     declarations.push('const ' + variable + '=__cinemaCreateCustom(JSON.parse(' + script(JSON.stringify(spec)) + '),(' +
       file.expression + '\n),' + script(content.sequence[index - 1] ?? null) + ');');
