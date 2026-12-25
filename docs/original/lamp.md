@@ -40,7 +40,7 @@ Script of a scene that exists, written from its film, its code and its measureme
 | valley floor | -400000 to 400000, -62000 to 0, -200000 to 338000 | 1000 × 1000 × 1000 | level behind the lantern, falls towards the lens in steps |
 | cloud falls | -300000 to -60000, -40000 to 0, 40000 to 240000 | 25000 × 110000 × 25000 | one beside every arch, on the left wall |
 
-**The measure of the valley.** Everything in the valley grows towards the lens. Its measure is the height of an arch that would stand at that place, called "arch height" from here on: 30.7 km at the first arch, 1.09 km more for every km towards the lens; behind it the same down to z -20000, from there on .75 km more for every km away. Walls, steps, relief, snow, mist and falls are all counted in it. So the lens can fly back for ever, and the rock beside it shows the same fineness at every second.
+**The measure of the valley.** Everything in the valley grows towards the lens. Its measure is the height of an arch that would stand at that place, called "arch height" from here on: 30.7 km at the first arch, 1.09 km more for every km towards the lens; behind it the same down to z -20000, from there on .75 km more for every km away. Every arch leaves this measure by up to 7 % so that no two are alike: the third is 194 km high where the measure gives 209. The plan counts. Walls, steps, relief, snow, mist and falls are all counted in it. So the lens can fly back for ever, and the rock beside it shows the same fineness at every second.
 
 **The shape of an arch**, in parts of its height: 1.33 wide at the feet (a gate: 1.5), the opening .95 wide at its widest place (a gate: 1.07) and .87 high. The legs go straight up to .18, above that two arcs lean against each other and meet in a blunt point, like a church window, not like a half circle. The band of rock is .13 thick at the top and .22 at the feet, .1 deep at the top and .17 at the feet. A small pointed side opening, .11 high and .07 wide (a gate: .15 high), goes through each foot. No straight edge anywhere: the whole shape is bent by slow waves of 2 %. The feet flow into the snow.
 
@@ -90,7 +90,7 @@ What one sees depends on where one's light stands. Five metres of garden are as 
 | pole | 65–72.6 | 25.6–72 | #e4c166 #260d00 | highest point of the bow at (70, 26); bright on the side of the lantern; its foot is hidden by grass |
 | glow | 60–85 | 20–55 | #5e320a #200c00 | a ball without an edge; right of the lantern mean #321701, left of it #3e1f07 |
 | moths | 66–83 | 33–51 | #fbf4ce #623407 | seven flecks of .5 to .8 %, at (67, 34.5) (72, 34.5) (74.5, 41) (79.7, 36.7) (82.4, 46.3) (79, 48) (69.6, 50) |
-| label | 84–90.6 | 40.5–44 | #fff6ea | "Bed 4", without a line to the lantern |
+| label | 84–90.6 | 40.5–44 | #fff6ea | "Bed 4", without a line to the lantern; written from 4.7 s on, while the beat waits for the click |
 | sheet | 68.6–90.5 | 72–80 | #e5d49c #331200 | lifted corner x 68.6–71, y 72–75 #f3e6b7, the right end runs out in a point |
 | boulder 1 | 86–98 | 65–80 | #ac9050 #0a0100 | lit from the left |
 | boulder 2 | 49–60 | 69–79 | #f1d17d #090000 | the brightest stone, lit from the right |
@@ -133,7 +133,7 @@ Dark earth with clods and frost, blades from the feet of the lens to the last li
 The beat is 4.5 s long; the last row is for the time the speaker lets it stand. The eyes of a person who stands 4.3 m before the lantern: sways by 5 cm, does not walk. Looks 12° to the left of straight ahead, past the lantern, and 6° down, so the lantern hangs right of the middle and the black left half is half of the picture. Everything is sharp.
 
 ### Light and air
-One flame, 1.05 m above the ground, red 1, green .5, blue .18, no second light, no moon, no fill. It falls with the square of the distance: at 90 cm a stone is #f1d17d, at 1.8 m #e0b359, a tuft at 2.3 m #73430e, blades at 5 m #2f1300, then nothing. It flickers by 5 %. The foot of the lantern makes a dark spot right below, the roof cuts the light off above 45°, so the bow of the pole is dull; the four rods throw broad dark bars that turn over the ground. Every blade, stone and pole throws its shadow away from the lantern: behind boulder 3 a black wedge at x 25–44, y 50–62. Blades between lantern and lens are lit from behind and shine. Half of the picture is darker than 5 of 255, three quarters darker than 20. Lightest #fbfbf5 in the flame, darkest #000000 in the whole upper left.
+One flame, 1.05 m above the ground, red 1, green .5, blue .18, no second light, no moon, no fill. It falls with the square of the distance: at 90 cm a stone is #f1d17d, at 1.8 m #e0b359, a tuft at 2.3 m #73430e, blades at 5 m #2f1300, then nothing. It flickers by 5 %. The foot of the lantern makes a dark spot right below, much smaller than its 14 cm would throw (the sheet and boulder 2 stay in full light), the roof cuts the light off above 45°, so the bow of the pole is dull; the four rods throw broad dark bars that turn over the ground. Every blade, stone and pole throws its shadow away from the lantern: behind boulder 3 a black wedge at x 25–44, y 50–62. Blades between lantern and lens are lit from behind and shine. Half of the picture is darker than 5 of 255, three quarters darker than 20. Lightest #fbfbf5 in the flame, darkest #000000 in the whole upper left.
 
 ### Seconds
 | s | What happens |
