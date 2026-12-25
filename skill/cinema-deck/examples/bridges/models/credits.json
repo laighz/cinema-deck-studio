@@ -122,5 +122,61 @@
     "licence": "CC BY 4.0",
     "url": "https://sketchfab.com/3d-models/ed2f560e03394c61acac3f097db6e8a6",
     "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "clipboard": {
+    "id": "clipboard",
+    "name": "Clipboard",
+    "author": "ProgrammerOnCoffee",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/clipboard",
+    "source": "Poly Haven"
+  },
+  "stethoscope": {
+    "id": "e0d5ec7eb4c842599205c6f65b14bdd3",
+    "name": "Rigged Stethoscope",
+    "author": "Simon Pasi",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/e0d5ec7eb4c842599205c6f65b14bdd3",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "mug": {
+    "id": "5f5ccee1514c440887c072fae8e0d699",
+    "name": "Coffee Mug (School Project)",
+    "author": "Ole Gunnar Isager",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/5f5ccee1514c440887c072fae8e0d699",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "pen": {
+    "id": "a9f4d19a7ee84db794a5e7528df6f142",
+    "name": "Boring blue ballpoint pen",
+    "author": "sbl",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/a9f4d19a7ee84db794a5e7528df6f142",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "phone": {
+    "id": "4176a01b6d0b4d13ad165c0df278a6b5",
+    "name": "Office Phone",
+    "author": "maxdragonn",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/4176a01b6d0b4d13ad165c0df278a6b5",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "chair": {
+    "id": "db03012c3c484314a480b4137da8eb30",
+    "name": "Office Chair",
+    "author": "FangedAnteater",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/db03012c3c484314a480b4137da8eb30",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "monitor": {
+    "id": "084347eb9e574bb3a190a104db6d34b0",
+    "name": "Computer Monitor (Jessy Desktop)",
+    "author": "Monhoo",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/084347eb9e574bb3a190a104db6d34b0",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
   }
 }

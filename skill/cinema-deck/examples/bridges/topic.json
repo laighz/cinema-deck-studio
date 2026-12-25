@@ -805,7 +805,7 @@
    "assets": {
     "magnifier": "models/magnifier.glb",
     "man": "models/man.glb",
-        "reel": "models/reel.glb"
+    "reel": "models/reel.glb"
    },
    "options": {
     "frames": "@film-frames"
@@ -921,7 +921,14 @@
     "placeLevel": 0.4
    },
    "assets": {
-    "torch": "models/torch.glb"
+    "torch": "models/torch.glb",
+    "clipboard": "models/clipboard.glb",
+    "mug": "models/mug.glb",
+    "pen": "models/pen.glb",
+    "stethoscope": "models/stethoscope.glb",
+    "phone": "models/phone.glb",
+    "monitor": "models/monitor.glb",
+    "chair": "models/chair.glb"
    },
    "options": {
     "charted": "@charted",
@@ -929,15 +936,17 @@
    },
    "beats": [
     {
-     "caption": "Now a chart from a night shift.",
+     "caption": "Now a chart\nfrom a night shift.",
      "illustration": true,
      "source": "Illustration",
      "notes": "But what does a bridge have to do with your ward? It's ten past two at night. The patient is breathing a little faster. She's restless and says she feels strange. Somebody saw that, and somebody wrote it down. (The page is made up. The next number isn't.)",
-     "seconds": 6
+     "seconds": 6,
+     "music": "hint",
+     "room": 1
     },
     {
      "figure": "54 of 64",
-     "caption": "had warnings in the chart within eight hours of the arrest",
+     "caption": "had warnings in the chart\nwithin eight hours of the arrest",
      "facts": [
       "charted",
       "arrests",
@@ -946,14 +955,18 @@
      "hold": 5,
      "say": 0.45,
      "notes": "One hospital looked at sixty-four patients whose heart had stopped on an ordinary ward. In fifty-four of them the trouble was already in the chart, written down in the eight hours before. Somebody had seen it. (The study is from 1990 and it is small. Say so if somebody asks.)",
-     "seconds": 9
+     "seconds": 9,
+     "music": 0.3,
+     "room": 1
     },
     {
      "caption": "What is the smallest thing you saw tonight?",
      "hold": 6,
      "say": 0.6,
      "notes": "So here is what I'd ask you to do at handover tonight. Take the smallest thing you saw, the one you nearly left out. You've probably written it down already. Say it out loud to the next person. (Leave the question up. Let somebody answer.)",
-     "seconds": 7
+     "seconds": 7,
+     "music": "hush",
+     "room": 0.8
     }
    ]
   }
