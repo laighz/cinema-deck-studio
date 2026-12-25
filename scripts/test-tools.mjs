@@ -16,6 +16,7 @@ import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
+import { cinemaMeadow } from '../skill/cinema-deck/assets/fidelity/meadow.mjs';
 import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates, emptyAt, standsOut, captionFit, metresOf, places, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
@@ -497,6 +498,13 @@ test('a cut needs what it is made of in the scene files', () => {
 });
 test('the cut that folded a paper boat is refused with a way out', () => {
   assert.throws(() => makeReferenceDeck(readFileSync(dir + 'source.html', 'utf8'), { title: 'T', sequence: ['a', 'b'], scenes: { a: { title: 'A', module: './a.js', beats: [{ caption: 'c', notes: 'n' }] }, b: { title: 'B', module: './b.js', transition: 'fold', beats: [{ caption: 'c', notes: 'n' }] } } }), /paper boat.*"carry"/);
+});
+test('the lawn begins at the lower edge of the picture, in the corners too', () => {   // the middle was measured alone, in steps of 16 %: a rising hill kept a bare strip in front of the lens
+  const { nearest } = cinemaMeadow({}, { gfx: {} }), tan = Math.tan(17 * Math.PI / 180), flat = pitch => { const c = Math.cos(pitch), s = Math.sin(pitch); return [1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0, 0, 7.35, 33.6, 1]; };   // the lens looks along -z and down by pitch
+  const hit = (land, pitch = .0355) => nearest(flat(pitch), tan, 16 / 9, land), true_ = Math.tan(.0355 + Math.atan(tan));
+  assert.ok(Math.abs(hit(() => 4.8) - 2.55 / true_) < .35, 'level ground: ' + hit(() => 4.8)); assert.ok(hit(() => 4.8) <= 2.55 / true_, 'never too far');
+  assert.ok(hit(x => 4.8 - .03 * x) < hit(() => 4.8) - .15, 'a hill that rises to the left is nearer in the left corner'); assert.ok(Math.abs(hit(x => 4.8 - .03 * x) - hit(x => 4.8 + .03 * x)) < .01, 'left and right count the same');
+  assert.ok(hit(() => 4.8, Math.PI / 2) < -.5, 'from straight above the lower edge lies behind the lens'); assert.equal(hit(() => -1e6), 1e4, 'no ground in sight');
 });
 test('grass by number, blades by count: what the old kit took for something else', () => {
   const old = code => handMade('x', code).filter(w => /Grass is not counted/.test(w)).join();

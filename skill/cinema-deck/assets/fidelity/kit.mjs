@@ -140,7 +140,7 @@ ${LX.BODY}`;
       ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
     S.shared.coolMax.value = pal.cool ?? 1.3; S.shared.skyI.value = pal.fillI ?? 1; S.shared.groundI.value = pal.bounce ?? 1; S.pattern = { ...LX.pattern(pattern, S.shared.keyDir.value), on: !!pattern }; Object.assign(S.shared, S.pattern.uniforms);
     ctx.cinema?.clocks?.push(S.shared.seconds); Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S); else (gfx.fresh ||= []).push({ scene: S.world, camera: S.camera });   // test tools turn the light live
-    if (painted) glare(S, { amount: .42 });
+    if (painted) glare(S, { amount: .15 });   // the sky has its own glow; more than this bleached the sky and the mountains, and two strangers called it cheap
     S.present = (img, target, grade) => present(S, img, target, grade); S.gauge = (texture, world) => gauge(S, texture, world);
     // library objects inside a computed world (world.mjs): what stands in S.world, with nothing behind it; the world puts it in front of or behind what it traced
     S.things = state => { if (!S.world.children.length) return null; const c = S.camera; c.near = S.thingsNear ?? .05; c.far = S.thingsFar ?? 400; c.updateProjectionMatrix(); tick(S, state); if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; } LX.capture(S, state);

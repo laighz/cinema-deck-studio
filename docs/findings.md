@@ -174,6 +174,21 @@ Each finding is marked: **[measured]** read from code or rendered, **[judged]** 
 
    Cuts and sound were not compared. Single stills come close to it, whole scenes do not yet [judged blind, item 1].
 
+## 5b. What a script before the scene changes (v15)
+
+The user's verdict on the bridges deck was: the start is very good, then things vanish and the drawings make no sense. The cause was not the builder. The storyboard had no field for ground, distance, camera path, seconds or the fate of a thing, and two of our own rules pushed towards flat scenes and praised things that go away. The proof is in [rebuild-test.md](rebuild-test.md); the conclusions:
+
+1. **What a text says with numbers arrives** [measured, blind]. In nine pairs of original and rebuild two critics found no wrong thing, no wrong place and no wrong moment. In three of nine the rebuild was on a par or ahead.
+2. **What a text says with an adjective does not arrive** [measured, blind]. In the other six the difference was always the same: the surface of something that fills a large area (rock, hill, sea, wood). "Red-brown beds" became painted stripes, "round crowns" became balls. Such a surface needs its relief in words, and rounds in front of the running picture.
+3. **Look at the thing from the original by machine, not by eye** [measured]. Reading the running scene (`xray.mjs`) gives places, sizes, numbers and colours of every part in a minute.
+4. **Numbers in a script have to be checked against each other** [measured]. Place, size, lens and box in the picture were written separately and contradicted each other; every builder believed another one of them. `script.mjs check` now projects the plan through the lens.
+5. **A stranger finds the gaps, the author does not** [measured]. Each of the seven scripts of the bridges deck got 14 to 18 questions from a reader who only had the text, 1 to 7 of them large, although the author thought it was complete and the checker was green.
+6. **The scene can be wrong and the script right.** `crack` jumped from a black slit into a lit plain at 3.7 s, two worlds behind a black moment. Nobody had reported it. It showed when a reader asked how the light gets in, and the text had promised one flight.
+7. **Same text, two models** [measured, blind]. `chain` was built twice from one script. Two critics chose the version of the stronger model in 8 and 9 of 9 pairs, mostly "clearly". A script narrows the gap between models in places and times, not in surfaces and light.
+8. **Light in the air is a curve** [measured]. One width ("a soft glow, 60 cm") is built as a small ball in a black room. Three to five colours with distances carry it over.
+9. **A blank cut is a promise.** The slam into `crack` threw a white sheet at the picture; nothing in either scene falls or breaks at that moment, and it used up the hard sound that belongs to the breaking bar one minute later. It is a quiet fade now.
+10. **What it costs** [measured]. A gap test by the smaller model: about 110,000 tokens. Two blind critics with nine pairs: 170,000. One scene by the stronger model from a finished script: 40 to 60 minutes.
+
 ## 6. How to use this
 
 - The bottleneck is now the idea per scene, more than the graphics [judged]. Put effort into storyboard, peak and motif.

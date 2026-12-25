@@ -39,6 +39,13 @@ export function cinemaMeadow(ctx, K) {
     float hills(vec3 p){ return 1.; } vec2 patches(vec2 p){ return vec2(fbm(p*.012),fbm(p*.07+3.)); }`;
   const ON_LEVEL = `uniform float gLevel; float landY(vec2 p, out vec2 g){ g=vec2(0.); return gLevel; } float hills(vec3 p){ return 1.; } vec2 patches(vec2 p){ return vec2(fbm(p*.012),fbm(p*.07+3.)); }`;
 
+  // How far away along the view is the nearest ground in the picture? Five rays through the lower edge: on a slope one corner is much nearer than the middle.
+  // e: the matrix of the camera, tan: of half its angle, yAt: the height of the ground. Negative when the lens looks straight down, 1e4 when there is no ground.
+  const nearest = (e, tan, aspect, yAt) => { let fx = -e[8], fz = -e[10], near = 1e4; if (Math.hypot(fx, fz) < .25) { const s = e[9] > 0 ? 1 : -1; fx += e[4] * s; fz += e[6] * s; } const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
+    for (const k of [-1, -.5, 0, .5, 1]) { const ray = i => -e[8 + i] + e[i] * k * tan * aspect - e[4 + i] * tan * 1.04, x = ray(0), y = ray(1), z = ray(2), n = Math.hypot(x, y, z), under = t => yAt(e[12] + x / n * t, e[14] + z / n * t) >= e[13] + y / n * t;
+      for (let t = .12; t < 420; t *= 1.16) if (under(t)) { let a = t / 1.16, b = t; for (let i = 0; i < 5; i++) { const m = (a + b) / 2; if (under(m)) b = m; else a = m; } near = Math.min(near, (x * fx + z * fz) / n * a); break; } }
+    return near; };
+
   // what blades and flowers share: the ring, the mask of the author, the wind, the light that reaches a point
   const HEAD = (S, ground) => `precision highp float; in vec3 position; in vec4 aC, aB; uniform mat4 viewMatrix, projectionMatrix; uniform vec3 camPos;
     ${LX.sunCode(S)}
@@ -144,14 +151,14 @@ export function cinemaMeadow(ctx, K) {
 
     // before every frame: how far away is the ground at the lower edge of the picture? There the rings begin.
     const dir = new THREE.Vector3(), up = new THREE.Vector3();
-    (S.lods ||= []).push(c => { const cam = S.camera; cam.updateMatrixWorld(); dir.setFromMatrixColumn(cam.matrixWorld, 2).negate(); up.setFromMatrixColumn(cam.matrixWorld, 1); const h = Math.hypot(dir.x, dir.z), half = cam.fov * Math.PI / 360, low = Math.atan2(-dir.y, h) + half * 1.04;
+    (S.lods ||= []).push(c => { const cam = S.camera; cam.updateMatrixWorld(); dir.setFromMatrixColumn(cam.matrixWorld, 2).negate(); up.setFromMatrixColumn(cam.matrixWorld, 1); const h = Math.hypot(dir.x, dir.z), half = cam.fov * Math.PI / 360;
       let fx = dir.x, fz = dir.z; if (h < .25) { const s = dir.y < 0 ? 1 : -1; fx += up.x * s; fz += up.z * s; } const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
-      let near = 1e4; if (low > 1.45) near = Math.max(c.y - yAt(c.x, c.z), .05) / Math.tan(low); else for (let s = .12; s < 420; s *= 1.16) if (yAt(c.x + fx * s, c.z + fz * s) >= c.y - s * Math.tan(low)) { near = s; break; }
+      const near = nearest(cam.matrixWorld.elements, Math.tan(half), cam.aspect || 1.78, yAt);
       u.gPx.value = 2 * Math.tan(half) / 1080; u.gNear.value = near; u.gPicOn.value = S.traced && painted ? 1 : 0; u.gPic.value = S.traced || null;
       let last = null; const wide = Math.tan(half) * (cam.aspect || 1.78);
-      for (const r of rings) { const start = near - .05 * r.L, mid = start + r.L * .5, on = 1 - smooth(clamp((near * wide * 1.9 / r.L - .62) / .5)); r.at.set(c.x + fx * mid, c.z + fz * mid, r.L, on); r.fine.copy(last ? last.at : r.at); if (!last) r.fine.w = 0; r.mesh.visible = on > .004; if (on > .004) last = r; r.mesh.geometry.instanceCount = Math.round(r.n * (.4 + .6 * clamp(S.shared.lod.value))); }   // a slow computer draws fewer
+      for (const r of rings) { const start = near - .15 * r.L, mid = start + r.L * .5, on = 1 - smooth(clamp((near * wide * 1.9 / r.L - .62) / .5)); r.at.set(c.x + fx * mid, c.z + fz * mid, r.L, on); r.fine.copy(last ? last.at : r.at); if (!last) r.fine.w = 0; r.mesh.visible = on > .004; if (on > .004) last = r; r.mesh.geometry.instanceCount = Math.round(r.n * (.4 + .6 * clamp(S.shared.lod.value))); }   // a slow computer draws fewer
       heads.forEach(([m, i]) => { m.visible = rings[i].mesh.visible; }); });
     return { mesh: group, count: rings.reduce((t, r) => t + r.n, 0), uniforms: u, hug, set wind(v) { u.gWind.value.z = v * .62; }, set(k, v) { if (k === 'height') u.gForm.value.x = v; else if (k === 'wild') u.gForm.value.z = v; else if (k === 'dense') u.gForm.value.w = v; else if (k === 'tint') u.gTint.value.copy(color(v)); else if (k === 'dry') u.gDry.value.copy(color(v)); else if (k === 'wind') u.gWind.value.z = v * .62; else throw new Error(`kit.grass: set('${k}') is not possible. height, wild, dense, tint, dry and wind can change while the scene runs.`); } };
   }
-  return { grass };
+  return { grass, nearest };
 }
