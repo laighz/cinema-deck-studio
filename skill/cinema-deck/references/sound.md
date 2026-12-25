@@ -153,7 +153,7 @@ What the ear is good for, and what not:
 
 ## Sound on the picture
 
-`motion.mjs` writes down every effect with its second and holds it against the picture. It reports a large movement without any sound within .6 s, and a loud blow (`gain` .5 or more) at a moment where nothing moves. Repair the cue in the scene, not the number in the check. `sounds.mjs --deck topic.json talk.wav --cues out/deck-motion.json` then writes the whole soundtrack with all effects at their seconds.
+`motion.mjs` writes down every effect with its second and holds it against the picture. It reports a large movement without an effect within .6 s, and a loud blow (`gain` .5 or more) while the picture stands still. A flight that swells with `audio.param("wind", …)` has its sound; the check cannot see that one. Otherwise repair the cue in the scene, not the number in the check. `sounds.mjs --deck topic.json talk.wav --cues out/deck-motion.json` then writes the whole soundtrack with all effects at their seconds.
 
 ## Why it sounds like one piece
 

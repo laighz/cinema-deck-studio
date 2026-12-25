@@ -342,7 +342,8 @@ test('listening: every effect that copies something real has a sentence', () => 
 
 test('sound and picture: an event without a sound, a sound without an event', () => {
   const quiet = Array(24).fill(.02), curve = [...quiet]; curve[8] = .5; curve[9] = .6; const row = cues => ({ step: .25, curve, peak: .5, rest: .02, cues });
-  assert.deepEqual(soundOnPicture(row([[2.25, 'slam', {}]])), []); assert.match(soundOnPicture(row([[4.75, 'slam', { gain: .8 }]])).join(), /largest movement.*2\.\d s.*no sound/); assert.match(soundOnPicture(row([[2.25, 'slam', {}], [5, 'boom', { gain: .9 }]])).join(), /boom at 5\.0 s.*nothing moves/);
+  assert.deepEqual(soundOnPicture(row([[2.25, 'slam', {}]])), []); assert.match(soundOnPicture(row([[4.75, 'slam', { gain: .8 }]])).join(), /largest movement.*2\.\d s.*no effect/); assert.match(soundOnPicture(row([[2.25, 'slam', {}], [5, 'boom', { gain: .9 }]])).join(), /boom at 5\.0 s.*stands still/);
+  assert.deepEqual(soundOnPicture({ step: .25, curve: curve.map((v, k) => k > 18 && k < 24 ? .05 : v), peak: .5, rest: .02, cues: [[2.25, "slam", {}], [5, "splash", { gain: .8 }]] }), [], "a splash that is small in the picture is still something");
   assert.deepEqual(soundOnPicture(row([[2.25, 'slam', {}], [5, 'tick', { gain: .3 }]])), [], 'a quiet sound may stand alone'); assert.deepEqual(soundOnPicture({ step: .25, curve: quiet, peak: .02, rest: .02, cues: [] }), [], 'a still beat needs none'); assert.deepEqual(soundOnPicture({ step: .25, curve, peak: .5, rest: .02 }), [], 'an old deck reports no cues');
 });
 

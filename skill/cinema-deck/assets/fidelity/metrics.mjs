@@ -202,8 +202,8 @@ export function events(rows, summit) {
 const BLOWS = new Set(['thud', 'snap', 'boom', 'slam', 'splash', 'stamp', 'press', 'gong', 'thunder', 'rocks', 'shutter', 'door']);
 export function soundOnPicture({ curve, step, peak, rest, cues }) {
   if (!cues) return []; const say = [], from = Math.ceil(.5 / step), up = v => v > rest + .25 * (peak - rest), time = k => (k + .5) * step, near = t => { let m = 0; curve.forEach((v, k) => { if (Math.abs(time(k) - t) <= .5 + step / 2) m = Math.max(m, v); }); return m; };
-  if (peak >= .25) { let k = from; for (let i = from; i < curve.length; i++) if (curve[i] > curve[k]) k = i; let a = k, b = k; while (a > from && up(curve[a - 1])) a--; while (b < curve.length - 1 && up(curve[b + 1])) b++; const lo = time(a) - .6, hi = time(b) + .6; if (!cues.some(c => c[0] >= lo && c[0] <= hi)) say.push(`the largest movement, around ${time(k).toFixed(1)} s, has no sound`); }
-  if (peak > .05) for (const [t, name, o] of cues) if (BLOWS.has(name) && (o?.gain ?? 1) >= .5 && near(t) < rest + .1 * (peak - rest)) say.push(`${name} at ${t.toFixed(1)} s: nothing moves there`);
+  if (peak >= .25) { let k = from; for (let i = from; i < curve.length; i++) if (curve[i] > curve[k]) k = i; let a = k, b = k; while (a > from && up(curve[a - 1])) a--; while (b < curve.length - 1 && up(curve[b + 1])) b++; const lo = time(a) - .6, hi = time(b) + .6; if (!cues.some(c => c[0] >= lo && c[0] <= hi)) say.push(`the largest movement, around ${time(k).toFixed(1)} s, has no effect; fine when a lasting sound (audio.param) carries it`); }
+  if (peak > .05) for (const [t, name, o] of cues) if (BLOWS.has(name) && (o?.gain ?? 1) >= .5 && near(t) < Math.max(.01, rest * 1.5)) say.push(`${name} at ${t.toFixed(1)} s: the picture stands still there`);
   return say;
 }
 export function judge(m, look) {
