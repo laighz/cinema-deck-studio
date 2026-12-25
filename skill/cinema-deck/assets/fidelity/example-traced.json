@@ -4,7 +4,7 @@
   "story": {
     "thesis": "All of human history is a layer too thin to see in the age of the Earth.",
     "audience": "Visitors of a public science evening, no background in geology.",
-    "minutes": 1,
+    "minutes": 1.5,
     "action": "Look at the next road cut or cliff and find one layer.",
     "arc": {
       "hook": "column.1",
@@ -134,13 +134,13 @@
       "fact": "our-layer",
       "link": {
         "word": "so",
-        "carries": "the lantern",
-        "line": "So the lantern goes to the listener."
+        "carries": "the rock tower",
+        "line": "So the tower goes under one sheet with one question."
       },
       "onlyHere": "The question asks for the lantern of the first beat, and the rock lies under the paper it is printed on",
       "beats": [
         {
-          "frame": "One white sheet, the question about the lantern in large type, leaf shadows moving over it",
+          "frame": "A white sheet lies over the rock tower, the question about the lantern on it in large type, leaf shadows moving over it",
           "view": "straight in front of the sheet",
           "change": "the canyon goes under a sheet of paper"
         },
