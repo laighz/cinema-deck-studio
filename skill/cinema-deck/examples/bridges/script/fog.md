@@ -206,7 +206,9 @@ Straight above the middle of the bridge the whole road slides to the side, almos
 | road | 68–96 | 0–100 | #c7bcb0 #70737a | light grey in the sun; the yellow line at x 80 to 82.5, white dashes at x 72.5, 77, 85.5 and 90, a dark joint across at y 18, 53 and 91 |
 | cables | 62–66 | 0–100 | #f69b63 #8e392d | the near one, seen from above it lies over the railing; bands at y 13 and 53 |
 | walkway | 65–67 | 0–100 | #dfd2bf #626e7f | a narrow light strip between cable and barrier |
-| barrier | 67–68 | 0–100 | #e99e6a #592a25 | the far one at x 94 to 98 |
+| barrier | 67–68 | 0–100 | #e99e6a #592a25 | the far one from 94, 0 to 98, 100 |
+| walkway, far side | 95–100 | 0–100 | #b3a899 #555357 | light concrete between the far barrier and the far railing, with slanting blue shadows of the posts; cut by the right edge from y 60 on |
+| railing, far side | 97–100 | 0–60 | #bd6f45 #402a26 | seen from above, a red band with posts, from 97, 0 to 100, 60; right of it, x 99 to 100, y 0 to 15, a last bit of teal water |
 | road lamps | 67–77 | 51–54 | #da9766 #571e1a | arm and head, from the barrier over the first lanes |
 | water | 0–62 | 0–100 | #1b717b #09434e | teal, broad dark and light flanks at a slant, streaks of foam from the middle down to the right |
 | dashed line | 50.6–51.6 | 0–100 | #f4f6f8 | upright, 12 dashes |

@@ -29,7 +29,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 | sky | light | `kit.sky` or three colours by height, clouds from noise stretched towards the zenith | peach at the horizon, blue from 20° up, deep blue at the zenith | Warm where the strip is level, blue where it is steep: looking up changes the mood without a cut | stays |
 | loose sheets | solid, thin | 260 rectangles in one mesh, each turning on its own (`kit.prints`) | .9 to 1.7 m wide, sink with 1.1 to 2.1 m/s | Air, depth and height: the small ones tell how far up the strip goes. The only movement in the standing picture | stay |
 
-## Beat 1 · 12 s · "Week 1 to today: 212 entries."
+## Beat 1 · 12 s · "Week 1 to today: / 212 entries."
 ### Says
 The last slide was only one picture in a long strip. The lens rides down over all the earlier ones, back to the start, lifts its head and stands before an empty sheet: this is today.
 ### First and last frame
@@ -42,7 +42,7 @@ The last slide was only one picture in a long strip. The lens rides down over al
 | empty sheet | 28–82 | 70–99 | #e9e8ed #d8d9de | with the blue frame round it, #5b78d8 |
 | plain | 0–100 | 34–100 | #cfcdd4 #b9c1ce | mist, its far edge dissolves in the sky at y 30–45 |
 | sky | 0–100 | 0–40 | #e1e0e7 #fde2cb | |
-| caption | 7–48 | 20–30 | #10182a | the date of today under it, x 7–24, y 33–36, set by the deck itself |
+| caption | 7–48 | 20–37 | #10182a | the date of today under it, x 7–24, y 39–42, set by the deck itself |
 First the words, then the blue frame, then up along the strip.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -86,13 +86,13 @@ Sun from the left behind the lens, 29° high, warm. The strip is lit evenly, whi
 - strip, pictures, empty sheet, plain, sky, loose sheets: stay, all of them stand there from the first second
 - selection frame: enters by light, a tool laid over the picture
 ### Words and sound
-Caption x 7–48, y 20–30, 108 px, dark blue #10182a on the peach sky left of the strip. 14 letters a line at most, the strip begins at x 57: the stand-in is longer and needs two lines. Sound: wind that gets louder with the speed of the ride, quiet at the end.
+Caption x 7–48, y 20–37, 80 px, two lines, dark blue #10182a on the peach sky left of the strip, which begins at x 57. Sound: wind that gets louder with the speed of the ride, quiet at the end.
 ### Not like this
 A grid of thumbnails, all visible at once. A list "what we have seen". A camera that flies along the strip and looks ahead: then the bend is visible from the start and there is nothing to discover. A strip with a chart axis.
 ### Hand-over
 The whole picture. The strip leads the eye out through the upper edge: there beat 2 looks.
 
-## Beat 2 · 7 s · "Next reading: Saturday, 10 a.m."
+## Beat 2 · 7 s · "Next reading: / Saturday, 10 a.m."
 ### Says
 Look up. All we have talked about is that wall, and it begins a few steps in front of us. From here the ground still looks flat.
 ### First and last frame
@@ -101,7 +101,7 @@ Look up. All we have talked about is that wall, and it begins a few steps in fro
 | strip | 55–80 | 0–100 | #e6e8f0 #d4d3dd | a tower that narrows upwards, 25 % wide below, 9 % above, leaning to the left |
 | pictures | 56–79 | 15–100 | #797674 #333e53 | 7 of them from y 15 to 100, each a third smaller than the one two steps below, the upper ones bluish; above them blank fields |
 | sky | 0–100 | 0–100 | #749ddd #d8dfef | clouds that run together at the top; before them the loose sheets as white specks over the whole picture, the nearest 3 % of the width |
-| caption | 7–49 | 23–42 | #ffffff | |
+| caption | 7–49 | 23–40 | #ffffff | |
 First frame = last frame of beat 1. The eye climbs the strip and jumps to the words on its left.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -137,7 +137,7 @@ As beat 1. The lens now sees the blue half of the sky: #608bd2 at the top, #d8df
 - empty sheet: stays, now under the lower edge, for the next scene
 - selection frame: leaves by light, together with the words
 ### Words and sound
-Caption x 7–49, y 23–42, two lines, 108 px, white on blue, in the left half that has been empty since beat 1. Sound: the wind only.
+Caption x 7–49, y 23–40, two lines, 80 px, white on blue, in the left half that has been empty since beat 1. Sound: the wind only.
 ### Not like this
 A new slide "Thank you". A strip with an end or with an arrow. A cut from below to above: the turn of the head is the point. A caption beside a wall that is seen from the side as a chart.
 ### Hand-over

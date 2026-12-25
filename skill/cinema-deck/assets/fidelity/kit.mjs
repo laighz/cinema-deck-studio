@@ -228,8 +228,8 @@ ${LX.BODY}`;
     glass: `micro=0.; Grain s=grain(dFibre,vec2(.4,20.)); vec3 v=normalize(camPos-wp), r=reflect(-v,n); float fr=.04+.96*pow(1.-abs(dot(n,v)),5.), sh=shadowAt(wp,n);
       vec3 c=mix(base*(.08+.1*max(dot(n,keyDir),0.))+fillC*.03,envR(r,.03),fr)+keyC*glint(vec3(.04),.08,n,v,keyDir)*sh+keyC*.018*max(s.h,0.); c=fogged(c,wp); alpha=mix(.22,1.,fr);`,
   };
-  function material(S, { tint = '#8a949a', glow = 0, kind = 'matte' } = {}) {
-    const body = KINDS[kind] || KINDS.matte;
+  function material(S, { tint = '#8a949a', glow = 0, kind = 'matte', thin } = {}) {   // thin 0..1 for paper: how much light from behind comes through (default .32)
+    const body = (KINDS[kind] || KINDS.matte).replace('thin=.32', 'thin=' + clamp(Number(thin ?? .32)).toFixed(3));
     return raw(S, `in vec3 wp, wn; in vec2 suv; out vec4 o; uniform vec3 base; uniform float glow;
       void main(){ vec3 n=normalize(wn); if(!gl_FrontFacing) n=-n; float alpha=1.; ${body} o=vec4(c,alpha); }`,
     { base: { value: color(tint) }, glow: { value: glow } }, kind === 'glass' ? { transparent: true, depthWrite: false, side: THREE.DoubleSide } : kind === 'paper' ? { side: THREE.DoubleSide } : {});
@@ -323,7 +323,7 @@ ${LX.BODY}`;
     const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, puffs: { value: real ? 0 : puffs }, deck: { value: new THREE.Vector4(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5, D.open ?? 0) } };
     const m = raw(S, `${SKY} in vec3 wp, wn; in vec2 suv; out vec4 o;
       void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyFull(d,1.);
-        if(waterOn>.5&&(camPos.y<waterLvl||(waterSplit>-1.5&&d.y<0.))) { c=murk(d,max(waterLvl-camPos.y,0.)); if(d.y<.35) c+=shafts(d,1e3)*(1.-smoothstep(.1,.35,d.y)); }   // from under water the world fades into the water colour
+        float sl=waterOn>.5?seaY(camPos.xz):0.; if(waterOn>.5&&(camPos.y<sl||(waterSplit>-1.5&&d.y<0.))) { c=murk(d,max(sl-camPos.y,0.)); if(d.y<.35) c+=shafts(d,1e3)*(1.-smoothstep(.1,.35,d.y)); }   // from under water the world fades into the water colour
         c+=(hash(gl_FragCoord.xy+fract(seconds))-.5)*.004; o=vec4(c,1.); }`,
     u, { side: THREE.BackSide, depthWrite: false });
     const dome = add(S, new THREE.SphereGeometry(S.camera.far * .9, 64, 32), m); dome.renderOrder = -10; dome.frustumCulled = false; dome.userData.noCast = true; dome.userData.noReflect = true;
@@ -430,7 +430,7 @@ ${LX.BODY}`;
         float foam=smoothstep(.62,.95,h/(amp*1.25+.001)+(fbm(wp.xz*.7+seconds*.1)-.5)*.5)*det;
         if(foam>.001){ vec2 fp=wp.xz*2.6+s*1.6; float w1=1.-abs(2.*noise(fp+seconds*.13)-1.), w2=1.-abs(2.*noise(fp*2.7-seconds*.17+5.)-1.), lace=w1*.62+w2*.38, px=max(length(dx),length(dy))*7., soft=.05+px;   // foam is a net with holes, not a haze: threads where two noises cross, thinner the less there is; far away it closes to its average
           foam=mix(smoothstep(1.-foam*.42-soft*.5,1.-foam*.42+soft,lace+.12),foam*.35,smoothstep(.25,1.2,px)); } body=mix(body,(keyC*.55+fillC*.35)*(.4+.6*cs),foam*.7);
-        vec3 env=above(normalize(r),log2(1.+300.*sqrt(va+3.*jump))); if(reflOn>.5){ vec4 rq=reflMat*vec4(wp.x,waterLvl,wp.z,1.); vec2 vd=normalize(v.xz+1e-5); vec2 ru=rq.xy/rq.w+vec2(dot(s0,vec2(-vd.y,vd.x))*.12,dot(s0,vd)*.34)*(.3+.7*det); vec4 rc=textureLod(reflMap,ru,log2(1.+180.*sqrt(jump)*(.3+.7*det))); vec2 rim=min(ru,1.-ru); rc*=smoothstep(0.,.03,min(rim.x,rim.y)); rc.rgb/=max(rc.a,1e-3); env=mix(env,rc.rgb,rc.a); spec*=1.-rc.a; }
+        vec3 env=above(normalize(r),log2(1.+300.*sqrt(va+3.*jump))); if(reflOn>.5){ vec4 rq=reflMat*vec4(wp.x,waterLvl,wp.z,1.); vec2 vd=normalize(v.xz+1e-5); vec2 ru=rq.xy/rq.w+vec2(dot(s0,vec2(-vd.y,vd.x))*.12,dot(s0,vd)*.34)*(.3+.7*det); vec4 rc=textureLod(reflMap,ru,log2(1.+180.*sqrt(jump)*(.3+.7*det))); vec2 rim=min(ru,1.-ru); rc*=smoothstep(0.,.03,min(rim.x,rim.y)); rc.a=min(rc.a,1.); env=env*(1.-rc.a)+rc.rgb; spec*=1.-rc.a; }
         vec3 c=mix(body,env,fres)+spec;
         c=mix(c,c*.25+waterC*.3,men*.8);   // the meniscus: a dark line where the surface meets the lens
         vec3 hz=normalize(vec3(-v.x,.001,-v.z)); c=mix(c,skyBase(hz),1.-exp(-dist*fogDensity*.9)); float ms=1.-exp(-max(dist-18.,0.)*mist); c=mix(c,skyBase(hz),ms*ms*.92);   // the damp air over a sea takes the colour of the horizon
@@ -443,6 +443,7 @@ ${LX.BODY}`;
     const surface = (x, z, small = .6) => { const t = sh.seconds.value, H = sh.seaH.value, L = sh.seaL.value; let h = mesh.position.y, gx = 0, gz = 0;
       if (H > 0) SWELLS.forEach(([a, b, l, share], i) => { const k = 6.2831853 / (L * l), p = (a * x + b * z) * k + t * Math.sqrt(9.8 * k) + sh.seaP.value.getComponent(i), f = H * .5 * share, s = -k * f * (Math.sin(p) + .34 * Math.sin(2 * p)); h += f * (Math.cos(p) + .17 * Math.cos(2 * p)); gx += a * s; gz += b * s; });
       let a = .32 * u.amp.value, w = .16, ang = .7; for (let i = 0; i < 10; i++) { const dx = Math.cos(ang), dz = Math.sin(ang), p = (dx * x + dz * z) * w + t * Math.sqrt(9.8 * w) * u.wspeed.value, e = Math.exp(Math.sin(p) - 1); h += a * (.47 + (e - .47) * small); const s = a * small * e * Math.cos(p) * w; gx += dx * s; gz += dz * s; a *= .7; w *= 1.36; ang += 2.4; } return [h, gx, gz]; };
+    S.water.at = (x, z) => surface(x, z, 0)[0];
     return { mesh, uniforms: u, heightAt: (x, z, small) => surface(x, z, small)[0], slopeAt: (x, z, small) => surface(x, z, small).slice(1), // trough(x, z, after): the three long waves meet so that this place lies in the trough `after` seconds from now, with the next crest as a hill in front of it. Call it in every frame with the seconds that are left; once the moment has passed the waves run on.
       trough(x, z, after = 0) { const key = x + ' ' + z; if (after <= 0 && S.water.trough === key) return; S.water.trough = key; const at = sh.seconds.value + Math.max(after, 0); SWELLS.forEach(([a, b, l], i) => { const k = 6.2831853 / (sh.seaL.value * l); sh.seaP.value.setComponent(i, (Math.PI - (a * x + b * z) * k - at * Math.sqrt(9.8 * k)) % 6.2831853); }); },
       set swell(v) { sh.seaH.value = v; }, get swell() { return sh.seaH.value; }, set level(y) { mesh.position.y = y; sh.waterLvl.value = y; S.water.level = y; }, get level() { return mesh.position.y; },
@@ -777,14 +778,15 @@ ${LX.BODY}`;
     p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); S.dust = u; return p;
   }
 
-  // Falling flakes, rain or petals in a box around the camera's view: set(k) 0..1 turns it up. fall: units per second.
-  function flakes(S, { count = 2500, area = [-40, 40, 0, 30, -40, 40], tint = '#ffffff', size = .09, fall = 3, drift = .8, seed = 5 } = {}) {
+  // Falling flakes, rain or petals in a box: set(k) 0..1 turns it up. fall: units per second, wind: [x, z] units per second, so that they slant.
+  // follow: true lets the box go with the lens (area then only gives its size); the flakes stay where they are in the world while the lens passes through them.
+  function flakes(S, { count = 2500, area = [-40, 40, 0, 30, -40, 40], tint = '#ffffff', size = .09, fall = 3, drift = .8, seed = 5, wind = [0, 0], follow = false } = {}) {
     const pts = new Float32Array(count * 3), seeds = new Float32Array(count); for (let i = 0; i < count; i++) { const r = k => { const s = Math.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453; return s - Math.floor(s); }; pts.set([r(1), r(2), r(3)], i * 3); seeds[i] = r(4); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1)); const u = { ...LX.sunSet(S), keyC: S.shared.keyC, fillC: S.shared.fillC, px: S.pixels ||= { value: 1000 }, amount: { value: 1 }, tint: { value: color(tint) }, lo: { value: V(area[0], area[2], area[4]) }, ext: { value: V(area[1] - area[0], area[3] - area[2], area[5] - area[4]) }, k: { value: new THREE.Vector3(size, fall, drift) } };
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds, 1)); const u = { ...LX.sunSet(S), keyC: S.shared.keyC, fillC: S.shared.fillC, px: S.pixels ||= { value: 1000 }, amount: { value: 1 }, tint: { value: color(tint) }, lo: { value: V(area[0], area[2], area[4]) }, ext: { value: V(area[1] - area[0], area[3] - area[2], area[5] - area[4]) }, k: { value: new THREE.Vector3(size, fall, drift) }, wind: { value: new THREE.Vector3(wind[0], wind[1], follow ? 1 : 0) }, camPos: S.shared.camPos };
     const p = new THREE.Points(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, transparent: true, depthWrite: false,
-      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 viewMatrix, projectionMatrix; uniform float px, amount; uniform vec3 lo, ext, k, keyC, fillC; out float a; out vec3 lc; ${LX.sunCode(S)}
-        void main(){ vec3 q=position; q.y=fract(q.y-seconds*k.y*(.7+.6*seed)/ext.y); vec3 w=lo+q*ext+vec3(sin(seconds*.7+seed*40.),0.,cos(seconds*.6+seed*30.))*k.z; vec4 e=viewMatrix*vec4(w,1.); float s=px*k.x*(.6+.8*seed)/max(.5,-e.z); lc=min(fillC*.55+keyC*.6*sunShade(w)+lampSum(w)*.7+.12,vec3(1.6));
-          a=(1.-smoothstep(60.,160.,s))*smoothstep(0.,.08,q.y)*smoothstep(1.,.9,q.y)*step(seed,amount)*min(1.,s*.8); gl_PointSize=clamp(s,1.2,60.); gl_Position=projectionMatrix*e; }`,
+      vertexShader: `precision highp float; in vec3 position; in float seed; uniform mat4 viewMatrix, projectionMatrix; uniform float px, amount; uniform vec3 lo, ext, k, wind, keyC, fillC, camPos; out float a; out vec3 lc; ${LX.sunCode(S)}
+        void main(){ vec3 q=position-vec3(-wind.x,k.y,-wind.y)*seconds*(.7+.6*seed)/ext; if(wind.z>.5) q-=camPos/ext-.5; q=fract(q); vec3 w=(wind.z>.5?camPos-ext*.5:lo)+q*ext+vec3(sin(seconds*.7+seed*40.),0.,cos(seconds*.6+seed*30.))*k.z; vec4 e=viewMatrix*vec4(w,1.); float s=px*k.x*(.6+.8*seed)/max(.5,-e.z); lc=min(fillC*.55+keyC*.6*sunShade(w)+lampSum(w)*.7+.12,vec3(1.6));
+          a=(1.-smoothstep(60.,160.,s))*smoothstep(0.,.08,q.y)*smoothstep(1.,.9,q.y)*(wind.z>.5?smoothstep(.5,.42,max(abs(q.x-.5),abs(q.z-.5))):1.)*step(seed,amount)*min(1.,s*.8); gl_PointSize=clamp(s,1.2,60.); gl_Position=projectionMatrix*e; }`,
       fragmentShader: `precision highp float; in float a; in vec3 lc; uniform vec3 tint; out vec4 o; void main(){ float d=length(gl_PointCoord-.5)*2.; o=vec4(tint*lc,(1.-smoothstep(.45,1.,d))*a*.9); }` }));
     p.frustumCulled = false; p.userData.noCast = p.userData.noReflect = p.userData.noProbe = true; S.world.add(p); return { mesh: p, set: k => { u.amount.value = clamp(k); p.visible = k > .001; } };
   }
@@ -953,6 +955,37 @@ ${LX.BODY}`;
     glide: t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); },
     expo: t => { t = clamp(t); return t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2; },
   };
+  // the last step of every camera: the shape of the window, slow breathing, the mouse, roll, focus. enter: how much farther away the lens begins while the scene comes in
+  const AIM = { a: V(), b: V() };
+  function aim(S, state, pos, look, { fov, roll = 0, aperture = 0, focus, focusSet = false, enter = 0 }) {
+    const { a, b } = AIM, aspect = gfx.W / gfx.H; S.camera.aspect = aspect; S.camera.fov = fov * (aspect < 1.58 ? 1.15 : 1);
+    a.subVectors(pos, look); const dist = a.length(); a.multiplyScalar(Math.max(1, Math.pow(1.6 / aspect, .8)) * (1 + enter * (1 - smooth((state.enter ?? 1) * 1.35))));
+    b.copy(look).add(a); b.x += Math.sin((state.t || 0) * .21) * .008 * dist + (ctx.mouse?.x ?? 0) * .02 * dist;
+    b.y += Math.sin((state.t || 0) * .17) * .003 * dist + (ctx.mouse?.y ?? 0) * .01 * dist;
+    S.camera.position.copy(b); const steep = smooth((Math.abs(a.y) / Math.max(1e-6, a.length()) - .94) / .05); S.camera.up.set(0, 1 - steep, -steep * Math.sign(a.y || 1)); S.camera.lookAt(look);   // straight down: north is up, no spinning
+    if (roll) S.camera.rotateZ(THREE.MathUtils.degToRad(roll));
+    S.camera.updateProjectionMatrix(); S.camera.updateMatrixWorld(); S.ready = true; S.focus = focus ?? dist; S.aperture = aperture; S.focusSet = focusSet;
+  }
+  // The camera table of a script, row for row: kit.track(S, spec.beats, [beat 1, beat 2, ...]), a beat is a list of rows [second, [x, y, z] of the lens, [x, y, z] it looks at, angle, { roll, focus, aperture }].
+  // The lens is at every row at its second and does not stop on the way; it stands where two rows are equal, and it rests at the start and the end of a beat.
+  // cam.pose(state) in update. In a computed world: const c = cam.at(state); W.camera(c.pos, c.look, c.fov).
+  function track(S, beats, table) {
+    const bad = m => { throw new Error('kit.track: ' + m); }, point = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+    if (!Array.isArray(table) || table.length !== beats.length) bad(`${table?.length ?? 'no'} tables for ${beats.length} beats. Give one list of rows per beat.`);
+    const T = table.map((rows, i) => { const end = beats[i].seconds ?? 4, w = 'beat ' + (i + 1); if (!Array.isArray(rows) || !rows.length || !Array.isArray(rows[0])) bad(w + ' has no rows.');
+      rows.forEach(([s, p, l, f], k) => { if (!Number.isFinite(s) || !point(p) || !point(l) || !(f === undefined || f > 0 && f < 170)) bad(`${w}, row ${k + 1}: write [second, [x, y, z], [x, y, z], angle].`);
+        if (k && s <= rows[k - 1][0]) bad(`${w}, row ${k + 1}: ${s} s does not come after ${rows[k - 1][0]} s.`); if (s > end + .01) bad(`${w} lasts ${end} s, row ${k + 1} stands at ${s} s.`); });
+      const t = rows.map(r => r[0]), n = rows.length, cols = rows.map(([, p, l, f, o = {}]) => [...p, ...l, f ?? S.baseFov, o.roll ?? 0, o.aperture ?? 0, o.focus ?? Math.hypot(p[0] - l[0], p[1] - l[1], p[2] - l[2])]);
+      // a curve through every row that never runs past one: the speed at a row is between the speeds before and after it, 0 where the way turns back
+      const speed = cols.map((row, k) => row.map((v, c) => { if (!k || k === n - 1) return 0; const h0 = t[k] - t[k - 1], h1 = t[k + 1] - t[k], d0 = (v - cols[k - 1][c]) / h0, d1 = (cols[k + 1][c] - v) / h1; return d0 * d1 <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1); }));
+      return { t, cols, speed, end, focusSet: rows.some(r => r[4]?.focus !== undefined) }; });
+    const now = { pos: V(), look: V(), fov: S.baseFov, roll: 0, aperture: 0, focus: 1, focusSet: false }, q = [];
+    const at = state => { const i = Math.min(state.beat ?? 0, T.length - 1), { t, cols, speed, end, focusSet } = T[i], s = (state.p?.[i] ?? 0) * end; let k = 0; while (k < t.length - 2 && s > t[k + 1]) k++;
+      const h = k + 1 < t.length ? t[k + 1] - t[k] : 1, x = k + 1 < t.length ? clamp((s - t[k]) / h) : 0;
+      for (let c = 0; c < 10; c++) { const a = cols[k][c], d = x ? cols[k + 1][c] - a : 0, m0 = x ? speed[k][c] * h : 0, m1 = x ? speed[k + 1][c] * h : 0; q[c] = a + x * (m0 + x * (3 * d - 2 * m0 - m1 + x * (m0 + m1 - 2 * d))); }
+      now.pos.set(q[0], q[1], q[2]); now.look.set(q[3], q[4], q[5]); [now.fov, now.roll, now.aperture] = q.slice(6, 9); now.focusSet = focusSet; now.focus = focusSet ? q[9] : now.pos.distanceTo(now.look); return now; };
+    return S.rig = { table: T, at, pose(state) { const c = at(state); aim(S, state, c.pos, c.look, c); } };
+  }
   function shots(S, keys) {
     const K = keys.map(s => ({ p: V(...s.pos), l: V(...s.look), f: s.fov ?? S.baseFov, via: (s.via || []).map(v => V(...v)), ease: EASE[s.ease] || EASE.inOut,
       log: !!s.log, hold: s.hold ?? .15, start: s.start ?? 0, roll: s.roll ?? 0, focus: s.focus, aperture: s.aperture }));
@@ -965,7 +998,7 @@ ${LX.BODY}`;
       const total = lens[n] || 1;
       return { getPointAt(t) { const L = clamp(t) * total; let j = 1; while (j < n && lens[j] < L) j++; const f = (L - lens[j - 1]) / Math.max(1e-9, lens[j] - lens[j - 1]); return samples[j - 1].clone().lerp(samples[j], clamp(f)); } }; };
     const curves = K.map((k, i) => i && k.via.length ? spline([K[i - 1].p, ...k.via, k.p]) : null);
-    const pos = V(), look = V(), a = V(), b = V(), o0 = V(), o1 = V();
+    const pos = V(), look = V(), o0 = V(), o1 = V();
     const rig = {
       keys: K,
       /** Segment index and eased progress for a state: beat i moves from key i-1 to key i. */
@@ -987,14 +1020,7 @@ ${LX.BODY}`;
             o0.normalize().lerp(o1.normalize(), t).normalize(); pos.copy(look).addScaledVector(o0, Math.exp(lerp(Math.log(d0), Math.log(d1), t))); }
           else pos.lerpVectors(prev.p, k.p, t);
         }
-        const aspect = gfx.W / gfx.H; S.camera.aspect = aspect; S.camera.fov = fov * (aspect < 1.58 ? 1.15 : 1);
-        a.subVectors(pos, look); const dist = a.length(); a.multiplyScalar(Math.max(1, Math.pow(1.6 / aspect, .8)) * (1 + .12 * (1 - smooth((state.enter ?? 1) * 1.35))));
-        b.copy(look).add(a); b.x += Math.sin((state.t || 0) * .21) * .008 * dist + (ctx.mouse?.x ?? 0) * .02 * dist;
-        b.y += Math.sin((state.t || 0) * .17) * .003 * dist + (ctx.mouse?.y ?? 0) * .01 * dist;
-        S.camera.position.copy(b); const steep = smooth((Math.abs(a.y) / Math.max(1e-6, a.length()) - .94) / .05); S.camera.up.set(0, 1 - steep, -steep * Math.sign(a.y || 1)); S.camera.lookAt(look);   // straight down: north is up, no spinning
-        if (roll) S.camera.rotateZ(THREE.MathUtils.degToRad(roll));
-        S.camera.updateProjectionMatrix(); S.camera.updateMatrixWorld(); S.ready = true;
-        S.focus = (i ? lerp(prev.focus ?? prev.p.distanceTo(prev.l), k.focus ?? dist, t) : (k.focus ?? dist)); S.aperture = ap ?? 0; S.focusSet = k.focus !== undefined;
+        const dist = pos.distanceTo(look); aim(S, state, pos, look, { fov, roll, aperture: ap ?? 0, focus: i ? lerp(prev.focus ?? prev.p.distanceTo(prev.l), k.focus ?? dist, t) : (k.focus ?? dist), focusSet: k.focus !== undefined, enter: .12 });
       },
     };
     S.rig = rig; return rig;
@@ -1139,9 +1165,10 @@ ${LX.BODY}`;
     RP.plane.setFromNormalAndCoplanarPoint(RP.n, RP.p).applyMatrix4(vc.matrixWorldInverse); RP.clip.set(RP.plane.normal.x, RP.plane.normal.y, RP.plane.normal.z, RP.plane.constant);
     const e = vc.projectionMatrix.elements; RP.q.set((Math.sign(RP.clip.x) + e[8]) / e[0], (Math.sign(RP.clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);
     RP.clip.multiplyScalar(2 / RP.clip.dot(RP.q)); e[2] = RP.clip.x; e[6] = RP.clip.y; e[10] = RP.clip.z + 1 - .003; e[14] = RP.clip.w;
-    const hidden = []; S.world.traverse(o => { if (o.visible && (o.userData.noReflect || o.material?.userData?.mirror)) { o.visible = false; hidden.push(o); } });
+    const hidden = [], adds = []; S.world.traverse(o => { if (o.visible && (o.userData.noReflect || o.material?.userData?.mirror)) { o.visible = false; hidden.push(o); return; }
+      const m = o.material; if (W && o.visible && m?.blending === THREE.AdditiveBlending) { adds.push([m, m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha]); m.blending = THREE.CustomBlending; m.blendSrc = m.premultipliedAlpha ? THREE.OneFactor : THREE.SrcAlphaFactor; m.blendDst = THREE.OneFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; } });   // light that only adds is no body: it must not darken the sky in the water
     const lod = q.lod.value; q.lod.value = .5; q.shareOn.value = W ? 0 : -1;
-    gfx.draw(S.world, vc, M.t, { color: 0, alpha: 0 }); q.lod.value = lod; q.shareOn.value = 1; hidden.forEach(o => { o.visible = true; });
+    gfx.draw(S.world, vc, M.t, { color: 0, alpha: 0 }); q.lod.value = lod; q.shareOn.value = 1; hidden.forEach(o => { o.visible = true; }); adds.forEach(([m, a, b, c, d]) => { m.blending = THREE.AdditiveBlending; m.blendSrc = a; m.blendDst = b; m.blendSrcAlpha = c; m.blendDstAlpha = d; });
     if (W) { W.u.reflMap.value = M.t.texture; W.u.reflOn.value = 1; } else { const t = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2); q.mirMap.value = M.t.texture; q.mirLens.value.set(t * cam.aspect, t); q.mirY.value = level; q.mirOn.value = 1; }
   }
   // Contact shadows where things meet the ground and in creases: kit.ao(S, { radius, strength }). Light shafts in dusty or misty air
@@ -1154,7 +1181,7 @@ ${LX.BODY}`;
   const HB = { box: new THREE.Box3(), c: V(), p: V(), v: V() };
   function hero(S, target) { S.hero = target?.isBox3 ? () => target : target; S.watch = () => heroFrame(S); return target; }   // watch: kit.world calls it, all other scenes pass through finish()
   function heroFrame(S) { S.focusRange = null;
-    const out = { t: performance.now(), flat: !!S.flat, underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < S.shared.waterLvl.value || S.shared.waterSplit.value > -1.5) };
+    const out = { t: performance.now(), flat: !!S.flat, underwater: S.shared.waterOn.value > .5 && (S.camera.position.y < (S.water?.at?.(S.camera.position.x, S.camera.position.z) ?? S.shared.waterLvl.value) || S.shared.waterSplit.value > -1.5) };
     if (!S.hero) { globalThis.__cinemaHero = { ...out, none: true }; return; }
     if (S.flat) { const r = typeof S.hero === 'function' ? S.hero() : S.hero; if (!r || r.w === undefined) { globalThis.__cinemaHero = { ...out, none: true }; return; }
       const a = Math.max(0, Math.min(1920, r.x + r.w) - Math.max(0, r.x)) * Math.max(0, Math.min(1080, r.y + r.h) - Math.max(0, r.y)) / (1920 * 1080);
@@ -1291,5 +1318,5 @@ ${LX.BODY}`;
   const name = (what, ...parts) => { if (typeof what !== 'string' || !what.trim() || !parts.length) throw new Error("kit.name('boat', mesh, …): the name of the thing in the script first, then its parts."); for (const p of parts) { const o = p?.isObject3D ? p : p?.mesh; if (!o?.isObject3D) throw new Error('kit.name(' + JSON.stringify(what) + ', …): that is no part of the scene.'); o.userData.thing = what; } return parts[0]; };
   const known = (kind, f) => (S, ...a) => { const n = S.world?.children.length ?? 0, r = f(S, ...a); for (const c of S.world?.children.slice(n) || []) c.userData.kind ??= typeof kind === 'function' ? kind(...a) : kind; return r; };
   sky = known('sky', sky); ocean = known('sea', ocean); terrain = known('ground', terrain); clouds = known('clouds', clouds); room = known('room', room); scatter = known((l, o) => o?.model || o?.shape || 'pine', scatter); dust = known('dust', dust); flakes = known('flakes', flakes); splash = known('splash', splash); line = known('line', line); print = known('print', print);
-  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
+  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
 }

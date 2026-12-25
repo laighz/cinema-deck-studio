@@ -143,7 +143,7 @@ Formulas and sources: [shaders.md](shaders.md).
 | `surface(S, name, { size, tint, mix, lift, rough, relief, turn, coat, mirror, level })` | A scanned ground or wall that stays sharp at every distance and never shows its repeat. `size`: units per tile. |
 | `ground(S, name, { size, tint, mix, stain, relief, wet, pool, marks, paint, wear })` | A large floor outdoors: scanned surface plus stains, damp patches, puddles that mirror the scene (`wet` 0–1, `pool` = their size) and painted lines (`marks: [[x0, z0, x1, z1, width]]`). |
 | `layers(S, [names], glsl, { glsl, values })` | Several scanned grounds mixed by your own rule, for example grass that wears to soil along a path. |
-| `material(S, { kind, tint, glow })` | A plain solid with grain at every distance: `matte`, `paper`, `plaster`, `stone`, `concrete`, `metal`, `glass`, `wet`, `wood`, `fabric`, `ceramic`. For walls, slabs and backdrops, not for heroes. |
+| `material(S, { kind, tint, glow })` | A plain solid with grain at every distance: `matte`, `paper` (`thin`: 0 to 1, how much light comes through from behind), `plaster`, `stone`, `concrete`, `metal`, `glass`, `wet`, `wood`, `fabric`, `ceramic`. For walls, slabs and backdrops, not for heroes. |
 | `print(S, { size, px, at, rotY, tilt, bend }, (g, w, h, font) => { … })` | A printed sheet: ticket, page, map, receipt, label. You draw with Canvas 2D; `font(name, px)` returns the deck's fonts (`display`, `displayBold`, `text`, `textMed`, `textBold`, `mono`, `monoMed`, `anton`, `serif`, `serifIt` (the one that passes for a hand), `pixel`). `redraw()` takes no arguments and runs your drawing function again: let it read variables of the scene that you change before. |
 | `prints(S, places, { size, kinds, sway, bend, gust, thin, late }, draw, back)` | Up to a hundred thousand sheets in one go: tickets, ballots, photos, letters. They sway, let light through, throw their real shadow. A place is `[x, y, z, rotY, kind]`: the fifth number picks one of the `kinds` you draw, it is not a scale. `turn(k)` turns them over one after the other, `apply(i => ({ s, at, rotY, lean, glow, kind }))` changes single ones. |
 | `tape(S, path, { width, length, side, px }, draw)` | A printed strip along a path: receipt, measuring tape, film. `set(length, cut)` runs it out or tears a piece off, `at(length)` is a point on it. |
@@ -168,7 +168,7 @@ Numbers on real things beat labels in the air: a price on a till roll, a mark on
 | `panes(S, model, [{ at, size, face, bars, who }])`, `.set(0..1)` | Light in the windows of a library house whose windows are only painted: behind each pane lies a computed room with a lamp and curtains. `at` and `size` in shares of the height of the model. Put a `kit.lamps` in front of the glass for the light on the ground. |
 | `splash(S, { at, size, height, lean })`, `.set(seconds)` | Water thrown up where something hits it or breaks out of it: drops on real curves with the sun in them. `size`: how wide the thing is, `height`: how high they fly, both in metres |
 | `name('boat', mesh, …)` | Gives a part the name it has in the [script](script.md), so that `script.mjs compare` can measure whether it stands where it was planned. Parts without a name are called after the function that made them |
-| `flakes(S, { count, area, fall, size })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. |
+| `flakes(S, { count, area, fall, size, wind, follow })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. `wind: [x, z]` lets the flakes slant, `follow: true` moves their box along with the lens, for long rides. |
 | `rays(S)`, `line(S, points)`, `screen(S)`, `card(S)` | Sun rays through gaps; a line that draws itself; a wall screen or a card that shows the previous slide for portal cuts. |
 
 ### The sea: three numbers decide how it looks
@@ -239,7 +239,18 @@ A crowd shows a quantity only when one of it is readable first. Start on one, or
 
 ## Camera, hero, type and sound cues
 
-`kit.shots(S, keys)` takes one key per beat, plus an entry shot in front for scenes that open from elsewhere. Beat i moves from key i−1 to key i.
+`kit.track(S, spec.beats, tables)` takes the camera tables of the [script](script.md) row for row, one table per beat. The lens is at every row at its second and passes it without a stop.
+
+```js
+const cam = kit.track(S, spec.beats, [
+  [[0, [-1.6, 11.3, 6.4], [1, 10.3, -.7], 28], [6, [-1.2, 11, 6], [1, 10.3, -.7], 28]],              // second, lens at, looks at, angle
+  [[0, [-1.2, 11, 6], [1, 10.3, -.7], 28], [1.4, [2, 9, 12], [3, 8, 0], 31], [4, [8, 6.2, 41], [7.6, 3.6, 5], 34, { aperture: .3 }], [8, [8, 6.2, 41], [7.6, 3.6, 5], 34, { aperture: .3 }]]]);
+// in update: cam.pose(state). In a computed world: const c = cam.at(state); W.camera(c.pos, c.look, c.fov);
+```
+
+Two equal rows let it stand. The fifth place of a row takes `roll` (degrees), `focus` and `aperture`. The first row of a beat repeats the last one of the beat before, or the picture jumps.
+
+`kit.shots(S, keys)` is for scenes without such a table. It takes one key per beat, plus an entry shot in front for scenes that open from elsewhere. Beat i moves from key i−1 to key i.
 
 ```js
 const rig = kit.shots(S, [

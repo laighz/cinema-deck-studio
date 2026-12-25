@@ -46,7 +46,7 @@ This is one of them, working alone. The slide of the scene before shrinks onto a
 | water | 0–100 | 32–100 | #131210 #050505 | the page mirrored at x 53–84, y 73–100, pale grey, trembling |
 | hills | 0–52 | 7–31 | #0e1116 #030406 | one line falling to the right, hardly seen |
 | sky | 0–100 | 0–30 | #181b1c #020305 | |
-| caption | 6–50 | 44–55 | #fbf6ec | |
+| caption | 6–50 | 47–52 | #fbf6ec | |
 The eye goes to the page, then to the words on its left.
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -79,7 +79,7 @@ The page is the only source of light: warm white #eeedea, light falls to the lef
 - panels: stay, one is lit, all others lie flat and dark on the water
 - water, hills, haze, sky: stay, they are there from the first second
 ### Words and sound
-Caption x 6–50, y 44–55, 128 px of 1080, cream white on the black left half. Sound: a hum so low that one only notices it when it grows.
+Caption x 6–50, y 47–52, 51 px, one line, cream white on the black left half. Sound: a hum so low that one only notices it when it grows.
 ### Not like this
 A monitor on a desk, or a person at a laptop. A page with a frame and a stand. A page with real text one starts to read. A second light for the hills.
 ### Hand-over

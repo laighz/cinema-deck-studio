@@ -190,7 +190,7 @@ As beat 1.
 - caption strip: enters by action from below
 - next sheet, selection frame, number tag: move from card to card
 ### Words and sound
-Caption at x 6–68, y 79–96, 94 px, two lines, on the strip. 0.3 s: a tone begins to rise. A click for each card, a pop for each sheet passed, both a little higher every time and quieter than before. A wind gets louder and brighter with the speed. The five voices of the music all get faster and double their speed every 7.5 s; the fastest fades out, a slow one fades in below, so it always speeds up and never arrives.
+Caption at x 6–68, y 79–96, 81 px, two lines, on the strip. 0.3 s: a tone begins to rise. A click for each card, a pop for each sheet passed, both a little higher every time and quieter than before. A wind gets louder and brighter with the speed. The five voices of the music all get faster and double their speed every 7.5 s; the fastest fades out, a slow one fades in below, so it always speeds up and never arrives.
 ### Not like this
 A tunnel of the same picture: after two seconds everybody knows it. A flight that gets faster without end: at 1.5 sheets a second it has to calm down, or it is only noise. Words across the patterns.
 ### Hand-over

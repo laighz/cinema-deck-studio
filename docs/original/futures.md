@@ -152,7 +152,7 @@ Two photographs side by side. The same meadow with a grey filter. A tree on a ba
 ### Hand-over
 Everything. Beat 2 is the same picture with the line in another place.
 
-## Beat 2 · 4 s · "Same beds, same rain, half the water."
+## Beat 2 · 4 s · "Same beds, same rain, / half the water."
 
 ### Says
 The grey world is winning. The line has moved to the right; three quarters of the picture are grey, and the sentence stands on the grey.
@@ -202,7 +202,7 @@ As beat 1. The grey world turns a little bluer while the line moves.
 - grey floor, standing slabs, glass case, ceiling, left stand, right stand: stay
 
 ### Words and sound
-The caption stands on the ceiling of the grey world, x 6, y 7–19, 72 px, two lines, 44 % wide. One soft low shimmer when the line starts.
+The caption stands on the ceiling of the grey world, x 6, y 7–19, 65 px, two lines, 44 % wide. One soft low shimmer when the line starts.
 
 ### Not like this
 A new picture for the new sentence. A cut. Anything that builds itself up.

@@ -100,7 +100,7 @@ A stranger finds a wrong number faster than a missing word. The first reader of 
 
 ## A beat
 
-Every beat starts with `## Beat 1 · 5 s · "caption"` and has these eleven fields. Depth, Ground, Camera and Light may say `As beat 1.` when nothing changes.
+Every beat starts with `## Beat 1 · 5 s · "caption"` and has these eleven fields. A ` / ` in the caption is a wanted line break; the topic then has `\n` in the same place. Depth, Ground, Camera and Light may say `As beat 1.` when nothing changes.
 
 | Field | What it holds |
 |---|---|
@@ -112,7 +112,7 @@ Every beat starts with `## Beat 1 · 5 s · "caption"` and has these eleven fiel
 | Light and air | Where the light comes from, where the shadows fall, what fills them, haze, glow; the lightest and the darkest colour |
 | Seconds | Table `s \| What happens`. Exactly one row starts with `Event:`. One row says from when the picture stands |
 | Things | One line per thing: `- house: stays`. The verb is stays, enters, moves, changes or leaves. Entering and leaving happens `by camera`, `by action`, `by light` or `by the cut`; nothing just disappears |
-| Words and sound | Place of the words (x, y), size, width, the calm ground behind them; every sound with its second |
+| Words and sound | Place of the words (x, y), size in px of 1920 × 1080, number of lines, width, the calm ground behind them; every sound with its second. The checker knows the width of every letter of the caption font and stops when a line does not fit into its box |
 | Not like this | The obvious cheap solution, so that nobody builds it by accident |
 | Hand-over | What the next beat takes over. In the last beat: what stands in the first frame of the next scene too |
 

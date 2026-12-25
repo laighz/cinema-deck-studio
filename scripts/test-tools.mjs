@@ -16,7 +16,7 @@ import { lintCaptions } from '../skill/cinema-deck/assets/fidelity/lint.mjs';
 import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sources.mjs';
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
-import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates, emptyAt, standsOut } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates, emptyAt, standsOut, captionFit, metresOf, places, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import { builtIns, unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
@@ -173,6 +173,12 @@ test('script: no part of the picture without a name, and the hero stands out', (
   const told = (from, to, where) => { assert.ok(boat.includes(from), from); return checkScript('boat', boat.replace(from, to), { last: true })[where].join('\n'); };
   assert.match(told('| clouds | 0–100 | 0–32 | #826c69', '| clouds | 0–40 | 0–32 | #826c69', 'errors'), /beat 3: First and last frame: nothing in the table stands at x 40–100, y 0–26 \(16 %/);
   assert.match(told('| water | 0–100 | 55–100 | #a98c74 #373936 |', '| water | 0–100 | 55–100 | #ecccb4 #a08670 |', 'warnings').replace(/glitter/g, ''), /beat 3.*"boat" hardly stands out/);
+});
+test('script: captions fit into their boxes, sizes follow the unit of the plan', () => {
+  assert.ok(Math.abs(wordWidth('Each link was two bars.', 66) - 47) < 1, 'as measured in the browser'); assert.equal(captionFit('Each link was two bars. / There was no third.', 66, 48, 2), ''); assert.match(captionFit('Each link was two bars. / There was no third.', 80, 48, 2), /"Each link was two bars\." is 57 % .* Take 67 px/);
+  assert.match(captionFit('Same beds, same rain, half the water.', 90, 40, 2), /needs \d+ % of the width for 2 lines/); assert.equal(captionFit('Same beds, same rain, half the water.', 60, 45, 2), '');
+  assert.deepEqual(['1 unit is 1 m. x to the right', '1 unit is 1 cm', '1 unit is 10 cm, because', '1 unit is about 3 cm', '1 unit is 1 inch (2.54 cm)', 'Percent of the sheet'].map(metresOf), [1, .01, .1, .03, .0254, 1]);
+  const s = readScript('# a\n**Units:** 1 unit is 1 cm. x to the right\n\n## Plan\n\n| Thing | x, y, z | Size | Note |\n|---|---|---|---|\n| reel | 0, 0, 0 | 38 cm | |\n| table | 0, 0, 0 | 120 × 70 × 60 | |\n'); assert.deepEqual([...places(s).values()].map(p => p.size.map(Math.round)), [[38, 38, 38], [120, 70, 60]]);
 });
 test('script: every script of the reference holds the rules', () => {
   const sheets = new Set(['office', 'loop', 'questions']), all = readdirSync('docs/original').filter(f => /\.md$/.test(f) && f !== 'scheme.md').map(f => f.slice(0, -3)); assert.ok(all.length >= 12, all.join());

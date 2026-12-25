@@ -123,7 +123,7 @@ We go in where nobody could look: through the slit under the pin, on to the bare
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| crack | 37–65 | 22–100 | #b39e7f #0b0701 | the dark gap runs from x 37 to 51 at the lower edge over x 49 to 60 at y 60 to 61 to 65 at the horizon. Its left wall is lit, cream and grey, its left lip a bright line #efd895; its right wall lies in the dark |
+| crack | 37–65 | 22–100 | #4c4538 #0b0701 | the dark gap runs from x 37 to 51 at the lower edge over x 49 to 60 at y 60 to 61 to 65 at the horizon. Its left wall is lit at a slant, grey-brown, #877c68 near the hair and darker down to the lower edge, broken into small flat faces; its left lip is one bright cream line; its right wall lies in the dark. Much darker than the steel and the rust beside it |
 | rust crust | 24–76 | 23–100 | #d59953 #885125 | left of the crack 4 to 10 % wide, right of it 8 % at y 45 and 22 % at the lower edge; islands at x 17 to 37, y 42 to 57, and in the lower left corner, #4a3226 |
 | hair | 46–79 | 28–38 | #d9b87c #412d16 | from 46, 29 over the crack at 58, 34 to 79, 37.5; its upper side lit, the right half dark against bright steel; 1.5 % thick |
 | bare steel | 0–100 | 22–100 | #c8c6bf #535353 | brightest at x 62 to 92, y 30 to 55; the left half stays in half shade, #5a544c behind the words; pits at x 66 to 82, y 67 to 90 |
