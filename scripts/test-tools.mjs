@@ -147,6 +147,11 @@ test('storyboard: the deck as a row of pictures', () => {
 });
 
 const boat = readFileSync('docs/original/boat.md', 'utf8');   // a complete script of three beats
+test('script: light in the air is a curve, one width is not enough', () => {
+  const row = size => boat.replace(/(\n## Things\n\|[^\n]*\n\|[^\n]*\n)/, '$1| glow of the lamp | light | `kit.glare` | ' + size + ' | It is the only warm place, without it the lamp is cut out of paper; it works with the haze | stays |\n');
+  const odd = size => checkScript('boat', row(size), { last: true }).warnings.filter(w => /"glow of the lamp".*curve/.test(w)).length;
+  assert.equal(odd('a soft ball, to be seen for 60 cm'), 1); assert.equal(odd('#69370a at 20 cm, #291101 at 60 cm, black at 2 m'), 0); assert.equal(odd('a tenth after 4 m, half after 14 m, two thirds after 18 m'), 0);
+});
 test('script: a complete one passes, every kind of gap is found', () => {
   const ok = checkScript('boat', boat, { last: true }); assert.deepEqual(ok.errors, []); assert.equal(ok.script.beats.length, 3); assert.equal(ok.script.things[0].thing, 'boat');
   const bad = (from, to, pattern, where = 'errors') => { assert.ok(boat.includes(from), 'the fixture still says ' + from); const r = checkScript('boat', boat.replace(from, to), { last: true }); assert.ok(r[where].some(e => pattern.test(e)), where + ' should mention ' + pattern + ': ' + r[where].slice(0, 3).join(' / ')); };

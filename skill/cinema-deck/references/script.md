@@ -97,6 +97,7 @@ A stranger finds a wrong number faster than a missing word. The first reader of 
 - **Why** answers three questions. A thing without an answer goes out of the scene.
 - **Many of one kind** need four things: the size of one, how they group, what stands between them, how much stays free. "390 houses on the slope" was built as a carpet of equal houses.
 - **A crest is a line.** Give four to six points of it, in percent of the picture or in metres. "Snow mountains, 7 to 24 m" was built as a row of cones.
+- **Light in the air is a curve.** A glow, a halo or a mist needs two or three distances and what is seen there: `#69370a at 20 cm, #291101 at 60 cm, black at 2 m`; for mist `half after 14 m, two thirds after 18 m`. "A soft ball, to be seen for 60 cm" was built as a small ball in a black room, where the picture was meant to be brown up to its edge.
 - **Use the same word everywhere.** The checker follows a thing by its name.
 
 ## A beat

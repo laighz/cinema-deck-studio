@@ -11,10 +11,26 @@ The builder is the smaller model on purpose. A stronger one fills gaps by itself
 | 1 | boat, futures | Right things in the right order. Hull brown instead of white, chain three times too thick, flat sea, the bare tree a stump with five arms, ceiling a white grid behind the words |
 | 2 | boat, futures | Sizes and lens right. Tree lost before a bright background, mountains as cones, houses as a carpet, sea green like bottle glass |
 | 3 | boat, futures | Composition, timing, both halves of the split world and the underwater picture stand. Left over: see below |
+| 4 | lamp, never used before | First attempt, one builder, thirteen minutes: lantern, stones, sheet, labels, the rise over 52,000 lamps and the morning in the valley stand where the reference has them, at the same second |
+
+## The proof: a scene nobody had used before
+
+The script of `lamp` was written last, after the rules were fixed. One builder, the smaller model, got the text and the skill, built once and was not corrected.
+
+![original and rebuild, six moments](rebuild/night.jpg)
+
+Which rules helped here, and which did not:
+
+- **Two colours for every thing (1), numbers that fit the lens (2), a picture filled by its rows (3): yes.** Beats 1 and 2 lie almost congruent on the original, and nothing was guessed about what stands behind the lantern.
+- **A crest as a line (4): yes.** Walls, ridge and four arches one behind the other stand at the right places. What the line does not carry is the surface: the rock came out striped and hard.
+- **Many of one kind need four things (5): half.** Towns, river and roads are there. But the text called the lamps "never closer than 14 m to each other" and at the same time "67 within 20 m". The builder believed the first number and left the cloud round the lantern out. It was a reading mistake of the observer: the 14 m belong to the lantern.
+- **Look at a model alone (6): not needed**, the text named the library models. **The line break (7): yes**, no caption broke in another place.
+
+Two faults were faults of the text, and both had passed the checker: an amount that contradicts itself in words, and a glow whose reach was understated by half ("for 60 cm" instead of a curve down to black at 2 m). Rule 8 comes from the second one.
 
 ## Rules that came out of it
 
-Every rule below was a visible fault in one round and is gone in a later one. The pictures show the original, the rebuild before the rule and the rebuild after it.
+Rules 1 to 7 were a visible fault in one round and are gone in a later one. The pictures show the original, the rebuild before the rule and the rebuild after it. Rule 8 came out of the last round, so its picture is the first pair of the proof above: the fault is seen there, the repair is not.
 
 **1. Colours belong to a thing, one for the light side and one for the shade.** "White paper" was built as brown paper in the shade. Now every row of the frame table has two colours, and `script.mjs compare` measures them in the running scene.
 
@@ -42,6 +58,8 @@ Every rule below was a visible fault in one round and is gone in a later one. Th
 
 **7. A wanted line break belongs to the caption.** Three builders out of three broke "Same beds, same / rain, half the water." The checker now knows the width of every letter, and ` / ` marks the break. Four sizes in our own scripts were wrong by a fifth to a half.
 
+**8. Light in the air needs a curve, not a width.** Three to five colours with their distances from the lamp. "A soft glow, 60 cm" became a small ball in a black room, where the original is brown over half the picture.
+
 ## What the kit could not do
 
 | Missing | Now |
@@ -60,4 +78,7 @@ Every rule below was a visible fault in one round and is gone in a later one. Th
 ## Open deviations
 
 - **Boat.** The great wave behind the boat at second 3 of the last beat; a fountain of spray around the hull instead of a sheet to one side; no calm water and no bright edge where the hull meets the sea.
+- **Lamp.** Stones with hard edges instead of round boulders; nothing out of focus; the cloud of lamps round the lantern too thin on the way up and the roads too even; rock striped instead of worn; the source line comes 5 s too late; after second 11 the flight stops, where the original flies on for ever.
 - **Futures.** The leaves of the library tree are coarser than the crown of the reference; the houses stand too regularly; flowers in the lawn hardly show.
+
+What the builder of `lamp` reported about the kit: `kit.lamps` throws no shadows, `kit.grass` cannot take places of its own together with lamps, `kit.world` draws no 52,000 points (they were a mesh of its own), falling cloud can only be painted, and `script.mjs compare` measures points of light that add up far too dark and calls moths of 4 cm missing.
