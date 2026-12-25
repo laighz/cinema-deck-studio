@@ -166,6 +166,9 @@ export async function measure(files, page, boxes = [], before = [], labels = [],
 }
 
 /** How much each pair of pictures differs: the largest mean difference of any of 16 x 9 fields, 0 to 1. Grain and sway stay under .04, a lamp that went out does not. */
+// The names of frames: gate-1.png is the end of beat 1 (review.mjs), gate-1-2.5.png is second 2.5 of it (film.mjs --at).
+export const isFrame = f => /^[a-z][\w-]*-\d+(\.\d+)?\.png$/.test(f) && !/^(cut|strip|compare)-/.test(f);
+export const frameLabel = f => f.replace('.png', '').replace(/-(\d+)-([\d.]+)$/, ' · beat $1, second $2').replace(/-(\d+)$/, ' · beat $1');
 export async function changed(pairs) {
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await chromium.launch({ chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 });

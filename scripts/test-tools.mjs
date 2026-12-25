@@ -8,7 +8,7 @@ import { checkBoard, cutNeeds, handMade } from '../skill/cinema-deck/assets/fide
 import { brief, count, mix, shots } from '../skill/cinema-deck/assets/fidelity/ideas.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
 import { exportWords, importWords } from '../skill/cinema-deck/assets/fidelity/words.mjs';
-import { events, ground, judge, planes, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
+import { events, frameLabel, ground, isFrame, judge, planes, row } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
@@ -147,10 +147,15 @@ test('storyboard: the deck as a row of pictures', () => {
 });
 
 const boat = readFileSync('docs/original/boat.md', 'utf8');   // a complete script of three beats
+test('pairs: end frames and moments are frames, sheets and cuts are not', () => {
+  assert.deepEqual(['gate-1.png', 'gate-1-2.5.png', 'old-gate-2-10.png', 'gate-at.png', 'cut-3.png', 'strip-1.png', 'gate-1.jpg', 'key.txt'].filter(isFrame), ['gate-1.png', 'gate-1-2.5.png', 'old-gate-2-10.png']);
+  assert.equal(frameLabel('gate-1.png'), 'gate · beat 1'); assert.equal(frameLabel('gate-1-2.5.png'), 'gate · beat 1, second 2.5'); assert.equal(frameLabel('old-gate-2-10.png'), 'old-gate · beat 2, second 10');
+});
 test('script: light in the air is a curve, one width is not enough', () => {
   const row = size => boat.replace(/(\n## Things\n\|[^\n]*\n\|[^\n]*\n)/, '$1| glow of the lamp | light | `kit.glare` | ' + size + ' | It is the only warm place, without it the lamp is cut out of paper; it works with the haze | stays |\n');
   const odd = size => checkScript('boat', row(size), { last: true }).warnings.filter(w => /"glow of the lamp".*curve/.test(w)).length;
   assert.equal(odd('a soft ball, to be seen for 60 cm'), 1); assert.equal(odd('#69370a at 20 cm, #291101 at 60 cm, black at 2 m'), 0); assert.equal(odd('a tenth after 4 m, half after 14 m, two thirds after 18 m'), 0);
+  assert.equal(odd('a third is gone after 1 arch height, half after 1.6, nine tenths after 5.5'), 0, 'a scene may have a measure of its own'); assert.equal(odd('a soft ball, comes up at 2 s and is gone at 5 s'), 1, 'seconds are no distance');
 });
 test('script: a complete one passes, every kind of gap is found', () => {
   const ok = checkScript('boat', boat, { last: true }); assert.deepEqual(ok.errors, []); assert.equal(ok.script.beats.length, 3); assert.equal(ok.script.things[0].thing, 'boat');

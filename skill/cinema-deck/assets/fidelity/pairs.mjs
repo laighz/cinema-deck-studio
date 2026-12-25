@@ -10,15 +10,15 @@
 import { createRequire } from 'node:module';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { changed } from './metrics.mjs';
+import { changed, frameLabel, isFrame } from './metrics.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const [older, newer, out, ...only] = process.argv.slice(2);
 if (!older || !newer || !out) { console.error('Usage: node pairs.mjs <old review folder> <new review folder> <out folder> [frame ...]'); process.exit(1); }
-const frames = async d => (await readdir(resolve(d)).catch(() => { console.error('Cinema Deck: there is no folder ' + d + '.'); process.exit(1); })).filter(f => /^[a-z][\w-]*-\d+(\.\d+)?\.png$/.test(f) && !/^(cut|strip|compare)-/.test(f));
+const frames = async d => (await readdir(resolve(d)).catch(() => { console.error('Cinema Deck: there is no folder ' + d + '.'); process.exit(1); })).filter(isFrame);
 const have = new Set(await frames(newer)), both = (await frames(older)).filter(f => have.has(f) && (!only.length || only.some(o => f === o || f === o + '.png' || f.replace(/-\d+(\.\d+)?\.png$/, '') === o))).sort();
 if (!both.length) { console.error('Cinema Deck: the two folders have no frame in common' + (only.length ? ' with the name ' + only.join(', ') : '') + '.'); process.exit(1); }
-const label = f => f.replace('.png', '').replace(/-(\d+)-([\d.]+)$/, ' · beat $1, second $2').replace(/-(\d+)$/, ' · beat $1');   // gate-1.png from review.mjs, gate-1-2.5.png from film.mjs --at
+const label = frameLabel;
 const coin = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 13) & 1; };   // the same frame always lands on the same side
 
 const differ = await changed(both.map(f => [join(resolve(older), f), join(resolve(newer), f)]));
