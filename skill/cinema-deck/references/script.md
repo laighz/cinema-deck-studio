@@ -93,6 +93,8 @@ A stranger finds a wrong number faster than a missing word. The first reader of 
 - The first row is the hero.
 - The tools read the first table of a field. A second one below it is yours: what stands on the six drawings of a chart, which sign hangs on which door. A builder who has to invent such lists gives you `Lorem` or twenty equal ones.
 - **Body** is `solid`, `flat`, `light` or `air`. Flat is only what is flat in reality: paper, a map, a poster, type, a chart, a photo. A house, a tool, a machine or a person is solid. The build stops on a drawn body.
+- **The style stands in every row, not only in the head.** "An architect's model of white card" stood once at the top; the builder made stained concrete, men in red suits and trees like broccoli, each with more detail than asked, and the picture had no hand any more. Write "5 people, the same white card as the houses, no faces".
+- **Type on a thing** has a face, a weight and a colour: "digits in the display face, light, #5e514b". Without it the thin number on a domino came out like the number of a parking space.
 - **Made with** names the technique: a model of the 3D library, a function of the kit ([custom scenes](custom-scenes.md)), a world computed per pixel ([worlds](worlds.md)).
 - **Why** answers three questions. A thing without an answer goes out of the scene.
 - **Many of one kind** need four things: the size of one, how they group, what stands between them, how much stays free. And where in the picture it is thick, where thin. "390 houses on the slope" was built as a carpet of equal houses.

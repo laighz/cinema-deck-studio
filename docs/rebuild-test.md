@@ -97,11 +97,26 @@ The user asked for all thirteen. Each builder got one script, a copy of the skil
 | futures | judged | the original in all three beats, slightly |
 | boat | judged | the original in beats 1 and 2, the rebuild in beat 3 |
 | lamp | judged | the original in all three beats: beat 1 slightly, beat 2 slightly and clearly, beat 3 clearly |
-| tower | built, to be judged | |
-| dominoes, swarm | being built | |
-| calendar, selectall, aim, pile, loop, office, questions | open | |
+| tower | judged | the rebuild in all four beats: beat 1, 2 and 4 slightly, beat 3 clearly and slightly |
+| dominoes | judged | beat 1 one vote each, slightly; beat 2 at second 7 the rebuild (clearly, slightly), at second 14 the original (slightly, clearly); beat 3 the original, clearly |
+| swarm, aim | being built | |
+| calendar, selectall, pile, loop, office, questions | open | |
 
-**Two mistakes in the comparison, found on the way.** (1) The reference draws its rock with a fine dither. In a frame of 960 x 540 that became a coarse weave, and both critics called it a fault; on a recording from real hardware nobody sees it. Since then both sides are rendered at 1920 x 1080 and made smaller. The verdict on that beat stayed the same (painted stripes against beds that stand out). (2) With placeholder words the reference looked worse than it is: a caption ran across the paper, a chart had two lines, a label stuck in the corner. Those verdicts were thrown away. Since then the reference is shown untouched, with its own words, and the critics are told not to judge words.
+**Two mistakes in the comparison, found on the way.** (1) The reference draws its rock with a fine dither. In a frame of 960 x 540 that became a coarse weave, and both critics called it a fault; it does not show in the recording from real hardware. Since then both sides are rendered at 1920 x 1080 and made smaller. The verdict on that beat stayed the same (painted stripes against beds that stand out). (2) With placeholder words the reference looked worse than it is: a caption ran across the paper, a chart had two lines, a label stuck in the corner. Those verdicts were thrown away. Since then the reference is shown untouched, with its own words, and the critics are told not to judge words.
+
+### The tower
+
+![left the original, right the rebuild](rebuild/tower.jpg)
+
+What decided it, in the words of the critics: "the hard drop shadow on the headline looks like a default text effect" (both critics, beats 2 and 3), "a blurry, mushy noise field" for the clouds where the original has "distinct cloud shapes over blue ground", an Earth that is "darker and patchier", numbers without units. The first point is not the builder's: **the build itself gave every light caption a black rim.** It sat in all our decks. See `captionShadow` in the changelog.
+
+### The dominoes
+
+![left the original, right the rebuild](rebuild/dominoes.jpg)
+
+The critics liked the detail of the rebuild: "panel seams and weathering, and dust at its base", "pitched roofs, tree clusters and varied tones" against "one repeated white box". They held the green balls of trees, the men in red suits and a label lost behind a chair against it.
+
+My own eye disagrees with the critics here, and that is worth more than the count. The original is an architect's model: white card, thin numbers, one red, soft shade. The rebuild is a realistic scene with white blocks in it: concrete with stains, numbers as on a parking lot, trees like broccoli, men in coloured suits. Each part has more detail and the whole has no hand any more. The script says "an architect's model, white card" once, in its head, and then names materials and people row by row without it. **The style has to stand in the rows, not only in the head.** Two gaps in the text, both closed now: the typeface of the printed numbers (the checker asks for it), and what the people are made of.
 
 ## Rules that came out of it
 

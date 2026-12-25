@@ -188,6 +188,12 @@ test('script: no part of the picture without a name, and the hero stands out', (
   assert.match(told('| water | 0–100 | 55–100 | #a98c74 #373936 |', '| water | 0–100 | 55–100 | #ecccb4 #a08670 |', 'warnings').replace(/glitter/g, ''), /beat 3.*"boat" hardly stands out/);
   const blind = checkScript('boat', boat.replace(/\b[Ee]yes?\b/g, 'lens'), { last: true }).warnings.filter(w => /where does the eye go/.test(w)); assert.equal(blind.length, 3, 'every beat says where the eye goes');
 });
+test('script: a thing that carries type names the face and its weight', () => {
+  const with_ = row => checkScript('boat', boat.replace(/(## Things[\s\S]*?\n\|[ :-]+\|[^\n]*\n)/, '$1' + row + '\n'), { last: true }).warnings.join('\n');
+  const row = (made, size) => '| milestone | solid | ' + made + ' | ' + size + ' | It tells the walker how far the town is, without it the road has no measure | stays |';
+  assert.match(with_(row('one rounded box, digits printed on it', '1; 80 cm high')), /milestone.*typeface/); assert.match(with_(row('one rounded box', '1; 80 cm high, number printed on the front')), /milestone.*typeface/);
+  assert.doesNotMatch(with_(row('one rounded box, digits in the display face, light', '1; 80 cm high')), /typeface/); assert.doesNotMatch(with_(row('one rounded box of stone', '1; 80 cm high')), /typeface/);
+});
 test('script: captions fit into their boxes, sizes follow the unit of the plan', () => {
   assert.ok(Math.abs(wordWidth('Each link was two bars.', 66) - 47) < 1, 'as measured in the browser'); assert.equal(captionFit('Each link was two bars. / There was no third.', 66, 48, 2), ''); assert.match(captionFit('Each link was two bars. / There was no third.', 80, 48, 2), /"Each link was two bars\." is 57 % .* Take 67 px/);
   assert.match(captionFit('Same beds, same rain, half the water.', 90, 40, 2), /needs \d+ % of the width for 2 lines/); assert.equal(captionFit('Same beds, same rain, half the water.', 60, 45, 2), '');

@@ -33,7 +33,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 | threads | light | 700 quads from a panel to the slab, never under 1.1 px, pulses run along them | start 34 to 183 m from the slab, bulge upwards by 1.5 to 6.5 % of their length | Show that all of them work on one thing. They draw the perspective: the eye cannot miss the point where they meet | leave by light in beat 4 |
 | stream | light, print | rows of type scrolled over the water | 14.4 m wide, 20 rows, 10 to 20 m/s, 700 m to each side | The length of the answer, longer than the picture. In beat 4 it is the thread by which the eye finds the place again | stays |
 | sky | light | computed, stars in it | near black; from beat 4 on a cold band over the horizon with a warm seam | Holds the captions. The dawn at the end is the only thing in the scene that no panel has lit | stays |
-| counter | light, type | digits that roll like a mechanical counter | digits 210 px of 1080 high, one decimal, 1.6 per second | Runs while the presenter talks: the crowd works on during the sentence | stays |
+| counter | light, type | digits in the display face of the captions, light, #fbf6ec, that roll like a mechanical counter | digits 210 px of 1080 high, one decimal, 1.6 per second | Runs while the presenter talks: the crowd works on during the sentence | stays |
 
 ## Beat 1 · 4 s · "One gardener, one notebook."
 ### Says
