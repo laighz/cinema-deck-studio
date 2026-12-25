@@ -508,6 +508,11 @@ test('a table with seconds: every row at its second, never past one, one number 
   assert.deepEqual([...table(beats, [[[0, [1, 2]]], [[0, [1, 2]], [8, [3, 2]]]])(at(1, 8))], [3, 2]);
   assert.throws(() => table(beats, [[[0, 1]]]), /1 tables for 2 beats/); assert.throws(() => table(beats, [[[0, 1]], [[0, 1], [9, 2]]]), /lasts 8 s/); assert.throws(() => table(beats, [[[0, 1]], [[0, 1], [0, 2]]]), /does not come after/); assert.throws(() => table(beats, [[[0, [1, 2]]], [[0, 1]]]), /2 numbers/);
 });
+test('a crown says in plain words what is wrong with its values', () => {
+  const { crown } = cinemaMeadow({}, { gfx: {} }), tree = { isObject3D: true };
+  assert.throws(() => crown({}, null), /the second argument is the tree/);
+  assert.throws(() => crown({}, tree, { size: 14 }), /size is 14, but it has to lie between .*share of the height/); assert.throws(() => crown({}, tree, { leaves: 5 }), /leaves is 5/); assert.throws(() => crown({}, tree, { airy: 3 }), /airy is 3/);
+});
 test('the lawn begins at the lower edge of the picture, in the corners too', () => {   // the middle was measured alone, in steps of 16 %: a rising hill kept a bare strip in front of the lens
   const { nearest } = cinemaMeadow({}, { gfx: {} }), tan = Math.tan(17 * Math.PI / 180), flat = pitch => { const c = Math.cos(pitch), s = Math.sin(pitch); return [1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0, 0, 7.35, 33.6, 1]; };   // the lens looks along -z and down by pitch
   const hit = (land, pitch = .0355) => nearest(flat(pitch), tan, 16 / 9, land), true_ = Math.tan(.0355 + Math.atan(tan));
