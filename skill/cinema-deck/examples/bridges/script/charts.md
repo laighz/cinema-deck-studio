@@ -13,12 +13,11 @@
 | pen | -1.64 to -0.3, 0.3, 0.72 to 1.12 | 1.4 × 0.1 × 0.1 | on the page under the two empty rows: tip at -1.64, 0.34, 1.12, end at -0.30, 0.37, 0.72, so that it lies level in the picture |
 | flashlight | 0.68, 0.5, 0 | 1.85 × 1 × 0.8 | at rest, from 4.2 s of beat 1 on: front of the head at -0.19, 0.73, 0.22, on the right edge of the clipboard; tail at 1.56, 1.34, -0.25; the barrel lies on the rim of the mug. It points down to the left, 19° |
 | mug | 1.49, 0, -0.23 | 0.84 × 1 × 0.84 | stands on bare wood beside the clipboard, in a place of its own, handle to the right |
-| stethoscope | -7.2 to -4.5, 0, -1.9 to 1.75 | 2.7 × 0.22 × 3.7 | chest piece at -4.7, 0, -1.75; from there the tube runs in one loop to the left and forward to the two ear tips at -4.8, 0, 0.95 and -4.8, 0, 1.6. It lies on bare wood, in a place of its own |
-| charts | -19.5 to 19.5, 0, -11.5 to 1.5 | 2.1 × 0.01 × 2.97 | 4 rows: 17, 17, 16 and, in front, 14 with the page on the clipboard. Middles of the columns at x = -18.45, then every 2.31 in rows 1 and 2, every 2.46 in rows 3 and 4; of the rows at z = -9.96, -6.64, -3.32 and 0. Each up to 0.8 cm out of line, in rows 1 and 2 up to 0.3 cm, and turned by up to 2.6°. Three places of row 4 have no chart of the field: column 6 for the stethoscope, 8 for the clipboard, 9 for the mug. Nothing lies on a chart that is counted |
+| charts | -19.5 to 19.5, 0, -11.5 to 1.5 | 2.1 × 0.01 × 2.97 | 4 rows: 17 at the far edge, 16, 16 and, in front, 15 with the page on the clipboard. Middles of the columns at x = -18.45, then every 2.31 in row 1, every 2.46 in the others; of the rows at z = -9.96, -6.64, -3.32 and 0. Each up to 0.8 cm out of line, in row 1 up to 0.3 cm, and turned by up to 2.6°. Two places of row 4 have no chart of the field: column 8 for the clipboard, 9 for the mug. Nothing lies on a chart that is counted |
 | desk | 0, -7.5, -5.3 | 44 × 7.5 × 17.4 | top 4 cm thick, x -22 to 22, z -14 to 3.4 |
-| telephone | 7.5, 0, -12.65 | 2.2 × 0.9 × 1.9 | at the far edge of the desk, turned to the chair |
-| computer | 15.25, 0, -13.05 | 5.5 × 4.6 × 1.6 | a flat screen on its foot, turned to the chair by 10° |
-| chair | 14, -7.5, -23.5 | 6 × 10 × 6 | 70 cm behind the desk, turned by 30° to the door |
+| telephone | 10.2, 0, -12.65 | 2.2 × 0.9 × 1.9 | at the far edge of the desk, turned to the chair |
+| computer | 17.2, 0, -13.05 | 5.5 × 4.6 × 1.6 | a flat screen on its foot, turned to the chair by 10° |
+| chair | 19.5, -7.5, -23.5 | 6 × 10 × 6 | 70 cm behind the desk, turned by 30° to the door |
 | floor | -90 to 90, -7.5, -350 to 40 | 180 | runs under the desk and through the corridor. Seams of the linoleum every 20 in x and in z, from x 0 and z -20 on. Two wheel tracks, .4 wide and 6 apart, come out of the corridor at x 5 and x 11 (z -50) and bend to the door, x -12 and x -6 at z -44 |
 | wall | -90 to 90, -7.5, -50 | 180 × 25 × 1 | 3.6 m behind the desk. Two openings: the door x -13.7 to -4.9, the corridor x -2 to 18 |
 | blue patch | -30, -2, -49.9 | 24 × 16 | on the wall, left; leans to the right by 10° like light that falls in at a slant |
@@ -36,14 +35,13 @@
 | page | flat, paper | `kit.print`, 2816 px high, drawn new when something is written on it | 1 sheet, 21 × 29.7 cm. Print: "Observations" at the upper left, 4 % of the width high, under it "Night shift. Page made up for this talk."; a table of 9 rows, 2.4 cm each, from 19.4 % to 93.2 % of the height; lines between the columns Time, Pulse, Breaths, Notes at 7, 20, 29.5, 38.5 and 93 % of the width. By hand, dark blue ink: 22:00 · 84 · 16 · Asleep. / 23:30 · 86 · 16 · Asleep. Skin warm. / 01:00 · 92 · 18 · Awake. No pain. / 02:10 · 104 · 24 · Restless. Says she feels strange. Handwriting `serifIt`, notes 4 % of the page width high. Rows 5 to 9 are empty | The hero: the place where a nurse writes the small thing down. The fourth row is the crack, the fifth and sixth wait for the last sentence of the talk | stays, with the question on it |
 | question | flat, handwriting | same page, same hand: two strips of the paper that open from left to right (`setDrawRange`) | 2 lines in rows 5 and 6, "What is the smallest" and "thing you saw tonight?", from 8 % to 88 % of the page width, letters 2.2 cm high from the foot of the g to the tip of the h. They run over the lines of the columns | The sentence people take home. It stands where they write themselves, not over the picture | stays |
 | yellow line | flat, marker ink | in the same drawings, `rgba(255,196,20,.92)` under the handwriting | 54: one on the page over the row 02:10, one on each of 53 charts, there over the row with the warning; 18 × 2.4 cm, it fills the row | Says "here somebody saw it" and can be counted from the last seat | stays on the paper |
-| charts | flat, paper | `kit.prints`, 6 drawings, `apply` for glow, tint and drawing | 63 sheets like the page, five rows filled by hand. 53 have a warning, for example "Short of breath." or "Not herself.". Ten have none and stay dull, row (1 is the far one) and column: 1.2, 1.8, 1.10, 1.11, 2.5, 2.10, 2.15, 2.17, 3.6, 3.7. What stands on the six drawings: see the table below | The number as things that lie there. In beat 1 they are the pale field round the hero, in beat 2 they are the message | stay on the desk |
+| charts | flat, paper | `kit.prints`, 6 drawings, `apply` for glow, tint and drawing | 63 sheets like the page, five rows filled by hand. 53 have a warning, for example "Short of breath." or "Not herself.". Ten have none and stay dull, row (1 is the far one) and column: 1.2, 1.8, 1.10, 1.11, 2.5, 2.10, 2.15, 3.6, 3.7, 4.6. What stands on the six drawings: see the table below | The number as things that lie there. In beat 1 they are the pale field round the hero, in beat 2 they are the message | stay on the desk |
 | clipboard | solid | library `clipboard` (Poly Haven): brown hardboard; the clip is dark steel that mirrors a little of the blue, with a smooth face: the file has the maker's name in its relief, leave it out | 1; board 23.6 × 33.2 cm, 4 mm thick, clip 12 × 3 cm at the far end | Lifts one page out of 64 equal ones and tilts it to us, so that it can be read at a flat angle | stays |
 | flashlight | solid | `torch` of this deck, yellow plastic, black head, a cord at the tail | 19 cm long, head 5.4 cm, barrel 3.6 cm thick | It runs through the talk: in `crack` a light passed the crack and did not stop, here it stops. The only strong colour | lies still to the end |
 | light | light | `kit.lamps`: a spot without a body, 85 cm behind the head on its axis, plus a weak one in the glass | half angle 2° at first, 2.2° on its way, 3.5° at rest; the outer third of its radius is soft | The warm light of the river, now in a hand. It shows what to read | rests on the row 02:10 and the two empty rows |
 | pen | solid | library "Boring blue ballpoint pen" `a9f4d19a7ee84db794a5e7528df6f142` | 14 cm long, 1 cm thick, blue, metal tip, tip to the left | The nearest body to the lens: it gives the size of the lines. It wrote the row above, it lies ready for the next one. Under it a soft shadow 3 mm wide, or it floats | stays |
 | mug | solid | library `5f5ccee1514c440887c072fae8e0d699`: white, coffee in it | 8.4 cm wide, 10 cm high, two thirds full | Somebody was here a minute ago. It carries the flashlight, so the light can lie there without a hand | stays |
-| stethoscope | solid | library `e0d5ec7eb4c842599205c6f65b14bdd3`, laid flat | 1; black tube 1.2 cm thick in a loop, steel chest piece 4.6 cm | Says "ward" at one glance, without a word | stays |
-| telephone | solid | library "Office Phone" `4176a01b6d0b4d13ad165c0df278a6b5`, light grey | 22 × 9 × 19 cm, receiver on it | The bridge was saved by a sentence on the phone. Here the phone lies silent and the light of the door ends at it | stays |
+| telephone | solid | library "Office Phone" `4176a01b6d0b4d13ad165c0df278a6b5`, middle grey | 22 × 9 × 19 cm, receiver on it | The bridge was saved by a sentence on the phone. Here the phone lies silent and the light of the door ends at it | stays |
 | computer | solid | library "Computer Monitor" `084347eb9e574bb3a190a104db6d34b0`, the screen painted black | 55 × 46 cm; one amber dot of 3 mm at the lower edge | It sleeps, the paper does not: the warning is not on a screen. Its dark edge closes the desk on the right | stays |
 | desk | solid | slabs with `kit.surface('floor')`, dark planks 12 cm wide, closed panels below | 4.4 × 1.74 m, 75 cm high | Carries everything. Its far edge is the line between the still life and the room | stays |
 | chair | solid | library "Office Chair" `db03012c3c484314a480b4137da8eb30`, blue-grey | seat 45 cm high, back 1 m, five feet on wheels | Somebody has just got up and gone to the patient. Without it the floor of beat 2 is empty | stays |
@@ -83,7 +81,6 @@ From the river to the desk the audience works at. The warm light is still there,
 | flashlight, first | 85–100 | 15–39 | #d8a915 #1a1c22 | only the head and a hand's width of the barrel, the rest beyond the right edge, as if in our own hand |
 | clipboard, first | 26–68 | 36–86 | #4a2a18 #1c0d08 | clip at x 43–57, y 36–43 |
 | pen, first | 40–62 | 65–70 | #2a48a8 #0a1646 | |
-| stethoscope, first | 0–28 | 49–68 | #7a8494 #07090f | chest piece at x 21–28, y 49–56, the loop runs out through the left edge |
 | mug, first | 84–97 | 46–76 | #5a6a84 #1f2735 | |
 | charts, first | 0–100 | 35–93 | #454f66 #1a2130 | pale blue boards in rows |
 | desk, first | 0–100 | 34–100 | #3a2114 #120b0a | planks between the charts and in front of them |
@@ -97,7 +94,6 @@ From the river to the desk the audience works at. The warm light is still there,
 | flashlight | 60–100 | 35–72 | #d8a915 #1a1c22 | lies, head at x 60–68, the tail runs out through the right edge |
 | pen | 20–58 | 88–97 | #2a48a8 #0a1646 | |
 | mug | 91–100 | 56–100 | #5a6a84 #1f2735 | warm rim at the top, #e0c79a |
-| stethoscope | 0–8 | 56–65 | #9aa4b4 #07090f | chest piece at x 1–7 |
 | charts | 0–100 | 36–100 | #454f66 #1a2130 | the near one on the right, x 67–100, y 73–100, can nearly be read |
 | desk | 0–100 | 35–100 | #3a2114 #120b0a | dark wood between the charts, far edge at y 35 |
 | wall | 0–65 | 0–35 | #0f1626 #090d18 | |
@@ -115,7 +111,7 @@ The eye goes from the flashlight along its light to the words "Restless. Says sh
 |---|---|---|---|
 | Front | 29 to 45 cm | 55–100 | Foot of the page, the pen, on the right the mug. First frame: 35 cm of dark planks, then the clipboard |
 | Hero | 37 to 53 cm | 38–80 | The rows of the page, the clip, the flashlight |
-| Middle | 60 cm to 1.8 m | 35–60 | The field of charts, the chest piece of the stethoscope |
+| Middle | 60 cm to 1.8 m | 35–60 | The field of charts, one of them close behind the clipboard on the left |
 | Back | 5.4 m | 0–36 | Wall with the blue patch, the door ajar |
 | Far | 5.5 to 35 m | 0–37 | Corridor, two rows of night lights, handrails, the far window |
 
@@ -143,7 +139,7 @@ The way of the light. It is even: at the right margin of the page at most 1.5 ti
 | 3.3 | 0.66, 0.49: the note | 47, 66 | 0.62, 1.45, 1.10 |
 | from 4.2 | 0.55, 0.57: flat over the paper now, 16°, which draws the round light out to a long ellipse; from margin to margin it covers v 0.38 to 0.79 | 39, 75; at 6 s its upper edge at y 64 to 67, its lower edge from 60, 89 to 17, 97 | -0.19, 0.78, 0.22 |
 
-The other lights stand still. The door: warm #ffd78c, brightest at the height of a bedside lamp. The night lights: #ffe0a0, each with a pool on the floor. A window behind us on the left: pale blue #8e9fc2, it draws the blue patch and gives the charts, the mug and the tube their cold side. From the corridor on the right a little blue on the far edge of the desk. Out of the light paper is blue-grey, never black. In the cone of the flashlight a thin haze with dust. Lightest #ffd78c in the gap of the door and #e6d4b4 on the page, darkest #07090f in the tube.
+The other lights stand still. The door: warm #ffd78c, brightest at the height of a bedside lamp. The night lights: #ffe0a0, each with a pool on the floor. A window behind us on the left: pale blue #8e9fc2, it draws the blue patch and gives the charts and the mug their cold side. From the corridor on the right a little blue on the far edge of the desk. Out of the light paper is blue-grey, never black. In the cone of the flashlight a thin haze with dust. Lightest #ffd78c in the gap of the door and #e6d4b4 on the page, darkest #07090f in the clip.
 
 ### Seconds
 | s | What happens |
@@ -156,7 +152,7 @@ The other lights stand still. The door: warm #ffd78c, brightest at the height of
 | from 4.6 | The picture stands. Only the dust drifts |
 
 ### Things
-- page, clipboard, pen, mug, stethoscope, charts, desk: stay
+- page, clipboard, pen, mug, charts, desk: stay
 - wall, blue patch, door, door light, corridor, night lights, far window, floor: stay
 - light: moves along the line and stays at the note; the paper has no yellow mark yet, and rows 5 to 9 are empty
 - flashlight: moves with it and is laid down at 4.2 s; from then on it lies still
@@ -188,11 +184,10 @@ One line becomes a number. The lens rises until all 64 charts lie below us, and 
 | flashlight | 49–54 | 84–89 | #d8a915 #1a1c22 | small and yellow, on the mug |
 | mug | 53–55 | 84–89 | #8d93a0 #1f2735 | from above, a dark round of coffee |
 | pen | 46–49 | 90–92 | #2a48a8 #0a1646 | |
-| stethoscope | 33–40 | 80–95 | #9aa4b4 #07090f | black loop on bare wood between two charts |
 | desk | 0–100 | 45–100 | #3b2012 #160b08 | far edge at y 45 from x 9 to 91 |
-| telephone | 62–67 | 44–51 | #8d93a0 #3c414d | a warm edge on the left from the strip of light |
-| computer | 74–87 | 36–50 | #46546e #0a0d14 | black, a blue line along its edges, the amber dot |
-| chair | 66–78 | 15–45 | #2a3a58 #0e1524 | back, seat and foot, one blue rim |
+| telephone | 67–72 | 45–50 | #6d7480 #2c313c | a warm edge on the left from the strip of light |
+| computer | 78–90 | 34–50 | #2a3448 #0a0d14 | black, a blue line along its edges, the amber dot |
+| chair | 73–88 | 13–45 | #1c2c50 #0a1022 | back, seat and foot, one blue rim |
 | floor | 0–100 | 4–50 | #22345e #0b1120 | darkest on the left under the words, a soft blue shine at x 52–70 |
 | door light | 42–61 | 0–45 | #a87a44 #332a33 | the bright foot of the gap at x 42–45, y 0–4, then the strip to the telephone, x 44–47 at y 9, 48–52 at y 22, 57–61 at the desk |
 | door | 35–43 | 0–4 | #1a2233 #0c111d | only its foot |
@@ -205,14 +200,14 @@ First frame = last frame of beat 1. The eye goes from the number to the bright f
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
-| Front | 3.2 to 3.4 m | 78–100 | Front row with clipboard, flashlight, mug, stethoscope; below it the planks run out through the lower edge |
+| Front | 3.2 to 3.4 m | 78–100 | Front row with clipboard, flashlight and mug; below it the planks run out through the lower edge |
 | Hero | 3.3 to 4 m | 51–95 | 64 charts |
 | Middle | 4.1 to 4.4 m | 36–51 | Far edge of the desk, telephone, computer |
 | Back | 5 to 7 m | 4–45 | Floor with the strip of light, the chair |
 | End | 7.2 to 7.5 m | 0–4 | Foot of the wall, the gap of the door, the mouth of the corridor |
 
 ### Ground
-Two grounds, one behind the other. The desk: dark planks between the charts. Every bright chart throws a warm shimmer on the wood round it, 5 cm far, so the planks are warm brown there and nearly black round the dull ones. The front edge stays outside, just below the picture. The floor behind it: blue-grey linoleum, polished, a thin seam every 2 m, the two faint wheel tracks out of the corridor. It mirrors the door as a long soft stroke and the night lights as warm spots at the upper edge. The foot of the wall closes it at y 4. On the way up the room sinks out through the upper edge while the desk opens below; no moment without charts, floor or wall in every part of the picture.
+Two grounds, one behind the other. The desk: dark planks between the charts. Every bright chart throws a faint warm shimmer on the wood round it, 5 cm far, no glowing outline, so the planks are warm brown there and nearly black round the dull ones. The front edge stays outside, just below the picture. The floor behind it: blue-grey linoleum, polished, a thin seam every 2 m, the two faint wheel tracks out of the corridor. It mirrors the door as a long soft stroke and the night lights as warm spots at the upper edge. The foot of the wall closes it at y 4. On the way up the room sinks out through the upper edge while the desk opens below; no moment without charts, floor or wall in every part of the picture.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
@@ -228,7 +223,7 @@ Two grounds, one behind the other. The desk: dark planks between the charts. Eve
 Up and a little back in one swing: every second the height grows by the same factor (`log: true`, `ease: 'glide'`), so it feels even from 18 cm to 3 m. The clipboard stays in the picture all the way and ends at the lower edge. Sharp everywhere from 2 s on.
 
 ### Light and air
-The charts are the light. Each bright one glows warm by itself, near the page #d8cbb0, at the outer ends #a89a7c, so that the field keeps a middle. One large warm lamp, unseen, 2.6 m above the desk, comes up with them, weak: only so far that the planks between the charts show their grain. The ten dull ones keep the blue of the window behind us, #454e64. On the floor the strip of the door: #a87a44 only in the first 40 cm, y 0 to 5. Then it falls quickly to #46382f and stays so from y 8 to 26, where the digits of 64 stand on it: a soft warm shade on the blue floor, less than half as bright as the shine beside it is blue, never a line behind the number. At the desk #332a33. The blue shine on the floor comes from the corridor and puts a thin rim on the chair and the computer. Darkest #07090f in the tube, but no part of the picture is black.
+The charts are the light. Each bright one glows warm by itself, near the page #d8cbb0, at the outer ends #a89a7c, so that the field keeps a middle. One large warm lamp, unseen, 2.6 m above the desk, comes up with them, weak: only so far that the planks between the charts show their grain. The ten dull ones keep the blue of the window behind us, #454e64. On the floor the strip of the door: #a87a44 only in the first 40 cm, y 0 to 5. Then it falls quickly to #46382f and stays so from y 8 to 26, where the digits of 64 stand on it: a soft warm shade on the blue floor, less than half as bright as the shine beside it is blue, never a line behind the number. At the desk #332a33. The blue shine on the floor comes from the corridor and puts a thin rim on the chair and the computer. While the lens rises, the room sinks to half its light, floor, chair, computer and bare wood: an eye that looks at a lit table sees the rest darker. So the number stands on a quiet ground. Darkest #07090f in the clip, but no part of the picture is black.
 
 ### Seconds
 | s | What happens |
@@ -241,7 +236,6 @@ The charts are the light. Each bright one glows warm by itself, near the page #d
 
 ### Things
 - page, clipboard, pen, mug, flashlight, light, desk: stay
-- stethoscope: stays, from 2 s on its whole loop can be seen
 - charts: change; 53 light up in the order of the ring, ten stay as they are
 - yellow line: enters by action at 3 s, drawn from left to right on one sheet after the other
 - telephone, computer, chair, floor: stay; from 2.6 s on they are in the picture, because the lens has risen
@@ -254,7 +248,7 @@ The charts are the light. Each bright one glows warm by itself, near the page #d
 Figure "54 of 64" x 6–59, y 8–24, 210 px; caption x 6–34, y 28–36, two lines, 40 px, "had warnings in the chart" and "within eight hours of the arrest"; source line "Schein et al., Chest, 1990" x 6–23, y 38–41, 28 px; all warm white on the dark floor. The block starts 26 px higher than usual (`places`, x 110, y 78), so that its last line ends 4 % above the desk. Sound: a low `whoosh`, very soft, at 0.5 s; five `tick` at 3, 3.6, 4.2, 4.8 and 5.4 s, each a little higher and softer, like paper that settles; then only the night.
 
 ### Not like this
-A bar or a pie. Charts that switch on in rows or at random. All 64 lit first and ten dimmed afterwards: then the ten are the event. White paper that shines like a screen. A dark hall round a bright table. A strip of light that cuts through the number. A cup, a tube or a hand on a chart that is to be counted: four strangers out of four named it.
+A bar or a pie. Charts that switch on in rows or at random. All 64 lit first and ten dimmed afterwards: then the ten are the event. White paper that shines like a screen. A dark hall round a bright table. A strip of light that cuts through the number. Anything on a chart that is to be counted, and any second thing on the desk beside flashlight and mug: a stethoscope in the front row was named by six strangers out of six. A lit chair beside the number.
 
 ### Hand-over
 The page in the front row with the light on its two empty rows. The lens goes back to it.
@@ -275,7 +269,6 @@ The talk ends on two empty lines. The lens comes back to the one page, where the
 | pen | 14–74 | 76–87 | #2a48a8 #0a1646 | tip to the left |
 | clipboard | 0–87 | 12–100 | #6b3a1a #1c0d08 | clip at x 31–57, y 12–24 |
 | charts | 0–100 | 22–100 | #454f66 #1a2130 | on the left a small corner, x 0–14, y 25–47; on the right two sheets, x 72–100 |
-| stethoscope | 0–8 | 39–50 | #9aa4b4 #07090f | chest piece at x 0–8, half cut by the edge |
 | desk | 0–100 | 21–100 | #4a2412 #160b08 | wood between the sheets on the right |
 | wall | 0–71 | 0–22 | #0f1626 #090d18 | |
 | blue patch | 13–43 | 0–19 | #1a2c4e #122040 | half behind the clip |
@@ -313,7 +306,7 @@ The page itself: it fills the lower half from edge to edge, paper with fine grai
 Down in the same swing as up, then nearer than in beat 1, as close as one holds a pen. From 3.4 s on the lens does not move any more. Sharp are the question, the yellow line and the pen; the clip is a little soft, the room behind is soft: night lights as discs 1.5 % wide, the door a warm bar without hard edges.
 
 ### Light and air
-As in beat 1: the flashlight on the right has not moved, its band lies on the row 02:10, on both rows of the question and on the pen. The word "tonight?" is as bright as the word "What": paper #e6d4b4 at the right margin, #dfcdb4 in the middle, #a8947d on the left, ink #10204f. Outside the band the paper is blue-grey, #6a6b78 above and #65626c at the foot. The door ajar from behind, warm, puts a thin line on the edge of the clip. The blue of the window on the left lies on the charts. The glow of the flashlight breathes by 2 % in five seconds. Lightest #ffd78c in the gap of the door, darkest #07090f in the tube; at least two thirds of the picture stay darker than the paper.
+As in beat 1: the flashlight on the right has not moved, its band lies on the row 02:10, on both rows of the question and on the pen. The word "tonight?" is as bright as the word "What": paper #e6d4b4 at the right margin, #dfcdb4 in the middle, #a8947d on the left, ink #10204f. Outside the band the paper is blue-grey, #6a6b78 above and #65626c at the foot. The door ajar from behind, warm, puts a thin line on the edge of the clip. The blue of the window on the left lies on the charts. The glow of the flashlight breathes by 2 % in five seconds. Lightest #ffd78c in the gap of the door, darkest #07090f in the clip; at least two thirds of the picture stay darker than the paper.
 
 ### Seconds
 | s | What happens |
@@ -329,7 +322,7 @@ As in beat 1: the flashlight on the right has not moved, its band lies on the ro
 - page, clipboard, pen, flashlight, light: stay, nothing on them has moved since beat 1
 - yellow line: stays; the one on the page lit, the others in the shade
 - charts: change back to blue by 2.2 s and stay
-- stethoscope, desk: stay
+- desk: stays
 - mug: stays; from 2.4 s on outside the picture, right of the flashlight
 - telephone, computer, chair, floor: leave by camera through the upper right corner by 2.2 s
 - wall, blue patch, door, door light, corridor, night lights, far window: stay; from 2.2 s on they are back in the picture, because the lens looks up again

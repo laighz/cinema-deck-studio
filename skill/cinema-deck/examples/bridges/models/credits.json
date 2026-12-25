@@ -123,14 +123,6 @@
     "url": "https://polyhaven.com/a/clipboard",
     "source": "Poly Haven"
   },
-  "stethoscope": {
-    "id": "e0d5ec7eb4c842599205c6f65b14bdd3",
-    "name": "Rigged Stethoscope",
-    "author": "Simon Pasi",
-    "licence": "CC BY 4.0",
-    "url": "https://sketchfab.com/3d-models/e0d5ec7eb4c842599205c6f65b14bdd3",
-    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
-  },
   "mug": {
     "id": "5f5ccee1514c440887c072fae8e0d699",
     "name": "Coffee Mug (School Project)",

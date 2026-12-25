@@ -617,7 +617,7 @@
    "chartBecause": "a patient chart is the sheet of paper nurses write on, not a diagram",
    "beats": [
     {
-     "frame": "A chart on a clipboard, a mug, a stethoscope; the yellow flashlight comes in from the right, and its light lies on the line of ten past two",
+     "frame": "A chart on a clipboard among other charts, a mug; the yellow flashlight comes in from the right, and its light lies on the line of ten past two",
      "view": "low over the desk, a hand away",
      "change": "the yellow flashlight goes along one line, is laid down on the mug, and its light stays at the note"
     },
@@ -924,7 +924,6 @@
     "clipboard": "models/clipboard.glb",
     "mug": "models/mug.glb",
     "pen": "models/pen.glb",
-    "stethoscope": "models/stethoscope.glb",
     "phone": "models/phone.glb",
     "monitor": "models/monitor.glb",
     "chair": "models/chair.glb"

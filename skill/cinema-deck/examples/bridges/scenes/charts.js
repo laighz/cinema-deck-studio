@@ -13,9 +13,9 @@
   const MID = V(-1.37, .53, .25), UX = V(2.05, 0, -.44).normalize(), NY = V().crossVectors(V(.59, -.86, 2.78).normalize(), UX).normalize(), VZ = V().crossVectors(UX, NY).normalize();
   const P = (u, v, h = 0) => MID.clone().addScaledVector(UX, (u - .5) * W).addScaledVector(VZ, (v - .5) * H).addScaledVector(NY, h);
   const TIP = V(-1.64, .334, 1.12), END = V(-.30, .364, .72);   // the pen
-  // 64 charts in 4 rows: 17, 17, 16 and 14. One place in front holds the clipboard; the one to the right of it stays free for the mug, another for the stethoscope: nothing lies on a chart that is counted
-  const HOME = 3 * 16 + 7, MOVED = { [HOME + 1]: [0, 16], [HOME - 2]: [1, 16] }, cell = i => MOVED[i] || [Math.floor(i / 16), i % 16];   // [row from the back, column]
-  const spot = i => { const [r, c] = cell(i), tight = r < 2; return [-18.45 + (tight ? 2.306 : 2.46) * c + (rnd(i) - .5) * (tight ? .06 : .16), -9.96 + 3.32 * r + (rnd(i + 30) - .5) * .16, (rnd(i + 60) - .5) * (tight ? .05 : .09)]; };
+  // 64 charts in 4 rows: 17, 16, 16 and 15. One place in front holds the clipboard, the one to the right of it stays free for the mug: nothing lies on a chart that is counted
+  const HOME = 3 * 16 + 7, MOVED = { [HOME + 1]: [0, 16] }, cell = i => MOVED[i] || [Math.floor(i / 16), i % 16];   // [row from the back, column]
+  const spot = i => { const [r, c] = cell(i), tight = r < 1; return [-18.45 + (tight ? 2.306 : 2.46) * c + (rnd(i) - .5) * (tight ? .06 : .16), -9.96 + 3.32 * r + (rnd(i + 30) - .5) * .16, (rnd(i + 60) - .5) * (tight ? .05 : .09)]; };
   const DULL = new Set([[1, 2], [1, 8], [1, 10], [1, 11], [2, 5], [2, 10], [2, 15], [3, 6], [3, 7], [4, 6]].map(([r, c]) => (r - 1) * 16 + c - 1).slice(0, ALL - HIT));
 
   // ================================================================ light
@@ -54,6 +54,7 @@
   const GLOW = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, premultipliedAlpha: true };   // light that only adds: write vec4(light, 0.)
 
   // ================================================================ the room
+  // from above the bright sheets are the subject: floor, chair and screen sink back into the dark, as they do for an eye that looks at a lit table
   // floor: blue-grey linoleum, sheets of 2 m, two tracks of bed wheels out of the corridor and round to the door, the strip of light, a blue shine from the corridor
   const floorMat = kit.shader(S, `uniform vec3 base; void main(){ vec3 n=normalize(wn); micro=0.; vec2 p=wp.xz, f=fwidth(p)+1e-4; Grain s=grain(dMineral,vec2(.04,1.1)); vec3 b=base*(.84+.30*(fbm(p*.10)*.6+fbm(p*.7+3.)*.4)+.10*s.h);
       vec2 d=abs(fract(p/20.+.5)-.5)*20.; float ln=max((1.-smoothstep(.04,.05+f.x*1.4,d.x))*min(1.,.2/f.x),(1.-smoothstep(.04,.05+f.y*1.4,d.y))*min(1.,.2/f.y)); b*=1.-.42*ln;
@@ -62,7 +63,7 @@
       float q=p.y+49.6, k=q/35.6, w=mix(1.,1.8,k), st=(1.-smoothstep(w*.30,w*1.5+3.2*k,abs(p.x-mix(-5.9,8.5,k))))*smoothstep(-.1,.1,q);
       float far=mix(1.,.36,smoothstep(3.,13.,q))+.22*smoothstep(23.,31.,q); c+=st*(vec3(.30,.13,.030)*exp(-q*q/16.)+vec3(.030,.0155,.0045)*far);
       c+=vec3(.0062,.0110,.0270)*exp(-pow((p.x-9.)/8.5,2.))*mix(.42,1.,1.-smoothstep(-44.,-14.,p.y))*step(-60.,p.y)*(1.-.45*st)*(.90+.20*noise(p*.22+vec2(seconds*.07,-seconds*.05)));
-      o=vec4(fogged(c,wp),1.); }`, { base: color('#646c80') }); floorMat.userData.mirror = true;
+      o=vec4(fogged(c*mix(1.,.50,smoothstep(7.,19.,camPos.y)),wp),1.); }`, { base: color('#646c80') }); floorMat.userData.mirror = true;
   const floor = put(new THREE.PlaneGeometry(180, 390).rotateX(-PI / 2).translate(0, -7.5, -155), floorMat); kit.name('floor', floor);
   // wall with two openings; the walls, the ceiling and the end of the corridor
   const plaster = tint => kit.shader(S, `uniform vec3 base; void main(){ vec3 n=normalize(wn); micro=0.; Grain s=grain(dMineral,vec2(.05,1.2)), f=grain(dFibre,vec2(.8,3.)); vec3 b=base*(1.+.18*s.h+.26*s.b+.1*f.h); b*=mix(.60,1.,smoothstep(-6.80,-6.74,wp.y)); if(wp.z<-50.6) b*=mix(.74,1.,smoothstep(.90,1.,wp.y)); vec3 c=surf(b,.86,0.,bump(n,s.g+f.g*.7,.16),wp,0.); if(wp.z<-50.6) c+=b*vec3(.055,.095,.150); c=mix(c,vec3(.0095,.0120,.0215),step(.5,abs(n.x))*step(-50.55,wp.z)); o=vec4(fogged(c,wp),1.); }`, { base: color(tint) });
@@ -89,12 +90,12 @@
   const deskMat = patch(kit.surface(S, 'floor', { size: 15.6, tint: '#cf8450', mix: 1, rough: .52, relief: .9 }), [['uniform vec3 tintC;', `uniform vec3 tintC, uWarm; uniform float uR; uniform highp sampler2D uLit;
       float shimmer(vec2 p){ ivec2 i0=ivec2(floor((p-vec2(-18.45,-9.96))/vec2(2.46,3.32))); float s=0.; for(int k=0;k<4;k++){ ivec2 c=i0+ivec2(k&1,k>>1); if(c.x<0||c.y<0||c.x>15||c.y>3) continue; vec4 q=texelFetch(uLit,c,0); if(q.z<.5) continue;
           float d=distance(q.xy,vec2(-1.37,.25)); vec2 e=max(abs(p-q.xy)-vec2(1.05,1.485),0.); s+=clamp((uR-d)/3.8,0.,1.)*exp(-dot(e,e)*7.-length(e)*1.4)*mix(1.,.55,smoothstep(3.,22.,d)); } return min(s,1.5); }`],
-    ['vec3 c=surf(b,rg,0.,n,wp,0.);', 'vec3 c=surf(b,rg,0.,n,wp,0.)*mix(1.,.62,smoothstep(7.,19.,camPos.y)); if(uR>0.&&n.y>.5) c+=b*uWarm*shimmer(wp.xz)*.31;']], { uR, uWarm, uLit: { value: litMap } });   // every bright chart throws a warm shimmer on the wood round it, 5 cm far
+    ['vec3 c=surf(b,rg,0.,n,wp,0.);', 'vec3 c=surf(b,rg,0.,n,wp,0.)*mix(1.,.62,smoothstep(7.,19.,camPos.y)); if(uR>0.&&n.y>.5) c+=b*uWarm*shimmer(wp.xz)*.20;']], { uR, uWarm, uLit: { value: litMap } });   // every bright chart throws a warm shimmer on the wood round it, 5 cm far
   const top = put((kit.roundedBox || ((w, h, d) => new THREE.BoxGeometry(w, h, d)))(44, .4, 17.4, .05), deskMat); top.position.set(0, -.2, -5.3); const under = put(box(-21.5, 21.5, -7.5, -.4, -13.5, 2.9), kit.material(S, { kind: 'matte', tint: '#4a3226' })); kit.name('desk', top, under);   // kit-made: a desk is a slab on closed panels
-  const phone = kit.model(S, 'phone', { height: .9, at: [7.5, 0, -12.65], stretch: [1.3, 1, .88], tint: '#c2c8d2', mix: .8, lift: 1.7 }); kit.name('telephone', phone);
-  const screen = kit.model(S, 'monitor', { size: 5.5, at: [15.25, 0, -13.05], rotY: PI + .1745, paint: 'float l=dot(base,vec3(.3,.6,.1)); base=vec3(.115,.142,.205)*(.6+.8*min(l,1.)); rough=.42; float e=1.-abs(dot(normalize(wn),normalize(camPos-wp))); shine+=vec3(.022,.034,.066)*(.25+smoothstep(.55,1.,e));' }); screen.traverse(m => { if (m.material?.uniforms?.mEmiC) m.material.uniforms.mEmiC.value.set(0, 0, 0); }); kit.name('computer', screen);
-  const dot = put(new THREE.PlaneGeometry(.6, .6), light('float r=length(suv-.5)*2.; o=vec4(vec3(1.,.42,.06)*(1.6*(1.-smoothstep(.12,.20,r))+.14*pow(max(1.-r,0.),3.)),0.);', {}, GLOW)); dot.position.set(13.2, .62, -12.55); dot.rotation.set(-.75, 0, 0); dot.userData.noReflect = true;
-  const chair = kit.model(S, 'chair', { height: 10, at: [14, -7.5, -23.5], rotY: 1.047, paint: 'float l=dot(base,vec3(.3,.6,.1)); base=vec3(.38,.52,.78)*(.55+.9*min(l,1.)); rough=.6; float e=1.-abs(dot(normalize(wn),normalize(camPos-wp))); shine+=vec3(.010,.017,.036)*smoothstep(.45,1.,e);' }); kit.name('chair', chair);
+  const phone = kit.model(S, 'phone', { height: .9, at: [10.2, 0, -12.65], stretch: [1.3, 1, .88], tint: '#8d95a4', mix: .85, lift: 1 }); kit.name('telephone', phone);
+  const screen = kit.model(S, 'monitor', { size: 5.5, at: [17.2, 0, -13.05], rotY: PI + .1745, paint: 'float l=dot(base,vec3(.3,.6,.1)); base=vec3(.115,.142,.205)*(.6+.8*min(l,1.)); rough=.42; float e=1.-abs(dot(normalize(wn),normalize(camPos-wp))); shine+=vec3(.022,.034,.066)*(.25+smoothstep(.55,1.,e)); float sink=mix(1.,.55,smoothstep(7.,19.,camPos.y)); base*=sink; shine*=sink;' }); screen.traverse(m => { if (m.material?.uniforms?.mEmiC) m.material.uniforms.mEmiC.value.set(0, 0, 0); }); kit.name('computer', screen);
+  const dot = put(new THREE.PlaneGeometry(.6, .6), light('float r=length(suv-.5)*2.; o=vec4(vec3(1.,.42,.06)*(1.6*(1.-smoothstep(.12,.20,r))+.14*pow(max(1.-r,0.),3.)),0.);', {}, GLOW)); dot.position.set(15.15, .62, -12.55); dot.rotation.set(-.75, 0, 0); dot.userData.noReflect = true;
+  const chair = kit.model(S, 'chair', { height: 10, at: [19.5, -7.5, -23.5], rotY: 1.047, paint: 'float l=dot(base,vec3(.3,.6,.1)); base=vec3(.38,.52,.78)*(.55+.9*min(l,1.)); rough=.6; float e=1.-abs(dot(normalize(wn),normalize(camPos-wp))); shine+=vec3(.010,.017,.036)*smoothstep(.45,1.,e); float sink=mix(1.,.50,smoothstep(7.,19.,camPos.y)); base*=sink; shine*=sink;' }); kit.name('chair', chair);
 
   // ================================================================ the charts
   const XS = [.07, .20, .295, .385, .93], T0 = .235, DY = .082;
@@ -122,12 +123,6 @@
   penIn.quaternion.copy(turned); penIn.position.copy(PA.clone().add(PB).multiplyScalar(-.5 * 1.4 / PA.distanceTo(PB)).applyQuaternion(turned)); pen.add(penIn); pen.scale.set(1.22, 1.22, 1); pen.position.copy(TIP).add(END).multiplyScalar(.5); pen.quaternion.setFromUnitVectors(V(0, 0, 1), TIP.clone().sub(END).normalize()); S.world.add(pen); kit.name('pen', pen);
   penIn.traverse(m => { const u = m.material?.uniforms; if (u && /Object_(4|6)\b/.test(m.name)) { u.mCut.value = 0; u.uBlue.value = 1; } });
   const mug = kit.model(S, 'mug', { height: 1, at: [1.589, .012, -.196], rotY: -2.2143, lift: 1.35, rough: .62 }); kit.name('mug', mug);
-  // the stethoscope: chest piece and ear tips from the library, the tube laid in one loop
-  const rubber = kit.shader(S, 'void main(){ vec3 n=normalize(wn); micro=0.; coat=.75; skin=n; o=vec4(fogged(surf(vec3(.010,.012,.018),.42,0.,n,wp,0.),wp),1.); }'), steel = kit.material(S, { kind: 'metal', tint: '#c4ccd8' });
-  const DOWN = .55, low = p => V(p[0], p[1], p[2] + DOWN), rope = (pts, r, mat) => put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(low), false, 'centripetal'), 40 * pts.length, r, 12), mat, false);   // kit-made: the tube has to lie in the loop of the plan
-  const chest = kit.model(S, 'stethoscope', { size: 3, split: true, hide: /Object_(9|11|13|14)\b/, at: [-4.7 - .333, .015, -2.3 + .756 + DOWN] }), ears = kit.model(S, 'stethoscope', { size: 3.51, split: true, hide: /Object_(7|13|14)\b/, at: [-6.47, .015, 1.455 + DOWN], rotY: -PI / 2 });
-  const tube = rope([[-4.92, .085, -2.34], [-5.35, .08, -2.42], [-6.05, .08, -2.32], [-6.62, .08, -1.82], [-6.55, .08, -1.15], [-5.95, .08, -.80], [-5.42, .08, -1.12], [-5.50, .09, -1.68], [-6.10, .13, -1.80], [-6.66, .20, -1.48], [-7.02, .10, -.80], [-7.08, .08, -.10], [-6.85, .08, .48], [-6.42, .10, .72]], .06, rubber);   // kit-made: the tube has to lie in the loop of the plan
-  const arms = join([[[-6.44, .10, .70], [-6.05, .11, .46], [-5.5, .13, .32], [-5.05, .16, .33], [-4.82, .17, .40]], [[-6.44, .10, .74], [-6.05, .11, .98], [-5.5, .13, 1.13], [-5.05, .16, 1.12], [-4.82, .17, 1.05]]].map(a => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(a.map(low)), 60, .034, 10)).concat([new THREE.SphereGeometry(.10, 20, 14).translate(-6.43, .10, .72 + DOWN)])), spring = put(arms, steel, false); kit.name('stethoscope', chest, ears, tube, spring);   // kit-made: two spring arms
 
   // ================================================================ the flashlight and its light
   // second, aim on the page (u, v), front of the head, half angle of the light. From 4.2 s on it lies: head on the clipboard, barrel on the mug
