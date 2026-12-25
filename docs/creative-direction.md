@@ -2,6 +2,21 @@
 
 The author's published brief set the topic, took an ambitious view of the subject, and gave the model broad freedom in graphics and transitions. The author reports a single prompt and roughly 40 minutes. The output's scene grammar, shader stack, callbacks, and interaction are observations from the supplied HTML and recording. [Prompt reply](https://x.com/fluxxrider/status/2125701190872915996) · [Timing reply](https://x.com/fluxxrider/status/2125656743493726322)
 
+## How the reference was made: what is known and what is not
+
+Collected on 25 December 2026. X refused to serve the author's posts, so his words are taken from articles that quote them. The first one quotes the prompt in full: [teardown](https://ai.satyajit.si/articles/the-last-boring-slide), [report](https://mactokyo.com/journal/last-boring-slide-claude-opus-5-6/).
+
+| | Status |
+|---|---|
+| One prompt of six sentences: the topic, "no anchor bias", the most elaborate presentation ever, all sorts of graphics and transitions, "you have taste and you have the ability" | said by the author, quoted second hand |
+| No creative direction beyond it: no style guide, no reference pictures, no script | said by the author, quoted second hand |
+| One agent, very high effort (`xhigh`), about 40 minutes, one shot | said by the author, quoted second hand |
+| About 90 dollars at API prices | said by the author, quoted second hand |
+| The model could look at its own frames: the file has a `headless` switch and `__deck.test` with `seek`, `draw` and `perf`, which open any beat at any second | read in the source; that it was used this way is a guess |
+| How many tries came before, chat or Claude Code, which tools, the order of the steps | unknown, only the author's session log would show it |
+
+What follows for this repo: the reference had no script. Its quality came from a strong model with much effort and a free hand. The rebuilds show that a script can carry a picture from one agent to another. They do not show that a script or this skill makes a better deck than a free hand. **No run in `evals/` is a control without the skill** [open].
+
 ## Make the motion explain something
 
 1. Give the deck a point of view in one sentence. Choose a physical relationship for each main insight. For a bottleneck, accumulating objects can show why extra input stops helping. For feedback, a second pass through the same space can show what changed.
