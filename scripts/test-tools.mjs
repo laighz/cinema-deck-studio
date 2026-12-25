@@ -499,6 +499,14 @@ test('a cut needs what it is made of in the scene files', () => {
 test('the cut that folded a paper boat is refused with a way out', () => {
   assert.throws(() => makeReferenceDeck(readFileSync(dir + 'source.html', 'utf8'), { title: 'T', sequence: ['a', 'b'], scenes: { a: { title: 'A', module: './a.js', beats: [{ caption: 'c', notes: 'n' }] }, b: { title: 'B', module: './b.js', transition: 'fold', beats: [{ caption: 'c', notes: 'n' }] } } }), /paper boat.*"carry"/);
 });
+test('a table with seconds: every row at its second, never past one, one number or many', () => {
+  const src = readFileSync(new URL('../skill/cinema-deck/assets/fidelity/kit.mjs', import.meta.url), 'utf8'), from = src.indexOf('  const through = '), to = src.indexOf('  // The camera table of a script, row for row'), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const table = new Function('clamp', src.slice(from, to) + 'return table;')(clamp), beats = [{ seconds: 4 }, { seconds: 8 }], at = (b, s) => ({ beat: b, p: [b ? 1 : s / 4, b ? s / 8 : 0] });
+  const sun = table(beats, [[[0, 74]], [[0, 74], [2, 43], [5, .6], [6, 0], [8, 0]]]); assert.equal(sun(at(0, 3)), 74); for (const [s, v] of [[0, 74], [2, 43], [5, .6], [8, 0]]) assert.ok(Math.abs(sun(at(1, s)) - v) < 1e-9);
+  for (let s = 0, was = 75; s <= 8; s += .1) { const v = sun(at(1, s)); assert.ok(v <= was + 1e-9 && v >= -1e-9, 'falls and never runs past a row'); was = v; }
+  assert.deepEqual([...table(beats, [[[0, [1, 2]]], [[0, [1, 2]], [8, [3, 2]]]])(at(1, 8))], [3, 2]);
+  assert.throws(() => table(beats, [[[0, 1]]]), /1 tables for 2 beats/); assert.throws(() => table(beats, [[[0, 1]], [[0, 1], [9, 2]]]), /lasts 8 s/); assert.throws(() => table(beats, [[[0, 1]], [[0, 1], [0, 2]]]), /does not come after/); assert.throws(() => table(beats, [[[0, [1, 2]]], [[0, 1]]]), /2 numbers/);
+});
 test('the lawn begins at the lower edge of the picture, in the corners too', () => {   // the middle was measured alone, in steps of 16 %: a rising hill kept a bare strip in front of the lens
   const { nearest } = cinemaMeadow({}, { gfx: {} }), tan = Math.tan(17 * Math.PI / 180), flat = pitch => { const c = Math.cos(pitch), s = Math.sin(pitch); return [1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0, 0, 7.35, 33.6, 1]; };   // the lens looks along -z and down by pitch
   const hit = (land, pitch = .0355) => nearest(flat(pitch), tan, 16 / 9, land), true_ = Math.tan(.0355 + Math.atan(tan));

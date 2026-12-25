@@ -250,6 +250,8 @@ const cam = kit.track(S, spec.beats, [
 // in update: cam.pose(state). In a computed world: const c = cam.at(state); W.camera(c.pos, c.look, c.fov);
 ```
 
+Every other table of the script that has seconds (height of the sun, share of a light, a level that sinks) goes through `kit.table`, with the same curve: `const sun = kit.table(spec.beats, [[[0, [74, 1.2]]], [[0, [74, 1.2]], [4.8, [1.3, .05]], [8, [0, 4.6]]]])`, then `const [az, el] = sun(state)` in update. Rows with one number give one number.
+
 Two equal rows let it stand. The fifth place of a row takes `roll` (degrees), `focus` and `aperture`. The first row of a beat repeats the last one of the beat before, or the picture jumps.
 
 `kit.shots(S, keys)` is for scenes without such a table. It takes one key per beat, plus an entry shot in front for scenes that open from elsewhere. Beat i moves from key i−1 to key i.

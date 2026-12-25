@@ -43,7 +43,8 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
     if(w.z>.02){ Scan c=scan(L,q.xy,la.xy,sh.xy,size); s.col+=w.z*c.c; s.h+=w.z*c.h; g+=w.z*vec3(c.g.x,c.g.y,0.); }
     s.col*=sMean[L]; s.n=normalize(n+g*relief); return s; }`;
   const MARCH = `
-  float march(vec3 ro,vec3 rd,float t,float far,float px,int n,float k){ for(int i=0;i<n;i++){ float d=map(ro+rd*t,px*t,true); if(d<px*t*.8||t>far) break; t+=d*k; } return t; }
+  bool spent=false;   // true after a march that ran out of steps in the open air: no hit, whatever t says
+  float march(vec3 ro,vec3 rd,float t,float far,float px,int n,float k){ spent=true; for(int i=0;i<n;i++){ float d=map(ro+rd*t,px*t,true); if(d<px*t*.8||t>far){ spent=false; break; } t+=d*k; } return t; }
   vec3 normal(vec3 p,float e){ vec3 n=vec3(0.); for(int i=0;i<4;i++){ vec3 k=2.*vec3(ivec3((i+3)>>1,i>>1,i)&1)-1.; n+=k*map(p+k*e,e,true); } return normalize(n); }   // a loop, so that map is inlined once and long worlds still compile
   float edge(vec3 p,vec3 n,float s){ return sat(1.+map(p-n*s,.02*s,false)/s); }   // 0 on a face, up to 1 within s metres of an outer edge: where paint chips, wood is worn round and steel shines
   float occlusion(vec3 p,vec3 n,float s){ float a=0.; for(int k=1;k<=4;k++){ float h=s*float(k*k)*.25; a+=sat(map(p+n*h,.02*s,false)/h*1.25); } a*=.25; return a*(.15+.85*a); }

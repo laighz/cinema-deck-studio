@@ -988,6 +988,22 @@ ${LX.BODY}`;
     if (roll) S.camera.rotateZ(THREE.MathUtils.degToRad(roll));
     S.camera.updateProjectionMatrix(); S.camera.updateMatrixWorld(); S.ready = true; S.focus = focus ?? dist; S.aperture = aperture; S.focusSet = focusSet;
   }
+  // A curve through every row that never runs past one: the speed at a row lies between the speeds before and after it, 0 where the way turns back.
+  // t: the seconds, cols: a list of numbers for each of them; gives (second, list to fill) => the numbers at that second.
+  const through = (t, cols) => { const n = t.length;
+    const speed = cols.map((row, k) => row.map((v, c) => { if (!k || k === n - 1) return 0; const h0 = t[k] - t[k - 1], h1 = t[k + 1] - t[k], d0 = (v - cols[k - 1][c]) / h0, d1 = (cols[k + 1][c] - v) / h1; return d0 * d1 <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1); }));
+    return (s, q = []) => { let k = 0; while (k < n - 2 && s > t[k + 1]) k++; const more = k + 1 < n, h = more ? t[k + 1] - t[k] : 1, x = more ? clamp((s - t[k]) / h) : 0;
+      for (let c = 0; c < cols[k].length; c++) { const a = cols[k][c], d = x ? cols[k + 1][c] - a : 0, m0 = x ? speed[k][c] * h : 0, m1 = x ? speed[k + 1][c] * h : 0; q[c] = a + x * (m0 + x * (3 * d - 2 * m0 - m1 + x * (m0 + m1 - 2 * d))); }
+      return q; }; };
+  // Any other table of a script with seconds: the height of the sun, the share of a light, a level that sinks. kit.table(spec.beats, [beat 1, beat 2, ...]), a beat is a list of rows [second, number] or [second, [numbers]].
+  // const sun = kit.table(...), then sun(state) in update gives the number, or the list. It leaves the camera alone; kit.track is for the lens.
+  function table(beats, rows) {
+    const bad = m => { throw new Error('kit.table: ' + m); }; if (!Array.isArray(rows) || rows.length !== beats.length) bad(`${rows?.length ?? 'no'} tables for ${beats.length} beats. Give one list of rows per beat.`);
+    const one = !Array.isArray(rows[0]?.[0]?.[1]), wide = one ? 1 : rows[0][0][1].length, T = rows.map((list, i) => { const end = beats[i].seconds ?? 4, w = 'beat ' + (i + 1); if (!Array.isArray(list) || !list.length || !Array.isArray(list[0])) bad(w + ' has no rows.');
+      const cols = list.map(([s, v], k) => { const q = [].concat(v); if (!Number.isFinite(s) || q.length !== wide || !q.every(Number.isFinite)) bad(`${w}, row ${k + 1}: write [second, ${one ? 'number' : `[${wide} numbers]`}].`); if (k && s <= list[k - 1][0]) bad(`${w}, row ${k + 1}: ${s} s does not come after ${list[k - 1][0]} s.`); if (s > end + .01) bad(`${w} lasts ${end} s, row ${k + 1} stands at ${s} s.`); return q; });
+      return { at: through(list.map(r => r[0]), cols), end }; }), q = [];
+    return state => { const i = Math.min(state.beat ?? 0, T.length - 1); T[i].at((state.p?.[i] ?? 0) * T[i].end, q); return one ? q[0] : q; };
+  }
   // The camera table of a script, row for row: kit.track(S, spec.beats, [beat 1, beat 2, ...]), a beat is a list of rows [second, [x, y, z] of the lens, [x, y, z] it looks at, angle, { roll, focus, aperture }].
   // The lens is at every row at its second and does not stop on the way; it stands where two rows are equal, and it rests at the start and the end of a beat.
   // cam.pose(state) in update. In a computed world: const c = cam.at(state); W.camera(c.pos, c.look, c.fov).
@@ -997,14 +1013,10 @@ ${LX.BODY}`;
     const T = table.map((rows, i) => { const end = beats[i].seconds ?? 4, w = 'beat ' + (i + 1); if (!Array.isArray(rows) || !rows.length || !Array.isArray(rows[0])) bad(w + ' has no rows.');
       rows.forEach(([s, p, l, f], k) => { if (!Number.isFinite(s) || !point(p) || !point(l) || !(f === undefined || f > 0 && f < 170)) bad(`${w}, row ${k + 1}: write [second, [x, y, z], [x, y, z], angle].`);
         if (k && s <= rows[k - 1][0]) bad(`${w}, row ${k + 1}: ${s} s does not come after ${rows[k - 1][0]} s.`); if (s > end + .01) bad(`${w} lasts ${end} s, row ${k + 1} stands at ${s} s.`); });
-      const t = rows.map(r => r[0]), n = rows.length, cols = rows.map(([, p, l, f, o = {}]) => [...p, ...l, f ?? S.baseFov, o.roll ?? 0, o.aperture ?? 0, o.focus ?? Math.hypot(p[0] - l[0], p[1] - l[1], p[2] - l[2])]);
-      // a curve through every row that never runs past one: the speed at a row is between the speeds before and after it, 0 where the way turns back
-      const speed = cols.map((row, k) => row.map((v, c) => { if (!k || k === n - 1) return 0; const h0 = t[k] - t[k - 1], h1 = t[k + 1] - t[k], d0 = (v - cols[k - 1][c]) / h0, d1 = (cols[k + 1][c] - v) / h1; return d0 * d1 <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1); }));
-      return { t, cols, speed, end, focusSet: rows.some(r => r[4]?.focus !== undefined) }; });
+      const cols = rows.map(([, p, l, f, o = {}]) => [...p, ...l, f ?? S.baseFov, o.roll ?? 0, o.aperture ?? 0, o.focus ?? Math.hypot(p[0] - l[0], p[1] - l[1], p[2] - l[2])]);
+      return { way: through(rows.map(r => r[0]), cols), end, focusSet: rows.some(r => r[4]?.focus !== undefined) }; });
     const now = { pos: V(), look: V(), fov: S.baseFov, roll: 0, aperture: 0, focus: 1, focusSet: false }, q = [];
-    const at = state => { const i = Math.min(state.beat ?? 0, T.length - 1), { t, cols, speed, end, focusSet } = T[i], s = (state.p?.[i] ?? 0) * end; let k = 0; while (k < t.length - 2 && s > t[k + 1]) k++;
-      const h = k + 1 < t.length ? t[k + 1] - t[k] : 1, x = k + 1 < t.length ? clamp((s - t[k]) / h) : 0;
-      for (let c = 0; c < 10; c++) { const a = cols[k][c], d = x ? cols[k + 1][c] - a : 0, m0 = x ? speed[k][c] * h : 0, m1 = x ? speed[k + 1][c] * h : 0; q[c] = a + x * (m0 + x * (3 * d - 2 * m0 - m1 + x * (m0 + m1 - 2 * d))); }
+    const at = state => { const i = Math.min(state.beat ?? 0, T.length - 1), { way, end, focusSet } = T[i]; way((state.p?.[i] ?? 0) * end, q);
       now.pos.set(q[0], q[1], q[2]); now.look.set(q[3], q[4], q[5]); [now.fov, now.roll, now.aperture] = q.slice(6, 9); now.focusSet = focusSet; now.focus = focusSet ? q[9] : now.pos.distanceTo(now.look); return now; };
     return S.rig = { table: T, at, pose(state) { const c = at(state); aim(S, state, c.pos, c.look, c); } };
   }
@@ -1352,5 +1364,5 @@ ${LX.BODY}`;
   const name = (what, ...parts) => { if (typeof what !== 'string' || !what.trim() || !parts.length) throw new Error("kit.name('boat', mesh, …): the name of the thing in the script first, then its parts."); for (const p of parts) { const o = p?.isObject3D ? p : p?.mesh; if (!o?.isObject3D) throw new Error('kit.name(' + JSON.stringify(what) + ', …): that is no part of the scene.'); o.userData.thing = what; } return parts[0]; };
   const known = (kind, f) => (S, ...a) => { const n = S.world?.children.length ?? 0, r = f(S, ...a); for (const c of S.world?.children.slice(n) || []) c.userData.kind ??= typeof kind === 'function' ? kind(...a) : kind; return r; };
   sky = known('sky', sky); ocean = known('sea', ocean); terrain = known('ground', terrain); clouds = known('clouds', clouds); room = known('room', room); scatter = known((l, o) => o?.model || o?.shape || 'pine', scatter); dust = known('dust', dust); flakes = known('flakes', flakes); splash = known('splash', splash); line = known('line', line); print = known('print', print);
-  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
+  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, table, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
 }
