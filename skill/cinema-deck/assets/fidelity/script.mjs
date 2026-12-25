@@ -13,6 +13,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { applyFacts } from './facts.mjs';
 
 // the fields of a beat: [heading, what it has to say, words at least]
 export const FIELDS = [
@@ -162,6 +163,7 @@ export function checkScript(id, source, { deck = null, flat = false, next = null
     { const said = plain(own('words and sound')), m = said.match(/\bcaption\b[^.]*?\d+(?:\.\d+)?\s*px/i)?.[0], box = rows.findLast?.(r => !r.first && /^caption\b(?! (?:strip|left|right))/i.test(r.name) && r.x), px = m && +m.match(/(\d+(?:\.\d+)?)\s*px/)[1], x = m && m.match(/\bx\s*(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/), d = deck?.beats[i];
       if (px && b.caption && !d?.figure && !/typewriter|handwrit|hand-writ|capitals|serif|printed|turned|\bfigure\b/i.test(said.slice(0, said.indexOf(m) + m.length + 160))) { const room = box ? box.x[1] - box.x[0] : x ? x[2] - x[1] : 0, lines = /\bone line\b/i.test(said) ? 1 : /\bthree lines\b/i.test(said) ? 3 : 2, wrong = room && captionFit(b.caption, px, room, lines); if (wrong) bad(w, 'Words and sound: ' + wrong); }
       if (d?.caption && / \/ /.test(b.caption) && !/\n/.test(d.caption)) bad(w, 'the heading breaks the caption with " / ", the topic does not. Write it there as "' + plain(b.caption).replace(/^["“]|["”]$/g, '').replace(/ \/ /g, '\\n') + '", or the kit breaks it where it likes.'); }
+    { const said = deck?.beats[i]?.source; if (said && own('words and sound') && !/\bsource line\b/i.test(own('words and sound')) && !key(own('words and sound')).includes(key(said))) bad(w, 'Words and sound: the beat rests on a fact and shows the source line "' + said + '". Say where it stands and how large it is; what the script does not mention, the builder leaves out.'); }
     if (own('words and sound') && b.caption && !/\bx\s*\d|\by\s*\d|percent|%/i.test(own('words and sound'))) odd(w, 'Words and sound: where do the words stand (x, y)?'); });
   for (const n of all) if (beats.length && !used.has(n)) bad('Things, "' + n + '"', 'stands in the table and in no beat.');
   // the cut: what the next scene takes over stands in its first beat
@@ -172,9 +174,9 @@ export function checkScript(id, source, { deck = null, flat = false, next = null
 
 /** All scripts of a deck. read(id) gives the text of script/<id>.md or null, read(id + '.gaps') the answers to the gap test. */
 export function checkScripts(content, read) {
-  const errors = [], warnings = [], ids = content.sequence.filter(id => content.scenes[id]?.module), texts = new Map(ids.map(id => [id, read(id)])), rich = [], unread = [];
+  const scenes = applyFacts(content).scenes, errors = [], warnings = [], ids = content.sequence.filter(id => content.scenes[id]?.module), texts = new Map(ids.map(id => [id, read(id)])), rich = [], unread = [];
   for (const id of ids) { const t = texts.get(id); if (!t) { errors.push('script/' + id + '.md: missing. Write the script before the scene: what stands where, how large, why, and what happens to it (references/script.md, script.mjs new topic.json ' + id + ').'); continue; }
-    const k = content.sequence.indexOf(id), after = content.sequence[k + 1], r = checkScript(id, t, { deck: content.scenes[id], flat: ['print', 'type'].includes(content.board?.[id]?.render?.how), next: after ? texts.get(after) : null, last: !after }); errors.push(...r.errors); warnings.push(...r.warnings); rich.push([id, r.script.things.length]);
+    const k = content.sequence.indexOf(id), after = content.sequence[k + 1], r = checkScript(id, t, { deck: scenes[id], flat: ['print', 'type'].includes(content.board?.[id]?.render?.how), next: after ? texts.get(after) : null, last: !after }); errors.push(...r.errors); warnings.push(...r.warnings); rich.push([id, r.script.things.length]);
     const gaps = read(id + '.gaps'); if (gaps === null) unread.push(id); else { const open = openGaps(gaps); if (open.length) errors.push('script/' + id + '.gaps.md: ' + open.length + (open.length > 1 ? ' gaps are open, each changes' : ' gap is open, it changes') + ' the picture ("' + open[0].slice(0, 90) + '"' + (open.length > 1 ? ', …' : '') + '). Say it in the script, then write into "Closed by" where.'); } }
   if (unread.length) warnings.push('script: nobody has read ' + unread.join(', ') + ' with fresh eyes. Give the output of "script.mjs gaps topic.json <scene>" to somebody who knows nothing else, save the table as script/<scene>.gaps.md and close every gap that changes the picture (references/script.md#the-gap-test).');
   // endings get poor when they are written last

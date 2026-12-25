@@ -60,7 +60,7 @@ Look at what held the road: two bars on a pin, and again two, all the way up. Th
 | town | 55–100 | 39–67 | #ffcf8f #2a313c | windows, partly behind the road |
 | river | 0–75 | 51–100 | #97877c #18222d | bright under the strip, dark in front |
 | sky | 0–100 | 0–30 | #3c4a5e #161f2c | |
-| caption | 6–46 | 9–24 | #eef0f0 | two lines on the dark cloud |
+| caption | 6–46 | 9–26 | #eef0f0 | two lines and the source on the dark cloud |
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -99,7 +99,7 @@ Key: the lamp of the left row at z = 4, its head at 1.6, 29.8, 3.6, above the pi
 - front chain, back chain, hangers, road, road lamps, tower, road behind the tower, second bridge, plate, river, far bank, left bank, town, sky, snow: enter by the cut, all of it is there at second 0
 
 ### Words and sound
-Caption x 6, y 9–22, 56 px, two lines: "Each link was two bars." and "There was no third.", white, on the dark cloud left of the tower. Sound: place `snow` (almost nothing, gusts), one low `creak` at 1.0 s.
+Caption x 6, y 9–22, 56 px, two lines: "Each link was two bars." and "There was no third.", white, on the dark cloud left of the tower; under it from 1.2 s on the source line "Wikipedia, Silver Bridge, 2026", y 23–26, 24 px. Sound: place `snow` (almost nothing, gusts), one low `creak` at 1.0 s.
 
 ### Not like this
 The chain from the side, so that the back bar hides behind the front one. A chain of rings. Bars in the empty air without road and river. Everything grey in grey. A label with an arrow.
@@ -126,7 +126,7 @@ The left bar tears, the right one slips off the pin. The chain is open, and the 
 | town | 42–97 | 29–51 | #ffcf8f #2a313c | now to be seen where the road was |
 | river | 0–100 | 40–100 | #8f8078 #18222d | wide and dark, rings spread from the pieces |
 | sky | 0–100 | 0–25 | #3c4a5e #161f2c | |
-| caption | 6–44 | 8–22 | #eef0f0 | two lines |
+| caption | 6–44 | 8–24 | #eef0f0 | two lines and the source |
 First frame = last frame of beat 1. The place where the joint was is at 74, 43: open air.
 
 ### Depth
@@ -181,7 +181,7 @@ As in beat 1, from the same side. When a piece of road goes, the lamps on it fli
 - tower, road behind the tower, second bridge, plate, river, far bank, left bank, town, sky, snow: stay
 
 ### Words and sound
-Caption x 6, y 8–20, 52 px (at 56 the first line touches the tower), two lines, white, on the dark cloud. Sound: `creak`, low, at .2 s; `slam` and `snap` together at .6 s, then half a second of nothing; `thud` at 1.3 s when the chain opens; `param('water')` rises from 1.6 s and falls after 5.5 s; one `splash` with a `thud` under it for every piece that hits the river, each a little lower; at the end only the place.
+Caption x 6, y 8–20, 52 px (at 56 the first line touches the tower), two lines, white, on the dark cloud; under it from 4 s on the source line "American Society of Civil Engineers, 2026", y 21–24, 24 px. Sound: `creak`, low, at .2 s; `slam` and `snap` together at .6 s, then half a second of nothing; `thud` at 1.3 s when the chain opens; `param('water')` rises from 1.6 s and falls after 5.5 s; one `splash` with a `thud` under it for every piece that hits the river, each a little lower; at the end only the place.
 
 ### Not like this
 An explosion with fire. Cars or people in the fall. The whole bridge sinking as one piece. Pieces that fade out. Everything breaking at the same moment, so that nobody sees that it began with one bar. A red crack drawn on the steel.

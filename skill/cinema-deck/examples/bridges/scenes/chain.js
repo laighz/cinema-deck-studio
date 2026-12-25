@@ -356,8 +356,10 @@
   // ================================================================ words
   const say = (text, font, size, x, y, more = {}) => { const { color = '#fbf7ef', maxWidth = 900, leading = 1.12, style = 'rise' } = more, t = ctx.text(text, { font, size, color, maxWidth, x, y, leading }); S.overlay.add(t); return { t, style, text, size, x, y, bottom: y + (t.height ?? size) }; };
   const [B1, B2, B3] = spec.beats, rows = t => String(t).split('\n'), WORDS = [[], [], []];
-  rows(B1.caption).reduce((y, line, i) => { const w = say(line, 'display', 56, 115, y); WORDS[0].push([w, .4 + .4 * i, .6]); return w.bottom; }, 92);
-  rows(B2.caption).reduce((y, line, i) => { const w = say(line, 'display', 52, 115, y); WORDS[1].push([w, 3 + .4 * i, .8]); return w.bottom; }, 84);
+  // every caption that rests on a fact shows its source below it; the build fills beat.source from the fact
+  const cite = (list, text, y, from) => { if (text) list.push([say(text, 'text', 24, 119, y + 20, { color: '#e6dfd3', style: 'fade' }), from, .6]); };
+  cite(WORDS[0], B1.source, rows(B1.caption).reduce((y, line, i) => { const w = say(line, 'display', 56, 115, y); WORDS[0].push([w, .4 + .4 * i, .6]); return w.bottom; }, 92), 1.2);
+  cite(WORDS[1], B2.source, rows(B2.caption).reduce((y, line, i) => { const w = say(line, 'display', 52, 115, y); WORDS[1].push([w, 3 + .4 * i, .8]); return w.bottom; }, 84), 4);
   { const f = say(String(B3.figure), 'display', 210, 109, 62, { leading: .95 }), u = say(B3.unit, 'display', 44, 115, 266), c = say(B3.caption, 'textMed', 60, 115, 350, { maxWidth: 691, leading: 1.14 }), q = say(B3.source, 'text', 24, 115, c.bottom + 24, { color: '#e6dfd3', style: 'fade' }); WORDS[2].push([f, 4.4, .7], [u, 4.65, .65], [c, 4.85, .7], [q, 5.2, .6]); }
   const BOX = WORDS.map(L => { const w = L.map(l => l[0]); return [91, Math.min(...w.map(a => a.y)) - 20, Math.max(...w.map(a => a.x + (a.t.width ?? 700))) + 30, Math.max(...w.map(a => a.bottom)) + 20]; });
   const words = (b, t) => { let vis = 0; WORDS.forEach((L, i) => L.forEach(([w, from, dur], k) => { if (i === b) { const u = sm(from, from + dur, t); w.t.alpha = 1; w.t.show(u, { style: w.style }); if (!k) vis = u; } else if (i === b - 1 && t < .7) { w.t.alpha = 1; w.t.show(1, { style: w.style, q: clamp((t - .04 * k) / .55) }); } else w.t.show(0, { style: w.style }); }));

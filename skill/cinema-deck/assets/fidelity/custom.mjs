@@ -140,7 +140,8 @@ export function customScene(spec, factory, previousInOrder) {
         clocks: [],   // the time of every stage of this scene: it is set before update() runs, so that a scene may ask where a wave stands now
         pending: [],   // pictures that are still decoding; the deck waits for them before it shows the scene
       };
-      const scoped = { ...ctx, cinema, page };
+      // every line of type the scene sets, for the test: a beat that rests on a fact has to show its source
+      const said = (globalThis.__cinemaSaid ||= {})[spec.id] = [], scoped = { ...ctx, cinema, page, text(line, look) { said.push(String(line)); return ctx.text(line, look); } };
       // The scene kit (kit.mjs) is serialized next to this function: palettes, worlds, materials, camera, captions.
       scoped.kit = typeof __cinemaKit === 'function' ? __cinemaKit(scoped) : null;
       const instance = factory(scoped, spec);

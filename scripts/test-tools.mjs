@@ -186,8 +186,8 @@ test('script: every script of the reference holds the rules', () => {
 });
 test('script: the first table of a field counts, a further one with its own head is free', () => {
   const more = boat.replace(/\n## Beat 1/, '\nThe letters on the hull:\n\n| Drawing | Row 1 |\n|---|---|\n| bow | three marks |\n\n## Beat 1'); assert.notEqual(more, boat);
-  assert.deepEqual(checkScript('boat', more, { last: true }).errors, []); assert.equal(readScript('boat', more).things.length, readScript('boat', boat).things.length);
-  const torn = boat.replace(/(## Things\n(?:\|.*\n){4})/, '$1\n'); assert.notEqual(torn, boat); assert.equal(readScript('boat', torn).things.length, readScript('boat', boat).things.length, 'an empty line inside a table does not lose the rows below it');
+  assert.deepEqual(checkScript('boat', more, { last: true }).errors, []); assert.ok(readScript(boat).things.length > 5); assert.equal(readScript(more).things.length, readScript(boat).things.length);
+  const torn = boat.replace(/(## Things\n(?:\|.*\n){4})/, '$1\n'); assert.notEqual(torn, boat); assert.equal(readScript(torn).things.length, readScript(boat).things.length, 'an empty line inside a table does not lose the rows below it');
 });
 test('script: names, bodies, the lens as arithmetic', () => {
   assert.equal(bodyOf('a chain of steel bars, two to a link'), 'chain'); assert.equal(bodyOf('the map of a bridge'), null); assert.equal(bodyOf('a photo of two men'), null); assert.equal(bodyOf('one word'), null); assert.equal(bodyOf('a drawing of a bridge'), 'bridge', 'a drawing is no excuse'); assert.equal(bodyOf('a suspension bridge with labels'), 'bridge'); assert.equal(bodyOf('shadow of the tree'), null);
@@ -215,6 +215,12 @@ test('script: a deck needs one per scene, the gap test counts, the built scene i
   // the ground reaches further than the row says: that is no mistake. A small thing in the wrong size is one
   assert.doesNotMatch(said([...right, part('sea bed', [0, 40, 100, 100], ['#5fc4ae', '#25766a'])]), /sea bed: planned x/); assert.match(said([...right, part('anchor', [10, 74, 22, 100], ['#1d7f6f', '#03564e'])]), /anchor: planned x/);
   assert.equal(readScript(boat.replace('## Beat 1 · 4 s', '## Beat 1 · .5 s')).beats[0].seconds, .5);
+});
+test('script: a beat with a source says where the source line stands', () => {
+  const facts = [{ id: 'depth', value: 4, source: 'Harbour office', year: 2020 }], beats = readScript(boat).beats.map((b, i) => ({ caption: b.caption, seconds: b.seconds, ...(i === 1 ? { fact: 'depth' } : {}) }));
+  const topic = { facts, sequence: ['boat'], scenes: { boat: { module: './boat.js', beats } } }, read = t => id => id === 'boat' ? t : null, about = r => r.errors.filter(e => /source line/.test(e));
+  assert.equal(about(checkScripts(topic, read(boat))).length, 1, 'the source comes from the fact, the script does not mention it'); assert.match(about(checkScripts(topic, read(boat)))[0], /beat 2.*Harbour office, 2020/);
+  let n = 0; const told = boat.replace(/(### Words and sound\n)/g, m => ++n === 2 ? m + 'Below the caption the source line, 24 px. ' : m); assert.equal(about(checkScripts(topic, read(told))).length, 0);
 });
 test('script: the example in the guide holds its own rules', async () => {
   const dir = new URL('../skill/cinema-deck/', import.meta.url), text = f => readFile(new URL(f, dir), 'utf8'), guide = await text('references/script.md'), chain = await text('examples/bridges/script/chain.md');
