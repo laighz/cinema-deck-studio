@@ -98,6 +98,7 @@ const drawer = till.part('drawer');            // one node of the file, moves on
 | `.hinge('regex', { at })` | A part that turns on its own axis (with `split: true`): a clock hand, a lid, a door. Returns a group with `.rotation`; `.point(degrees)` sets a hand clockwise from twelve. If the file stores no pivot, the error says so and gives the reach of the part: pass `at: [x, y, z]` in shares of the model's height. |
 | `.bulb()` | Lamps: where the light sits and where the shade opens. `kit.lamps({ in: model })` uses it. |
 | `thin` 0–1 | Light that comes through from behind: a paper bag, a sail, a lampshade. Leaves do it by themselves. |
+| `airy` 0–1 | How easily light gets through a crown. 0 is a dense wood, dark against the sun. .8 is an open tree whose leaves glow in it: take it for a single tree that is the hero. |
 | `detail` | What takes over in a close-up when the photo runs out of pixels: `wood`, `metal`, `fibre`, `weave`, `turf`, `mineral`. |
 | `life: { face, hinge, legs, four }` → `.pose({ bow, stride })`, `.mouth()` | Animals and people peck, graze, nod and walk. `face` is where the file looks (`x`, `-x`, `z`, `-z`), `hinge` and `legs` are shares of the height, `four` for four legs. `.mouth()` is the tip of beak or muzzle in world space: whatever it holds follows. |
 | `.set({ show, glow, tint, mix, lift, sat })`, `.box` | Change it per frame. `.box` is its size (`.x` width, `.y` height, `.z` depth) with `.min` and `.max` as seen from its foot. |
@@ -169,6 +170,7 @@ Numbers on real things beat labels in the air: a price on a till roll, a mark on
 | `splash(S, { at, size, height, lean })`, `.set(seconds)` | Water thrown up where something hits it or breaks out of it: drops on real curves with the sun in them. `size`: how wide the thing is, `height`: how high they fly, both in metres |
 | `name('boat', mesh, …)` | Gives a part the name it has in the [script](script.md), so that `script.mjs compare` can measure whether it stands where it was planned. Parts without a name are called after the function that made them |
 | `flakes(S, { count, area, fall, size, wind, follow })`, `dust(S, { count, area })` | Snow, rain, petals, dust. Both catch the pattern and the lamps. `wind: [x, z]` lets the flakes slant, `follow: true` moves their box along with the lens, for long rides. |
+| `glare(S, { amount, size, tint })` | A soft sun: its light scatters and lies over everything near it, so crowns, ridges and houses melt into the glow. `amount` .4 is a mild evening, 1 a blinding one; `size` 1 is a third of the picture. A painted world (`painted: true`) has it by itself. It needs the sun in the picture or just outside of it. |
 | `rays(S)`, `line(S, points)`, `screen(S)`, `card(S)` | Sun rays through gaps; a line that draws itself; a wall screen or a card that shows the previous slide for portal cuts. |
 
 ### The sea: three numbers decide how it looks

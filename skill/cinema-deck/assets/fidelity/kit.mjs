@@ -140,6 +140,7 @@ ${LX.BODY}`;
       ...detailMaps(), shadowMap: { value: blankDepth }, shadowMat: { value: new THREE.Matrix4() }, shadowOn: { value: 0 }, shadowSoft: { value: 1.6 }, ...LX.uniforms() };
     S.shared.coolMax.value = pal.cool ?? 1.3; S.shared.skyI.value = pal.fillI ?? 1; S.shared.groundI.value = pal.bounce ?? 1; S.pattern = { ...LX.pattern(pattern, S.shared.keyDir.value), on: !!pattern }; Object.assign(S.shared, S.pattern.uniforms);
     ctx.cinema?.clocks?.push(S.shared.seconds); Object.assign(LX.env(S), probe, { window: window ?? null }); if (ctx.headless) (globalThis.__stages ||= []).push(S); else (gfx.fresh ||= []).push({ scene: S.world, camera: S.camera });   // test tools turn the light live
+    if (painted) glare(S, { amount: .42 });
     S.present = (img, target, grade) => present(S, img, target, grade); S.gauge = (texture, world) => gauge(S, texture, world);
     // library objects inside a computed world (world.mjs): what stands in S.world, with nothing behind it; the world puts it in front of or behind what it traced
     S.things = state => { if (!S.world.children.length) return null; const c = S.camera; c.near = S.thingsNear ?? .05; c.far = S.thingsFar ?? 400; c.updateProjectionMatrix(); tick(S, state); if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; } LX.capture(S, state);
@@ -661,6 +662,23 @@ ${LX.BODY}`;
     const mix = gfx.pass(`uniform sampler2D tA, tR; void main(){ o=vec4(texture(tA,vUv).rgb+texture(tR,vUv).rgb*1.4,1.); }`, { tA: null, tR: null });
     S.rays = { pass, mix, strength, half: gfx.target({ scale: .5 }), full: gfx.target({}), sun: V(), dir: V() };
     return S.rays;
+  }
+
+  // A soft sun: its light scatters in the air and in the lens and lies over everything near it, so that crowns, ridges and houses melt into the glow.
+  // amount: 0-1, size: 1 is about a third of the picture, tint: default the colour of the sun. It gets weaker when things stand in front of the sun. A painted world has it by itself.
+  function glare(S, { amount = .5, size = 1, tint } = {}) {
+    if (!(amount >= 0 && amount <= 2) || !(size > 0)) throw new Error('kit.glare: amount 0 to 1 (default .5), size 1 for a third of the picture. You wrote amount ' + amount + ', size ' + size + '.');
+    if (S.glare) { S.glare.amount = amount; S.glare.size = size; S.glare.tint = tint ? color(tint) : null; return S.glare; }
+    const pass = gfx.pass(`uniform sampler2D tA, tD; uniform vec3 uTint; uniform vec2 uSun; uniform float uK, uSize; void main(){ vec3 c=texture(tA,vUv).rgb; float open=0.;
+      for(int i=0;i<16;i++){ float a=float(i)*2.39996, l=.05*sqrt((float(i)+.5)/16.); open+=step(.99999,texture(tD,clamp(uSun+vec2(cos(a)/1.7778,sin(a))*l,.002,.998)).r); }   // how much free sky stands round the sun
+      float r=length((vUv-uSun)*vec2(1.7778,1.))/uSize, g=(2.2*exp(-r*r*90.)+.75*exp(-r*r*13.)+.16*exp(-r*r*2.2))*uK*mix(.3,1.,open/16.); o=vec4(c+uTint*g,1.); }`,
+      { tA: null, tD: null, uTint: new THREE.Color(), uSun: new THREE.Vector2(), uK: 0, uSize: 1 });
+    return S.glare = { pass, amount, size, tint: tint ? color(tint) : null, t: null, sun: V(), dir: V() };
+  }
+  function glarePass(S, img) {
+    const G = S.glare, u = G.pass.u, cam = S.camera; cam.getWorldDirection(G.dir); const facing = G.dir.dot(S.shared.sunDir.value); if (facing < .15 || !G.amount) return img;
+    G.sun.copy(S.shared.sunDir.value).multiplyScalar(cam.far * .5).add(cam.position).project(cam); u.uSun.value.set(G.sun.x * .5 + .5, G.sun.y * .5 + .5); u.uK.value = G.amount * smooth((facing - .15) / .4); u.uSize.value = G.size;
+    u.uTint.value.copy(G.tint || S.shared.sunC.value); u.tA.value = img.texture; u.tD.value = S.frame.depthTexture; G.t ||= gfx.target({}); G.pass.render(G.t); return G.t;
   }
 
   // Real objects from profiles, so heroes stop being boxes. lathe: a profile of [radius, height] pairs turned around the
@@ -1231,6 +1249,7 @@ ${LX.BODY}`;
       R.pass.u.tA.value = img.texture; R.pass.u.uSun.value.set(R.sun.x * .5 + .5, R.sun.y * .5 + .5); R.pass.u.uVis.value = vis * R.strength; R.pass.render(R.half);
       R.mix.u.tA.value = img.texture; R.mix.u.tR.value = R.half.texture; R.mix.render(R.full); img = R.full;
     }
+    if (S.glare) img = glarePass(S, img);
     const ap = (S.aperture ?? 0) * (S.dof?.aperture ?? 0);
     if (S.dof && ap > .001 && !S.cut) {
       const D = S.dof.pass.u; D.tA.value = img.texture; D.tD.value = S.frame.depthTexture; D.uNear.value = S.camera.near; D.uFar.value = S.camera.far;
@@ -1333,5 +1352,5 @@ ${LX.BODY}`;
   const name = (what, ...parts) => { if (typeof what !== 'string' || !what.trim() || !parts.length) throw new Error("kit.name('boat', mesh, …): the name of the thing in the script first, then its parts."); for (const p of parts) { const o = p?.isObject3D ? p : p?.mesh; if (!o?.isObject3D) throw new Error('kit.name(' + JSON.stringify(what) + ', …): that is no part of the scene.'); o.userData.thing = what; } return parts[0]; };
   const known = (kind, f) => (S, ...a) => { const n = S.world?.children.length ?? 0, r = f(S, ...a); for (const c of S.world?.children.slice(n) || []) c.userData.kind ??= typeof kind === 'function' ? kind(...a) : kind; return r; };
   sky = known('sky', sky); ocean = known('sea', ocean); terrain = known('ground', terrain); clouds = known('clouds', clouds); room = known('room', room); scatter = known((l, o) => o?.model || o?.shape || 'pine', scatter); dust = known('dust', dust); flakes = known('flakes', flakes); splash = known('splash', splash); line = known('line', line); print = known('print', print);
-  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
+  return { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX, ...TX, ...MX, ...BX, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
 }

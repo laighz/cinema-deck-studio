@@ -11,8 +11,8 @@ Script of a scene that exists, written from its film, its code and its measureme
 | Thing | x, y, z | Size | Note |
 |---|---|---|---|
 | boat | 2.15, 4.0, 0.3 | 3.5 × 2.05 × 1.1 | bow to the left, turned 5° out of the picture plane; its foot is the keel, 15 cm under water |
-| chain | 0.2, 1.9, 0.2 | 1.1 × 2.9 × 0.35 | in beat 1: from the bow at x 0.6 down to the ring of the anchor at x -0.2, just not taut |
-| anchor | -0.23, -0.3, 0.28 | 1.9 × 2.25 × 0.6 | leaning 25° away from the lens, the arms in the sand |
+| chain | 0.2, 1.8, 0.05 | 1.1 × 3.1 × 0.35 | in beat 1: from the bow at x 0.6 down to the ring of the anchor at x -0.2, with half a metre to spare |
+| anchor | -0.23, -0.35, 0.6 | 1.9 × 2.3 × 0.6 | leaning 18° away from the lens, the arms in the sand, the ring at (-0.2, 1.85, -0.1) |
 | rock group left | -3.9, 0, -1.7 | 2.0 × 1.1 × 1.6 | two rocks, 1.4 m and 1.0 m wide |
 | rock group right | 4.3, 0, -1.6 | 3.2 × 1.4 × 1.8 | two rocks, 2.2 m and 1.3 m wide |
 | far rocks | -6.2 to 7.1, 0, -5.3 to -4.6 | 3 | three, 2.3 to 4.2 m wide, half in the haze |
@@ -23,9 +23,9 @@ Script of a scene that exists, written from its film, its code and its measureme
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
 | boat | solid, folded from paper | own mesh of flat facets with `kit.material` paper, `thin` .8 so that the sun shines through | 1. Side view: 3.5 m from tip to tip, 2.45 m along the water, the tips 1.0 m above the water, the rim in the middle .67 m, the sail a triangle 1.6 m wide where it leaves the hull, its tip 1.9 m above the water. From above: 1.1 m wide in the middle, pointed at both ends. Straight creases, no curves, faint rows of print shining through | The hero and the only white thing. Paper says: light, made by us, not made for this. The low sun behind it shines through the paper | stays, sails on |
-| chain | solid | library chain or one library link, repeated; rusty iron, a bar across every link | 11 links of 36 cm, set 27 cm apart, 3.0 m in all, from the bow (0.6, 4.8, 0.2; 35 cm below its tip) to the ring of the anchor (-0.2, 1.95, 0.3): 2.96 m, so it hangs almost straight. Two links are above the water in beat 1 | The hidden cause. The two links at the bow are the plant: small, dark, in plain sight from the first second. Without them beat 2 invents a chain | the lower seven links sink in beat 3, four stay at the bow to the end, two of them above the water |
+| chain | solid | library chain or one library link, repeated; rusty iron, a bar across every link | 11 links of 36 cm, set 32 cm apart, 3.6 m in all, from the bow (0.6, 4.8, 0.2; 35 cm below its tip) to the ring of the anchor (-0.2, 1.85, -0.1). In beat 1 that way is 3.1 m, so the chain hangs in a shallow bow. When the sea has risen by half a metre it is straight, and from then on it does not get longer. Two links are above the water in beat 1 | The hidden cause. The two links at the bow are the plant: small, dark, in plain sight from the first second. Without them beat 2 invents a chain | of the eleven, four stay at the bow to the end, two of them above the water; the fifth is cut out in beat 3, the lower six sink |
 | anchor | solid | library anchor, old iron | 1; 2.25 m high | The weight at the other end of the chain. Without it the chain leads nowhere | leaves by camera in beat 3 |
-| sea | solid | `kit.ocean`, amp .3, wind 1.1, grain .25, reflect, clear 14 | one sheet, 5 km wide | Ground and danger. Its glitter is the way from the sun to the boat; its colour below the surface is the second world of the scene | stays |
+| sea | solid | `kit.ocean`, amp .3, wind 1.1, grain .25, `reflect`, `through` (the lens looks into the water in front), `glitter` 2.4 with `sparks` #ffe2d6, clear 14, body #2f8e94 | one sheet, 5 km wide | Ground and danger. Its glitter is the way from the sun to the boat; its colour below the surface is the second world of the scene | stays |
 | sea bed | solid | `kit.surface` sand, pale, with a moving net of light | 40 × 40 m, soft hollows of 20 cm | Shows how deep it is. Bright, or the water becomes a green fog | leaves by camera in beat 3 |
 | rock group left | solid | library rock | 2 | Scale on the bed, they frame the anchor | leaves by camera in beat 3 |
 | rock group right | solid | library rock | 2 | The same on the other side, with a gap for the anchor | leaves by camera in beat 3 |
@@ -53,7 +53,7 @@ A calm evening, a small boat, all is well. Only the two rusty links at the bow s
 | glitter | 34–48 | 58–100 | #e7c79f #2a3136 | 9 % wide at the horizon, 16 % at the lower edge, broken into short level dashes |
 | clouds | 0–100 | 0–40 | #4a5560 #232c36 | long streaks, brighter at their lower edge |
 | gap under the clouds | 0–100 | 40–57 | #fce9ca #8f8672 | brightest beside the sun |
-| water in front | 0–100 | 80–100 | #1f5a50 #101c1e | one sees into it a little, green between the mirrored sky |
+| water in front | 0–100 | 80–100 | #1f5a50 #101c1e | one looks into it: the chain goes on under the water as a dark wavy line, the backs of rocks are dark patches in the green, pieces of the mirrored sky lie between them |
 | water | 0–100 | 57–80 | #998d76 #092226 | dark blue-green to the horizon, every small wave with a pale upper edge, no foam |
 | reflection of the boat | 54–85 | 75–92 | #b39c80 | broken into flat islands |
 | caption | 6–66 | 20–27 | #d5d7d7 | on the dark cloud |
@@ -113,7 +113,7 @@ The water rises and the chain does not get longer. What is under the surface exp
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| boat | 59–83 | 11–42 | #cac2b6 #3a625e | tipped 40° forward: bow at the left under water, stern up at the right; it reads as one boat with its nose down, the sail points to the upper left |
+| boat | 59–83 | 11–42 | #cac2b6 #3a625e | tipped 40° forward: bow at the left under water, stern up at the right; it reads as one boat with its nose down, the sail points to the upper left. The third of the hull below the waterline is seen through the water, pale green #9fd8c8, with the net of light on it |
 | chain | 58–62 | 35–77 | #449489 #095d53 | straight, taut, eight links to be seen |
 | anchor | 50–62 | 74–100 | #1d7f6f #03564e | cut by the lower edge |
 | horizon | 0–100 | 27 | #8f8672 | |
@@ -127,7 +127,7 @@ The water rises and the chain does not get longer. What is under the surface exp
 | rock group right | 69–87 | 74–92 | #228875 #014d44 | |
 | far rocks | 23–91 | 61–78 | #70bbae #07675d | pale, only shapes |
 | fish | 46–63 | 49–76 | #72b5ad #13665e | small dark strokes |
-| caption | 6–69 | 60–68 | #d2e4e3 | in the water |
+| caption | 6–60 | 60–67 | #d2e4e3 | in the water |
 First frame = last frame of beat 1.
 
 ### Depth
@@ -164,7 +164,7 @@ Above as in beat 1, one tone darker. Below: light comes from the surface above, 
 | .1–3.5 | The lens sinks through the surface |
 | .6–5.6 | The sea rises by 1.5 m. Boat, horizon and waterline rise with it |
 | 2.6–4.2 | The caption rises word by word, in the water |
-| 3–4.5 | Event: the chain is taut. From here on the bow is held and the stern goes on rising, the boat tips forward |
+| 3–4.5 | Event: the chain is taut, a straight line from the bow to the ring. From here on the bow is held and goes under, the stern goes on rising, the boat tips forward |
 | 3–6 | Bubbles rise from the bow. The chain trembles every 2.7 s and groans |
 | from 5.6 | The picture stands, only water, weed and light move |
 
@@ -177,7 +177,7 @@ Above as in beat 1, one tone darker. Below: light comes from the surface above, 
 - bubbles: enter by action at the bow
 
 ### Words and sound
-Caption x 6, y 60–68, 82 px, one line up to 63 % wide, white, on the calm green left of the chain. Sound: the waves get dull when the lens goes under at 2.2 s; a low tone that rises with the pull; a groan of iron at 3.0 s and every 2.7 s.
+Caption x 6, y 60–68, 70 px, one line, 54 % wide, white, on the calm green; it ends just left of the chain. Sound: the waves get dull when the lens goes under at 2.2 s; a low tone that rises with the pull; a groan of iron at 3.0 s and every 2.7 s.
 
 ### Not like this
 A diagram of a boat with an arrow. A cut to an underwater picture. A water surface as a straight line. A dark green room with big black rocks. A chain that hangs slack while the bow goes down.
