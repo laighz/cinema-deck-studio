@@ -297,6 +297,8 @@ Give the scene a lowercase id without a number at the end, add it to `sequence`,
 }
 ```
 
+`say` is the share of the beat at which the caption starts to rise. It rises on a slow curve, so the first letters can be read about half a second later: for words that have to stand at 4.2 s of an 8 s beat, write `.46`.
+
 Beat fields: `caption`, `figure`, `unit`, `source` (filled from the facts when empty), `fact` or `facts` ([ledger](research.md#the-facts-ledger)), `illustration`, `notes`, `seconds` (default 4), `delay`, `hold` (default 3), `ink`, `say`, `look` (`dark`, `bright`, `even`: a deliberate exposure the review should not flag), `written` (the sentence that stands in the picture instead of a caption, so the checks can read it), `music`, `room`. `"@id"` in `options` becomes the value of the fact, `"@id/100"` a hundredth of it, so the picture is computed from the ledger. `spec.options` and `spec.beats` arrive in the scene. One file can hold several scenes of the same place: branch on an option such as `part`.
 
 Transitions: `fade`, `carry`, `portal-in`, `portal-out`, `daybreak`, `line`, `slam`, `tear`, `flaps`, `wash`. Set it on the scene that comes in, and choose the one that carries what the two scenes share ([which cut](choreography.md#which-cut-for-which-hand-over)).

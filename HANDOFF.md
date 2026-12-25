@@ -21,24 +21,21 @@ The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `r
 |---|---|
 | 1 grass and cuts | done. `meadow.mjs` plants where the lens looks in every beat, also in computed worlds; bare ground and senseless `grass` values are reported. `fold` is gone, `carry` took its place, every cut has to carry something (`cuts.mjs`) |
 | 2 the reference as scripts | done. `xray.mjs` takes a running scene apart. [docs/original/scheme.md](docs/original/scheme.md) is the scheme of all thirteen scenes on one page, `docs/original/<scene>.md` the thirteen scripts |
-| 3 rebuild from the text alone | `boat` and `futures` three rounds, `lamp` one round as the proof (a scene nobody had used, one builder, one attempt). Eight rules came out of it, each with pictures: [docs/rebuild-test.md](docs/rebuild-test.md). Two blind critics judge the last rebuilds against the original; their verdict belongs into that file |
+| 3 rebuild from the text alone | `boat` and `futures` three rounds, `lamp` one round as the proof (a scene nobody had used, one builder, one attempt). Eight rules came out of it, each with pictures, and the verdict of two blind critics: [docs/rebuild-test.md](docs/rebuild-test.md) |
 | 4 the format in the skill | done. [references/script.md](skill/cinema-deck/references/script.md), `script.mjs` (`new`, `check`, `draw`, `gaps`, `brief`, `compare`), the build refuses a scene without a complete script and with open gaps. Rules that asked for flat scenes or praised things that vanish are out of `board.mjs`, `storyboard.md`, `flat.md`, `choreography.md` |
-| 5 the bridges deck | all seven scripts written, 0 errors, 0 warnings, each with its gap list. `chain` new (two models built it from the same text, the stronger one won 17 of 18 blind pairs), `film` and `call` repaired, `fog` stays (its clouds now stream the right way), `crack` got one unbroken way into the joint. `stopped` and `charts` are being built by the stronger model in `out/build/stopped` and `out/build/charts` |
+| 5 the bridges deck | done. Seven scripts, 0 errors, 0 warnings, each with its gap list. `chain`, `stopped` and `charts` are new, `film`, `call` and `crack` repaired, `fog` stays (its clouds now stream the right way). Ten frames, four rounds of two blind critics: both chose the new frame in seven, no difference in one, split in two (the night of `stopped`, the 64 charts). The reasons are in [docs/findings.md](docs/findings.md), section 5b |
 
-**Left to do, in this order:**
+**Open:**
 
-1. Take `stopped` and `charts` over from `out/build/`: read the code, film the moments, copy scenes, models, `credits.json` entries and `assets` of the topic into `skill/cinema-deck/examples/bridges/`. Adapt the hint to `stopped.js` in `references/choreography.md`.
-2. `references/example-deck.md` still describes the old flat `chain`, the old `stopped` and the old `charts`.
-3. Blind pairs old against new for the bridges scenes (`pairs.mjs`, two critics of the smaller model, neutral folder), verdicts into `docs/findings.md`.
-4. Build the bridges deck without `--draft`, look at every beat, new `contact.jpg`, texts through `/humanize`, a bench file (`--bench`) for the user: there is no graphics card here, so the pace is unmeasured.
-5. `npm run check` and the full tests, `docs/findings.md`, `CHANGELOG.md`, layout in `CLAUDE.md`.
-
-**Red on purpose until then:** `npm run build:examples`, because the running `stopped` and `charts` do not yet show what their scripts say.
+1. **The pace is unmeasured.** There is no graphics card here. `node skill/cinema-deck/assets/fidelity/build.mjs skill/cinema-deck/examples/bridges/topic.json bench.html --bench` writes a file that measures itself on the user's M4. Watch `stopped` (two skies at once, the banks) and `chain`.
+2. **Nobody has listened to the sound** of `stopped` and `charts`: the cues stand where the scripts put them.
+3. **A fresh author on a new topic** has not used the script stage yet. All evidence so far comes from the bridges deck and from the rebuilds.
+4. **Known limits of the kit**, reported by the builders and not repaired: the music follows beats only; dust has a glow of its own and cannot rise; `prints` always reserves a back side; the surroundings are photographed again whenever the sum of the lamps changes; the blur of the lens turns points under 6 px into combs; `kit.lamps` throws no shadows; `kit.captions` has no size of its own per line.
 
 ## State v14, what had to change
 
-- **The user's verdict on our decks:** things vanish between beats, solid objects are drawn flat and look cheap, the paper boat cut appears without water, lawns are bare. None of this is repaired yet.
-- **New way of working, asked for by the user, not started:** write the reference deck down backwards as a very detailed script, let a fresh agent rebuild a scene from the text alone, change the format until the picture comes out, then make every author write that script first.
+- **The user's verdict on our decks:** things vanish between beats, solid objects are drawn flat and look cheap, the paper boat cut appears without water, lawns are bare. (Repaired in v15, see above.)
+- **New way of working, asked for by the user (done in v15):** write the reference deck down backwards as a very detailed script, let a fresh agent rebuild a scene from the text alone, change the format until the picture comes out, then make every author write that script first.
 - **New tool `film.mjs`:** a deck in steps of half a second, one sheet per scene. Its list "something happens" also counts snow, wind and water, so read the pictures and not the list.
 - **Repaired and pushed since v13:** black areas on Apple graphics, blocky and crackling water, the iceberg, faults reported by the ninth fresh author. `npm run check` was green before `film.mjs` was added; `film.mjs` has run on two scenes but has no test.
 - **Two fresh earthquake authors:** `evals/round6/quakes2` (the smaller model as before) got 9.7 of 14 from a critic with the targets, no scene passes. `evals/round6/quakes3` (a stronger model) was stopped before its report and has only its own grades, 10.6. The blind comparison of the three earthquake decks was not run, so nobody knows yet whether the stronger model helps.
