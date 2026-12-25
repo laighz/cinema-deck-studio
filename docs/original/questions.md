@@ -39,7 +39,8 @@ It is over: this is the slide on which every talk ends. The room lets go, and th
 | title line | 33–67 | 35–44 | #000000 | |
 | blue bar | 0–100 | 98–100 | #3f6fb5 #a9c0e2 | |
 | page number | 96–97 | 94–96 | #7f7f7f | |
-The title stands above the middle, 56 % of the frame below it stay empty. That is where the next beat happens.
+The title stands above the middle, 56 % of the frame below it stay empty. That is where the next beat happens. The eye reads one line, there is nothing else.
+
 ### Depth
 None, on purpose: no shadow, no grain, no darker corners, nothing that reminds of the scenes before. The eye finds one line of type and nothing else to look at.
 ### Ground
@@ -73,6 +74,9 @@ The slide has a question of its own. Somebody types on it, and it is not the per
 | typed line | 43–57 | 52–58 | #000000 | 11 letters, the cursor behind the last one |
 | selection frame | 41–59 | 49–60 | #2b5cff #ffffff | stalk up to y 46 |
 | blue bar | 0–100 | 98–100 | #3f6fb5 #a9c0e2 | |
+
+The eye follows the letters as they are typed.
+
 ### Depth
 As beat 1.
 ### Ground
@@ -112,6 +116,9 @@ The first line is taken back, the real question comes and goes to the room. Then
 | typed line | 37–63 | 52–58 | #000000 | 17 letters |
 | selection frame | 3–97 | 3–97 | #2b5cff #ffffff | 26 px inside the edge of the slide, no stalk |
 | blue bar | 1–98 | 95–100 | #3f6fb5 #a9c0e2 | left end 3 % higher than the right one |
+
+The eye goes to the typed line, then to the dark strip round the slide.
+
 ### Depth
 One layer more than before: behind the slide a dark ground, on it a soft shadow, moved by 0.4 % to the right and 0.7 % down. This strip is all the depth of the scene, and it is enough to make a thing out of the frame.
 ### Ground

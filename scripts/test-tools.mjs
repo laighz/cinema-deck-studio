@@ -184,6 +184,7 @@ test('script: no part of the picture without a name, and the hero stands out', (
   const told = (from, to, where) => { assert.ok(boat.includes(from), from); return checkScript('boat', boat.replace(from, to), { last: true })[where].join('\n'); };
   assert.match(told('| clouds | 0–100 | 0–32 | #826c69', '| clouds | 0–40 | 0–32 | #826c69', 'errors'), /beat 3: First and last frame: nothing in the table stands at x 40–100, y 0–26 \(16 %/);
   assert.match(told('| water | 0–100 | 55–100 | #a98c74 #373936 |', '| water | 0–100 | 55–100 | #ecccb4 #a08670 |', 'warnings').replace(/glitter/g, ''), /beat 3.*"boat" hardly stands out/);
+  const blind = checkScript('boat', boat.replace(/\b[Ee]yes?\b/g, 'lens'), { last: true }).warnings.filter(w => /where does the eye go/.test(w)); assert.equal(blind.length, 3, 'every beat says where the eye goes');
 });
 test('script: captions fit into their boxes, sizes follow the unit of the plan', () => {
   assert.ok(Math.abs(wordWidth('Each link was two bars.', 66) - 47) < 1, 'as measured in the browser'); assert.equal(captionFit('Each link was two bars. / There was no third.', 66, 48, 2), ''); assert.match(captionFit('Each link was two bars. / There was no third.', 80, 48, 2), /"Each link was two bars\." is 57 % .* Take 67 px/);

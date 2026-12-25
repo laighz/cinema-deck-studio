@@ -44,7 +44,8 @@ One short sentence and one shape that works without anybody pushing it. At the r
 | next sheet | 66–93 | 57–84 | #fabaa8 #ffffff | the pink sheet 2, its bottom on the ground |
 | selection frame | 65–94 | 52–85 | #2b5cff #ffffff | |
 | caption | 6–82 | 9–18 | #151412 | one line; below it a small line at y 24 |
-The ground is black #161412 from y 84 on. First frame: the same without words and selection frame.
+The ground is black #161412 from y 84 on. First frame: the same without words and selection frame. The eye sits on the red block, then jumps to the blue frame round the next sheet.
+
 ### Depth
 None, and nothing pretends to be deep. The order of the layers: field, landing fields, block, black ground, card with its white edge, selection frame, type. Only cards lie above the paper and throw a hard shadow.
 ### Ground

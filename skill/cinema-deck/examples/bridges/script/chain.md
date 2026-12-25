@@ -62,6 +62,8 @@ Look at what held the road: two bars on a pin, and again two, all the way up. Th
 | sky | 0–100 | 0–30 | #3c4a5e #161f2c | |
 | caption | 6–46 | 9–26 | #eef0f0 | two lines and the source on the dark cloud |
 
+The eye lands on the joint, the largest and best lit thing, and runs up the two bars to the tower. The road lamps could catch it: they are bright, but small, and they lead to the same tower.
+
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
@@ -127,7 +129,7 @@ The left bar tears, the right one slips off the pin. The chain is open, and the 
 | river | 0–100 | 40–100 | #8f8078 #18222d | wide and dark, rings spread from the pieces |
 | sky | 0–100 | 0–25 | #3c4a5e #161f2c | |
 | caption | 6–44 | 8–24 | #eef0f0 | two lines and the source |
-First frame = last frame of beat 1. The place where the joint was is at 74, 43: open air.
+First frame = last frame of beat 1. The place where the joint was is at 74, 43: open air. The eye goes to the bare tower, down the chain that hangs from it, to the pieces in the water. The windows of the town could catch it: they stay small points, and nothing there moves.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -206,7 +208,7 @@ After that evening there is a rule: somebody comes, and comes so close that a ha
 | river | 0–100 | 63–100 | #56606c #121a24 | 18 m below |
 | sky | 0–47 | 0–47 | #35435a #141c28 | calm |
 | caption | 6–42 | 8–42 | #eef0f0 | figure, two lines and the source |
-First frame = last frame of beat 2.
+First frame = last frame of beat 2. The eye goes along the flashlight to the round light on the plate and to the bolt heads in it. The flashlight has the strongest colour in the picture: it is cut by the lower edge and points at the plate, so it sends the eye on.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |

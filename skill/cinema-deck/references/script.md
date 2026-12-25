@@ -98,6 +98,9 @@ A stranger finds a wrong number faster than a missing word. The first reader of 
 - **Many of one kind** need four things: the size of one, how they group, what stands between them, how much stays free. "390 houses on the slope" was built as a carpet of equal houses.
 - **A crest is a line.** Give four to six points of it, in percent of the picture or in metres. "Snow mountains, 7 to 24 m" was built as a row of cones.
 - **Light in the air is a curve.** A glow, a halo or a mist needs two or three distances and what is seen there: `#69370a at 20 cm, #291101 at 60 cm, black at 2 m`; for mist `half after 14 m, two thirds after 18 m`. "A soft ball, to be seen for 60 cm" was built as a small ball in a black room, where the picture was meant to be brown up to its edge.
+- **A good reason in the table does not save a thing in the picture.** Empty film reels on the floor of an archive, a buoy in a sunrise, a stethoscope beside the number: each had its line here, and strangers chose the older frame without it. Ask what the eye does with the thing.
+- **Equal steps read as a pattern.** Forty hangers and their mirror image were "a barcode", one star per cell was "sprinkled dust". Say what breaks the row: two sizes, a crowded band, a gap.
+- **A hill in the haze has two sides:** a dark flank, a light edge towards the sun, mist at its foot. In one pale tone it is a paper cut-out.
 - **Use the same word everywhere.** The checker follows a thing by its name.
 
 ## A beat
@@ -107,7 +110,7 @@ Every beat starts with `## Beat 1 · 5 s · "caption"` and has these eleven fiel
 | Field | What it holds |
 |---|---|
 | Says | What is said, and why the picture shows exactly this |
-| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. The box is the part of the thing that is seen; if something hides the rest or an edge cuts it off, the note says so. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Together the rows name the whole picture, also what is plain: the sky, the floor, the wall behind the hero. The build stops at a hole of 8 % of the picture, and `check` warns when the hero hardly stands out from what lies behind it. Then one sentence: where does the eye go? |
+| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. The box is the part of the thing that is seen; if something hides the rest or an edge cuts it off, the note says so. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Together the rows name the whole picture, also what is plain: the sky, the floor, the wall behind the hero. The build stops at a hole of 8 % of the picture, and `check` warns when the hero hardly stands out from what lies behind it. Then two sentences: where does the eye go, and what else could catch it? A small, bright or strange thing beside the hero gets darker or goes |
 | Depth | Table `Layer \| From the lens \| y in the picture \| What stands there`: front, hero, middle, back, horizon, sky. Every layer has things in it |
 | Ground | What stands up from it at the feet of the lens, how it goes over into the distance, what hides its edge |
 | Camera | Table `s \| Lens at \| Looks at \| Angle`, first and last second and every turning point between; the angle is measured from the lower to the upper edge of the picture. Then how it moves and what is sharp |

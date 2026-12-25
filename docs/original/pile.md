@@ -43,7 +43,8 @@ The last slide was only one picture in a long strip. The lens rides down over al
 | plain | 0–100 | 34–100 | #cfcdd4 #b9c1ce | mist, its far edge dissolves in the sky at y 30–45 |
 | sky | 0–100 | 0–40 | #e1e0e7 #fde2cb | |
 | caption | 7–48 | 20–37 | #10182a | the date of today under it, x 7–24, y 39–42, set by the deck itself |
-First the words, then the blue frame, then up along the strip.
+The eye reads the words, goes to the blue frame, then up along the strip.
+
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|

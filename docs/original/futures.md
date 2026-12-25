@@ -174,6 +174,8 @@ The grey world is winning. The line has moved to the right; three quarters of th
 | caption | 6–50 | 7–19 | #ffffff | two lines, broken after "rain," |
 | source line | 6–30 | 23–25 | #c5ccd3 | |
 
+The eye goes from the bare tree across the line into the green strip, the only strong colour in the picture.
+
 ### Depth
 As beat 1. New in the picture are the right stands of the grey world: tilted panels in rows between the case and the line, x 62–71.
 
@@ -235,6 +237,8 @@ It can still turn out well. The line runs to the left edge, and the grey world i
 | hanging bridge | 17–27 | 55–66 | #e8e8e4 | |
 | three-master | 22–27 | 59–68 | #e5e1d6 #7a7b61 | under the left edge of the crown, beside the trunk; seen for the first time |
 | caption | 6–78 | 11–18 | #ffffff | one line |
+
+The eye goes to the sun in the crown, then down to the glitter on the lake.
 
 ### Depth
 As beat 1, now over the whole width: About thirty people and fifteen boats are in the picture.

@@ -128,7 +128,7 @@ The water rises and the chain does not get longer. What is under the surface exp
 | far rocks | 23–91 | 61–78 | #70bbae #07675d | pale, only shapes |
 | fish | 46–63 | 49–76 | #72b5ad #13665e | small dark strokes |
 | caption | 6–60 | 60–67 | #d2e4e3 | in the water |
-First frame = last frame of beat 1.
+First frame = last frame of beat 1. The eye follows the taut chain from the bow down to the anchor.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
@@ -203,7 +203,7 @@ One link less and the boat is free: it shoots up, the sky opens, the same sea th
 | glitter | 36–66 | 55–100 | #caa576 #4a4c45 | thousands of small sparks |
 | water | 0–100 | 55–100 | #a98c74 #373936 | warm lights on dark blue-green |
 | caption | 6–92 | 19–26 | #e0d7d1 | on the clouds |
-First frame = last frame of beat 2.
+First frame = last frame of beat 2. The eye goes along the glitter to the sun and finds the boat beside it.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
