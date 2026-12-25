@@ -99,8 +99,11 @@ The user asked for all thirteen. Each builder got one script, a copy of the skil
 | lamp | judged | the original in all three beats: beat 1 slightly, beat 2 slightly and clearly, beat 3 clearly |
 | tower | judged | the rebuild in all four beats: beat 1, 2 and 4 slightly, beat 3 clearly and slightly |
 | dominoes | judged | beat 1 one vote each, slightly; beat 2 at second 7 the rebuild (clearly, slightly), at second 14 the original (slightly, clearly); beat 3 the original, clearly |
-| swarm, aim | being built | |
-| calendar, selectall, pile, loop, office, questions | open | |
+| swarm | judged | the original in beat 1 (slightly) and beat 3 (slightly and clearly), beats 2 and 4 one vote each, slightly |
+| aim | judged | the original in all four beats: beats 1 and 2 clearly, beats 3 and 4 slightly |
+| selectall | judged | the rebuild in beats 2 and 3, clearly; beat 1 is judged again (wrong moment, see below) |
+| loop, calendar | being built, from the running script | |
+| pile, office, questions | open | |
 
 **Two mistakes in the comparison, found on the way.** (1) The reference draws its rock with a fine dither. In a frame of 960 x 540 that became a coarse weave, and both critics called it a fault; it does not show in the recording from real hardware. Since then both sides are rendered at 1920 x 1080 and made smaller. The verdict on that beat stayed the same (painted stripes against beds that stand out). (2) With placeholder words the reference looked worse than it is: a caption ran across the paper, a chart had two lines, a label stuck in the corner. Those verdicts were thrown away. Since then the reference is shown untouched, with its own words, and the critics are told not to judge words.
 
@@ -118,9 +121,46 @@ The critics liked the detail of the rebuild: "panel seams and weathering, and du
 
 My own eye disagrees with the critics here, and that is worth more than the count. The original is an architect's model: white card, thin numbers, one red, soft shade. The rebuild is a realistic scene with white blocks in it: concrete with stains, numbers as on a parking lot, trees like broccoli, men in coloured suits. Each part has more detail and the whole has no hand any more. The script says "an architect's model, white card" once, in its head, and then names materials and people row by row without it. **The style has to stand in the rows, not only in the head.** Two gaps in the text, both closed now: the typeface of the printed numbers (the checker asks for it), and what the people are made of.
 
+### The swarm
+
+![left the original, right the rebuild](rebuild/swarm.jpg)
+
+Even. What the critics hold against the original is its glow: "bloom blows the middle distance into white mush". What they hold against the rebuild is order ("blocks repeat on a rigid grid with identical brightness") and one careless place: behind the counter the ground is switched off, with a straight edge at the right, "a hard-edged black box". The script asks for a calm place behind the words, and the builder cut one out. **A calm place is a thing of the picture (a valley in the shade, a dark sky, mist), never a mask.**
+
+The haze over the field, lit by the sheets below it, is missing in the rebuild. The critics do not miss it. I do: it is the softness the user asked for.
+
+### The aim
+
+![left the original, right the rebuild](rebuild/aim.jpg)
+
+Both critics call the original the cheaper side in all four beats: a "milky grey veil", a floor with "a ragged-edged pale patch which reads as a bug", thin pale rings. The patch is no fault of our software rendering, the recording from real hardware shows it too.
+
+Read this with care. The user wants soft light and an airy room, and that is what the original has and the rebuild has not: measured, half of the original's frame is darker than #7a6c58, the rebuild's middle grey is a third darker. Critics reward contrast. The strokes of the rings are the builder's guess (10.5 mm, black) because the script did not say; the original has thin grey ones. Now it says so.
+
+### The globe
+
+![left the original, right the rebuild](rebuild/selectall.jpg)
+
+The clearest defeat, and the scene with the best Earth: the builder took the public night map of NASA and solved the turn of the globe from three towns. Beat 1 does not count: the reference was filmed too early. In the untouched deck the seconds of the first beat run from the start of the cut, 3 s before the picture stands, so the white fields were not there yet, and the critics called them "decals pasted on the continents" in the rebuild. The recording shows the same fields.
+
+Beats 2 and 3 count. The rebuild lost on two surfaces, and both stood wrong or half in the script:
+
+| Critics | The script said | Measured in the original | Now it says |
+|---|---|---|---|
+| "a flat brown disc", "like a sticker" | a dark red ball, #6a3622 on the dark side, and #34140a in another place | dark: #6a4633 near the glare, #35180d, #1e0b07, at the rim #0d0502. The script's colour came from a small frame, 640 px wide, in which the fine mesh of the sheets had run into brown | the tone at four distances, and the share of lit gaps at each |
+| "one regular white grid wrapped on a ball", "a UV texture" | four fifths of the disc, two colours | 64 % of the disc, neighbouring blocks from #8a9195 to #d6dadb | the share, and the spread between neighbours |
+
 ## Rules that came out of it
 
 Rules 1 to 7 were a visible fault in one round and are gone in a later one. The pictures show the original, the rebuild before the rule and the rebuild after it. Rules 8 and 9 came out of the last rounds: the pictures above show the fault, the repair has not been built again.
+
+**Rules 10 to 12 are new, from the swarm, the aim and the globe. No rebuild has tested them yet.**
+
+**10. A thing lit from inside, or dark towards its edge, gets its tone at three or four distances.** Two colours make a disc of it. Measure them in a frame of full size: fine grids turn into another colour in a small one.
+
+**11. Many equal things get the spread between neighbours and the share of holes.** "White sheets, four fifths" became graph paper on a ball. "From #8a9195 to #d6dadb, dark ones beside light ones, a third open" cannot.
+
+**12. The calm place behind the words is a thing of the picture.** Name what makes it calm. A mask with an edge is a black box.
 
 **1. Colours belong to a thing, one for the light side and one for the shade.** "White paper" was built as brown paper in the shade. Now every row of the frame table has two colours, and `script.mjs compare` measures them in the running scene.
 

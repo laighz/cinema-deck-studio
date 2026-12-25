@@ -10,7 +10,7 @@ Script of a scene that exists, written from its film and its code; the measureme
 ## Plan
 | Thing | x, y, z | Size | Note |
 |---|---|---|---|
-| Earth | 0, 0, -1 to 1 | radius 1 | ball at 0, 0, 0. In the middle of the picture: 48° east, 4° north in beat 1, 17° north from beat 2 on; it turns by 34° in 110 s |
+| Earth | 0, 0, -1 to 1 | radius 1 | ball at 0, 0, 0. The point below the lens: about 40° east, 5° north in beat 1 (found from the three towns of the frame table; when in doubt the towns decide), 17° north from beat 2 on; it turns by 34° in 110 s |
 | light sheets | flat on the ground, height 0; in beat 3 on three shells around the Sun, radii 1.62 / 1.86 / 2.16 | one sheet 0.0036 × 0.002; in beat 3 0.024 to 0.032 wide | 66 starting points on land. The first six: 20° N 50° E, 26° N 28° E, 19° N 27° E, 27° N 71° E, 32° N 55° E, 6° N 45° E, 0 to 2 doublings apart |
 | air rim | 0, 0, -1 to 1 | radius 1 to 1.05 | the air gets three times thinner every 0.0026 |
 | starry sky | without end | points of 1 to 3 px | 130 in the picture, a faint band behind them |
@@ -87,7 +87,7 @@ The lens goes back until the globe is a thing in front of black. A selection fra
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| light sheets | 54–91 | 17–83 | #e8e8e6 #b1b3b2 | four fifths of the disc, in blocks with dark joints #0e1015 |
+| light sheets | 54–91 | 17–83 | #e8e8e6 #b1b3b2 | two thirds of the disc, in blocks with dark joints #0e1015. Every block has its own tone, from #8a9195 over #aab5bd to #d6dadb, dark ones beside light ones, with faint pictures of the sky in it; in the holes lies the Earth with its amber towns |
 | Earth | 53–91 | 16–84 | #242220 #05080f | radius 370 px; land and sea only in the gaps |
 | selection frame | 48–100 | 4–95 | #2b5cff #ffffff | turned by 17° to the left, 20 px outside the globe |
 | air rim | 53–92 | 15–85 | #d3d0cd #7b504d | a sickle at the upper right, white, red at its outer end |
@@ -120,7 +120,7 @@ The Sun has moved farther behind the Earth, a sickle of light runs around the up
 | 0–3 | The lens goes back, the globe slides to the right half |
 | 1.3–2.3 | First line of the caption |
 | 2.5–3.1 | The selection frame closes around the globe |
-| 3–6.8 | Event: from 11 to 17.6 doublings. At 4 s a third of the disc is white, at 5 s the fields touch and it is two thirds, at 6 s the land is gone, then the sea fills |
+| 3–6.8 | Event: from 11 to 17.6 doublings. At 4 s a fifth of the disc is white, at 5 s the fields touch and it is a third, at 6 s half, at the end two thirds |
 | 3.7–5.6 | The frame turns by 17° and the globe with it |
 | 4.4–6.2 | Second line of the caption, then the small line below it |
 | from 6.8 | The picture stands; the panes glimmer in blocks |
@@ -143,7 +143,7 @@ Behind the globe stands what feeds it. The globe covers the Sun for a moment, th
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| light sheets | 45–96 | 5–95 | #e9e1d4 #6a3622 | a dark red ball of three shells, bright only in the gaps |
+| light sheets | 45–96 | 5–95 | #e9e1d4 #35180d | a dark ball of three shells, warm only round the glare. Its tone from the glare to the rim: #6a4633 at 15 % of the height from the middle, #35180d at 25 %, #1e0b07 at 34 %, #0d0502 at the rim. Every sheet is a fine mesh, so what lies behind shines through. The share of lit gaps falls in the same steps: a third, a sixth, a tenth, a twentieth |
 | light slit | 0–100 | 35–57 | #fffffe #bcb1a1 | from (0, 36) to (100, 56), widest and white at (70, 49) |
 | Sun | 66–75 | 40–58 | #fffffe | not seen itself, only a white glare in the middle |
 | corona | 0–100 | 0–100 | #99806a #000000 | eight broad rays from (70, 49) to the edges, black between them |

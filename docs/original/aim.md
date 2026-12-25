@@ -21,7 +21,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 | goal star | 58.4, 0, 0 | 0.03 | 4.0 × 10^16 m from the bow, end of the aimed line |
 | mountains | from the paper wall to 100 km | 1.2 km high | the ground sinks away under the lines: 230 m below the lens at 2.2 s, 1.9 km at 3.5 s |
 | Moon | on the aimed line, 384,400 km from the bow | 0.26 gaps in radius | the gold line passes 3.9 Moon radii beside its middle |
-| planets | on the aimed line, 3 to 4.6 × 10^11 m from the bow | 0.3, 0.72, 0.42, 0.36 gaps in radius | red, banded with a red spot, ringed, blue; far larger than they are |
+| planets | on the aimed line, 3 to 4.6 × 10^11 m from the bow | 0.3, 0.72, 0.42, 0.36 gaps in radius | red, banded with a red spot, ringed, blue; far larger than they are. The boxes under Seconds decide: change place or radius until they hold |
 
 ## Things
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
@@ -31,7 +31,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 | light fan | light | one triangle between the lines, faint rays that start at the bow | 1; 6 to 16 % bright | Turns two wires into an angle. Without it nobody can tell in empty space whether one line lies beside or behind the other | stays |
 | arrow | solid | turned shaft (`kit.material`), three thin feathers | 1; 80 cm long, 7 mm thick, dark with a glowing inlay, gold tip of 5 cm, feathers 14 × 2 cm | Does the deed of beat 2 and hands its glow to the gold line. Without it the line comes from nowhere | leaves by action in beat 3 |
 | bow | solid | tube along a curve, the bend as a uniform (`kit.shader`) | 1; 4 cm wide at the grip, 1.4 cm at the tips; dark lacquer, light wood at the edges, wound grip of 20 cm, four gold rings | The pull before the event. Cut off above and below, so the lens is as close as an archer. No archer stands there: a person would take over the picture and answer the question who aims | leaves by camera in beat 2 |
-| target | flat, a sheet of paper that can sway | `kit.print` on a grid of 64 × 36, waves in the vertex shader; easel of nine thin solid poles | 1; five black rings 8 cm apart, gold disc of 5 cm; poles 2 cm thick | The harmless distance: the miss is as wide as a hand and still inside the third ring. Without rings nobody could judge it. White, so that disc, hole and black label can be read. The easel leaves air around it, so it can sway | leaves by camera in beat 3 |
+| target | flat, a sheet of paper that can sway | `kit.print` on a grid of 64 × 36, waves in the vertex shader; easel of nine thin solid poles | 1; five rings 8 cm apart, drawn thin: 5 mm wide, grey #86837e on the cream, never black; gold disc of 5 cm; poles 2 cm thick | The harmless distance: the miss is as wide as a hand and still inside the third ring. Without rings nobody could judge it. White, so that disc, hole and black label can be read. The easel leaves air around it, so it can sway | leaves by camera in beat 3 |
 | hall | solid | `kit.surface`: plaster over dark boards 83 cm high; floor boards 12.5 cm by 2.4 m with `mirror`; boxes as posts and beams | 20 × 4.5 × 3.5 m; 9 frames of posts, 13 × 9 cm, and beams, 13 × 20 cm | Nine frames that get smaller lead to the target. The left wall is the calm brown ground for the words. The floor mirrors the paper wall: light in the lower third without a lamp. Every board is tilted a little, so the mirror picture has a ragged edge; a clean mirror looks like glass | leaves by camera in beat 3 |
 | paper wall | solid | own shader: fibres lit from behind, lattice of 92 × 115 cm with a finer one of 46 × 38 cm in it | 1; 50 cm of dark boards at its foot | The brightest large area, right behind the target: the eye goes there first. It is also the exit: thin and glowing, going through it is a white cut that is really there | leaves by camera in beat 3 |
 | arches of light | light | the window pattern of the stage (`pattern: { kind: 'window' }`), `kit.beams` and `kit.dust` in the same pattern | 7, their feet on the floor; edges 5 cm soft, shadows of leaves in them; 1,500 motes of 3 mm | Rhythm and speed. In beat 1 their crowns touch the line of the arrow, so the brightest place lies at the arrow. In beat 2 they pass like street lamps. Without them the wall is empty and the flight has no speed | leave by camera in beat 3 |
@@ -80,7 +80,7 @@ Boards run from the lens to the target, dark brown, with bright fields of sun. T
 | 5 | -2.02, 0.28, 0.35 | 10, -0.9, -1.87 | 33° |
 One swing of 80° around the bow, slow at both ends. Then it breathes, 3 cm in 15 s. Everything is sharp.
 ### Light and air
-One sun, low at the right and a little behind the lens, 18° high. It comes through the windows, crosses the hall and lands 1.6 m lower and 2.1 m farther on. Second light: the paper wall, broad and cream. Fill: brown from the wood. Beams of haze between windows and wall, a pale veil towards the end. Lightest #fff6e2 (arches), darkest #100702 (nearest post), plaster in the shade #4c443a, floor #cdb99c to #504434. Every colour is a brown or a cream, only the aimed line is cool, #ccd1db.
+One sun, low at the right and a little behind the lens, 18° high. It comes through the windows, crosses the hall and lands 1.6 m lower and 2.1 m farther on. Second light: the paper wall, broad and cream. Fill: brown from the wood. Beams of haze between windows and wall, a pale veil towards the end: it lifts the dark parts and lets the posts at the far end melt into the light. The hall is airy, not a dark barn: in the last frame of beat 1 only a twentieth of the picture is darker than #2b261f, a fifth darker than #493f31, half darker than #7a6c58. Lightest #fff6e2 (arches), darkest #100702 (nearest post), plaster in the shade #4c443a, floor #cdb99c to #504434. Every colour is a brown or a cream, only the aimed line is cool, #ccd1db.
 ### Seconds
 | s | What happens |
 |---|---|
@@ -194,13 +194,13 @@ One sun, always from another side. Mountains: ahead at the right, 9° high, so s
 ### Seconds
 | s | What happens |
 |---|---|
-| 0–1.3 | Caption and dimension line leave. The lens passes the target; the lattice of the paper wall dissolves, its fibres fill the picture, cream from edge to edge |
+| 0–1.3 | Caption and dimension line leave. The lens passes the target at its right edge from 0.7 to 0.9 s, the sheet leaves the picture at the left (if the straight way cuts the sheet, 20 cm farther out); the lattice of the paper wall dissolves, its fibres fill the picture, cream from edge to edge |
 | 1.3–3.6 | The veil opens: mountains at dawn. At 3 s the ridge stands at y 36–47, fog below it, dark rock at the lower left, the sun at (88, 21); both lines run from the lower left to (30, 37) |
 | 3.6–4.6 | A cloud closes the picture and opens again: black sky, curved horizon with an orange line of air |
 | 4.6–7 | The lens turns round once and looks back. At 5.3 s the Earth fills y 31–100, day at the left, orange dawn at x 40, night at the right; both lines leave its edge in one point, (27, 35). Then it turns to the front, the Moon comes in |
 | 7–8.6 | Event: the white line hits the middle of the Moon, the place glows and sends out rings; the gold line passes beside it. The dimension line grows between them, then its label. At 8.6 s the Moon fills x 18–44, y 47–92, the hit lies at (25, 73), the dimension line runs from (32, 69) to (83, 75), the label at (60, 77) |
 | 9–10.3 | Label and line leave, the lens flies between Moon and gold line, the Moon slides out at the lower left |
-| 10.3–12.2 | Stars become streaks, the four planets pass on the left, one after the other. At 11.6 s the banded one fills x 4–43, y 21–88, the ringed one hangs at (51, 40), the blue one behind it |
+| 10.3–12.2 | Stars become streaks, the four planets pass on the left, one after the other. At 11.2 s the red one is 5 % of the width wide at (45, 42). At 11.6 s the banded one fills x 4–43, y 21–88, the ringed one hangs at (51, 40), the blue one behind it. At 11.9 s the blue one, 7 % wide, at (43, 44) |
 | 12.2–14 | The longest jump, then the goal star stands at the end of the white line. Its label comes from 13.1 on, at 13.5 the selection frame begins its hunt |
 | from 14 | The picture stands; the lens creeps on, slower and slower |
 ### Things
