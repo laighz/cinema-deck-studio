@@ -11,6 +11,7 @@ The builder is the smaller model on purpose. A stronger one fills gaps by itself
 | 1 | boat, futures | Right things in the right order. Hull brown instead of white, chain three times too thick, flat sea, the bare tree a stump with five arms, ceiling a white grid behind the words |
 | 2 | boat, futures | Sizes and lens right. Tree lost before a bright background, mountains as cones, houses as a carpet, sea green like bottle glass |
 | 3 | boat, futures | Composition, timing, both halves of the split world and the underwater picture stand. Left over: see below |
+| 5 | futures, the stronger model | The text of round 3 word for word, one builder, one attempt. Two new critics: in all three moments the **original** looks cheaper, slightly. See below |
 | 4 | lamp, never used before | First attempt, one builder, thirteen minutes: lantern, stones, sheet, labels, the rise over 52,000 lamps and the morning in the valley stand where the reference has them, at the same second |
 
 ## The proof: a scene nobody had used before
@@ -65,9 +66,31 @@ Half as much, as much and more: all three can look cheap. So there is no check f
 
 - **The sky was bleached.** A painted world got a glare of .42 on top of a sky that already glows round the sun. Measured along a line from the sun to the edge, the sky alone is as bright as the target; the default is .15 now.
 
+## The same text, the stronger model
+
+The smaller model had failed at the valley three times, always at the large surfaces. So the stronger model got the same script, word for word, and no hint about what had gone wrong with the places or the sizes. It was told which surfaces to look at enlarged.
+
+![left the original, middle the stronger model, right the smaller model](rebuild/valley.jpg)
+
+| Moment | Critic 3 | Critic 4 | What decided it |
+|---|---|---|---|
+| futures, beat 1 | **the original**, slightly | **the original**, slightly | the town of the original is "plain whitish cubes", here it has roofs and colours; its tree has "thin uniform line branches", here bark and twigs |
+| futures, beat 2 | **the original**, slightly | **the original**, slightly | the same, and "a perspective grid with a light well that frames the headline" |
+| futures, beat 3 | **the original**, slightly | **the original**, slightly | the crown of the original is "an even spray of small dots", here "leaf masses, depth and a golden backlit edge" |
+
+Both named the same weakness of the rebuild in every pair: **mountains and clouds are clearly better in the original**, the rebuilt snow walls look "like dripping icicles". The observer sees it the same way, and finds the light of the original softer and more of one piece. "Slightly" from two critics is no proof that the rebuild is better. It does prove what the test asked: nobody can tell it any more by its being cheaper.
+
+What follows:
+
+- **The script was enough, the hand was not.** From one text came a scene that lost "by far" and one that did not lose. Scenes go to the stronger model; the smaller one stays the test for the text, because it shows every gap.
+- **The strong builder still found faults in the text.** Its list names twelve places where plan, box and words do not fit, most of them by 5 to 9 % of the picture. The checker lets up to 12 % pass. When two numbers disagree, the box in the frame table wins; that is a rule now.
+- **What the kit could not do** and what became of it: 14,000 slabs from `kit.field` (6 million triangles; large fields take a slim box now), a path of 30 cm (its rim frayed by 29 cm, repaired), leaves near the lens (`kit.crown`), banks of cloud at given places (open), terraces finer than 60 cm in a terrain (open).
+
+![the same tree and light: with the photographed leaves of the file (left) and with kit.crown (right)](rebuild/crown.jpg)
+
 ## Rules that came out of it
 
-Rules 1 to 7 were a visible fault in one round and are gone in a later one. The pictures show the original, the rebuild before the rule and the rebuild after it. Rule 8 came out of the last round, so its picture is the first pair of the proof above: the fault is seen there, the repair is not.
+Rules 1 to 7 were a visible fault in one round and are gone in a later one. The pictures show the original, the rebuild before the rule and the rebuild after it. Rules 8 and 9 came out of the last rounds: the pictures above show the fault, the repair has not been built again.
 
 **1. Colours belong to a thing, one for the light side and one for the shade.** "White paper" was built as brown paper in the shade. Now every row of the frame table has two colours, and `script.mjs compare` measures them in the running scene.
 
@@ -97,6 +120,8 @@ Rules 1 to 7 were a visible fault in one round and are gone in a later one. The 
 
 **8. Light in the air needs a curve, not a width.** Three to five colours with their distances from the lamp. "A soft glow, 60 cm" became a small ball in a black room, where the original is brown over half the picture.
 
+**9. Say how far the detail goes.** The script said "rows of dots for windows", the original has plain blocks there, and two builders drew two different towns. Either is fine; the text has to decide it. The critics liked the painted houses with roofs better than the blocks.
+
 ## What the kit could not do
 
 | Missing | Now |
@@ -116,6 +141,6 @@ Rules 1 to 7 were a visible fault in one round and are gone in a later one. The 
 
 - **Boat.** The great wave behind the boat at second 3 of the last beat; a fountain of spray around the hull instead of a sheet to one side; no calm water and no bright edge where the hull meets the sea.
 - **Lamp.** Stones with hard edges instead of round boulders; nothing out of focus; the cloud of lamps round the lantern too thin on the way up and the roads too even; rock striped instead of worn; the source line comes 5 s too late; after second 11 the flight stops, where the original flies on for ever.
-- **Futures.** The leaves of the library tree are coarser than the crown of the reference; the houses stand too regularly; flowers in the lawn hardly show.
+- **Futures.** Snow walls like paper fins instead of a worn range; clouds without body; the houses stand too close and too even, where the original thins them out towards the right; the light is a little harder than in the original.
 
 What the builder of `lamp` reported about the kit: `kit.lamps` throws no shadows, `kit.grass` cannot take places of its own together with lamps, `kit.world` draws no 52,000 points (they were a mesh of its own), falling cloud can only be painted, and `script.mjs compare` measures points of light that add up far too dark and calls moths of 4 cm missing.
