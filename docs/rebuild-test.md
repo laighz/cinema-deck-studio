@@ -101,9 +101,11 @@ The user asked for all thirteen. Each builder got one script, a copy of the skil
 | dominoes | judged | beat 1 one vote each, slightly; beat 2 at second 7 the rebuild (clearly, slightly), at second 14 the original (slightly, clearly); beat 3 the original, clearly |
 | swarm | judged | the original in beat 1 (slightly) and beat 3 (slightly and clearly), beats 2 and 4 one vote each, slightly |
 | aim | judged | the original in all four beats: beats 1 and 2 clearly, beats 3 and 4 slightly |
-| selectall | judged | the rebuild in beats 2 and 3, clearly; beat 1 is judged again (wrong moment, see below) |
-| loop, calendar | being built, from the running script | |
-| pile, office, questions | open | |
+| selectall | judged | the rebuild in beats 2 and 3, clearly; beat 1 was compared at the wrong moment and has no verdict (see below) |
+| loop, calendar | stopped half way | |
+| pile, office, questions | not started | |
+
+The user stopped the test here (25 December 2026): eight of thirteen scenes are enough to know what a script carries and what it does not. The work goes on with one model scene of our own, [handoff/MODEL-SCENE.md](handoff/MODEL-SCENE.md).
 
 **Two mistakes in the comparison, found on the way.** (1) The reference draws its rock with a fine dither. In a frame of 960 x 540 that became a coarse weave, and both critics called it a fault; it does not show in the recording from real hardware. Since then both sides are rendered at 1920 x 1080 and made smaller. The verdict on that beat stayed the same (painted stripes against beds that stand out). (2) With placeholder words the reference looked worse than it is: a caption ran across the paper, a chart had two lines, a label stuck in the corner. Those verdicts were thrown away. Since then the reference is shown untouched, with its own words, and the critics are told not to judge words.
 

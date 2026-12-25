@@ -13,6 +13,14 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
+## Now: the model scene (since 25 December 2026)
+
+The order is [docs/handoff/MODEL-SCENE.md](docs/handoff/MODEL-SCENE.md) (German, the user's own words). The rebuild of the reference is stopped after eight of thirteen scenes ([docs/rebuild-test.md](docs/rebuild-test.md)). One scene of our own, `stopped` of the bridges deck and above all its beat 2, is built in five passes (light in grey, large areas, density, life, taking away) until it stands beside `references/targets/futures-3.jpg`. After every pass two blind critics compare it with the old scene and with the target: which one looks cheaper, which one deserted, why. Working folder `out/model/stopped` (not in git): `BRIEF.md`, `topic.json`, `scenes/stopped.js`, `pass1` to `pass5`.
+
+**After the fifth pass nothing else is built until the user has judged the scene.** If they like it: the five passes go into the skill, the script gets the required field "Life" (who is here, what do they do, what moves on every layer; a place that is empty on purpose says why), then the other scenes follow by the same measure, at least three of seven bright.
+
+A script also runs as code now: `script.mjs code topic.json <scene>` (grey boxes, camera, words).
+
 ## Current state (v15, a script before every scene)
 
 **The order of work** is [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German, the user's own words), five steps. Later the user added two things: the look they want is the picture of the tree and the lake (`skill/cinema-deck/references/targets/futures-3.jpg`): soft sun with a glow, softer light, solarpunk, shapes a little blocky on purpose, not photorealism. And: take the **scheme** of the code out of the reference by machine, for every scene, instead of copying by eye. Scheme yes; code, texts, motifs and numbers of the reference no.
