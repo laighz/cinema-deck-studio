@@ -42,6 +42,18 @@
 | sun | light | the sun of the sky and the light of the world | disc 2.7° across, that is 3 % of the width and 5 % of the height, soft edge; round it a glow 30 % wide | The event of beat 2. It rises where the arches meet, because that is where one thinks the bridge would break | stands in the valley of the M |
 | running lights | light | pairs of points on four lanes (z = ±3.6 and ±7.2), white in front, red behind, computed in the world | on each lane one car every 26 m, up to 7 m out of step, every third place empty. The wall would hide them from below; let their light through it, so 15 to 20 sparks of 0.2 % show at a time, faint, for the sun is up | The bridge works again. Without them "standing" is only a monument | keep running |
 
+## Life
+
+**Here:** Drivers sit in 39 cars with their feet on the brakes, others drive off the bridge, and later the running lights show traffic again.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | river | the flat waves move in rows | 1, 2 |
+| middle | other cars | drive off the bridge, 5 ahead at 60 m/s and 5 towards us at 46 m/s | 1 |
+| back | clouds | drift slowly over the hills | 1, 2 |
+| middle | running lights | drive on four lanes, 24 m per second | 2 |
+| back | stars | turn round their point by 15° per second | 2 |
+
 ## Beat 1 · 9 s · "They closed it the same day."
 
 ### Says

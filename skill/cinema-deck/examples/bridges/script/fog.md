@@ -42,6 +42,19 @@
 | hatched strip | flat, a mark like type | drawn in the world at the height of the road | between the dashed line and the cable that has moved away from it; pale, see-through, slanting stripes 45 cm wide every 1.7 m | The way the road has gone, as a surface. The water shines through | stays, 8.44 m wide |
 | measure arrow | flat, a mark like type | `kit.measure`, white, a head at each end | 1, from the dashed line to the cable | Ties the number to the gap | stays |
 
+## Life
+
+**Here:** Nobody is on the bridge, no car and no walker: the lamps still burn for them, and the fog drifts on through the light.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| middle | fog | drifts through the light of the lamps, 1.8 m in a second | 1 |
+| back | fog | drifts to the right and towards us, 1.8 m in a second | 1 |
+| front | fog | the near billows roll on by 1.8 m in a second | 2 |
+| middle | fog | row behind row rolls on by 1.8 m in a second | 2 |
+| back | fog | the flat rows at the horizon drift by 1.8 m in a second | 2 |
+| back | water | the swell and the streaks of foam move under us | 3 |
+
 ## Beat 1 · 5 s · "We trust a bridge because it holds still."
 
 ### Says

@@ -78,6 +78,27 @@ Script of a scene that exists, written from its film, its code and its measureme
 | sun | light | the sun of `kit.world` with `kit.rays` | 1 disc 4° wide with a soft edge, halo and rays | It stands behind the arches, so they turn their dark side to us and only their edges burn. A sun behind the lens gives nine flat red arches | stays |
 | birds | solid, tiny | library "Sea Gull" (104 faces) with `kit.models`, or two triangles each | 130, nearly black-blue: 78 near ones, span .6 to .9 % of the picture, crossing it from right to left in 64 s; 52 far ones, .3 to .4 %, from left to right in 95 s; one wing beat a second with pauses. They keep their size in the picture and fly with the lens | The only thing whose size everybody believes to know. Without them the arches are 5 m high | stay |
 
+## Life
+
+**Here:** Somebody who lit the lantern and left the sheet lying is not seen; moths circle the flame, and 52,000 lanterns burn on the plain.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | grass | a slow gust goes through the blades | 1 |
+| middle | lantern | swings 5° to both sides in 2.7 s, the flame flickers by 5 % | 1 |
+| middle | moths | 7 circle 16 to 50 cm round the flame, 6 to 7 wing beats a second | 1 |
+| middle | sheet | the lifted corner flutters | 1 |
+| front | field of lights | every lamp twinkles by a fifth at its own pace | 2 |
+| middle | field of lights | the lamps of the towns twinkle by a fifth, each at its own pace | 2 |
+| back | field of lights | the far lamps twinkle by a fifth, each at its own pace | 2 |
+| front | birds | 78 near ones cross from right to left in 64 s, one wing beat a second | 3 |
+| middle | cloud falls | streaks run down the wall and need 24 s to the bottom | 3 |
+| middle | mist | a torn layer on the floor pours over the steps and moves all the time | 3 |
+| back | birds | 52 far ones fly from left to right in 95 s | 3 |
+| back | field of lights | the lamps move all the time, the brightest small thing | 3 |
+
+Empty, beat 1, back: the back is thin brown strokes and an unlit lantern, behind them black where the light ends.
+
 ## Beat 1 · 4.5 s · "One gardener sees one bed."
 
 ### Says

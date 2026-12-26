@@ -39,6 +39,18 @@
 | flashlight | solid | `torch` of this deck, yellow plastic | 24 cm long, 4 cm thick, head 6 cm, a cord at its tail | The one thing that runs through the talk: somebody is here and looks. It is beside our eye, as if in our own hand | stays, its tail below the lower edge |
 | light on the steel | light | a spot from the head of the torch, half angle 7°, with a faint cone in the snow | round in the picture, because the torch is beside our eye | Says "this close" and is the door to the next scene | grows into the next scene |
 
+## Life
+
+**Here:** People live across the river and their windows and lamps burn; later our own hand holds the flashlight to the steel.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | snow | large soft flakes fall slowly past, slanting to the left | all |
+| back | river | the water moves, 27 m below the lens | 1 |
+| middle | front chain | the hanging chain swings by 2° | 2 |
+| middle | back chain | the hanging chain swings by 2° | 2 |
+| middle | light on the steel | the pool trembles by 1 cm as in a hand | 3 |
+
 ## Beat 1 · 6 s · "Each link was two bars. / There was no third."
 
 ### Says

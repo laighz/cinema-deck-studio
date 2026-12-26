@@ -29,6 +29,18 @@ Script of a scene that exists, written from its film, its measurement and its co
 | page number | flat, a number | `F.print`, grey Arial | 1; "1", 20 px | The last slide has the number of the first one. A small joke for whoever looks | stays |
 | dark ground | flat, a colour field | a dark sheet below the slide | 1; seen as a strip of 0 to 3 % | It is seen for the last seconds only and turns the white of the frame into a page that lies there | stays |
 
+## Life
+
+**Here:** Somebody types on the slide and nobody stands at a keyboard; the cursor waits and says that the slide is still listening.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| middle | cursor | blinks once a second, on for 0.6 s | 2, 3 |
+| front | selection frame | breathes by 4 px while the room talks | 3 |
+| middle | slide | the angle breathes by 0.03° while the picture stands | 3 |
+
+Empty, beat 1: the closing slide is the plainest there is, nothing happens and everybody takes it for the end.
+
 ## Beat 1 · 0.6 s · "Your questions?"
 ### Says
 It is over: this is the slide on which every talk ends. The room lets go, and that is exactly what the scene wants.

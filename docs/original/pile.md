@@ -29,6 +29,18 @@ Script of a scene that exists, written from its film, its measurement and its co
 | sky | light | `kit.sky` or three colours by height, clouds from noise stretched towards the zenith | peach at the horizon, blue from 20° up, deep blue at the zenith | Warm where the strip is level, blue where it is steep: looking up changes the mood without a cut | stays |
 | loose sheets | solid, thin | 260 rectangles in one mesh, each turning on its own (`kit.prints`) | .9 to 1.7 m wide, sink with 1.1 to 2.1 m/s | Air, depth and height: the small ones tell how far up the strip goes. The only movement in the standing picture | stay |
 
+## Life
+
+**Here:** Nobody is on the strip: the talk has left its eleven pictures on it, and 260 loose paper sheets still sink through the air.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | loose sheets | a large soft one sinks, with 1.1 to 2.1 m/s | all |
+| middle | loose sheets | sink slowly through the mist, with 1.1 to 2.1 m/s | all |
+| middle | plain | the mist creeps while the picture stands | 1 |
+| back | plain | the mist creeps into the sky without a line between them | 1 |
+| back | sky | the clouds pull while the picture stands | 2 |
+
 ## Beat 1 · 12 s · "Week 1 to today: / 212 entries."
 ### Says
 The last slide was only one picture in a long strip. The lens rides down over all the earlier ones, back to the start, lifts its head and stands before an empty sheet: this is today.

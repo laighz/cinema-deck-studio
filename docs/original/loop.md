@@ -33,6 +33,21 @@ Script of a scene that exists, written from its film, its measurement and its co
 | number tag | flat, a label in a corner | digits from an atlas, wide sans in bold, turned with its sheet | one per sheet from the fourth on: "v4", "v5" …, 150 px high on its own sheet, 38 px while the sheet is a card, upper right and upper left in turn | The only measure of how far it has gone | stays |
 | caption strip | flat, a paper label across the frame | drawn over the flight, with a printer's colour bar of 46 px at its upper edge | 1; 318 px high; patches of 92 px, a register mark and a halftone wedge among them | The flight never ends, so the words need ground of their own. The colour bar runs to the left as fast as the flight goes: calm strip and wild picture belong together | stays |
 
+## Life
+
+**Here:** Nobody is shown, but the machine somebody built still works: the block tilts, the wheels turn and the sheets go on for ever.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| middle | red block | tilts from field to field, one fall every 1.55 s, for ever | 1 |
+| middle | next sheet | lies small at the right and is already moving inside | 1 |
+| middle | fan | the blades ripple and the dashes creep | 2 |
+| middle | card fan | the 5 cards sway | 2 |
+| middle | wheel diagram | the large wheel turns once in 11.4 s, the small one in 5.7 s | 3 |
+| middle | rollers | 7 discs with a turning half carry the next sheet | 3 |
+| middle | pattern sheets | each of the 9 has a movement of its own | 4 |
+| front | caption strip | the colour bar runs to the left as fast as the flight goes | 4 |
+
 ## Beat 1 · 4 s · "Rain now fills the tank."
 ### Says
 One short sentence and one shape that works without anybody pushing it. At the right lies, small and already moving, what comes next.

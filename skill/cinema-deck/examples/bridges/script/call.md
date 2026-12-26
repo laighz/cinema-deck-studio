@@ -25,6 +25,15 @@
 | echo | flat, type | `kit.type`, same letters | 2 prints of the last word, upright, as wide and as high as the word, one even dark red #7d0a06 without a fade | The word keeps ringing after it is said. Without it the red field is empty above and below | stays |
 | source line | flat, small type | `F.print`, font `text`, 26 px | 1 line per beat | Says that these words were really said | stays |
 
+## Life
+
+**Here:** The inspector on the 911 line is not seen: their sentence stands there, and one yellow light reads it at the speed of their voice.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| middle | light | runs along one line after the other, from left to right, at the speed of the voice | 1 |
+| back | sheet | the brightness of the red sheet goes up and down by 3 %, once in four seconds | 2 |
+
 ## Beat 1 · 9 s · "We need to get people off the bridge immediately."
 
 ### Says

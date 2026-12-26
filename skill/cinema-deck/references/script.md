@@ -19,9 +19,10 @@ node assets/fidelity/script.mjs compare topic.json deck.html fog   # the built s
 1. **See it first.** Close the tools and look at the last frame of every beat in your head, or at photos of the real place. What is at your feet? What is at the horizon? What is moving although nobody asked it to?
 2. **Plan of the ground.** Put everything on the ground in metres, the lens too. Everything that any later beat needs gets its place now.
 3. **Frames.** `draw` and look at the picture. Is the hero the first thing you see? Is a third of the frame empty? Do the words stand on something calm? Move numbers until it holds, that costs seconds here and hours in the code.
-4. **Seconds and fates.** One event per beat. Follow every thing from the first to the last beat.
-5. **Colours.** Take them from a photo or from a target frame with a colour picker, as they look in the picture, the light side and the dark side.
-6. **`check`** until it is clean, then the [gap test](#the-gap-test).
+4. **Life.** Who is here, what do they do, what moves in every layer? Or why is nobody here?
+5. **Seconds and fates.** One event per beat. Follow every thing from the first to the last beat.
+6. **Colours.** Take them from a photo or from a target frame with a colour picker, as they look in the picture, the light side and the dark side.
+7. **`check`** until it is clean, then the [gap test](#the-gap-test).
 
 The script fixes the picture and names the technique for every thing. How the code does it is up to the builder.
 
@@ -126,6 +127,29 @@ A stranger finds a wrong number faster than a missing word. The first reader of 
 - **Equal steps read as a pattern.** Forty hangers and their mirror image were "a barcode", one star per cell was "sprinkled dust". Say what breaks the row: two sizes, a crowded band, a gap.
 - **A hill in the haze has two sides:** a dark flank, a light edge towards the sun, mist at its foot. In one pale tone it is a paper cut-out.
 - **Use the same word everywhere.** The checker follows a thing by its name.
+
+## Life
+
+```markdown
+## Life
+**Here:** a ferryman lives in the hut and has gone out with the first boat; his stove burns, his washing hangs, his lamp is still lit.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | washing on the line | swings in the wind, once in 3 s | 2 |
+| middle | four sails | glide to the right with a wake, 3 m/s | 1, 2 |
+| back | chimney smoke | rises 20 m and leans with the wind | all |
+
+Empty, beat 3: the road has been closed since noon and nobody may be here; the wind only moves the tape across it.
+```
+
+Required for every scene. A picture can be complete and still look left behind; the scenes of this skill's own example deck did, until each of them had to answer three questions:
+
+- **Who is here, and what do they do right now?** If no person is to be seen: whose traces are these, and what have they left that still works?
+- **What moves by itself in every layer,** front, middle and back, and how fast? The event of the beat and the camera do not count. The names are those from the table of things.
+- **Is the place empty on purpose?** Then the line `Empty, beat 3:` gives the reason, and the audience has to see it in the picture. One layer alone can be empty, too: `Empty, beat 2, back: the lens looks straight down, nothing lies behind the table.`
+
+The build stops when a beat has fewer than three layers with life and no reason. Counted on the scripts: in the example deck this was so in 12 of 19 beats, in thirteen scenes that work in 16 of 43, most of them views from very near or from above. A sheet of paper needs one: the hand that wrote on it, a light that wanders, an edge that lifts. Life belongs to the place and never stands there as a single prop: one gull is decoration, gulls behind a boat are a morning. How it is built: [pass 4](passes.md).
 
 ## A beat
 

@@ -48,6 +48,14 @@ What is on the pictures. The strips are counted rank by rank from the front, in 
 | Sky, grey | pale grey, river grey-brown | #bfc6c4 |
 | Order of the skies | each for seven strips in a row | 1–14 evening, 15–21 blue, 22–28 evening, 29–36 blue, 37–43 evening, 44–50 green, 51–71 blue, then the four mixed, no block longer than four times seven. Beside the aisle that makes evening in the first four ranks, green, blue, evening, blue, green, grey. In the front rank left of the aisle the outer twelve are blue, the fourteen towards the aisle evening, with the crack among them; between them the rank behind shows blue |
 
+## Life
+
+**Here:** One person of 178 cm stands still in the aisle and looks at five hours of film that a drone has recorded of the bridge.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| back | mist | drifts slowly in front of the lamp | 1, 2 |
+
 ## Beat 1 · 6 s · "In May 2019 a drone filmed a bridge in Memphis."
 
 ### Says

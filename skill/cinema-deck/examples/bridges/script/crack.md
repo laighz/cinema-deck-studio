@@ -44,6 +44,20 @@
 | snow | air | computed in layers | 4 layers outside, 5 over the river; flakes of 3 sizes | The evening and the cold. Over the river it shows how deep the fall is | keeps falling |
 | 46 lights | light | computed: a hot core, a glow round it, a broken mirror image in the ripples | 46, warm | One light for every person, in two rows, where the two lanes of the road went down | stay |
 
+## Life
+
+**Here:** We hold the flashlight ourselves, our hand below the edge trembles a little, and somewhere across the river the lights of a town burn.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | snow | flakes fall past the near edge and flash in the light | 1 |
+| middle | light of the flashlight | the pool trembles by .3 % as a hand does | 1 |
+| back | snow | falls over the river, in 5 layers | 1 |
+| middle | light of the flashlight | fine dust drifts through the light | 2 |
+| front | snow | large soft flakes fall past us into the gap | 3 |
+| middle | 46 lights | tremble by 15 %, each in its own time | 3 |
+| back | river | the ripples move on the dark water | 3 |
+
 ## Beat 1 · 6 s · "You could have stood here with a flashlight in 1967."
 
 ### Says

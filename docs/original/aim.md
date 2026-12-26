@@ -46,6 +46,24 @@ Script of a scene that exists, written from its film, its measurement and its co
 | selection frame | light | thin frame with eight round handles and one on a stalk | 1; 1 to 6 % of the width | Hunts for the goal star and never takes hold of it: every 1.2 s it jumps to a new place and size. A smile after 14 s of flight | stays |
 | menu | flat, an office menu | flat boxes and type (`kit.flat`) | 1; 620 × 558 px of 1080; title bar 84 px, five entries of 90 px, Arial 50 px | The plainest thing there is in front of the largest room. A sign in the language of space would be pathos | stays |
 
+## Life
+
+**Here:** Nobody is seen in the hall: an archer's bow and arrow are drawn, the shot flies, and later an office menu drops down with nobody shown.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | arrow | trembles by 1 mm while the picture stands | 1 |
+| middle | arches of light | dust in the beams and the leaf shadows move | 1 |
+| front | gold line | pulses run along it, away from the bow | 2-4 |
+| middle | selection frame | hunts for the goal star, every 1.2 s it jumps to a new place and size | 3, 4 |
+| back | starry sky | the stars glimmer while the picture stands | 4 |
+
+Empty, beat 1, back: the back is only the paper wall, thin and glowing at the end of the hall.
+
+Empty, beat 2, middle and back: the left wall with its post and the paper wall only stand while the lens flies past.
+
+Empty, beat 3, back: the back is black starry sky and the double star, only the speed of the lens moves it.
+
 ## Beat 1 · 5 s · "Two rotas, / one start."
 ### Says
 A drawn bow, a glowing arrow, a target far away. First seen from the side, so that the pull is felt, then along the shaft, so that the goal is seen. The sentence waits until the goal stands in the picture.

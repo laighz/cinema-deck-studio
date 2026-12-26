@@ -26,6 +26,19 @@ Script of a scene that exists, written from its film, its measurement and its co
 | word pictures | flat, posters | template `montage`; `kit.type` with `each`, `fill`, `stepped`, `wall`, `rings`; number 8 and 9 computed per pixel with `F.shader` | 10, each the full picture, 1.05 to 2.6 s | Proof instead of promise: one word, ten worlds. They wake the room, and after them a white chart gets full attention | leave by the cut |
 | paper bits | flat, paper | `kit.prints`; the places are drawn from the pixels of the word | 7,000, each 1/100 to 1/60 of the width of the word | The way out. A word made of sheets can burst, and one of the sheets can be the next slide: the loudest moment ends in the quietest picture | leave by action |
 | data chart | flat, chart | `F.poster` with `line` and `dots`, words with `F.print` | 3 hairlines, 9 marks, a red line of 9 px, 4 dots | The first real information. The line lies on the floor of the sheet; the empty field above it is the question for the next scene | stays |
+## Life
+
+**Here:** Somebody works on this slide without being seen: the cursor types and deletes as by a hand, and the selection frame touches things.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| middle | word pictures | pixel letters hop 14 steps a second, blocks run along the edge, ten rings turn against each other | 3 |
+| middle | headline | the cursor of 4 × 76 px blinks behind the typed letters | 3 |
+
+Empty, beat 1: the template slide is boring on purpose: nothing happens and the lens does not even breathe.
+
+Empty, beat 2: this is a screen with a finished office slide, and after the bullets all stands.
+
 ## Beat 1 · 0.5 s · "The Feedback Garden"
 ### Says
 The presenter reads the title in a flat voice and waits. The audience thinks: one of those talks.

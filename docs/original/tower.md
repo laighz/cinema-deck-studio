@@ -36,6 +36,26 @@ Script of a scene that exists, written from its film, its measurement and its co
 | streaks | light | 420 thin quads around the lens, stretched along its motion | 1 to 28 m away, 2 px wide, seen only while the lens is fast | Speed. In front of white paper nothing else tells that the lens flies | leave by action whenever the lens slows down |
 | stars | light | two layers of points, computed in the sky | about 200 in the picture, a tenth of them warm | Says "this is no longer weather". They need the black and the bright paper beside them | stay |
 
+## Life
+
+**Here:** One person of 1.85 m stands before the sheet, and birds circle; above the clouds nobody is left, only the flock and the paper.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | ground | the mirror trembles on its small ripples | 1 |
+| middle | paper wall | sways by 7 cm, a gust of 34 cm runs up every 8 s | all |
+| middle | mist | drifts over the water in front of the wall | 1 |
+| back | birds | 22 circle once in 52 s | 1, 2 |
+| front | paper wall | the lower sheet sways in the gust that runs up every 8 s | 2 |
+| middle | birds | the upper flock of 16 circles left of the wall | 3 |
+| middle | cloud deck | the near cloud tops drift to the left at 7 m/s | 3 |
+| back | cloud deck | the clouds drift to the left at 7 m/s as far as the horizon | 3 |
+| back | cloud deck | the clouds far below drift while the picture stands | 4 |
+
+Empty, beat 3, front: the lens hangs on the tip at the wall, with no foot and no top, nothing stands in front.
+
+Empty, beat 4, front: the lens looks down from the top of the wall, with only clear air before the last sheet.
+
 ## Beat 1 · 4 s · "Beds ready to plant, weeks 1 to 4"
 ### Says
 This is an ordinary chart, and nearly everything on it lies on the floor. The scale is honest, that is why it looks dull. The slide of the scene before turns out to be a sheet that stands in a landscape.

@@ -68,6 +68,17 @@ The six drawings of the charts. Times and hand as on the page, five rows each; t
 
 The four warnings take turns, never two of the same next to each other. In beat 1 every chart shows its writing without the yellow line.
 
+## Life
+
+**Here:** A nurse stands at the desk with the flashlight and is not seen; somebody has just pushed the chair back and gone to the patient.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| middle | dust | drifts slowly upwards in the cone of the flashlight | 1, 3 |
+| front | dust | drifts in the small cone of the flashlight | 2 |
+| back | floor | a faint shimmer lies and moves on the linoleum | 2 |
+| middle | flashlight | its glow breathes by 2 % in five seconds | 3 |
+
 ## Beat 1 · 6 s · "Now a chart from a night shift."
 
 ### Says

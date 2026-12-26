@@ -31,6 +31,23 @@ Script of a scene that exists, written from its film and its code; the measureme
 | corona | light | noise along the radius, falls off over three radii; later 14 blurred copies towards the middle as rays | 1 | Announces the Sun before it is seen: the globe becomes an eclipse. At the end it is the only light that gets out | stays |
 | light slit | light | gap in all three shells, sheets in it turn edge on; `kit.beams` through the gap | 1 line from edge to edge, 2 % of the height thick, eight broad rays around it | The end: of the Sun nothing is left but a line. It is also the cut, the next scene begins with a line of light | leaves by the cut |
 
+## Life
+
+**Here:** People are seen only by what they made: amber towns, rockets climbing from the edge and white sheets that go on copying themselves.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | Earth | lightning flickers in the swirl of cloud as the globe turns | 1 |
+| middle | light sheets | the fields pulse and go on doubling, once in 10 s | 1 |
+| back | rocket trails | climb from the edge, each 0.12 above the ground in 9 to 20 s | 1, 2 |
+| middle | light sheets | the panes glimmer in blocks | 2 |
+| middle | Earth | the globe turns by 34° in 110 s | 2 |
+| front | corona | the rays wander through the dust in front of the ball | 3 |
+| middle | light sheets | the shells turn against each other, 1 to 2° per second, gaps open and close | 3 |
+| back | light sheets | the far side of the shells turns, 1 to 2° per second | 3 |
+
+Empty, beat 2, front: the globe hangs free in black, seen from far away, with nothing in front of it.
+
 ## Beat 1 · 6 s · "The first bed needed a whole winter of planning. / The next, five days."
 ### Says
 Night over a country everybody knows from the map. Between the old amber lights appear new ones, white and rectangular, and each of them copies itself: one, two, four, eight.

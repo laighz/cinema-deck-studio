@@ -35,6 +35,28 @@ Script of a scene that exists, written from its film, its measurement and its co
 | sky | light | computed, stars in it | near black; from beat 4 on a cold band over the horizon with a warm seam | Holds the captions. The dawn at the end is the only thing in the scene that no panel has lit | stays |
 | counter | light, type | digits in the display face of the captions, light, #fbf6ec, that roll like a mechanical counter | digits 210 px of 1080 high, one decimal, 1.6 per second | Runs while the presenter talks: the crowd works on during the sentence | stays |
 
+## Life
+
+**Here:** Every bright thing is a page at work: they write by themselves, send arcs to each other, and the counter runs on.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | water | the mirrored page trembles on ripples of 2 cm | 1 |
+| middle | panels | the first page writes a new line every 11 s and sways by 1.7° and 3 cm | 1 |
+| middle | haze | slow wisps drift in it | 1 |
+| front | panels | single pages go on writing, each in 9 to 18 s | 2 |
+| middle | arcs | jump from page to page, 1.8 to 4.6 s each | 2 |
+| back | light waves | brightness runs into the depth, 17 to 140 m/s | 2 |
+| front | stream | rows of type run over the water, 10 to 20 m/s | 3, 4 |
+| middle | slab | the 65 pieces hang in the air and sway | 3 |
+| middle | threads | pulses run along them | 3 |
+| back | panels | one and the same text runs through them in rows | 3 |
+| front | counter | the digits roll without a stop, 1.6 per second | 4 |
+| middle | light waves | run over the cells, up to three times stronger with the height | 4 |
+| back | arcs | hairs of light jump, the brightest on the horizon | 4 |
+
+Empty, beat 1, back: the back is black hills, hardly seen in a night without moon, where only the page gives light.
+
 ## Beat 1 · 4 s · "One gardener, one notebook."
 ### Says
 This is one of them, working alone. The slide of the scene before shrinks onto a page that stands in black water, and that page goes on writing.

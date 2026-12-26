@@ -61,6 +61,22 @@ Script of a scene that exists, written from its film, its code and its measureme
 | hanging bridge | solid | library bridge or two pylons, a cable and a deck, white | 1; 12 m long | White and tiny under the dark slope: people cross this water | stays |
 | clouds | air | `kit.sky` clouds in banks | white with round tops, flat below, 4 to 8 % of the picture high | They stand behind the snow and make the mountains near. The rest of the sky is calm | stay |
 
+## Life
+
+**Here:** In the green world 64 small people walk the path and sit in the tree's shadow, boats glide; in the grey world nobody is home.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | lawn | gusts run over it as lighter bands | all |
+| middle | tree | the crown sways in the wind on the right of the line | 1, 3 |
+| middle | tree | in the grey world only the last white leaf moves | 1, 2 |
+| middle | people | 64 of 15 cm walk, half of them on the path | all |
+| middle | lake | the water glitters in thousands of short strokes | all |
+| middle | boats | glide over the water | all |
+| middle | standing slabs | a wave of light runs over them | 1, 2 |
+| back | waterfalls | the white streaked strips run in the distance | all |
+| back | birds and gliders | 74 birds, gliders and kites move and sway in the air | all |
+
 ## Beat 1 · 5 s · "Old rota" / "Soil readings"
 
 ### Says

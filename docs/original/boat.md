@@ -38,6 +38,24 @@ Script of a scene that exists, written from its film, its code and its measureme
 | bubbles | light | small bright points under water | 160 | Show that the bow is pulled under by force | leave by action when the boat is free |
 | selection frame | light | thin frame in the accent colour with eight grips | 1, around one link, 45 cm | Says which link goes, before it goes | leaves by action with the link |
 
+## Life
+
+**Here:** Nobody is aboard: the paper boat, the chain and the anchor are what somebody left, and the chain still holds against the rising sea.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | sea | the slow swell of 10 cm moves under small steep waves | 1 |
+| middle | boat | goes up and down by 8 cm with 3° roll, once every four seconds | 1 |
+| front | sea bed | a moving net of light runs over the pale sand | 2 |
+| front | weed | the blades sway with the swell, 50 cm to 2 m long | 2 |
+| middle | chain | trembles every 2.7 s and groans | 2 |
+| back | sea | shafts of light sway slowly from the surface | 2 |
+| front | sea | the back of a wave, its small waves throwing sparks | 3 |
+| middle | boat | bobs twice, then sails to the left | 3 |
+| back | clouds | open from the sun outwards, from second 1.5 to 5.5 | 3 |
+
+Empty, beat 1, back: the back is a hard dark horizon and a ceiling of streaked clouds, calm ground for the words.
+
 ## Beat 1 · 4 s · "Rota: every bed at 7 a.m."
 
 ### Says

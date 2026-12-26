@@ -29,6 +29,27 @@ Script of a scene that exists, written from its film, its measurement and its co
 | label strips | flat, cut paper | `kit.note`: warm white strip with fibres and a hard and a soft shadow, 0.3 to 0.5° askew | 3; 78, 100 and 120 px high | Labels as things on the sheet. Dark type directly on the grid could not be read between digits and rules | leave by action in beat 4 |
 | year prints | flat, ink on the paper of the big day | drawn by the shader of the sheet: whole planners of 365 dots in the cells of the hours | up to 17, each 0.5 to 2 years in one hour; a print runs from left to right in 3 s, then the next one over it | Show how much fits: whole years in an hour. Fine as they are, they are read as texture first and as calendars second, so they do not fight the caption | stays |
 
+## Life
+
+**Here:** A printer and a gardener have left their traces: the pinned year planner, printed with 365 days, still sways in the daylight from a window.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | sheet | the lower corners sway by 0.1 units | 1 |
+| middle | window shadow | wanders over the paper while the picture stands | 1 |
+| middle | sheet | the cushions breathe by a third in 3.7 s and slits open in the perforation | 2 |
+| front | selection frame | breathes by 2 px while the picture stands | 3 |
+| middle | year prints | run from left to right in 3 s, one over the other, for ever | 4 |
+| middle | window shadow | wanders faster than before, like a day that passes | 4 |
+
+Empty, beat 1, back: the back is the red felt wall, seen only as a border around the sheet.
+
+Empty, beat 2, front and back: in front is the stiff printed title strip, behind the sheet only the flat felt wall.
+
+Empty, beat 3, middle and back: the printed sheet and the felt wall stand, the frame breathes so the picture does not freeze.
+
+Empty, beat 4, front and back: the day is a stage seen straight, nothing stands before it, behind it only felt wall.
+
 ## Beat 1 · 3.5 s · "One square for each day."
 ### Says
 This is the year as everybody knows it. 365 squares, all of one size, a printer has made it so. Nothing is claimed yet, the audience only recognises the thing.

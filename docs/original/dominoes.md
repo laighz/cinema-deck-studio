@@ -33,6 +33,27 @@ Script of a scene that exists, written from its film, its measurement and its co
 | birds | flat silhouettes, under 1 % | three triangles each, wings beat | 70 on three circles round domino 30, dark, 5 m wide and so larger than true | Dots that move: they say a kilometre. At true size nobody would see them | stay |
 | chips | solid, under 1 % | small angular sprites in two tones | 120, .1 to .5 % of the domino's height, that is 1 to 5 m | Hang under the falling face and hardly sink: time has slowed down | stay |
 
+## Life
+
+**Here:** Somebody has left a desk with pencil, shavings, ruler and mug behind, and the selection frame, their tool, tips the first domino.
+
+| Layer | Who or what | What it does, how fast | Beats |
+|---|---|---|---|
+| front | ground | leaf shadows wander over the wooden boards | 1 |
+| middle | dust | 90 bright motes float in the sun | 1 |
+| middle | dust | the clouds of dust go on moving while the picture stands | 2 |
+| middle | dominoes | the last one sways by .5° | 2 |
+| middle | birds | 70 circle round domino 30, their wings beating | 2, 3 |
+| back | sky | the clouds move while the picture stands | 2 |
+| middle | chips | 120 hang under the falling face and hardly sink | 3 |
+| middle | dust | rolls out from under the falling domino | 3 |
+
+Empty, beat 1, back: the back is books, chair and window wall of the room, blurred to patches by the macro lens.
+
+Empty, beat 2, front: the front is roofs, streets and floors, which only shrink past as the unit grows.
+
+Empty, beat 3, front and back: the nearest roofs and the hills in haze stand still, only the face of the domino falls.
+
 ## Beat 1 · 4 s · "Domino 1: one mulched bed."
 ### Says
 A row of white dominoes on a desk, each one and a half times the last. It looks harmless. The first one is as high as a fingernail is wide.

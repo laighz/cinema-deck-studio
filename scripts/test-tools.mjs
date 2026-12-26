@@ -177,6 +177,20 @@ test('script: a complete one passes, every kind of gap is found', () => {
   // what the cut carries stands in the first beat of the next scene
   const next = boat.replace('# boat', '# harbour'); assert.ok(!checkScript('boat', boat, { next }).errors.length); assert.ok(checkScript('boat', boat.replace('The boat gets smaller and becomes the first of forty small boats in the next scene (portal).', 'The mood of the evening.'), { next }).errors.some(e => /Hand-over.*None of it stands in the first beat of harbour/.test(e)));
 });
+test('script: every beat says who is here and what moves in front, middle and back, or why the place is empty', () => {
+  const bare = boat.replace(/\n## Life\n[\s\S]*?(?=\n## Beat 1)/, '\n'), HERE = '**Here:** a ferryman lives behind the rocks; he has gone out before sunrise, his boat has just left the land.\n\n';
+  const row = (layer, name, text, beats) => '| ' + [layer, name, text, beats].join(' | ') + ' |\n', put = (rows, here = HERE, after = '') => bare.replace('\n## Beat 1', '\n## Life\n' + here + '| Layer | Who or what | What it does, how fast | Beats |\n|---|---|---|---|\n' + rows + after + '\n## Beat 1');
+  const say = (source, more = {}, where = 'errors') => checkScript('boat', source, { last: true, ...more })[where].filter(e => /Life/.test(e)).join('\n');
+  const all = row('front', 'weed', 'sways, once in 4 s', 'all') + row('hero', 'boat', 'rolls by 2 degrees', '1-3') + row('horizon', 'clouds', 'drift to the right, 1 % of the width in 10 s', '');
+  assert.match(say(bare), /Life: missing\. Who is here/); assert.equal(say(put(all)), ''); assert.equal(say(put(all), {}, 'warnings'), '');
+  assert.match(say(put(all, '**Here:** nobody.\n\n')), /"\*\*Here:\*\*" says who is here/);
+  const two = row('front', 'weed', 'sways, once in 4 s', 'all') + row('middle', 'boat', 'rolls by 2 degrees', '1, 2'), told = say(put(two)); assert.match(told, /beat 1: something moves only in front and middle/); assert.match(told, /beat 3: something moves only in front\./);
+  assert.match(say(put('', HERE, '\nEmpty, beats 1 to 3: storm.\n')), /beat 1, 2, 3 is empty on purpose, and the reason has 1 words/);
+  assert.equal(say(put(row('front', 'weed', 'sways, once in 4 s', '3') + row('middle', 'boat', 'rolls by 2 degrees', '3') + row('sky', 'clouds', 'drift, 1 % in 10 s', '3'), HERE, '\nEmpty, beats 1 and 2: the harbour has been closed since the storm of last night, the ropes hang in the water.\n')), '', 'a reason is enough');
+  assert.equal(say(put(two, HERE, '\nEmpty, beats 1 and 2, back: the lens looks down, there is nothing behind the boat but water.\nEmpty, beat 3, middle and back: the lens touches the weed, nothing else fits into the picture.\n')), '', 'or one for a single layer'); assert.match(say(put(two, HERE, '\nEmpty, beat 1, back: the lens looks down, there is nothing behind the boat but water.\n')), /beat 2: something moves only/);
+  assert.match(say(put(all + row('left', 'boat', 'rolls by 2 degrees', '1'))), /"left" is no layer/); assert.match(say(put(all + row('back', 'gull', 'circles, once in 9 s', '1')), {}, 'warnings'), /"gull" is not in the table of things/); assert.match(say(put(all + row('back', 'sun', 'glitters on the open water', '1')), {}, 'warnings'), /how fast, how far, how many/);
+  assert.equal(say(put(row('front', 'weed', 'sways, once in 4 s', 'all')), { flat: true }), '', 'a sheet of paper needs one'); assert.match(newScript('gate', { beats: [{ caption: 'A gate' }] }), /## Life\n\n\*\*Here:\*\* TODO/);
+});
 test('script: no part of the picture without a name, and the hero stands out', () => {
   const rows = (...r) => r.map(([full, x, y]) => ({ full, name: full.replace(/,.*$/, ''), first: /, first$/.test(full), x, y, colours: [] }));
   assert.equal(emptyAt(rows(['sky', [0, 100], [0, 50]], ['sea', [0, 100], [50, 100]])).share, 0); assert.equal(emptyAt(rows(['sky', [-20, 130], [0, 100]])).share, 0);
@@ -629,7 +643,7 @@ test('land by plan: metres in, metres out, and a wrong plan is refused', async (
 test('no remark in the middle of a line switches off shader code of the kit', async () => {
   const { handMade } = await import('../skill/cinema-deck/assets/fidelity/board.mjs'), kit = new URL('../skill/cinema-deck/assets/fidelity/', import.meta.url);
   const cut = src => handMade('x', src).filter(l => /stands behind a \/\//.test(l)); assert.equal(cut('  n9+=1.; }   // seen from the side best*=.35; }').length, 1);
-  for (const f of ['world', 'library', 'light', 'kit', 'flat', 'marks', 'type', 'bodies', 'meadow', 'cuts']) assert.deepEqual(cut(readFileSync(new URL(f + '.mjs', kit), 'utf8')), [], f + '.mjs');
+  for (const f of ['world', 'library', 'light', 'kit', 'flat', 'marks', 'type', 'bodies', 'meadow', 'living', 'cuts']) assert.deepEqual(cut(readFileSync(new URL(f + '.mjs', kit), 'utf8')), [], f + '.mjs');
 });
 test('a computed world of boards and doors wants a scanned skin, and names it when it is missing', async () => {
   const { bareSkin } = await import('../skill/cinema-deck/assets/fidelity/board.mjs'), { unlisted } = await import('../skill/cinema-deck/assets/fidelity/custom.mjs');
