@@ -8,6 +8,7 @@ The order: [handoff/MODEL-SCENE.md](handoff/MODEL-SCENE.md). The scene: `stopped
 | 2 | water, bank, sky | old / new, both slightly | old / old | 2 / 3 |
 | 3 | density, things close to the lens | old slightly / old clearly | old / old | **1** / 2, slightly behind the target |
 | 4 | life without people | old clearly / old clearly | old / old | **1** clearly / **1** slightly |
+| 5 | taking away | old slightly / old slightly | old / old | **1** clearly / **1** slightly, but both prefer pass 4 as a whole |
 
 ## Numbers
 | | old | 1 | 2 | 3 | 4 | target |
@@ -28,3 +29,4 @@ The old scene is computed per pixel and has no copies to count. Speed is unmeasu
 4. **Figures were called shop-window dummies** [judged], in ours, and "confetti" or "pegs" in the target. The user took the people out during pass 2.
 5. **Life needs no figures** [judged]. Smoke, a steamer with its wake, traffic with uneven gaps, lit windows, washing, bicycles: one critic calls this frame the most alive of the three, the other puts it "very close" behind the target, whose people he calls "tiny coloured pegs, more symbolic than felt". Every trace belongs to a place, and one wind moves all of them.
 6. **Single frames hide a beat without an event** [judged]. The evening looked finished as a picture. The film sheet showed nine seconds of the same picture: the camera move of the old scene had been lost while the world was rebuilt.
+7. **Taking away can take the warmth** [judged]. Pass 5 made the hut grey, the town dull, the fields a lawn and the garden a rail. The critics got the frames of pass 4 and 5 side by side, unmarked: both say the bridge leads more clearly in 5, and both prefer 4. What helped the bridge was its dark lower edge, not the missing colour around it. Compare every pass with the pass before it, not only with the target.
