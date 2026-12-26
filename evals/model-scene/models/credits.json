@@ -1,0 +1,286 @@
+{
+  "torch": {
+    "id": "small_plastic_torch",
+    "name": "Small Plastic Torch",
+    "author": "Abiyyu Panggalih (Abiyyu_xyz)",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/small_plastic_torch",
+    "source": "Poly Haven"
+  },
+  "sedan": {
+    "id": "eea2763894544966b76463b0923266c0",
+    "name": "Generic sedan 1983 - Low poly model",
+    "author": "Daniel Zhabotinsky",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/eea2763894544966b76463b0923266c0",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "pickup": {
+    "id": "8026dc5f17254c9dbaeae2ee6e4f2779",
+    "name": "Pickup Truck",
+    "author": "David_Holiday",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/8026dc5f17254c9dbaeae2ee6e4f2779",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "magnifier": {
+    "id": "magnifying_glass_01",
+    "name": "Magnifying Glass 01",
+    "author": "Nazar Borodavka",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/magnifying_glass_01",
+    "source": "Poly Haven"
+  },
+  "man": {
+    "id": "b6f6740f883b4749abac47af0045a9dd",
+    "name": "Business Man - Low Polygon game character",
+    "author": "manoeldarochadeoliveira",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/b6f6740f883b4749abac47af0045a9dd",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "flaked": {
+    "id": "rusty_metal_02",
+    "name": "Rusty Metal 02",
+    "author": "Rob Tuytel",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rusty_metal_02",
+    "source": "Poly Haven",
+    "size": 1
+  },
+  "rust": {
+    "id": "rust_coarse_01",
+    "name": "Rust Coarse 01",
+    "author": "Dimitrios Savva, Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rust_coarse_01",
+    "source": "Poly Haven",
+    "size": 2.1999998092651367
+  },
+  "asphalt": {
+    "id": "asphalt_04",
+    "name": "Asphalt 04",
+    "author": "Jenelle van Heerden, Sergej Majboroda",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/asphalt_04",
+    "source": "Poly Haven",
+    "size": 4.039999961853027
+  },
+  "scaled": {
+    "id": "rusty_metal_04",
+    "name": "Rusty Metal 04",
+    "author": "Amal Kumar",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rusty_metal_04",
+    "source": "Poly Haven",
+    "size": 2
+  },
+  "eyebar": {
+    "id": "59918a05848d485382c8f2d2942198d0",
+    "name": "Locomotive wheel drive device",
+    "author": "Albatroser",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/59918a05848d485382c8f2d2942198d0",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "nut": {
+    "id": "12be63d7149444a69ccc6ab81f52439d",
+    "name": "Nuts And Bolts",
+    "author": "Ryan King Art",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/12be63d7149444a69ccc6ab81f52439d",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "girders": {
+    "id": "506c9743618f4d4aa28c24fbcf720036",
+    "name": "Steel Girder Kit",
+    "author": "DudleyLong",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/506c9743618f4d4aa28c24fbcf720036",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "lamp": {
+    "id": "9a09a3a47b03435f8d7d329d80e86516",
+    "name": "Street Lamp",
+    "author": "desvat",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/9a09a3a47b03435f8d7d329d80e86516",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "pier": {
+    "id": "1fc9977759c245d0bc3af10ece4c6364",
+    "name": "Modular Bridge Pillar",
+    "author": "3d.caster",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/1fc9977759c245d0bc3af10ece4c6364",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "clipboard": {
+    "id": "clipboard",
+    "name": "Clipboard",
+    "author": "ProgrammerOnCoffee",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/clipboard",
+    "source": "Poly Haven"
+  },
+  "mug": {
+    "id": "5f5ccee1514c440887c072fae8e0d699",
+    "name": "Coffee Mug (School Project)",
+    "author": "Ole Gunnar Isager",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/5f5ccee1514c440887c072fae8e0d699",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "pen": {
+    "id": "a9f4d19a7ee84db794a5e7528df6f142",
+    "name": "Boring blue ballpoint pen",
+    "author": "sbl",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/a9f4d19a7ee84db794a5e7528df6f142",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "phone": {
+    "id": "4176a01b6d0b4d13ad165c0df278a6b5",
+    "name": "Office Phone",
+    "author": "maxdragonn",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/4176a01b6d0b4d13ad165c0df278a6b5",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "chair": {
+    "id": "db03012c3c484314a480b4137da8eb30",
+    "name": "Office Chair",
+    "author": "FangedAnteater",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/db03012c3c484314a480b4137da8eb30",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "monitor": {
+    "id": "084347eb9e574bb3a190a104db6d34b0",
+    "name": "Computer Monitor (Jessy Desktop)",
+    "author": "Monhoo",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/084347eb9e574bb3a190a104db6d34b0",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "rowboat": {
+    "id": "439c61b8881b483688be86e7ad0cbd1e",
+    "name": "Boat",
+    "author": "pamruta",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/439c61b8881b483688be86e7ad0cbd1e",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "sailboat": {
+    "id": "76d0b1e24be14d2f9a524bfce3001aeb",
+    "name": "Sailboat",
+    "author": "Sergei",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/76d0b1e24be14d2f9a524bfce3001aeb",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "tree": {
+    "id": "tree_small_02",
+    "name": "Tree Small 02 (its wood, without the leaves)",
+    "author": "Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/tree_small_02",
+    "source": "Poly Haven"
+  },
+  "cabin": {
+    "id": "9cf56ec5285244fa91541df5341f839b",
+    "name": "Low Poly Wood Cabin",
+    "author": "emijar",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/9cf56ec5285244fa91541df5341f839b",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "rocks": {
+    "id": "rock_moss_set_02",
+    "name": "Rock Moss Set 02",
+    "author": "Kless Gyzen",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rock_moss_set_02",
+    "source": "Poly Haven"
+  },
+  "buoy": {
+    "id": "lateral_sea_marker",
+    "name": "Lateral Sea Marker",
+    "author": "James Ray Cock, Kuutti Siitonen",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/lateral_sea_marker",
+    "source": "Poly Haven"
+  },
+  "coach": {
+    "id": "51b66585d32142058500fc5001567d1d",
+    "name": "bus",
+    "author": "The_Ping Pro",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/51b66585d32142058500fc5001567d1d",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "lorry": {
+    "id": "8cd40f962f2c440c9caf1db1a505357f",
+    "name": "Nextgen lorry",
+    "author": "Garrett.Windus",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/8cd40f962f2c440c9caf1db1a505357f",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "van": {
+    "id": "4e19f98e9e804a309ddd81e8b235ab88",
+    "name": "VW Bus 1971",
+    "author": "Batuhan13",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/4e19f98e9e804a309ddd81e8b235ab88",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "steamer": {
+    "id": "45efa0df1d16482a921a4b4a22be6b63",
+    "name": "Steamboat Ramona 1923-1956",
+    "author": "Grand Valley State University Anthropology",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/45efa0df1d16482a921a4b4a22be6b63",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "trawler": {
+    "id": "c28524cae8f247b4a98c05fece40f276",
+    "name": "Fishing Boat",
+    "author": "gozdemrl",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/c28524cae8f247b4a98c05fece40f276",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "yacht": {
+    "id": "048ca9ab42b0453ab344a0691fbd5058",
+    "name": "Sailboat 1",
+    "author": "masterjack20",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/048ca9ab42b0453ab344a0691fbd5058",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "bicycle": {
+    "id": "467c6873188044ee85066fa3cea957f5",
+    "name": "Bicycle ^^",
+    "author": "pot4tochip",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/467c6873188044ee85066fa3cea957f5",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "crate": {
+    "id": "wooden_crate_02",
+    "name": "Wooden Crate 02",
+    "author": "James Ray Cock, Jurita Burger",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/wooden_crate_02",
+    "source": "Poly Haven"
+  },
+  "gull": {
+    "id": "5f4497f476404fb485e228e5f70fcdf2",
+    "name": "Seagull",
+    "author": "Kage",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/5f4497f476404fb485e228e5f70fcdf2",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  }
+}
