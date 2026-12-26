@@ -1,0 +1,20 @@
+# Gaps: stopped
+
+A stranger who saw nothing but the script (the scene was built before it).
+
+| Beat | What is missing or contradictory | Effect | Closed by |
+|---|---|---|---|
+| 1, 2 | The land has shore lines and maximum heights only: no profile for the west slope under the lens, the town's rise, the two wooded hills, the three hill rows and their low place behind the gap | large | Plan, "Land profile": both shore lines, seven profiles inland, the ramp under the lens, the meadow, the crests of the three hill rows with the low place at x 55 to 65 |
+| 1 | No path or speed for any vehicle before it stops; by its resting place the coach would sit near x 45 of the first frame, the table has it at 12-34 | large | Beat 1, Seconds, "Timetable of the road": metres to go for every second before rest, lanes, places at 0 s; Plan and frame table: at 0 s the coach still drives, x = -347 |
+| 2 | The queue leaves backwards through the left edge by 1.7 s: that would be 60 to 80 m/s | large | Beat 2, Seconds, row .05–1.7 and "The queue leaves": the clock runs fast, the red string is drawn off, 130 m/s after half a second, 260 after one |
+| 1, 2 | Town, village, farms and woods have counts, sizes and boxes but no layout: streets, directions, the three towers, chimneys, washing | large | Plan, "Layout of town, village and woods": eight points, houses per strip, trees per box, places of towers, chimneys, washing, flags and farms; no street is drawn |
+| 2 | Traffic flows in from both ends in 2.2 s at 12 to 16 m/s, but the last frame shows cars over the whole road of 890 m | medium | Beat 2, Seconds, "The morning comes": held back by up to 1,000 m, that shrinks to 0 in 2 s; lane table with all 48 places |
+| 2 | The morning ships have end places, no starting places or courses | medium | Beat 2, Seconds, "Courses of the ships": start, end, course and hull of all eleven, the curve of the glide; beat 1, "Ships" for the evening |
+| 2 | The meadow is 9 m above the water, the foot of the lawn y 1, the jetty 1.2, the bicycles 5.9: the slope between lens and water is not defined; garden, way, fence, arbour have no full coordinates | medium | Plan, "Land profile", table of the meadow by direction and distance; Plan, "Way, garden, fence and jetty" with every point in metres; Plan, lawn and bicycles |
+| 1 | The oncoming lorry would need about 145 km/h to leave the left edge at 5 s; lanes are missing | medium | Beat 1, Seconds, "Timetable of the road", table of the others: 46 m/s on purpose, the clock runs twice as fast as life; their lanes and places at 0 s |
+| 2 | Evening until 1.2 s and night from 1.6 s, but the rose goes out from .3 s and the moon enters at .7 s; the three weights have no curves | medium | Beat 2, Light and air, table of the three weights with moon and lamps; Seconds, row 0–1.6; no moon at .6 s any more |
+| 2 | The leaning limb is x 90-100, y 0-14 in Things and 74-100, 0-19 in the frame table | medium | Things, leaning tree, and frame table of beat 2: whole tree x 74–100, y 0–19, thick limb from 90, 0 to 100, 14, thin branch from 83, 0 to 75, 17 |
+| 1 | The gate is 11 m behind the first car, by the plan it is 17 m | small | Plan and Things, gate: 17 m in front of the bumpers of row 0 |
+| 1 | The steamer comes out about 3 % wide, the table gives 2 % | small | Beat 1, frame table: 3 % at a slant in the first frame, 2 % from the bow in the last |
+| 1, 2 | Sizes in the plan contradict the extents (bracing, land, river); a yellow sedan without yellow among the body colours; lamps add to 150, not 151 | small | Plan, sentence below the table (a size is one piece, a range is how far they reach), rows bracing, land and river; Things, sedan (ochre looks yellow under the lamps) and lamps that travel (the lantern is two points, 151) |
+| 2 | Smoke of the hut 2 m/s in Life, 1.1 m/s in Things; the sun is 7 degrees high, the key light 28 | small | Things, smoke: 5 m in 4.4 s in a wind of 2.1 m/s, same in Life; beat 2, Light and air: the key light is a second light, 62° right of the sun |
