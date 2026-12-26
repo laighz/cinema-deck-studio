@@ -29,3 +29,9 @@ Added on 26 December 2026, while the second pass was running:
 > Lass die Menschen weg
 
 This replaces the first sentence of pass 4 ("Zeig Menschen in Gruppen, die etwas tun"). Life comes from traces: boats with a wake, light in windows, smoke, birds, traffic, washing, bicycles.
+
+## Message 21 (26 December 2026, verbatim)
+
+"Ich hab den Nachbau der Orginalszenen aber nicht gestoppt. Alle Maßstab Szene soll komplett analysiert werden und wie die gebaut wurden in den skill aufgenommen"
+
+It replaces the first sentence of the order above ("Stoppe den Nachbau weiterer Original-Szenen").
