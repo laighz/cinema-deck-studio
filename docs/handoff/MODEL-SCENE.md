@@ -23,3 +23,9 @@ The user's own words, 25 December 2026 (only the two model names are written as 
 > - Schick mir die `--bench`-Datei. Mehr Kopien kosten Tempo, und auf dem M4 ist nichts davon gemessen.
 > - Gefällt mir die Szene, übernimm die fünf Durchgänge in den Skill. Ergänze im Drehbuch ein Pflichtfeld „Leben“: wer ist hier, was tut er, was bewegt sich pro Ebene? Ist ein Ort absichtlich leer, muss dort der Grund stehen.
 > - Baue dann die übrigen Szenen nach diesem Maßstab. Mindestens drei von sieben sind hell.
+
+Added on 26 December 2026, while the second pass was running:
+
+> Lass die Menschen weg
+
+This replaces the first sentence of pass 4 ("Zeig Menschen in Gruppen, die etwas tun"). Life comes from traces: boats with a wake, light in windows, smoke, birds, traffic, washing, bicycles.
