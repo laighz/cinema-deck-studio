@@ -3,14 +3,48 @@
  "locale": "en",
  "sound": {
   "own": {
-   "creak": { "file": "sounds/creak.wav", "hear": "steel creaking under heavy load", "from": "made with earshot, door/creak" },
-   "snap": { "file": "sounds/snap.wav", "hear": "metal breaking with a loud crack", "from": "made with earshot, slapstick/crack" },
-   "slam": { "file": "sounds/slam.wav", "hear": "heavy metal crashing down", "from": "made with earshot, boom/wide" },
-   "splash": { "file": "sounds/splash.wav", "hear": "a big splash in water", "from": "made with earshot, splash/big" },
-   "switch": { "file": "sounds/switch.wav", "hear": "a switch clicking", "from": "made with earshot, toggle/key_down" },
-   "write": { "file": "sounds/write.wav", "hear": "somebody writing on paper with a pen", "from": "made with earshot, pencil/write", "seconds": 1.2 },
-   "paper": { "file": "sounds/paper.wav", "hear": "paper rustling", "from": "made with earshot, paper/ball", "seconds": 0.9 },
-   "gust": { "file": "sounds/gust.wav", "hear": "a gust of wind", "from": "made with earshot, wind/open" }
+   "creak": {
+    "file": "sounds/creak.wav",
+    "hear": "steel creaking under heavy load",
+    "from": "made with earshot, door/creak"
+   },
+   "snap": {
+    "file": "sounds/snap.wav",
+    "hear": "metal breaking with a loud crack",
+    "from": "made with earshot, slapstick/crack"
+   },
+   "slam": {
+    "file": "sounds/slam.wav",
+    "hear": "heavy metal crashing down",
+    "from": "made with earshot, boom/wide"
+   },
+   "splash": {
+    "file": "sounds/splash.wav",
+    "hear": "a big splash in water",
+    "from": "made with earshot, splash/big"
+   },
+   "switch": {
+    "file": "sounds/switch.wav",
+    "hear": "a switch clicking",
+    "from": "made with earshot, toggle/key_down"
+   },
+   "write": {
+    "file": "sounds/write.wav",
+    "hear": "somebody writing on paper with a pen",
+    "from": "made with earshot, pencil/write",
+    "seconds": 1.2
+   },
+   "paper": {
+    "file": "sounds/paper.wav",
+    "hear": "paper rustling",
+    "from": "made with earshot, paper/ball",
+    "seconds": 0.9
+   },
+   "gust": {
+    "file": "sounds/gust.wav",
+    "hear": "a gust of wind",
+    "from": "made with earshot, wind/open"
+   }
   }
  },
  "facts": [
@@ -566,14 +600,14 @@
     "made": "world",
     "why": "it is the bridge from the film, and for the first time we see all of it: standing"
    },
-   "world": "the Mississippi at Memphis under a red evening sky, then sunrise",
-   "medium": "traced world",
-   "light": "evening glow and brake lights, then a low sun between the arches",
+   "world": "the Mississippi at Memphis under a red evening sky, a night with stars and moon, then a clear morning over town, woods, fields and boats",
+   "medium": "painted landscape",
+   "light": "evening glow and brake lights, moonlight, then a low sun between the arches with a wide soft glow",
    "scale": "river",
    "render": {
-    "how": "traced",
-    "why": "hundreds of steel members, water that mirrors them and lights that fall on the road need one light for everything",
-    "effect": "brake lights on wet-looking asphalt and steel, the sun rising in the valley of the M"
+    "how": "landscape",
+    "why": "the bridge has to stand in a place that goes on living: town, woods, river and traffic, thousands of copies in one light",
+    "effect": "brake lights on asphalt, one night in three seconds, then the sun rising where the two arches meet"
    },
    "onlyHere": "The road is empty between the arches because one sentence was said; the same arches stand in the last picture",
    "fact": "closed-day",
@@ -591,8 +625,8 @@
      "fact": "closed-day"
     },
     {
-     "frame": "The two arches from the river, the light of the sun where they meet, cars run again",
-     "view": "from the water, the whole bridge",
+     "frame": "The two arches from the near bank, the sun where they meet, cars on the road again, a steamer and sails on the river, smoke over the town, a hut with washing and a lamp in front",
+     "view": "from the near bank, the whole bridge",
      "change": "one night goes by: the red sky turns black, the sun comes up between the arches and the lights move again",
      "fact": "reopened"
     }
@@ -902,7 +936,20 @@
    },
    "assets": {
     "sedan": "models/sedan.glb",
-    "pickup": "models/pickup.glb"
+    "coach": "models/coach.glb",
+    "lorry": "models/lorry.glb",
+    "van": "models/van.glb",
+    "steamer": "models/steamer.glb",
+    "sailboat": "models/sailboat.glb",
+    "yacht": "models/yacht.glb",
+    "rowboat": "models/rowboat.glb",
+    "bicycle": "models/bicycle.glb",
+    "crate": "models/crate.glb",
+    "gull": "models/gull.glb",
+    "tree": "models/tree.glb",
+    "rocks": "models/rocks.glb",
+    "buoy": "models/buoy.glb",
+    "cabin": "models/cabin.glb"
    },
    "options": {},
    "beats": [

@@ -15,14 +15,6 @@
     "url": "https://sketchfab.com/3d-models/eea2763894544966b76463b0923266c0",
     "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
   },
-  "pickup": {
-    "id": "8026dc5f17254c9dbaeae2ee6e4f2779",
-    "name": "Pickup Truck",
-    "author": "David_Holiday",
-    "licence": "CC BY 4.0",
-    "url": "https://sketchfab.com/3d-models/8026dc5f17254c9dbaeae2ee6e4f2779",
-    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
-  },
   "magnifier": {
     "id": "magnifying_glass_01",
     "name": "Magnifying Glass 01",
@@ -161,6 +153,118 @@
     "author": "Monhoo",
     "licence": "CC BY 4.0",
     "url": "https://sketchfab.com/3d-models/084347eb9e574bb3a190a104db6d34b0",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "coach": {
+    "id": "51b66585d32142058500fc5001567d1d",
+    "name": "bus",
+    "author": "The_Ping Pro",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/51b66585d32142058500fc5001567d1d",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "lorry": {
+    "id": "8cd40f962f2c440c9caf1db1a505357f",
+    "name": "Nextgen lorry",
+    "author": "Garrett.Windus",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/8cd40f962f2c440c9caf1db1a505357f",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "van": {
+    "id": "4e19f98e9e804a309ddd81e8b235ab88",
+    "name": "VW Bus 1971",
+    "author": "Batuhan13",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/4e19f98e9e804a309ddd81e8b235ab88",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "steamer": {
+    "id": "45efa0df1d16482a921a4b4a22be6b63",
+    "name": "Steamboat Ramona 1923-1956",
+    "author": "Grand Valley State University Anthropology",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/45efa0df1d16482a921a4b4a22be6b63",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "sailboat": {
+    "id": "76d0b1e24be14d2f9a524bfce3001aeb",
+    "name": "Sailboat",
+    "author": "Sergei",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/76d0b1e24be14d2f9a524bfce3001aeb",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "yacht": {
+    "id": "048ca9ab42b0453ab344a0691fbd5058",
+    "name": "Sailboat 1",
+    "author": "masterjack20",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/048ca9ab42b0453ab344a0691fbd5058",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "rowboat": {
+    "id": "439c61b8881b483688be86e7ad0cbd1e",
+    "name": "Boat",
+    "author": "pamruta",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/439c61b8881b483688be86e7ad0cbd1e",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "bicycle": {
+    "id": "467c6873188044ee85066fa3cea957f5",
+    "name": "Bicycle ^^",
+    "author": "pot4tochip",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/467c6873188044ee85066fa3cea957f5",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "crate": {
+    "id": "wooden_crate_02",
+    "name": "Wooden Crate 02",
+    "author": "James Ray Cock, Jurita Burger",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/wooden_crate_02",
+    "source": "Poly Haven"
+  },
+  "gull": {
+    "id": "5f4497f476404fb485e228e5f70fcdf2",
+    "name": "Seagull",
+    "author": "Kage",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/5f4497f476404fb485e228e5f70fcdf2",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "tree": {
+    "id": "tree_small_02",
+    "name": "Tree Small 02 (its wood, without the leaves)",
+    "author": "Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/tree_small_02",
+    "source": "Poly Haven"
+  },
+  "rocks": {
+    "id": "rock_moss_set_02",
+    "name": "Rock Moss Set 02",
+    "author": "Kless Gyzen",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/rock_moss_set_02",
+    "source": "Poly Haven"
+  },
+  "buoy": {
+    "id": "lateral_sea_marker",
+    "name": "Lateral Sea Marker",
+    "author": "James Ray Cock, Kuutti Siitonen",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/lateral_sea_marker",
+    "source": "Poly Haven"
+  },
+  "cabin": {
+    "id": "9cf56ec5285244fa91541df5341f839b",
+    "name": "Low Poly Wood Cabin",
+    "author": "emijar",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/9cf56ec5285244fa91541df5341f839b",
     "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
   }
 }

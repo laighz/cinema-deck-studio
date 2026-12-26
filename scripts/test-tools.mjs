@@ -298,6 +298,7 @@ test('storyboard and review: daylight, cuts, endings, lamps', () => {
   assert.match(handMade('x', "const m = kit.model(S, 'desk-lamp', {}); kit.lamps(S, [{ at: [0, 1, 0] }]);").join(), /placed by hand/); assert.deepEqual(handMade('x', "const m = kit.model(S, 'desk-lamp', {}); kit.lamps(S, [{ in: m }]);"), []);
   assert.deepEqual(handMade('x', "const m = kit.model(S, 'torch', {}), L = kit.lamps(S, [{ at: [0, 1, 0] }]); L.set(0, { at: m.position.toArray() });"), [], 'the light goes where the lamp goes');
   assert.match(handMade('x', 'u.uGap.value = gap; u.uLit.value = 1;   // the light comes on u.uCold.value = sm(.4, .8, p); u.uSnow.value = sm(1, 2, d);').join(), /code stands behind/, 'also with two dots');
+  assert.doesNotMatch(handMade('x', "m.fragmentShader = f.replace('//PAINT', 'c+=glow*uHome; k=mix(k,d,uDay);');").join(), /code stands behind/, 'a mark in a text is no remark');
 });
 
 test('a quote states its number', () => {

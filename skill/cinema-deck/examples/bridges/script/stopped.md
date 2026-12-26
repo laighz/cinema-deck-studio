@@ -1,158 +1,253 @@
 # stopped
 
 **Claim:** One sentence on the phone stops the lights on the road, and because of it the bridge is still standing the next morning.
-**Style:** Close to a photograph and still a picture of its own: real steel, real water, but few colours, a soft glow round every lamp, thick air between the layers, clouds like broad brush strokes. Red and violet in the evening, deep blue in the night, gold in the morning.
-**Place:** The road bridge over the wide river at Memphis: two steel arches side by side, together a wide M. Beat 1 is the last half hour of an evening, beat 2 is one night until sunrise. Bridge, river, both banks, the far shore, the city and the lamps are there from second 0, also behind the lens and outside the picture. Nothing is changed for the morning except light, lamps and cars.
-**Units:** 1 unit is 1 m. x to the right along the bridge, y up, z towards the river side from which we see the bridge at the end. Water at y = 0, road at y = 32. A bearing is a direction seen from above: 0° is -z, upstream; 90° is +x, along the road to the east bank.
+**Style:** A painted model, not a photograph: slightly blocky bodies, soft sun with a wide glow, clear colours, every layer paler and bluer than the one before it. Red, violet and lamp gold in the evening, deep blue in the night, green, turquoise and orange roofs in the morning. Water in short level strokes. No person is ever to be seen; people show in what they drive, burn, hang out and light.
+**Place:** The road bridge over the wide river at Memphis, two steel arches side by side, together a wide M, in a green and cheerful version of its country. On the west bank fields, hedges and leafy woods, on the east bank a town on a low rise with a quay. The lens ends on a third piece of land down the river: a meadow with a garden, a jetty and a hut on posts. Beat 1 is an evening, beat 2 is one night and the morning after it. Everything stands in the same world from second 0; only light, vehicles, ships and smoke change.
+**Units:** 1 unit is 1 m. x to the right along the bridge from the west bank to the east bank, y up, z towards the meadow from which we see the bridge at the end. Water at y = 0, road at y = 32.
 
 ## Plan
 | Thing | x, y, z | Size | Note |
 |---|---|---|---|
-| bridge | -137 to 137, 32, 0 | 274 × 48 × 29 | two equal arches, their middles at x = -137 and 137, their feet at x = -274, 0 and 274. Between them at x = 0 the valley of the M |
-| road | -640 to 590, 30, 0 | 28 × 2 × 28 | one level, straight road, 28 m wide, 2 m thick, top at y = 32. At x = -640 and 590 it runs into the trees of the banks |
-| piers | -550 to 550, 0, 0 | 11 × 27 × 34 | three big ones in the river at x = -274, 0 and 274, their heads at y = 27; under the approach on both sides three more, at x = ±366, ±458 and ±550, 55 % as wide |
-| queue | -366 to -262, 32, 3.6 to 10.8 | 4.9 × 1.5 × 1.8 | 39 cars in 3 lanes at z = 3.6, 7.2 and 10.8, 13 rows. Row 1 stands at x = -263, 11 m past the foot of the first arch, already under its steel; every further row 8.6 m farther back, each car up to 1.6 m out of line |
-| other cars | -228 to 58, 32, -10.8 to 10.8 | 4.9 × 1.5 × 1.8 | places at 0 s: 5 ahead of the queue, driving away; 5 on the lanes at z = -3.6 to -10.8, coming towards us |
-| waiting lights | 262 to 322, 32.7, -10.8 to -3.6 | 1.4 | 21 single points, 3 lanes, 7 rows, 9.5 m from row to row, at the other end of the bridge; more than 650 m away a pair would be two pixels |
-| river | -640 to 600, 0, -2600 to 1500 | 1200 | flows towards us, out of -z |
-| banks | -900 to 900, 0, -2600 to 1500 | 300 × 44 | the shore wanders between x = 530 and 600 on the east side, between -570 and -640 on the west side. 7 to 20 m high at the water, 22 to 44 m with their trees 100 m farther in |
-| far shore | -3000 to 3000, 0, -2600 to 2600 | 6000 × 60 | trees on the water 2.6 km away, behind them hills, 5 to 8 km away. It closes the river upstream too |
-| city | 17500 to 20000, 0, -9700 to 7200 | 16900 × 1360 | not a place but a direction: drawn as if it stood 20 km away. It reaches from bearing 61° to 111°, the tallest blocks at 86°, nearly straight along the road. The blocks rise 0.9° to 3.9° over the horizon, their foot is behind the trees. It never gets nearer or larger; it only moves through the picture when the lens turns |
-| lamps | 300 to 760, 41 to 57, -102 to -12 | 1 | 11 street lamps, one every 46 m, on an exit road. It leaves the bridge road at x = 300 and bends to the left: z = -12 at x 300, -27 at 484, -45 at 576, -102 at 760. Only its lamps are seen, the trees hide the rest. And about 60 small lamps along the whole far shore, 1° over the horizon, on the line of its trees |
+| bridge | -137 to 137, 32, 0 | 274 × 48 × 31 | two equal arches, their middles at x = -137 and 137, their feet at x = -274, 0 and 274. At x = 0 they meet: the valley of the M, the gap for the sun. The pale kerbs of the road belong to this body and run from x = -470 to 420 |
+| bracing, rail and lamps | -466 to 419, 32, 0 | 8 × 48 × 31 | bars between the chords, crosses over the road, the rail, a lamp post every 38 m on either side, set off by 19 m |
+| road | -25, 32, 0 | 890 × 0.1 × 29 | one level, straight; six lanes at z = ±3.6, ±7.2 and ±10.8, a wall in the middle |
+| road from below | -25, 27.3, 0 | 890 × 3.9 × 29 | girders, ribs and cross beams every 7.6 m |
+| piers and quay | -306 to 299, -3, -690 to 57 | 11 × 31 × 33 | piers at x = -274, 0 and 274, heads at y = 27; stone abutments at x = -306 and 299 with wing walls; the quay of the town follows the shore from z = -690 to 57 |
+| land | -470 to 700, -5, -1100 to 420 | 400 × 90 × 400 | three pieces: west bank, shore through (-330, 120), (-226, 42), (-176, -70), (-110, -230), (-50, -420); east bank, shore through (300, 0), (272, -350), (190, -760), (-20, -1130); the meadow round (-252, 384), 9 m above the water, its edge 51 to 60 m in front of the lens and 226 m to the right. Behind them three rows of hills 2.5, 4.3 and 6.9 km away |
+| river | -250 to 330, 0, -1100 to 700 | 100 | comes from behind the bridge, flows towards the lens, about 500 m wide under the arches |
+| grass under the bridge head | -446 to -272, 2, 16 to 116 | 1 | slope below the west ramp, y 1.4 to 30 |
+| trees on the west bank | -420 to -280, 2, -30 to 118 | 9 | in groups on the slope and round the farm |
+| woods on the west bank | -400 to -55, 5, -536 to -28 | 14 | two rounded hills full of crowns, hedges between the fields |
+| woods | -388 to 677, 4, -575 to 41 | 12 | farther up both banks and between the houses |
+| far woods | -400 to 900, 2, -1840 to 260 | 24 | along the bend of the river and behind the town; the others on the three rows of hills, 2.5 to 7 km away |
+| houses, gable | 200 to 698, 1, -690 to 38 | 9 × 12 × 14 | the town; besides it 74 of them in a village upstream round (150, -1050), five farms on the west bank, one of these at (-308, 11.8, 33) under the bridge head |
+| houses, hip | 287 to 669, 2, -496 to -52 | 9 × 12 × 11 | in the town |
+| houses, step | 270 to 688, 1, -478 to -42 | 9 × 12 × 12 | in the town |
+| houses, church | 298 to 511, 25, -1069 to -244 | 50 × 45 × 50 | three towers, two in the town, one upstream |
+| gate | -243, 32, 7.2 | 0.7 × 3.1 × 11.4 | across the three near lanes, 11 m behind the first car, 31 m past the foot of the first arch |
+| traffic, sedan | -372 to 58, 32, -10.8 to 10.8 | 1.9 × 1.4 × 5.2 | at rest in beat 1; three lanes, z = 3.6, 7.2, 10.8; row 1 at x = -263, every row 8.6 m farther back, each car up to 1.6 m out of line |
+| traffic, van | -372 to -5, 32, -7.2 to 10.8 | 1.8 × 2 × 4.3 | seven between the sedans, one comes towards us |
+| traffic, coach | -302, 32, 3.6 | 12.4 × 3.4 × 2.6 | lane at z = 3.6; two rows long |
+| traffic, lorry | -146 to -118, 32, -10.8 to 10.8 | 16 × 4 × 2.6 | places at 0 s; one ahead of the queue, one on the other side of the road |
+| lamps | -449 to 900, 5, -700 to 330 | 1.5 | over the road at y = 41.6, along the upper chords, between the houses, along the quay, down the right bank, six on the lane under the bridge head at (-352, 78), (-334, 62), (-318, 47), (-303, 40), (-288, 44), (-276, 56) |
+| lamps that travel | -420 to 420, 33, -10.8 to 10.8 | 1 | they sit on the vehicles, on ships, on the gate at (-243, 35.1, 1.6) and (-243, 35.1, 12.8), and on the hut |
+| steamer | -45 to 72, -1.6, 74 to 117 | 38 × 14 × 9 | evening: at (72, 74), heading west across the river. Morning: comes to (-45, 117), heading east, to the right in the picture |
+| sailing boats | -232 to 129, -1, -252 to 211 | 4 × 13 × 12 | evening: two at (-20, 120) and (-86, 118). Morning, in lens metres (right, ahead): (-77, 216), (-13, 246), (89, 238), (-58, 640), (-26, 690), (112, 640) |
+| small yachts | -232 to -14, -0.6, 55 to 167 | 3 × 8 × 8 | morning, in lens metres: (-58, 262), (-99, 262), (-67, 330), (116, 300) |
+| buoys | -174 to -22, -1.4, 79 to 211 | 1.5 × 4.6 × 1.5 | in lens metres (27, 206), (-41, 268), (96, 330), (-14, 330): the lane of the ships |
+| jetties and fence | -252 to -148, -3, 268 to 350 | 3 × 4 × 42 | jetty: begins at (-224, 335), 42 m long, 3 m wide, planks at y 1.25, turned 15° to the left of the view. Deck of the hut: 10.6 m square at y 1.2 round (-246, 307), gangway to the bank. Fence along the way and round the garden. Three landing stages at the quay at z = -128, -262, -420 |
+| hut | -247, 1.2, 307 | 6.4 × 4.7 × 7.5 | on its deck, 72 m in front of the lens, 27 m to the left |
+| rowing boats | -242 to -211, -0.2, 303 to 320 | 1.6 × 0.9 × 4.3 | four at the jetty, one at the deck of the hut, 22 at the landing stages of the town |
+| crates | -249 to -213, 1.2, 294 to 312 | 0.7 | three on the deck of the hut, one on the jetty |
+| leaning tree | -222, 8.4, 367 | 15 × 26 × 22 | 28 m in front of the lens, 19 m to the right; its foot is outside the picture |
+| its leaves | -222, 18, 367 | 19 × 17 × 27 | the crown; only its left edge hangs into the picture |
+| trees beside the picture | -188 to -123, 9, 323 to 376 | 26 | three outside the right edge, in lens metres (61, 53), (69, 68), (84, 92) |
+| bank trees | -130, 4.3, 291 | 5.2 × 8.6 × 7 | one, 136 m away, on the bank at the right |
+| leaves of the bank trees | -130, 7, 291 | 13 × 7.8 × 13 | its crown |
+| bushes | -249 to 8, 0.5, 268 to 365 | 1.8 | along the edge of the meadow, thick right of the jetty |
+| lawn | -260 to -100, 1, 280 to 372 | 0.5 | the whole meadow except the way |
+| flowers | -252 to -148, 2, 305 to 373 | 0.2 | beds of the garden round (-220, 344), boxes under the windows of the hut, 40 loose groups in the grass |
+| reeds | -242 to -88, -0.3, 265 to 338 | 1.8 | where the meadow meets the water |
+| reeds with plumes | -259 to -238, -0.5, 318 to 367 | 3.5 | a clump 17 to 29 m from the lens in the lower left corner, more beside the gangway |
+| stones | -261 to -46, -0.6, 266 to 336 | 0.8 | at the water line |
+| bicycles | -222.5, 5.9, 346.8 | 3 × 1.1 × 2.1 | two, leaning on the garden fence |
+| smoke | -250 to 670, 6, -900 to 307 | 6 | from eight chimneys of the town, the chimney of the hut, the funnel of the steamer |
+| cloth | -245 to 480, 4, -318 to 306 | 1.5 | washing at the hut and between houses, awnings and five flags at the quay |
+| poles | -352 to 300, 2, -318 to 78 | 0.2 × 10 × 0.2 | five flag poles on the quay, six lamp posts on the lane under the bridge head |
+| gulls in the air | -260 to 100, 7, -250 to 300 | 1.8 | see Life |
+| gulls that swim | -216 to -135, -0.2, 210 to 250 | 0.9 | six on calm water round lens metres (-26, 142), one on the buoy at (27, 206) |
+
+Lens metres are counted from the last place of the lens: x = -252 + 0.902 × right + 0.432 × ahead, z = 384 + 0.432 × right - 0.902 × ahead.
 
 ## Things
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
-| bridge | solid | `kit.world`, one distance formula for one arch, mirrored at x = 0 | 2 arches, 274 m wide. The chords are parabolas: the upper one 1 + 47 × (1 - u²) m over the road, the lower one 0.4 + 38.5 × (1 - u²), u = distance from the middle of the arch ÷ 137. They meet at the feet: a sickle, not a half circle. 18 fields of 15.2 m; at every joint a hanger straight down to the road, between the chords in every field one slanting bar. Two such walls of steel 28 m apart. Over the road they are joined where the upper chord is more than 12 m high: at each of these 15 joints one beam straight across, in each of the 14 fields between them an X of two bars. The first beam hangs 19 m over the road at x = -244: this is the gate. Chords 1.1 m thick, beams 0.8, bars 0.6, hangers 0.3 m, never thinner in the picture than one pixel | The hero. The M is its face: recognised at one glance in the evening, at night and in the morning. The valley of the M is the gate for the sun | stays standing |
-| road | solid | same formula; asphalt with lane marks | 6 lanes, dashed marks 3.4 m long every 12 m, a wall 0.95 m high in the middle and at both edges, girders 4 m deep below | Carries the lights. Its outer wall is the nearest body to the lens in the first frame. Without the empty road "closed" cannot be seen | stays, empty, then used again |
-| piers | solid | same formula; rough pale concrete | each of the big ones: two shafts 6.8 m wide, 18 m apart, a beam across their heads on which the girders lie, a foot of 11 × 34 m that stands 4 m out of the water | They bear it all. They tie the bridge to the water; without them it floats | stay |
-| queue | solid | library `sedan` and `pickup` of this deck; two of five sedans blue #3b5a80, the others as they are, the pickups grey #7a8088 | 39 cars, 4.7 and 5.2 m long, 5 pickups among them | People who were stopped in time. Near the lens they are real cars; from the river only their lights are left | backed out at the start of the night, through the left edge |
-| brake lights | light | two flat lit lenses per car plus their glow on the road, computed in the world | 39 pairs, each lens 48 × 17 cm. They burn from the first second on, all these cars are braking | The red of the word from the scene before. One pair after the other: that is the closing of the bridge | go with the cars, one pair after the other |
-| headlights | light | two lit lenses per car, seen only from in front; dipped beams, those of the first row light road and steel | 1 pool of light, 90 m long, that reaches the lower ends of six hangers on each side and ends 9 m above the road | Shows what the cars look at: an empty road and white steel. Without it the emptiness is only dark | go with the cars |
-| other cars | solid | the same models | 5 and 5 | In the first seconds the road still works. They make the stop visible; when the last of them has left, the bridge is empty | drive off the bridge, five at each end |
-| waiting lights | light | white points with a glow | 21 | The other end is closed too, in both directions, as the speaker says | backed out too, behind the trees of the east bank |
-| river | solid | plane with `kit.waves` (long waves 23 m, short ones 4 m) and small ripples in the world | 1.2 km wide, as far as one can see | The dark, calm half of the picture. It doubles every light: the evening glow, the lamps, the sun | stays, flows |
-| banks | solid | in the same formula: earth and round tree crowns with noise; in the morning with a normal of their own | 2; at sunrise the flanks are dark, the crowns have a gold edge, brightest beside the sun, and mist lies on the first 10 m over the water | The river has edges and the road arrives somewhere. They must run on for 2.6 km, or they end in the air like a cut cake. Without edge and mist they are flat yellow cut-outs | stay |
-| far shore | solid | drawn by direction in three layers, because at 2.6 km nothing shifts any more: hills, trees, water line | trees 0.5° to 1.1° over the horizon, 1 to 2 % of the picture; hills 1.4° to 2.3°, 3 to 4 % | Closes the world all round. Behind every opening of the bridge there is land, never nothing | stays |
-| city | solid | drawn by direction: blocks with lit windows, each window at least 3 pixels wide with soft edges | about 40 blocks, 2 to 8 % of the picture high, in groups with gaps, lower to both sides | People for whom the bridge matters. Gives the scale of the river | leaves by camera in beat 2, on the right |
-| lamps | light | points with a glow and a stroke of light in the water | 11 on the exit road, about 60 along the far shore | They carry the night after the city has gone. Without them the far side dies between 2 and 3 s | go out at dawn, one after the other |
-| sky | air | computed: three skies, evening, night and morning, mixed by three weights that always add up to 1 | whole upper half | The clock of beat 2. Its glow never leaves the valley of the M | stays |
-| clouds | air | the same soft streaks in all three skies, they only change their light | 40 % of the sky; in the night they run by 50° to the left, towards us | They run while the night runs: the eye reads time. Red, then dark with a rose lower edge from the lights of the towns, then rose and gold | stay |
-| stars | light | points that turn round one place at bearing -33°, 51° high, far outside the picture at the upper left | about 30 clear ones, .15 to .3 % of the picture's height wide, far apart and of very different brightness, and about 300 faint ones that crowd in one band, from the right arch to the upper middle; no tails, never evenly spread; none closer than 4° to the horizon, so none stands between the hangers | Say "night" at once, and that hours pass | fade in the dawn |
-| sun | light | the sun of the sky and the light of the world | disc 2.7° across, that is 3 % of the width and 5 % of the height, soft edge; round it a glow 30 % wide | The event of beat 2. It rises where the arches meet, because that is where one thinks the bridge would break | stands in the valley of the M |
-| running lights | light | pairs of points on four lanes (z = ±3.6 and ±7.2), white in front, red behind, computed in the world | on each lane one car every 26 m, up to 7 m out of step, every third place empty. The wall would hide them from below; let their light through it, so 15 to 20 sparks of 0.2 % show at a time, faint, for the sun is up | The bridge works again. Without them "standing" is only a monument | keep running |
+| bridge | solid | `kit.living.bars` from one formula, `built` as material, painted steel #73899d | 2 arches of 274 m, 218 bars. Upper chord 1 + 47 × (1 - u²) m over the road, lower chord 0.4 + 38.5 × (1 - u²), u = distance from the middle of the arch ÷ 137. 18 fields of 15.2 m, a hanger 0.5 m thick at every joint. Two walls of steel 28 m apart. Upper chord 2.6 × 2 m, lower one 2 × 1.6 m. Kerbs along the road, pale #c9c3b4 | The hero. The M is recognised at one glance in the evening, at night and against the morning sun. The gap between its arches is the gate for the sun | stays standing |
+| bracing, rail and lamps | solid | `kit.living.bars`, `built`, #5f7891 | 859 bars 0.2 to 1 m thick: posts and slanting bars in the 18 fields of each wall, beams and crosses over the road where the arch is more than 12 m high, rail posts every 3.8 m, lamp posts 9.5 m high | Gives the arches their lace and their scale. It stays out of the mirror of the river, where it would turn to grey noise | stays |
+| road | solid | plane with a shader of its own: asphalt #4a4c50, lane marks 3.5 m long every 12 m | 890 × 29 m, six lanes, a wall 0.65 m high in the middle | Carries the lights. The empty piece behind the gate, lit by the lamps and the first headlights, says "closed" | stays |
+| road from below | solid | `kit.living.bars`, `built`, dark #26333f | 242 bars: two girders 3.1 m deep, ribs, cross beams | From the river the road is a dark band with ribs. Without it the bridge is a sheet of paper on edge | stays |
+| piers and quay | solid | `kit.living.bars`, `built`, stone #848d94 with pale lips #aaa598 | 3 piers of two tapering shafts on a foot 7.4 m wide, head beam 31 m; 2 abutments; quay wall 4.2 m high with steps and bollards; 305 slabs | They tie the bridge to the water and to both banks. The quay gives the town an edge | stay |
+| land | solid | one fan of cells round the lens, height from formulas, colours in the shader | banks 2 to 90 m high; near the water sand, then strips of field 16 to 30 m wide in three greens, two golds and one muted lavender, hedges along them; the meadow with a worn way 1.2 m wide that forks; hills up to 520 m high in three rows, lower behind the gap of the arches | Fields say that somebody works here. The way leads the eye from the lens to garden and jetty. The hills close the world on all sides | stays |
+| river | solid | `kit.living.river`: level strokes, `kit.mirror` a quarter of the picture large | strokes 20 to 160 px long, crisp edges; deep #1a5261, middle #3f8d97, shallow #7f9c86; patches of 50 to 150 m ruffled or calm; wakes behind 11 hulls, two clear arms and calm water between them; lamps as broken upright strokes | A quarter of the picture. It carries the light of every hour: lamp gold, moon, sun | stays, flows |
+| grass under the bridge head | solid | `kit.living.lawn`, flat blades | 30,000 tufts 0.55 to 1.25 m high, thinner beside the lane | The dark near corner of the evening. Without it the lens hangs over a bare ramp | leaves by camera |
+| trees on the west bank | solid | `kit.living.foliage` with `leafage` | 422, in the last picture 129; 2.2 to 10 m high, trunk, four limbs, 13 puffs of 460 leaves | They stand near enough for leaves to be seen, dark shapes beside the farm in the evening, edge of the fields in the morning | stay |
+| woods on the west bank | solid | `kit.living.foliage` with `leafage`, no limbs | 1,386, in the last picture 1,318; 3 to 25 m, six puffs of 88 leaves; blue-green #2c4540 to #48593f, one in fifty has begun to turn | The leafy hill at the left, chosen above all else in this scene. Three sizes that grow into each other, clearings between them, light on the upper right of every crown | stay |
+| woods | solid | `kit.living.lump` with `leafage` | 499; 4 to 22 m; lumps without single leaves, 3 to 30 px high | Trees beyond 450 m and between the roofs. They take the hardness out of the town | stay |
+| far woods | solid | `kit.living.puff`, one body of 20 triangles | 9,631; 4 to 75 m, the tall ones on the farthest hills, wider than high | The farthest green. A rough edge on the hills, never a row of balls | stay |
+| houses, gable | solid | `kit.living.houses`, plain blocks with a roof | 544; three sizes: 6 to 7.5, 8 to 10, 11 to 14 m wide; at the quay long warehouses up to 38 m. Walls cream, sand, pale brick; roofs orange to brick on 59 of 100 houses, the others slate or moss. Window rows and a chimney, nothing smaller than two pixels | A town that is awake. Dense at the quay and on the crest, gardens between, thin at the rim: no carpet | stay |
+| houses, hip | solid | `kit.living.houses` | 73, same colours, roof with four slopes | The second shape of roof among the gables. Without it the slope is a sheet of equal tents | stay |
+| houses, step | solid | `kit.living.houses` | 112, flat roofs in two or three steps with green on them | The third shape. Its flat roofs with green on them give the slope calm places between the pointed ones | stay |
+| houses, church | solid | `kit.living.houses`, pale walls | 3 towers with a pointed roof, 38 to 52 m high | One glance at them gives the scale of the town. They stand where the slope lifts them highest | stay |
+| gate | solid | `kit.living.bars` | 2 rows of 10 boards in red #b8341f and white #f0eade, swapped like a chess board, on three posts 2.7 m high | The reason why the first row stops. It crosses the three near lanes only, and 11 m of road stay free before it | leaves by light in the night |
+| traffic, sedan | solid | library "Generic sedan 1983" `eea2763894544966b76463b0923266c0`, seven body colours: red, blue, white, teal, ochre, slate, wine | 37, 5.2 m long. Dark panes: nobody is seen inside | People who were stopped in time. Near the lens they are real cars, from the river small coloured boxes with a glint | stay, on their way again |
+| traffic, van | solid | library "VW Bus 1971" `4e19f98e9e804a309ddd81e8b235ab88`, teal, brick, ochre | 8, 4.3 m long, dark panes | The second size and shape in the queue. With sedans alone it looks copied | stay, on their way again |
+| traffic, coach | solid | library "bus" `51b66585d32142058500fc5001567d1d` | 1, 12.4 m long, white with an ochre band | the largest body of the queue, it stops the eye in the first frame | stays, on its way again |
+| traffic, lorry | solid | library "Nextgen lorry" `8cd40f962f2c440c9caf1db1a505357f` | 2, 16 m long, blue cab, white box | passes on the other side at 4 to 5 s, while the queue already stands | stay, on their way again |
+| lamps | light | `kit.living.sparks`: points with a glow, never smaller than 1.5 px | 670: 45 street lamps in warm white #ffc987, 220 small ones on the upper chords, 405 between houses, on the quay and on the right bank, in six warm hues and very different strength, in no grid | The night has its own light, and the arches keep their outline in it. Without them half of the picture is black at 2 s | leave by light at dawn |
+| lamps that travel | light | `kit.living.sparks`, moved every frame | 151: two brake lights #ff2a10 on every car that drives away from us, two white headlights on every car that comes; 21 white lights that wait at the far end of the bridge in three lanes and seven rows; 30 for the windows of the steamer and the lanterns of the two sails; 2 amber ones on the gate; 1 lantern at the hut. By day the same points are glints of the sun on car roofs | The red of the word from the scene before. One pair after the other: that is the closing of the bridge | stay as glints |
+| steamer | solid | library "Steamboat Ramona" `45efa0df1d16482a921a4b4a22be6b63` | 1, 38 m long, white with two decks and a funnel | The one large ship: home in the evening, out in the morning. It passes right of the sun and never under it | stays |
+| sailing boats | solid | library "Sailboat" `76d0b1e24be14d2f9a524bfce3001aeb`, sails cream, ochre, brick | 2 in the evening, 6 in the morning, hull 10 to 13.5 m, leaning 3° to 10° away from the wind | The river works again. Three colours, wide gaps, a clear lane before the middle pier | stay |
+| small yachts | solid | library "Sailboat 1" `048ca9ab42b0453ab344a0691fbd5058`, sails white, one turquoise | 4, hull 6.4 to 8.8 m | The second size among the sails. The turquoise one is the one cool colour on the water near the fields | stay |
+| buoys | solid | library "Lateral Sea Marker" `lateral_sea_marker`, green #2f6b4d and red #8a3a28 | 4, 4.2 to 4.6 m high, one with a gull on it | They mark the lane of the ships and give a small measure of distance on the wide water | stay |
+| jetties and fence | solid | `kit.living.bars`, wood #a8957a, every plank with a tone of its own | 475 bars: jetty 42 × 3 m with posts of two heights, deck of the hut on 16 posts with rail and ladder, gangway, fence 1 m high of posts every 2.6 m and two rails, garden fence, arbour gate 2.2 m high, ropes from boats to posts, oars | The hand of people on the near bank. The jetty points from the lower middle to the sun | stay |
+| hut | solid | library "Low Poly Wood Cabin" `9cf56ec5285244fa91541df5341f839b` | 1, 6.4 m wide, 4.7 m high; dark boards, uneven roof in brick red with streaks, warm light behind the panes, chimney, flower boxes | Somebody lives on the river. The warm spot in the cool lower left, a quarter darker than the first red we tried, so that the arch stays first | stays |
+| rowing boats | solid | library "Boat" `439c61b8881b483688be86e7ad0cbd1e`, dark hulls | 27, 4.3 m long; four at the jetty in three directions, one with a grey-green cover, one at the hut | small, moored, they rock: the water near us is never still | stay |
+| crates | solid | library "Wooden Crate 02" `wooden_crate_02` | 4, 66 cm, two high in one corner of the deck | Stores of the hut, and one that waits on the jetty to be taken along: the two places belong together | stay |
+| leaning tree | solid | library "Tree Small 02" `tree_small_02`, wood only | 26 m high; of it one thick limb, x 90 to 100, y 0 to 14 | Close to the lens and cut off: the place has a here. No trunk stands before arch and town | stays |
+| its leaves | solid | `kit.crown`, 31,000 leaves, only those the picture shows | three greens from #35531a to #a3ae3d, light from behind, the tip thins out to single leaves | frames the upper right corner, moves in the wind and lets the glow through | stay |
+| trees beside the picture | solid | `kit.living.lump` | 3, 24 to 26 m high, never seen | they throw the one large shade that lies across the meadow at the right, x 78 to 100, y 69 to 90 | stay |
+| bank trees | solid | library "Tree Small 02" `tree_small_02`, wood only | 1, 8.6 m high | step between the tree at the lens and the woods on the far side | stay |
+| leaves of the bank trees | solid | `kit.crown`, 9,000 leaves | #22391a to #74883a | The crown of the small tree. It stands dark before the pale quay and closes the row of trees along the bank | stay |
+| bushes | solid | `kit.living.foliage` with `leafage` | 299, 0.8 to 2 m high, in groups; bright green #4a6030 to #667038 | cover the edge between meadow and water; none on the way, none before the jetty | stay |
+| lawn | solid | `kit.living.lawn`, tufts as thick as the picture needs them | 66,000 tufts, 58,565 of them flat ones; lush #55701a, middle #7c8a22, dry #a39a3c in patches; shade #0a1507 to #1a3010 | the ground at our feet. Waves of wind run over it | stays |
+| flowers | solid | `kit.living.copies` of one body of eight faces, five to seven pixels | 2,670: 380 in two beds of the garden, one violet #7a5cc0, one yellow #e2b431, in each one flower in eight of the other colour; 52 in the boxes of the hut; the others in loose groups of one colour | care, not wilderness: somebody waters this | stay |
+| reeds | solid | `kit.living.plumes` | 310, 1.2 to 2.5 m, in clumps with gaps | soft edge of the meadow at the water | stay |
+| reeds with plumes | solid | `kit.living.plumes` | 183, 1.7 to 4.5 m | cut by the lower left corner: the second thing close to the lens | stay |
+| stones | solid | library "Rock Moss Set 02" `rock_moss_set_02` | 30, 0.35 to 1.5 m, most of them small | where the river has washed the bank | stay |
+| bicycles | solid | library "Bicycle ^^" `467c6873188044ee85066fa3cea957f5` | 2, teal #2f7f76 and brick #a8402c, leaning on the garden fence by 9° | two came here this morning and are out on the water | stay |
+| smoke | air | `kit.living.smoke`: soft puffs that rise, lean and thin out | 10 plumes, 22 puffs each, three times as many at the hut. Town: a puff is 1.2 m wide at the chimney, 4.3 m after a third of its way, 8.7 m at the end, 11 to 20 m above the chimney, by then as thin as air; it lives 13 to 19 s. Hut: 0.2 m, 0.6 m and 1.3 m, rises 2 m, drifts 5 m to the right, lives 4.4 s. Steamer: 1 m, 3.5 m and 7 m, rises 9 m, lives 15 s | stoves burn: morning in the houses | stays |
+| cloth | solid | `kit.living.cloths`, thin sheets that swing | 108: washing at the hut in cream, brick, blue stripe and yellow; washing between houses; awnings at the warehouses; five flags 4.4 × 2.5 m | shows the wind and the hands that hung it out | stays |
+| poles | solid | `kit.living.bars` | 11 | carry flags and the lamps of the lane | stay |
+| gulls in the air | solid | `kit.living.flock`, wings with two joints that beat and glide | 46: 12 behind the steamer, 13 low over the river at the left, 3 at the jetty, 18 far away beyond the bridge | gulls belong to a ship and to a jetty; so they say that both are at work | stay |
+| gulls that swim | solid | library "Seagull" `5f4497f476404fb485e228e5f70fcdf2` | 7, 0.95 m long | rest on the calm patch between hut and jetty | stay |
+| sky | air | `kit.living.dome` | whole upper half: three hours mixed by three weights that add up to 1 | The clock of beat 2: evening, night and morning are told by it alone, all other things only take its light | stays |
+| clouds | air | painted heaps with a lit and a dark side, one bundle of thin streaks, in the dome | 5 heaps 2 to 5° high just over the hills, streaks at x 78 to 90, y 12 to 25 | They run while the night runs: the eye reads time | stay |
+| stars | light | points in the dome | about 180 to be seen, of very different brightness, sizes 1 to 4 px, crowded in places and thin in others, none lower than the hills, no tails | say "night" at once; they turn by 15° per second | leave by light in the dawn |
+| moon | light | disc in the dome with a wide soft glow | 2 % of the width across, #eceef1; round it a glow, #85889a at 2 % of the width from its middle, #70738a at 4 %, #4f5572 at 8 %, plain night sky #374065 at 14 % | light for the darkest second: every hanger can be counted, a white path lies on the river | leaves by light in the dawn |
+| sun | light | sun of the dome, key light of the stage, `kit.glare` | 7° high, in the gap of the arches. #f5f5f5 in its middle, #f5f2ee at 2 % of the width from it, #e0dad9 at 6 %, #c0bfc9 at 10 %, #8998b6 at 15 %, #6d85ae at 18 % | The event of beat 2. It stands where one thinks the bridge would break | stays in the gap |
+
+Traffic at rest: row r (0 to 12), lane l (0 to 2, z = 3.6 + 3.6 × l) stands from second 0.7 + 0.26 × r + 0.17 × l. The coach takes the places of rows 4 and 5 in lane 0.
 
 ## Life
 
-**Here:** Drivers sit in 39 cars with their feet on the brakes, others drive off the bridge, and later the running lights show traffic again.
+**Here:** The drivers of 48 vehicles, hidden behind dark panes, wait at the gate and drive to work the next morning. A crew steers the steamer home and out again. In the farm and in the town lamps burn and stoves are lit. Somebody lives in the hut: the lantern has burned through the night, the washing is out, smoke comes from the chimney. Two came to the garden by bicycle and are out sailing. Nobody is ever seen, and nothing lies about that only a person who has just vanished would leave.
 
 | Layer | Who or what | What it does, how fast | Beats |
 |---|---|---|---|
-| front | river | the flat waves move in rows | 1, 2 |
-| middle | other cars | drive off the bridge, 5 ahead at 60 m/s and 5 towards us at 46 m/s | 1 |
-| back | clouds | drift slowly over the hills | 1, 2 |
-| middle | running lights | drive on four lanes, 24 m per second | 2 |
-| back | stars | turn round their point by 15° per second | 2 |
+| front | grass under the bridge head | gusts 12 m wide run through it, 0.8 m/s | 1 |
+| front | lamps that travel | the two amber lamps on the gate flash in turn, one flash each 1.2 s; brake lights of 38 cars burn on | 1 |
+| middle | sailing boats | two come home down the river with a lantern each, 1.5 m/s, and lean by 1° to and fro in 8 s | 1 |
+| middle | river | strokes grow and shrink, each within 20 to 30 s; by day sparks of the sun jump over them within 1 to 3 s | 1, 2 |
+| back | steamer | crosses the river on its way home with lit windows, 2.2 m/s, a wake behind it | 1 |
+| back | gulls in the air | 12 circle behind the steamer, one wing beat per second | 1, 2 |
+| front | its leaves | every leaf flutters once in 1 to 2 s, the limb sways by 2 cm in 7 s | 2 |
+| front | lawn | waves of wind 12 m wide run to the right, 0.8 m/s | 2 |
+| middle | rowing boats | rock by 2° in 7 s, each in its own time | 2 |
+| middle | cloth | the washing at the hut swings once in 3 to 4 s | 2 |
+| middle | smoke | rises 2 m over the chimney of the hut and drifts to the right, 2 m/s | 2 |
+| middle | sailing boats, small yachts | glide on with wakes, 1 m/s after the picture stands | 2 |
+| back | traffic, sedan | drives over the bridge in six lanes, 12 to 16 m/s, uneven gaps | 2 |
+| back | smoke | from eight chimneys of the town, 11 to 20 m high | 2 |
+| back | cloth | five flags at the quay wave in the same wind, once in 3 to 4 s | 2 |
 
 ## Beat 1 · 9 s · "They closed it the same day."
 
 ### Says
-The word from the phone has arrived. Red lights stand, row after row, and behind the first row the road is empty: that is what "closed" looks like. From above one sees how much bridge there is and how few lights.
+The word from the phone has arrived. Red lights stand, row after row, before a red and white gate, and behind it the road is empty: that is what "closed" looks like. Then one sees from above how much bridge there is and how many people it carried this evening.
 
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| bridge, first | 36–59 | 29–62 | #d3957c #21111e | the near arch from behind, like a gate: left leg slanting from 36, 61 to 46, 30, right leg upright at x 56 to 59; the crossed beams over the road and the left hangers pale in the light of the cars |
-| road, first | 0–59 | 56–100 | #180f1b #020008 | runs from the lower left edge into the gate. Its outer wall from x 37–46 at the lower edge up to 58, 61: night-blue top #2b2352, pale rose side #653843. Below it a dark groove and the pale edge of the road plate, x 50–55 at the lower edge. No red on them, the lens looks at their outer side |
-| queue, first | 17–54 | 56–98 | #b01e07 #450000 | 11 cars on their way to the gate, the nearest a pickup at x 17–31, y 83–98 |
-| brake lights, first | 17–54 | 57–95 | #e2b25a #bf1a00 | pairs, white-hot in the middle, red round it and on the asphalt under them, 2 % wide on the pickup, points at the gate |
-| river, first | 56–100 | 59–100 | #422b33 #271c27 | on the right, with one broad shadow of the bridge at x 56–60; on the left only a strip at y 58–72 |
-| banks, first | 0–100 | 53–59 | #1a1419 #100e14 | a dark band of trees behind the bridge |
-| far shore, first | 0–100 | 49–53 | #a77063 #0e0b16 | hills in the haze, in front of them black trees |
-| city, first | 60–82 | 47–52 | #d8a993 #463547 | four small groups of blocks to the right of the gate; two low ones left of it at x 30–34, and lit windows between the hangers |
-| clouds, first | 0–100 | 0–45 | #9b6255 #3d2d43 | broad wine-red streaks that run up from both sides |
-| sky, first | 0–100 | 0–50 | #d4a696 #202448 | blue at the top, peach at the horizon, brightest behind the gate |
-| bridge | 20–67 | 39–72 | #895c5c #1c192c | near arch: feet at 20–28, 69–72 and at 60, 53, crown at 48, 39; second arch x 57–67, y 40–50 |
-| road | 0–71 | 47–88 | #3a2a34 #0a0913 | from the lower left edge up to the far bank |
-| piers | 18–68 | 50–96 | #483644 #0b102b | near one x 18–31, y 75–96; middle one x 54–60, y 55–63; third x 64–68, y 50–54 |
-| queue | 0–28 | 68–87 | #b0220f #180811 | a red string, three pairs wide |
-| headlights | 30–44 | 58–69 | #dfdbd0 #514a43 | the empty road and the first six hangers on each side, pale as paper |
-| river | 0–100 | 47–100 | #694a4c #040712 | dusky pink at the far edge, nearly black at the lower right |
-| banks | 17–100 | 43–52 | #22171b #191115 | |
-| far shore | 0–100 | 36–47 | #7c504d #060914 | |
-| city | 52–97 | 33–39 | #ac9580 #282033 | on the horizon, right half |
-| clouds | 0–100 | 0–33 | #a36a66 #402f41 | |
-| sky | 0–100 | 0–39 | #ca876c #322538 | peach at the horizon, brightest at x 60–72, dark violet at the top edge |
-| caption | 6–38 | 10–25 | #fff6ec | |
-The eye goes from the red string to the white empty piece of road, over the two arches to the city.
+| bridge, first | 37–60 | 28–62 | #b97e80 #211729 | near arch from behind, like a gate: left leg slanting from 37, 60 to 46, 30, right leg upright at x 57 to 59. Its pale kerb runs from 57, 62 down to the lower edge, x 50–62, cream #fedda7 |
+| road, first | 0–57 | 55–100 | #b3906b #651c12 | dark asphalt, red under the brakes, lane marks, pale rail on the left from 0, 74 to 37, 58 |
+| traffic, coach, first | 12–34 | 65–89 | #faeeda #6b1c13 | white with an ochre band, the largest body |
+| traffic, sedan, first | 25–55 | 55–100 | #ee7552 #732818 | a red one at x 24–35, y 80–90, a yellow one cut by the lower edge at x 27–40, y 90–100, ten more up to the gate, each of them braking |
+| gate, first | 50–56 | 57–60 | #d9bb97 #bd1308 | |
+| lamps, first | 11–60 | 45–62 | #faeecd #9a6950 | one large at 25, 48, then smaller ones up to the arch |
+| land, first | 0–100 | 38–100 | #8b5c4b #0a0705 | hills, below them the far bank with the lamps of the town; at the lower right a black slope with trees, x 60–100, y 72–100 |
+| far woods, first | 0–100 | 38–61 | #ad757f #2f2c45 | hills in three tones of violet |
+| river, first | 57–100 | 54–97 | #293652 #1b2538 | behind the kerb, blue with red-brown strokes |
+| steamer, first | 66–69 | 62–66 | #804d5f #2e2f45 | a row of lit windows |
+| sailing boats, first | 79–85 | 65–72 | #7a4550 #392e3f | two small red sails |
+| sky, first | 0–100 | 0–40 | #a3707f #544874 | violet at the top, rose #d69985 at the horizon on the left |
+| bridge | 0–67 | 36–87 | #dcb089 #46292d | near arch: feet at 25, 64 and 35, 65 on the west side and at 58, 51, crown at 51, 36; second arch x 55–65, y 39–51. The kerb runs from 0, 87 to 67, 47 |
+| bracing, rail and lamps | 2–65 | 36–86 | #b4886f #3d232a | lace of the arches, lamp posts |
+| road | 0–66 | 47–87 | #c59d7c #582920 | from the lower left up to the far bank; red up to the gate, then empty and pale |
+| road from below | 3–67 | 47–75 | #c19f84 #281213 | a narrow band under the kerb, dark, pale at its upper edge |
+| piers and quay | 0–70 | 48–94 | #b68f60 #1a0d14 | near pier x 31–37, y 69–85, middle pier x 54–60, y 54–61, wall of the ramp along the lower left |
+| traffic, sedan | 0–36 | 63–85 | #d9a47e #73362b | thirteen rows, three wide; roofs lit by the lamps |
+| traffic, van | 4–34 | 64–80 | #d2aa82 #74352a | seven between them |
+| traffic, coach | 21–25 | 67–71 | #e7ccb1 #5b3523 | |
+| gate | 37–40 | 61–62 | #cfa184 #7a2f22 | two rows of boards, five pixels high each |
+| lamps that travel | 0–80 | 47–84 | #dcab83 #964534 | the red string on the road, x 0–36; windows of the steamer at 70, 59; lanterns at 80, 67 |
+| lamps | 3–91 | 36–99 | #e1bc98 #503738 | street lamps, dots along both arches, the town at x 0–35, y 42–52, the right bank at x 70–91, y 41–54, the lane below at x 33–51, y 86–99 |
+| grass under the bridge head | 0–59 | 74–100 | #352618 #0f0b0a | |
+| land | 0–100 | 25–50 | #b47a70 #4f3339 | three rows of hills, y 25–45, below them the far bank. The near slope lies in the dark, #18110d, its edge of brown sand runs from 38, 73 to 63, 100 |
+| river | 56–100 | 51–100 | #3a3a50 #122333 | mauve #654b4e at the far edge and behind the arch, there from x 4 on; blue-green at the lower right; lamp gold in upright strokes x 52–68, y 54–82 |
+| trees on the west bank | 0–67 | 48–100 | #3c2526 #040208 | black crowns at x 17–37, y 81–100, and x 48–58, y 76–92; two at x 15–21, y 57–64 |
+| woods on the west bank | 0–32 | 49–79 | #5a3834 #2c171a | dark mass at the left edge, x 0–14, y 50–62 |
+| woods | 0–72 | 42–70 | #4e3840 #241318 | |
+| far woods | 0–100 | 24–57 | #9c675b #3c2b36 | rough edge on the hills |
+| houses, gable | 0–63 | 41–94 | #9c6e57 #301e19 | the town in the haze behind the near arch, y 41–52; the farm with rows of lit windows at x 33–43, y 85–94 |
+| houses, hip | 23–62 | 41–52 | #9d6d5e #4b2e33 | |
+| houses, step | 26–59 | 41–52 | #9c6855 #4b2d33 | |
+| houses, church | 37–50 | 39–48 | #966558 #553739 | |
+| steamer | 69–71 | 57–61 | #7c5c65 #382e3f | |
+| sailing boats | 79–81 | 61–69 | #693744 #392e3f | |
+| sky | 0–100 | 0–36 | #b0707f #55497a | |
+| clouds | 0–6 | 20–31 | #c98d80 #a8707a | one heap, cut by the left edge |
+| caption | 6–38 | 10–26 | #fff6ec | the sky behind it is even rose and violet |
+The eye goes from the red string up the near arch and on to the empty road between the arches. What else could catch it: the lit farm at the lower edge and the gold in the river; both stay smaller and darker than the arch.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
-| Front | 15 to 60 m | 61–100 | First frame: the outer wall of the road with its thick rail, the pickup, lane marks. Last frame: the near pier and the red string, 110 to 180 m away |
-| Hero | 100 to 370 m | 29–72 | The near arch with its hangers and crossed beams |
-| Middle | 370 to 670 m | 40–63 | The second arch, the middle pier, the waiting lights |
-| Back | 700 m to 1.5 km | 43–59 | The approach, the street lamps, the east bank with round tree crowns |
-| Horizon | from 2.6 km | 33–53 | Black trees, two rows of hills in the haze, the city |
-| Sky | far | 0–50 | Clouds in three sizes, always moving a little |
+| Front | 14 to 45 m, in the last frame 87 to 165 m | 62–100 | First frame: the yellow sedan, the coach, the cream kerb, black crowns on the slope. Last frame: queue, grass, trees, the farm with its lane |
+| Hero | 105 to 380 m | 36–87 | The near arch with hangers and crosses, the gate, the near pier |
+| Middle | 300 to 640 m | 39–69 | The second arch, the middle pier, two sails, the steamer |
+| Back | 780 m to 1.5 km | 41–54 | Town and right bank with lamps between dark trees |
+| Horizon | 2.5 to 7 km | 24–45 | Three rows of hills, each one paler |
+| Sky | far | 0–36 | Violet to rose, one heap of cloud |
 
 ### Ground
-Under the lens lies the road: dark asphalt with dashed marks, red where the brakes shine on it. Its outer wall leads from the lower edge into the picture. Right of it the river, 38 m below, with flat waves in rows; each wave is a short level stroke, 2 to 4 % of the picture wide near the lens, a hair at the far bank. The river ends at the dark east bank, never in fog.
-
-Where the cars are:
-
-| Row of the queue | Stands at x | At rest at s, lanes z = 3.6, 7.2, 10.8 | Place at 0 s |
-|---|---|---|---|
-| 1 | -263 | 0.9, 1.1, 1.3 | -279, -283, -291 |
-| 2 | -272 | 1.3, 1.6, 1.8 | -301, -311, -316 |
-| 3 | -280 | 1.5, 2.0, 2.2 | -317, -334, -343 |
-| 4 | -289 | 2.0, 2.3, 2.6 | -344, -354 (the pickup), -368 (behind the lens) |
-| 5 to 13 | -297 to -366 | every row 0.42 s later, the last car at 6.2 | behind the lens, -381 to -612 |
-
-They come at 46 m/s and brake softly. The way still to go is 46 × (r - 0.9 × (1 - e^(-r ÷ 0.9))) m, r = seconds until the car stands. The five ahead start at x = -49, -99, -146, -186 and -228 and keep 60 m/s: the last one leaves the first arch at 3.8 s and the bridge at 8.4 s. Then they are points of 0.1 % on the approach, until the trees hide them. The five oncoming ones start at 58, -5, -67, -118 and -179 with 46 m/s and leave the picture through the left edge, the last one at 8.4 s. The waiting lights stand between x = 280 and 489 at 0 s, already on the bridge or right behind it, and come in with the same speed and the same brake.
+Under the lens lies the road, dark asphalt with dashed marks, red where brakes shine on it. The cream kerb is its edge and the first strong line. Beside it the ramp falls away as a grass slope to a lane with six lamps and a farm; a strip of brown sand ends it at the water. The river lies 32 m below the road: flat strokes, 2 to 5 % of the picture wide near the lens, hairs at the far bank, with lamps standing in it as broken upright strokes. It ends at the dark east bank, never in fog.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
 |---|---|---|---|
-| 0 | -371, 38.4, 16.5 | -240, 42.5, 1 | 44° |
-| 3 | -371, 38.4, 16.5 | -240, 42.5, 1 | 44° |
-| 4 | -372.2, 40.2, 25.1 | -233.1, 42.9, 0.6 | 44.1° |
-| 5 | -378.3, 49.4, 66.1 | -198, 44.7, -1.6 | 44.9° |
-| 6 | -387.3, 63, 109.7 | -145.9, 47.4, -4.9 | 46° |
-| 7 | -394.2, 73.3, 128.1 | -106.5, 49.5, -7.3 | 46.8° |
-| 8.1 | -396, 76, 132 | -96, 50, -8 | 47° |
-| 9 | -396, 76, 132 | -96, 50, -8 | 47° |
-For three seconds the lens hangs still beside the road, 6 m above it, just behind the last cars. Then it moves sideways out over the river, up and a little back, in one soft arc, and stops. Everything is sharp.
+| 0 | -372, 38.4, 16.5 | -240, 42.5, 1 | 44° |
+| 3.1 | -370.6, 38.5, 16.7 | -240, 42.5, 1 | 44° |
+| 4.3 | -374, 41.8, 29 | -224, 43, -1 | 44° |
+| 5.5 | -385, 50.5, 60 | -184, 44, -4 | 44° |
+| 6.6 | -400, 58.5, 86 | -140, 44, -6.6 | 44° |
+| 7.7 | -415, 63, 101 | -108, 44, -7.8 | 44° |
+| 8.6 | -422, 64, 106 | -100, 44, -8 | 44° |
+| 9 | -422, 64, 106 | -100, 44, -8 | 44° |
+For three seconds the lens hangs beside the road, 6 m above it, just behind the place where the last row will stand. Then it moves sideways out over the slope, up and back in one soft arc, and comes to rest at 8.6 s. It breathes by 1 % of the picture. Everything is sharp.
 
 ### Light and air
-The sun has just gone down behind the hills. It stands at bearing 74°, 1.2° over the horizon, but the hills there are 1.4° to 2.3° high: no disc, no direct sunlight and no shadows until the morning, only its glow, 9° left of the middle in the first frame, at x 60 in the last one. The glow comes from behind the bridge: peach at the horizon, wine-red under the clouds, blue from above. On its side the steel is a little warmer, on the shadow side cold blue. The cars bring their own light: red on the asphalt, warm white on the first 90 m behind the gate. Thin haze from 400 m on, corners darker. Lightest #dfdbd0 on the lit road, darkest #000513 in the near water.
+The sun has just gone down behind the hills up the river, left of the bridge: at x 8 in the first frame, x 27 in the last one, y 33, no disc to be seen. The key light comes from there, from behind the bridge and 16° high, #ff9c78 and weak: a warm edge on steel and crowns; the sides we see are in violet-blue shade, and shadows fall towards the lens and to the right. The glow lies over the hills at the left, rose #d69985, and fades to violet #55497a on the right and at the top. Street lamps bring the second light: cream pools on road, kerb and car roofs every 38 m. The brakes bring the third: red on the asphalt behind the gate line, none on the empty road. Haze takes a third of the contrast after 650 m, two thirds after 1.8 km, warm on the left, blue on the right. Lightest: the coach and the kerb in the first frame, #f9eedd. Darkest: trees on the slope, #030105.
 
 ### Seconds
 | s | What happens |
 |---|---|
-| 0–.9 | Traffic runs. Cars come in under the lens from the lower left and drive to the gate, five drive on ahead, five come towards us on the other side |
+| 0–.7 | Traffic runs. Cars come in under the lens and drive to the gate, five drive on ahead, five come towards us |
 | .4–1.7 | The caption rises word by word |
-| .9–4.3 | Event: the lights stop. The first row comes to rest at the gate, then row after row behind it, the next one every .42 s, each with a soft brake. The road behind the gate stays empty |
-| 1–4.8 | At the other end the waiting lights stop too, the first row at 1 s, then one row every .6 s |
-| 3–8.1 | The lens goes out over the river and up |
-| 4.3–6.2 | The last rows close up, small and far below |
-| from 8.4 | The last car has left the bridge: 520 empty metres between the two queues. The picture stands. Clouds drift, water moves, brake lights glow |
+| .7–4.2 | Event: the lights stop. The first row comes to rest at the gate, then row after row behind it, the next one 0.26 s later, inside a row the outer lane last. The brake lights get brighter while a car brakes. The road behind the gate stays empty |
+| 1–4.6 | At the far end the waiting lights stop too, one row every 0.6 s |
+| 3.1–8.6 | The lens goes out over the slope and up. At 4 to 5 s a lorry passes on the other side, the last vehicle that still drives |
+| from 7.5 | The picture stands. River, ships, gulls, grass and the flashing lamps move on |
 
 ### Things
-- bridge, road, piers, river, banks, far shore, city, lamps, sky: stay
-- queue: moves, drives in and stops
-- brake lights: move with their cars, always at the same strength
-- headlights: move with the first row, stop at the gate
-- other cars: leave by action, they drive out: five through the left edge, five over the far end of the bridge
-- waiting lights: enter by action, they come out of the trees at the other end and stop
-- clouds: move, slowly
-- sun: stays, hidden behind the hills, only its glow is there
+- bridge, bracing, rail and lamps, road, road from below, piers and quay, land, river, sky: stay
+- grass under the bridge head, trees on the west bank, woods on the west bank, woods, far woods: stay
+- houses, gable, houses, hip, houses, step, houses, church, poles: stay
+- gate: stays, closed from second 0
+- traffic, sedan, traffic, van, traffic, coach: move, 38 of them drive in and stop, the others drive on out of the picture
+- traffic, lorry: moves, one ahead over the far end of the bridge, one towards us and out through the left edge at 5 s
+- lamps: stay, all lit
+- lamps that travel: move with vehicles and ships, the red ones stop with the queue
+- steamer, sailing boats: move, on their way home
+- gulls in the air: move, behind the steamer
+- clouds: stay
+- buoys: stay, four small points on the river
+- jetties and fence, rowing boats: stay, from here only the landing stages of the town are to be seen
 
 ### Words and sound
-Caption x 6, y 10–25, in the heading type of the deck (`kit.captions`, a light and wide sans), 78 px, two lines, "They closed it" and "the same day.", up to 32 % wide, warm white, on dark violet cloud; under it the source line "NPR / Associated Press, 2021", x 6, y 27–30, 28 px. The clouds behind it stay below middle grey. Sound: one car passes at .4 s from the right, one at 2 s from the left, quieter; then no engine any more, only crickets and far water. A deep soft tone at 7.2 s, when the picture comes to rest.
+Caption x 6, y 10–26, 76 px, two lines, "They closed it" and "the same day.", in the heading type of the deck (`kit.captions`, a light and wide sans), up to 32 % wide, warm white on the calm violet and rose of the sky; under it the source line "NPR / Associated Press, 2021", x 6, y 28–31, 28 px. No cloud and no hill crosses the caption. Sound: one car passes at .35 s from the right, one at 2 s from the left, a gust at 3.2 s when the lens lifts off, the lorry at 3.9 s, the horn of the steamer far away at 5.2 s, a deep soft swell at 7.1 s when the picture comes to rest. Song `nocturne`, place `night`.
 
 ### Not like this
-A traffic jam seen from the side. Police lights and barriers. A bridge that breaks. Cars that stop all at once. Cars that are only red dots from the start: near the lens they are bodies. A lit road that is empty because it was forgotten: the light must fall on it.
+A traffic jam seen from the side. Police lights. A bridge that breaks. Cars that stop all at once. Cars that are only red dots from the start: near the lens they are bodies with roofs and wheels. A driver's empty seat behind a clear pane. Brown fog over everything: rose, violet and blue stay apart. A town as a carpet of equal dots.
 
 ### Hand-over
 The same bridge, the same river, the same red string of lights. The lens goes on from this place without a cut.
@@ -160,123 +255,160 @@ The same bridge, the same river, the same red string of lights. The lens goes on
 ## Beat 2 · 8 s · "The bridge is still standing."
 
 ### Says
-One night runs through in five seconds. The lights go, the stars go round, the bridge does nothing at all: it stands. Then the sun comes up exactly where its two arches meet.
+One night runs through in three seconds. The red goes, the moon stands over the steel, the bridge does nothing at all: it stands. Then the day breaks exactly in the gap between its two arches, and on both banks and on the river the ordinary life goes on, because nothing happened here.
 
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| bridge | 8–92 | 39–54 | #57311e #381c0f | both arches from the side, the whole M, level. Crowns at 29, 39 and 71, 39; the valley at 50, 51. Every hanger to be seen against the sky |
-| road | 0–100 | 52–54 | #583522 #3a2012 | one dark level band from edge to edge |
-| piers | 6–94 | 54–61 | #ad7441 #402418 | at x 6–12, 49–51 and 88–94; the two outer ones show both shafts |
-| running lights | 8–92 | 51–53 | #ffffff #b0301c | small sparks on the upper edge of the road |
-| sun | 48–52 | 48–52 | #eaeaea | centre x 50, y 50.8, in the valley; the upper two thirds of the disc, the road cuts off the rest at y 52 |
-| sky | 0–100 | 0–57 | #e5e2cd #323744 | white-gold round the sun, 30 % wide, then peach, brown-rose, grey-blue in the corners |
-| clouds | 0–100 | 0–45 | #997a76 #575c6b | broad, soft, lit from below, a rose one at the top in the middle, a dark one behind the words |
-| banks | 0–100 | 54–60 | #b08a5a #6c4b34 | from both edges towards the middle, lower and paler on the way: the left one ends at x 36, the right one begins at x 63 |
-| far shore | 36–63 | 55–60 | #d6b293 #a67e70 | trees, over them two pale rows of hills |
-| river | 0–100 | 60–100 | #edd3ab #583c38 | gold under the sun, rose-brown at the sides, grey-blue in the waves of the foreground |
-| mirror of the bridge | 14–86 | 70–84 | #b68a6b #775245 | broken into upright dark strokes, one for every hanger; the piers mirror from y 61 to 70 |
-| caption | 6–66 | 10–17 | #fff6ec | |
-First frame = last frame of beat 1. The eye goes to the sun, along the arches to both sides, then to the words.
+| bridge | 0–100 | 29–50 | #cbcac3 #65717a | both arches from the side, one level line below. Left arch from 5, 46 to 62, 48, crown at 39, 29; right arch from 62, 48 to 97, 49, crown at 82, 35. The two take 63 to 37 parts of the width. Pale blue steel, warm edge towards the sun, the shade side darker |
+| bracing, rail and lamps | 3–98 | 29–49 | #c2c3c0 #5b6772 | paler near the gap, where the glow lies behind it |
+| road from below | 0–100 | 47–51 | #a8a298 #36404b | one dark level band from edge to edge with a pale line on top |
+| piers and quay | 4–100 | 49–61 | #b0a496 #39414e | west pier x 4–7, y 49–57; middle pier x 60–64, y 50–59; the quay as a thin pale line x 66–97, y 55–57 |
+| sun | 57–66 | 28–43 | #f7f5f1 #f0ebe5 | middle at x 61.5, y 35.6, in the gap, above the road; no hard disc edge, white runs into the glow |
+| sky | 0–100 | 0–45 | #c4c4c2 #2a5090 | deep blue #1f4d91 at the upper left, paler towards the horizon, white round the sun |
+| clouds | 8–100 | 11–45 | #dcdcda #8f9cae | white heaps low over the hills at x 8–22, x 26–33 and x 79–100, thin streaks at x 78–90, y 12–25 |
+| land | 0–34 | 49–62 | #b0a878 #53604a | the fields in strips of green, gold and one lavender, a line of pale sand down to 34, 57. Behind them hills over the whole width, y 36–47, blue #7e8d97. The meadow is land too, see the lawn |
+| far woods | 23–100 | 39–57 | #c2b6a6 #5c6167 | hazy behind the gap, greener to both sides |
+| woods on the west bank | 0–35 | 38–58 | #7b8177 #2d3a42 | the leafy hill behind the left foot of the arch, single crowns to be told apart, light on their upper right; a tongue of trees down to the shore at x 21–34, y 50–57 |
+| trees on the west bank | 0–100 | 42–61 | #787a63 #2a3333 | dark round trees at the shore, x 4–19, y 55–61, others before the east ramp |
+| woods | 64–100 | 42–57 | #a39c8e #4c5355 | between the roofs of the town; others up the river behind the arch |
+| houses, gable | 0–100 | 42–59 | #d4c2ab #54575d | the town at x 72–97, y 43–56, light walls and orange roofs; a village in the haze at x 38–50, y 49–55; a farm at x 0–5, y 55–59 |
+| houses, hip | 59–100 | 42–56 | #d1c1ac #535860 | |
+| houses, step | 64–99 | 42–57 | #cabca9 #53565f | |
+| houses, church | 43–91 | 40–52 | #dacdb9 #63676d | towers at 43, 46 and 73, 44 and 88, 43 |
+| river | 0–60 | 55–95 | #a0adac #315f73 | turquoise with dark strokes; right of x 60 down to the meadow, y 55–65 at the right edge; the path of the sun x 49–67, y 62–85, white, broken; calm pale patches behind the ships |
+| steamer | 64–72 | 55–61 | #ded3c7 #8f8072 | white, to the right of the middle pier, its smoke leans to the right |
+| sailing boats | 20–83 | 55–64 | #d7c9ad #92897d | cream at x 20–23, y 58–64, ochre at 46, 60, brick at 81, 60, three as small as commas under the bridge |
+| small yachts | 18–83 | 58–63 | #cad0c4 #7b908f | turquoise at 20, 61, white at 32, 60 and 34, 59 and 82, 60 |
+| traffic, sedan | 1–99 | 45–49 | #cac1af #484447 | small boxes on the road, two or three close together, then a gap |
+| hut | 13–21 | 74–86 | #b48463 #42382b | brick roof, dark boards, two lit panes; its deck x 11–27, y 81–91 |
+| jetties and fence | 11–84 | 54–96 | #b59970 #32342b | jetty from 44, 75 to 58, 89; deck and gangway of the hut x 11–27, y 81–95; garden fence and arbour gate x 62–78, y 76–89; fence at the way x 81–85, y 70–80 |
+| rowing boats | 24–83 | 56–90 | #a8a89d #46514e | three at the left side of the jetty, x 45–50, y 79–88, a fourth hidden behind it; one at the hut, x 24–29, y 87–90; the others at the quay, two pixels high |
+| cloth | 9–97 | 47–82 | #c9c2b2 #8b7a66 | the washing at x 20–24, y 77–82; flags and awnings at the quay, three to nine pixels |
+| lawn | 60–100 | 66–100 | #939245 #28321c | and a strip along the lower edge from x 14 on; light in the middle, one large shade at the right, x 78–100, y 69–90, the pale way between them from 62, 89 to 83, 71 |
+| bushes | 36–100 | 64–100 | #758153 #0c1a0b | dark edge of the meadow, thick at x 36–57, y 88–100 |
+| flowers | 11–100 | 68–100 | #b5a762 #3b3e2a | violet bed x 62–67, y 83–88, yellow bed x 68–72, y 81–85 |
+| bicycles | 65–72 | 81–86 | #aba47c #4c4530 | at the garden fence, half hidden by posts |
+| reeds | 27–96 | 66–98 | #959b73 #455327 | clumps at x 26–39, y 89–98, x 60–65, y 80–83 and x 72–80, y 70–76 |
+| reeds with plumes | 0–32 | 86–100 | #988e6f #3f5847 | cut by the lower left corner |
+| stones | 3–76 | 74–100 | #dcceae #323620 | one pale one beside the gangway at x 23–26, y 92–95, the others smaller than 1 % |
+| its leaves | 72–100 | 0–24 | #6e7b7a #1c2511 | hang in from the upper right, loose tip at x 72 |
+| leaning tree | 74–100 | 0–19 | #7b7e75 #25281a | one thick limb from the right edge at y 0–14 |
+| leaves of the bank trees | 89–97 | 56–64 | #69725d #292c21 | the one small tree on the bank |
+| smoke | 15–21 | 68–74 | #b3c3cc | thin line over the hut from 15, 73 to 21, 68; at the steamer from 69, 55 to 72, 50; eight pale wisps in the town |
+| gulls in the air | 28–37 | 63–73 | #d5dcda #6d8790 | a loose group over the river; twelve more behind the steamer, eight pixels each |
+| caption | 6–66 | 10–17 | #f4f8fd | calm blue sky, no cloud behind it |
+First frame = last frame of beat 1. The eye goes to the sun in the gap, along the arches to both sides, then to the words and down the path of light to the jetty. The red roof of the hut is the strongest colour in the lower left; it is kept a quarter darker than cream and brick around it, or it would come before the bridge.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
-| Front | 14 to 40 m | 68–100 | Water with waves as long as a hand is wide in the picture, bright on one side, and nothing else |
-| Middle | 20 to 390 m | 60–84 | The path of the sun, the mirror of the bridge |
-| Hero | 390 to 500 m | 39–61 | The bridge, 550 m wide |
-| Back | 650 m to 2.6 km | 54–60 | Both banks, getting lower and paler towards the middle |
-| Horizon | 2.6 to 8 km | 55–60 | Trees and hills in gold haze |
-| Sky | far | 0–57 | Sun, glow, broad clouds |
+| Front | 20 to 45 m | 0–24 and 82–100 | The limb with leaves at the upper right, reeds with plumes in the lower left corner, grass, flowers, bicycles |
+| Near | 45 to 135 m | 55–96 | Garden, way, jetty with boats, hut, the small tree, the edge of the meadow |
+| Middle | 135 to 350 m | 55–75 | Gulls on the water, buoys, sails, steamer |
+| Hero | 320 to 570 m | 29–61 | The bridge, 548 m wide, fields and leafy woods at its left foot |
+| Back | 650 m to 1.7 km | 42–57 | The town with its quay, the village up the river |
+| Horizon | 2.5 to 7 km | 36–47 | Three rows of blue hills, lowest behind the gap |
+| Sky | far | 0–45 | Sun, glow, white heaps, blue |
 
 ### Ground
-Water all the way. It is never a black plane: at every second a light lies on it, and in the darkest moment the near water is still blue, #081128 with crests #142243, so that rows of waves can be seen down to the lower edge. What fills the way:
+At the feet of the lens grass with blades one can count, 24 m away, then the meadow falls 9 m to the water. A worn way comes in at the lower right, forks before the garden, one arm to the jetty, one along the shore to the right. Bushes, reeds and stones hide the line where grass meets water, with gaps. Then the river, 330 m of it up to the bridge: strokes as long as a hand near us, hairs at the far bank, never one even tone. On the far side sand, a quay wall or trees, never a bare edge. The mirror holds the piers, the hut, sails and banks, but not the lattice.
 
-| s | River | Banks and far shore | City and lamps |
-|---|---|---|---|
-| 1 | dusky pink behind the bridge, x 0–30, y 47–62, and right of it, x 70–100, y 52–65; near water dark blue with pink strokes | black trees along the whole horizon, y 40–43, pale hills over them; under them the brown east bank, y 43–51, thin at the left edge | city x 55–100, y 34–40, all windows lit; street lamps x 66–69, y 43–47 |
-| 1.8 | grey-violet behind the first arch, x 0–18, y 47–60; a soft patch of glow at x 75–100, y 57–70 | the same, two tones darker, the hills still pale; east bank from x 12 to the right edge, y 46–55 | city x 77–100, y 36–43; street lamps in a curve at x 74–79, y 45–49 |
-| 2.4 | blue; a cool shimmer under the first arch, x 0–33, y 50–57, and right of the middle pier, x 62–80, y 57–66; the dark mirror image of the piers | trees black, x 0–27, hills blue-grey; through the hangers one sees water and shore; east bank from x 27 on | city x 84–100, y 41–47; street lamps x 83–91, y 48–51 |
-| 3 | rose-grey shimmer from x 0 to 80, y 57–70, in front blue with waves | far shore x 0–52, y 50–54, east bank x 40–100 | the last low blocks leave through the right edge; lamps of the far shore between the hangers, x 1–22, y 50, and at x 94–98, y 52 |
-| 3.8 | rose, bright under the bridge; the arches lie as soft dark patches at x 45–85, y 68–78, without a single hanger | the west bank has come in at the left edge, x 0–27, y 55–61; east bank x 55–100 | a string of lamps under the road, x 16–38, y 55; they go out from the right |
-| 5 | gold round the middle pier, warm brown to the sides | both banks reach towards the middle, haze on the hills | none |
+What lies under the lens on the way, so that no second is empty:
+
+| s | Lower half of the picture |
+|---|---|
+| 1.2 | farm and lane with lamps at the left, the moon's path from x 40 to 58, lamp strokes right of it |
+| 2 to 2.5 | dark fields and farm at the left edge, two paths on the water: lamp gold from the lower left to the right edge, moon white at x 60–72 |
+| 3 to 3.5 | the lamp strokes fade, the fields get green, the first sails and the steamer stand on the water |
+| 4 | river from edge to edge with eleven hulls and their wakes |
+| 4.5 | the end of the jetty comes in at the lower edge, x 58–80, the meadow at the right edge |
+| 5 | hut, jetty, garden |
 
 ### Camera
 | s | Lens at | Looks at | Angle |
 |---|---|---|---|
-| 0 | -396, 76, 132 | -96, 50, -8 | 47° |
-| 0.5 | -393.5, 75.6, 133.7 | -95.4, 49.9, -8 | 47° |
-| 1 | -379.1, 73, 143.7 | -91.9, 49.6, -7.7 | 47.1° |
-| 1.5 | -347.2, 67.3, 165.6 | -84.2, 48.9, -7 | 47.4° |
-| 2 | -298.4, 58.6, 199.3 | -72.3, 47.8, -6 | 47.7° |
-| 2.4 | -250.3, 50, 232.4 | -60.7, 46.7, -5.1 | 48.1° |
-| 2.8 | -198, 40.6, 268.5 | -48, 45.5, -4 | 48.5° |
-| 3.2 | -145.7, 31.2, 304.6 | -35.3, 44.3, -2.9 | 48.9° |
-| 3.6 | -97.6, 22.6, 337.7 | -23.7, 43.2, -2 | 49.3° |
-| 4 | -57.3, 15.4, 365.5 | -13.9, 42.3, -1.2 | 49.6° |
-| 4.5 | -21.9, 9.1, 389.9 | -5.3, 41.5, -0.4 | 49.8° |
-| 5 | -4.1, 5.9, 402.2 | -1, 41.1, -0.1 | 50° |
-| 5.6 | 0, 5.2, 405 | 0, 41, 0 | 50° |
-| 8 | 0, 5.2, 405 | 0, 41, 0 | 50° |
-One long glide on a straight line over the water, down and round to the side of the bridge. The share of the way at second t is q³ × (6q² - 15q + 10), q = t ÷ 5.6: slow at both ends, fastest at 2.8 s. No stop, no cut. The valley of the M stays at x 57 to 59 until 3 s and then comes to the middle; the near arch leans out over the left edge by 14 % at 1.9 s and comes back at 3.8 s. In the last picture the lens is 5 m above the water and 27 m below the road. Everything is sharp.
+| 0 | -422, 64, 106 | -100, 44, -8 | 44° |
+| 1.2 | -393.5, 60.9, 156 | -220.9, 52.6, 55.3 | 42.6° |
+| 2.4 | -352, 52, 236 | -70, 48, -40 | 40.5° |
+| 3.2 | -320.1, 44.2, 281.7 | -190.2, 43.7, 129.7 | 39.7° |
+| 4 | -288.1, 31.9, 330 | -167.6, 32.7, 170.5 | 38.8° |
+| 5 | -257.7, 19, 374.9 | -157.4, 22.3, 201.9 | 38.1° |
+| 5.6 | -252, 16, 384 | -225.2, 17.7, 328.1 | 38° |
+| 8 | -252, 16, 384 | -225.2, 17.7, 328.1 | 38° |
+One long glide round the bridge, down from 64 m to 16 m, from the slope beside the road over the river to the meadow. The three fixed places are those at 0, 2.4 and 5.6 s; `kit.track` lays one soft curve through them. No stop, no cut. The gap of the arches stays between x 54 and 65. Everything is sharp. After 5.6 s the lens only breathes.
 
 ### Light and air
-The glow in the sky never leaves the valley of the M. The sun goes on under the horizon in the same direction in which the lens sees the middle pier, and there it comes up again. This is a picture, not astronomy: one light, one path, from the red of the evening to the gold of the morning.
+The light changes three times, and every painted thing reads the same three weights: evening until 1.2 s, night at its full strength from 1.6 to 2.7 s, day from 2.7 s on, complete at 5.1 s.
 
-| s | Sun, bearing and height | Sky, middle of the top edge | At the horizon, by the valley | Steel, light and dark |
+| s | Light | Sky, middle of the top edge | At the horizon, x 45–65 | Steel, light and dark |
 |---|---|---|---|---|
-| 0 | 74°, 1.2° | #322538 | peach #ddac8d | blue edges, white where the headlights fall |
-| 1 | 72°, -1.5° | #2a2339 | rose #d7a894 | #221a2b #0a0c1d, six hangers on each side still white |
-| 1.8 | 62°, -5.1° | #151d3b | #b8969b, narrower | blue #15182f #040718, a last pale rest of the headlights on the nearest leg |
-| 2.6 | 43°, -7° | #07112e | pale violet #b3a9be, as high as the arches | black lace #05060e before the pale strip: the bridge is a silhouette, never blue on blue |
-| 3.4 | 21°, -5.8° | #262944 | rose #988b9b | #1d2039 #0a0a14 |
-| 3.8 | 13°, -4.5° | #41405a | rose #c8adaa | grey-violet #312f45 #241f2d |
-| 4.4 | 4°, -2.1° | #53526b | peach #dbbfaa | brown-violet #463b4b #342831 |
-| 4.8 | 1.3°, 0.05° | #6f5862 | #ead6c6 | brown-violet, the first sliver beside the pier |
-| 5 | 0.6°, 0.75° | #795d61 | #ecdac8 | brown #4c3a43 #3b292b |
-| 5.6 | 0°, 2.8° | #846a6d | gold #efdfbf | #503531 #3e2520, gold edges near the sun |
-| from 6.6 | 0°, 4.6° | #8d706e | #eee3bf | #512e21 #402216 |
+| .6 | evening, moon only a faint disc at 37, 3 | #6f546d | #966d73 | #a27a7c #52353d |
+| 1.2 | the rose sinks, moon at 47, 5, first stars | #45456a | #816b87 | #5d546b #343244 |
+| 2 | night, moon at 60, 6 | #2e385f | #59618a | #475382 #222637 |
+| 2.5 | darkest second, moon at 67, 6 | #253059 | #535c86 | #3c4979 #192034 |
+| 3 | moon at 72, 6, stars pale | #24325f | #75708b | #62607c #1d2439 |
+| 3.5 | a soft glow gathers over the second arch, 65, 24 | #404f7f | #d2bcb4 | #afa6a5 #4c4547 |
+| 4 | the glow sinks towards the gap, 58, 34, moon gone | #5f6b98 | #eddfd2 | #c3b4bd #4e505e |
+| 4.5 | the sun stands, 53, 36 | #5e74a2 | #f3ece6 | #ccc7ce #5a646f |
+| from 5.6 | morning, 61, 36 | #3b649f | #f4f0ec | #cbcac3 #65717a |
 
-Where the sun stands: always behind the land. The trees of the far shore, up to 1.1° high, hide it. The hills behind them, up to 2.3°, are only haze: its disc shines through them, nearly as bright as over them. So its first light is a sliver right over the trees, at y 57, and not over the hills.
-
-How the three skies are mixed: the evening goes from .3 to 2.4 s. The morning comes with the square of the time: 0 at 2.7 s, 4 % at 3.4, 11 % at 3.8, 27 % at 4.4, 49 % at 5, 77 % at 5.6, all at 6 s. It is about fifteen times as bright as the night; mixed evenly in time it would jump. What is left over is night. So the picture gets brighter by the same step in every second.
-
-The darkest moment is 2.4 to 2.8 s. Even then the strip at the horizon is bright enough that every hanger can be counted, and the sky is blue, not black. Sunlight and shadows on the steel begin at 4.9 s and grow with the share of the morning. The haze takes the colour of the sky without the disc of the sun, or the middle pier turns into a white block while the sun stands behind it. Last picture: lightest #eaeaea in the sun, darkest #381c0f in the steel.
+In the last picture the sun is 7° high behind the bridge. The key light comes from the right and a little from behind the things, 28° high, warm: it lights the right side of crowns, roofs, piers and sails, and shade falls to the left; blue sky light fills it. The large shade at the right of the meadow comes from trees outside the picture. Haze is thin and blue, warm only round the sun; it takes half of the contrast from the hills 2.5 km away and nothing from what is nearer than 300 m. The steel in front of the glow keeps its own colour. Even in the darkest second the horizon stays light enough to count the hangers, and the near water is blue #041624 with crests #3b4a67. Last picture: lightest #f7f8fa in the sun, darkest #0a160e in the bushes at the lower edge.
 
 ### Seconds
 | s | What happens |
 |---|---|
 | 0–.9 | The old caption and its source line leave upwards |
-| 0–2 | The queue is backed out, while the lens is still nearly at rest. Every car rolls backwards as it stands, red lights first, all its lights on. The last row starts at .05 s, every row before it .08 s later, row 1 at 1 s; each goes back by 130 × r² m, r = seconds since its start. So the red string is pulled out through the left edge like a thread, row 1 at 1.5 s. The headlights of row 1 go with it: the white leaves the hangers from right to left and is gone at 1.9 s. The waiting lights do the same to the other side, from .1 s on, and are behind the trees of the east bank at 2.3 s |
-| .3–2.4 | The red goes out of the sky from the top down, the blue follows. The clouds run |
-| .9–3.5 | Stars: they come out until 2.0 s, turn by 15° per second round their point; from 2.7 s on they pale |
-| 2.7–6 | Morning: the strip at the horizon gets higher, first rose, then peach, then gold. The clouds catch it from below |
-| 3–4.4 | The lamps go out, one after the other from the right |
-| 4.2–5.2 | The caption rises word by word (`say` .46: the first letters show half a second after it) |
-| 4.8–6.6 | Event: the sun comes up behind the middle pier. At 4.8 s a first sliver on both sides of the pier, right over the far trees. At 5.2 s half of the disc. At 5.6 s its upper edge comes over the road into the valley of the M. At 6.6 s it rests there. The gold runs over the river towards us |
-| 5.6 | The lens comes to rest |
-| 6–7.4 | Running lights come on like a wave, in the middle of the bridge at 6 s, at both ends of the picture at 7.4 s. Each one drives from the moment it is lit, on the near lanes to the right, on the far ones to the left, 24 m or 3.6 % of the picture per second |
-| from 7.4 | The picture stands. Water and running lights move, clouds drift slowly |
+| .05–1.7 | The queue is backed out through the left edge, the last row first, every row .08 s after the one behind it, all lights on; from 1.7 s on the road is empty in the picture. The waiting lights at the far end do the same to the other side |
+| .3–1.6 | The rose goes out of the sky, the clouds run to the right, the moon and the stars come |
+| .9–2.4 | The amber lamps go out by 1.4 s, then the gate is gone in the dark. Steamer and sails of the evening go dark on the far side of the river |
+| 2.45–2.9 | The ships of the morning stand on the water, at first only as dark shapes |
+| 2.7–5.1 | Event: the day breaks. A glow gathers in the haze over the second arch, sinks into the gap and is the sun at 4.5 s. Fields, roofs and water take their colours |
+| 2.9–7.7 | Steamer and sails glide to their places, fast at first, then slower and slower |
+| 3–4.4 | The lamps go out |
+| 3.1–5.2 | The meadow comes in from the right and from below with jetty, garden and hut; at 4.8 s the limb with its leaves |
+| 4–6.4 | Smoke rises from the chimneys |
+| 4.2–5.3 | The caption rises word by word (`say` .46) |
+| 5.5–7.7 | Traffic flows in from both ends until all six lanes run |
+| from 5.6 | The lens stands, and with it the picture. Water, grass, leaves, smoke, washing, gulls, ships and cars move on quietly |
 
 ### Things
-- bridge, piers, river, banks, far shore: stay
-- road: stays, empty from 2 s to 6 s
-- queue: leaves by action, it is backed out through the left edge, all gone at 1.6 s
-- brake lights, headlights: leave by action, with their cars
-- waiting lights: leave by action, backed out behind the trees of the east bank
-- city: leaves by camera, through the right edge, the tall blocks by 2.6 s, the last low ones at 3 s
-- lamps: change; they light the night and go out at dawn
+- bridge, bracing, rail and lamps, road from below, piers and quay, land, river: stay
+- road: stays, from the river only its edge is to be seen
+- trees on the west bank, woods on the west bank, woods, far woods: stay
+- houses, gable, houses, hip, houses, step, houses, church, poles: stay
+- grass under the bridge head: leaves by camera: from 2.9 s on its slope is more than 270 m away and too small for blades, the ground stays
+- gate: leaves by light, it is taken away in the dark at 2.4 s, the road is open
+- traffic, sedan, traffic, van, traffic, coach, traffic, lorry: change, backed out through the left edge by 1.7 s, back in both directions from 5.5 s
+- lamps: leave by light, they go out from 3 to 4.4 s
+- lamps that travel: change, brake lights go with their cars, the lantern at the hut burns on, glints of the sun run along the road
+- steamer, sailing boats: move, home in the evening, out in the morning
+- small yachts: enter by light, dark shapes that the dawn lights up from 2.5 s
+- gulls in the air: move, behind the steamer and over the calm water
+- buoys: stay
+- jetties and fence, rowing boats: stay, the near ones come in with the meadow
+- hut, crates, cloth, flowers, bushes, lawn, reeds, reeds with plumes, stones, bicycles, bank trees, leaves of the bank trees, gulls that swim: enter by camera
+- leaning tree, its leaves: enter by camera, from the upper right at 4.8 s
+- trees beside the picture: enter by light, only their shade is seen, on the meadow
+- smoke: enters by action, stoves are lit in the morning, from 4 s
 - sky: changes from evening over night to morning
-- clouds: move, run through the night and change their light
-- stars: enter by light at .9 s, leave by light, they pale in the dawn
-- sun: moves, goes round under the horizon and rises
-- running lights: enter by action at 6 s, the road is open again
+- clouds: move, run 21° to the right while the night passes, then stand
+- stars: enter by light at 1 s, leave by light, they pale from 2.7 to 3.6 s
+- moon: enters by light at .7 s, leaves by light at 3.6 s
+- sun: enters by light at 3.5 s, stands in the gap from 5.6 s
 
 ### Words and sound
-Caption x 6, y 10–17, in the same heading type, 78 px, one line, up to 60 % wide, warm white, on the dark grey-blue cloud at the upper left; under it the source line "Wikipedia, Hernando de Soto Bridge, 2026", x 6, y 20–22, 28 px. The sun stands 33 % lower, so its glow does not reach the words. Sound: at .3 s the cars roll away to the left, very soft; crickets alone until 2.4 s; then a tone that rises slowly and ends with the sun at 5.6 s; water gets nearer from 4 s on.
+Caption x 6, y 10–17, in the same heading type, 76 px, one line, up to 60 % wide, white on calm blue; under it the source line "Wikipedia, Hernando de Soto Bridge, 2026", x 6, y 20–23, 28 px. The last word stands above the left side of the glow, where the sky is still darker than the letters; the limb with leaves begins 6 % to the right of it. Sound: at .15 s cars roll away to the left, a gust at .55 s, one bird at 1.5 s in the night, a swell that rises from 2.7 s with the dawn, a wave at the bank at 3.8 s, a gull at 4.6 s, leaves at 5.4 s when the limb is in, one car over the bridge at 6 s from the left, one at 6.7 s from the right.
 
 ### Not like this
-A fade to black. A second picture of the bridge after a cut. A sky that jumps from red to blue or from blue to rose. Cars that turn round one by one: that is a second story. Lights that go out while their cars still stand there. Stars with tails: short strokes looked like rain, long arcs like scratches, to four strangers out of four. A bridge that is blue on a blue sky. A night in which half the picture is empty. The sun beside the bridge. A white block where the middle pier stands. Banks that end in the air. Any single dark thing in the water, a buoy, a boat, a post: it is the darkest spot of the last picture and steals the look from the bridge. The hangers in the mirror image: a comb of stripes.
+A person, also not a small one, a dark figure in a boat or a face behind a pane. Anything that looks as if its person had just vanished: a coat on the jetty, a boat adrift, an open door, a table with a meal. An empty river with a sunrise behind it. A sun beside the bridge or behind a pier. A black bridge before a white sky. Cars that turn round one by one. A sky that jumps from red to blue. Water like a sheet of plastic, a comb of hangers in the mirror. Trees as balls, a town as a carpet, houses in rows of equal distance. One gull, one flag, one barrel as decoration. A tree trunk before arch or town. A meadow without anything on it. Brown haze over the whole picture.
 
 ### Hand-over
-The low sun in the middle of the picture. In the next scene the same warm light stands at the same place: it is the light of the flashlight on a page.
+The round warm light of the sun, x 61, y 36. In the next scene the same warm light is the one a flashlight throws on a page, and the bright upright door light stands at x 62–66, in the column where the sun stood.
+
+## Notes: script against scene
+Measured with `script.mjs compare` on the finished scene. What it still names, and why nothing is wrong there:
+
+- Beat 1, gate: the tool looks at a picture 320 px wide, in which a board is less than one pixel high; it counts them as not seen. In the film they stand at x 37–40, y 61–62, red and white.
+- Beat 2, cloth, flowers, gulls in the air: the tool takes only the 60 largest parts of a frame one by one, this frame has more. Measured with `xray.mjs --parts 200` flags, awnings and washing reach over x 9–97, y 47–82, the flowers over x 11–100, y 68–100, and the gulls over x 23–44, y 39–74, with the loose group of the table inside.
+- Beat 2, trees on the west bank and smoke: the trees are 20 to 60 px high and the plume over the hut 8 px wide, and there the tool compares with cells of 60 × 60 px, in which field and water are mixed in. The colours in the table are those of the things.
