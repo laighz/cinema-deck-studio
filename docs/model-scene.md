@@ -7,14 +7,17 @@ The order: [handoff/MODEL-SCENE.md](handoff/MODEL-SCENE.md). The scene: `stopped
 | 1 | light and air on grey bodies | new / new | old / old | 3 / 3 |
 | 2 | water, bank, sky | old / new, both slightly | old / old | 2 / 3 |
 | 3 | density, things close to the lens | old slightly / old clearly | old / old | **1** / 2, slightly behind the target |
+| 4 | life without people | old clearly / old clearly | old / old | **1** clearly / **1** slightly |
 
 ## Numbers
-| | old | 1 | 2 | 3 | target |
-|---|---|---|---|---|---|
-| copies | - | 13,346 | 171,600 | 98,572 | 152,380 |
-| triangles, millions | - | 2.54 | 1.27 | 2.58 | 2.75 |
-| fine detail, mean second difference | 9.6 | 11.8 | 26 | 26.9 | 23.6 |
-| saturation | .25 | .26 | | .36 | .34 |
+| | old | 1 | 2 | 3 | 4 | target |
+|---|---|---|---|---|---|---|
+| copies | - | 13,346 | 171,600 | 98,572 | 90,952 | 152,380 |
+| triangles, millions | - | 2.54 | 1.27 | 2.58 | 2.31 | 2.75 |
+| fine detail, mean second difference | 9.6 | 11.8 | 26 | 26.9 | 26.5 | 23.6 |
+| saturation | .25 | .26 | | .36 | .34 | .34 |
+| darker than 25 | 0 % | 4.8 % | | 2.6 % | 3.2 % | 4.8 % |
+| lighter than 234 | .8 % | 3.6 % | | 2.9 % | 3.1 % | 5.2 % |
 
 The old scene is computed per pixel and has no copies to count. Speed is unmeasured, there is no graphics card here.
 
@@ -23,3 +26,5 @@ The old scene is computed per pixel and has no copies to count. Speed is unmeasu
 2. **Two bad things in front cost a good picture** [judged]. Water, sky and light stood beside the target, and one critic still called the frame the cheapest of the three: a boathouse of plain blocks and a tree like a pole with an umbrella. What stands closest to the lens has to be the best thing in the picture, or it goes.
 3. **A real branch cut by the frame, a real cabin, a lawn that lies in the wind** [judged] moved the frame from third place to first and second. More copies were not the reason: the number went down, because 80,000 tufts of four blades replaced 160,000 single blades.
 4. **Figures were called shop-window dummies** [judged], in ours, and "confetti" or "pegs" in the target. The user took the people out during pass 2.
+5. **Life needs no figures** [judged]. Smoke, a steamer with its wake, traffic with uneven gaps, lit windows, washing, bicycles: one critic calls this frame the most alive of the three, the other puts it "very close" behind the target, whose people he calls "tiny coloured pegs, more symbolic than felt". Every trace belongs to a place, and one wind moves all of them.
+6. **Single frames hide a beat without an event** [judged]. The evening looked finished as a picture. The film sheet showed nine seconds of the same picture: the camera move of the old scene had been lost while the world was rebuilt.
