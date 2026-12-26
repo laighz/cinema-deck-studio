@@ -1,0 +1,25 @@
+# The model scene, pass by pass
+
+The order: [handoff/MODEL-SCENE.md](handoff/MODEL-SCENE.md). The scene: `stopped` of the bridges deck, above all its last frame. After every pass two blind critics get three pictures in different order, without knowing which is which: the old scene, the new one, and the target `skill/cinema-deck/references/targets/futures-3.jpg`. They say which one looks cheapest and which one deserted. Pictures and code stay in `out/model/stopped` until the user has judged the scene.
+
+| Pass | What was built | Cheapest, critic A / B | Most deserted, A / B | Place of the new frame, A / B (craft) |
+|---|---|---|---|---|
+| 1 | light and air on grey bodies | new / new | old / old | 3 / 3 |
+| 2 | water, bank, sky | old / new, both slightly | old / old | 2 / 3 |
+| 3 | density, things close to the lens | old slightly / old clearly | old / old | **1** / 2, slightly behind the target |
+
+## Numbers
+| | old | 1 | 2 | 3 | target |
+|---|---|---|---|---|---|
+| copies | - | 13,346 | 171,600 | 98,572 | 152,380 |
+| triangles, millions | - | 2.54 | 1.27 | 2.58 | 2.75 |
+| fine detail, mean second difference | 9.6 | 11.8 | 26 | | 23.6 |
+| saturation | .25 | .26 | | | .34 |
+
+The old scene is computed per pixel and has no copies to count. Speed is unmeasured, there is no graphics card here.
+
+## What each pass taught
+1. **Grey first works** [judged]. Without one colour of a thing the frame felt less deserted than the finished old scene. Depth came from three things: overlap, a pale step from layer to layer, and blue shade under warm light. Faults of construction were visible at once and both critics named the same ones: a jetty that touches no shore, a tree without a foot, boats at equal distances.
+2. **Two bad things in front cost a good picture** [judged]. Water, sky and light stood beside the target, and one critic still called the frame the cheapest of the three: a boathouse of plain blocks and a tree like a pole with an umbrella. What stands closest to the lens has to be the best thing in the picture, or it goes.
+3. **A real branch cut by the frame, a real cabin, a lawn that lies in the wind** [judged] moved the frame from third place to first and second. More copies were not the reason: the number went down, because wider clumps of grass replaced single blades.
+4. **Figures were called shop-window dummies** [judged], in ours, and "confetti" or "pegs" in the target. The user took the people out during pass 2.
