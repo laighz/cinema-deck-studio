@@ -17,9 +17,13 @@ The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `r
 
 The order is [docs/handoff/MODEL-SCENE.md](docs/handoff/MODEL-SCENE.md) (German, the user's own words). The rebuild of the reference is stopped after eight of thirteen scenes ([docs/rebuild-test.md](docs/rebuild-test.md)). One scene of our own, `stopped` of the bridges deck and above all its beat 2, is built in five passes (light in grey, large areas, density, life, taking away) until it stands beside `references/targets/futures-3.jpg`. After every pass two blind critics compare it with the old scene and with the target: which one looks cheaper, which one deserted, why. The log with all verdicts: [docs/model-scene.md](docs/model-scene.md). The last version is saved in `evals/model-scene` (builds with `--draft`, the script `script/stopped.md` still describes the old scene). No people in it, the user's decision.
 
-**State: five passes and one correction are done, the scene waits for the user's verdict.** Open for them: pass 4 (more colour, larger hut) or 5b (the bridge leads more clearly), and the measurement of `musterszene-messung.html` on their M4.
+**State (26 December 2026): the user has judged.** "The scene already looks very good." They took 5b, for the leafy woods in the background, and want no people in any scene. Order from here:
 
-**After the fifth pass nothing else is built until the user has judged the scene.** If they like it: the five passes go into the skill, the script gets the required field "Life" (who is here, what do they do, what moves on every layer; a place that is empty on purpose says why), then the other scenes follow by the same measure, at least three of seven bright.
+1. Done: the five passes ([passes.md](skill/cinema-deck/references/passes.md)), the required field Life ([script.md](skill/cinema-deck/references/script.md#life)) and the parts of the model scene as `kit.living` are in the skill, with tests.
+2. Running: the script of `stopped` for the bridges deck, then the scene moves from `evals/model-scene` into `examples/bridges`.
+3. Running: the other scenes after [docs/handoff/REST-SCENES.md](docs/handoff/REST-SCENES.md), each in its folder `out/model/<scene>/` (not in git). `chain` and `film` first, then `charts` and `crack`, then `fog` (only quiet life), `call` stays. Two blind critics per scene (old, new, target).
+4. **Until all scenes are in, the bridges deck does not build without `--draft`** and the test "the guide has a complete example" stops at `chain`: by the new rule 12 of its 19 beats are too still.
+5. Still open for the user: the measurement of `musterszene-messung.html` on their M4.
 
 A script also runs as code now: `script.mjs code topic.json <scene>` (grey boxes, camera, words).
 

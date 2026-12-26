@@ -272,3 +272,9 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **The script checker asks for the typeface** of everything that carries type, counts how many lines the box of a caption holds, and reads the caption box from the frame table (it never did before).
 - `references/script.md`: the style of a scene stands in every row of its things, not only in the head.
 - **The script runs.** `script.mjs code topic.json <scene>` writes a scene of grey boxes in which every number is the script's: camera, places, sizes, colours, words. The build hands the numbers to every scene that reads `spec.script`, so nobody types them off any more.
+
+## Five passes and life
+- `references/passes.md`: how a place stops looking empty, in five passes (light on grey, large areas, density, life, taking away), with the measures of the model scene.
+- **Required section `## Life` in every script:** who is here, what moves by itself in front, in the middle and at the back, or why the place is empty. The build stops without it. The thirteen scripts in `docs/original` have it.
+- **`kit.living`** (`living.mjs`): the parts of the model scene for every scene: painted sky and haze, hours of the day, copies, woods with leaves, houses, lawn, river with wakes, smoke, gulls, cloth, far lamps. Moved out of the scene without changing a pixel.
+- The rubric has a line for life (14 of 16 points to pass).

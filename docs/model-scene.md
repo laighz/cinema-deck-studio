@@ -38,3 +38,7 @@ Code, models and notes of the last version: `evals/model-scene`. It is not in th
 5. **Life needs no figures** [judged]. Smoke, a steamer with its wake, traffic with uneven gaps, lit windows, washing, bicycles: one critic calls this frame the most alive of the three, the other puts it "very close" behind the target, whose people he calls "tiny coloured pegs, more symbolic than felt". Every trace belongs to a place, and one wind moves all of them.
 6. **Single frames hide a beat without an event** [judged]. The evening looked finished as a picture. The film sheet showed nine seconds of the same picture: the camera move of the old scene had been lost while the world was rebuilt.
 7. **Taking away can take the warmth** [judged]. Pass 5 made the hut grey, the town dull, the fields a lawn and the garden a rail. The critics got the frames of pass 4 and 5 side by side, unmarked: both say the bridge leads more clearly in 5, and both prefer 4. What helped the bridge was its dark lower edge, not the missing colour around it. Compare every pass with the pass before it, not only with the target.
+
+## The verdict
+
+The user, 26 December 2026: "The scene already looks very good." They took 5b over pass 4 "because the trees at the left in the background are better and more detailed". In pass 4 those woods were smooth lumps (`lump`), in 5b every crown has 88 leaves at its rim (`foliage`). No people, in the other scenes neither.

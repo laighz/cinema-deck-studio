@@ -202,6 +202,8 @@ The user's verdict on the bridges deck was: the start is very good, then things 
 18. **A colour measured in a small frame can be wrong** [measured]. The mesh of 200,000 sheets is nearly black at 1920 px and brown at 640 px. The script took the brown, the builder built a brown disc, and both critics called it a sticker.
 19. **Critics reward contrast, the user wants soft light** [judged]. In the archery hall both critics called the original cheaper because of its "milky grey veil". This veil is the airy light the user asks for. Two strangers decide which side is cheaper, not which side is ours.
 20. **Compare the same moment** [measured]. In an untouched deck the seconds of a first beat start with the cut, in a rebuilt single scene with the picture. A frame at second 6 showed the reference before its event, and the verdict on that pair was worthless.
+21. **A place looks left behind when nothing in it moves by itself** [measured, judged]. The user called our scenes empty and liminal although every one had a hero, a light and an event. Counted on the scripts: in 12 of 19 beats of the bridges deck fewer than three layers move by themselves, in thirteen reference scenes in 16 of 43. The model scene moves in all three, and blind critics no longer call it deserted. The script now has to answer for it (`## Life`).
+22. **The far layer decides, too** [judged]. The user had two versions of the model scene, one with more colour and a larger hut in front, one calmer. Both critics slightly preferred the first. The user took the second, because its trees in the background have leaves; in the other one they are smooth lumps. Critics look at the front, the user at the whole picture.
 
 ## 5c. Can you hear what it is? (v15)
 
