@@ -86,3 +86,26 @@ Backup of the state before it: `work/chain-before-13.js`; edits: `work/patch13.p
 | **all, picture / shadow / mirror** | 1,130,879 / 362,865 / 741,574 | | 1,193,013 / 362,865 / 802,168 | | 643,292 / 58,800 / 505,600 |
 
 The frame rate on a real graphics card is not measured; the machine here has none.
+
+Draw calls in the picture (`work/passes.mjs`): 73 / 74 / 52.
+
+## Checks of the state handed over (output in `work/check/`)
+
+- `script.mjs check`: 0 errors, 1 warning (nobody has read the script with fresh eyes; the gap test needs somebody else).
+- `test.mjs`: passed. `motion.mjs`: peaks .458 / .648 / .786, rest .024 / .024 / .031, main action over after 2.5 / 4.3 / 3.8 s, 30 effects, every large movement has its sound. `--flicker`: nothing crackles (1.15, .24, 1.05 %); the two spots it names are glitter and wake on the water, looked at in full size.
+- `metrics.mjs`: no misses; mean .452 / .227 / .450.
+- `script.mjs compare`: 79 differences. Most are colours and names that cover more than planned (village and left bank run under other names). "beat 3, cars not seen": the traffic runs by its own clock, a car passes behind the lattice at 5 to 5.5 s, the end frame falls into a gap. The dark block at the right edge at 3.0 s is the pier the lens flies past.
+
+## Weak spots, worst first
+
+1. Beat 3: between two cars the bridge stands empty, also in the end frame. The lens is lower than the road, so only what is near or tall shows above the chord.
+2. Beat 3: the sky at the upper left is a deep blue since the scrim holds the source line; brighter would be softer, but costs contrast.
+3. Beat 2, 1.1 to 1.7 s: the torn ends of the bar pass close to the lens and look brown and plain, a little like wood.
+4. Beat 3: the rowing boats at the landing are thin blue-white stripes from this distance.
+5. Beat 2: the cracks in the road are drawn lines, the last piece hangs as a dark board in the end frame.
+6. Frame rate on a real graphics card: not measured.
+
+## Decided or guessed here
+
+- Cars fall with the road (6), nobody is shown. The old script had forbidden it.
+- Proportions and paint of the bars, places of town, tow and second bridge are guessed, not taken from a plan of the real bridge.

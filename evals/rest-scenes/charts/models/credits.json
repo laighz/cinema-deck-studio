@@ -162,5 +162,29 @@
     "licence": "CC BY 4.0",
     "url": "https://sketchfab.com/3d-models/084347eb9e574bb3a190a104db6d34b0",
     "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "flowers": {
+    "id": "8f2b899438864e3f87d3661e767ea0b9",
+    "name": "Flower Vase",
+    "author": "PatelDev",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/8f2b899438864e3f87d3661e767ea0b9",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+  },
+  "plant": {
+    "id": "potted_plant_02",
+    "name": "Potted Plant 02",
+    "author": "Rico Cilliers",
+    "licence": "CC0",
+    "url": "https://polyhaven.com/a/potted_plant_02",
+    "source": "Poly Haven"
+  },
+  "book": {
+    "id": "84145cf4a3984ff59867f8abfe9138ad",
+    "name": "Old Book",
+    "author": "Mike Rowley",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/84145cf4a3984ff59867f8abfe9138ad",
+    "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
   }
 }

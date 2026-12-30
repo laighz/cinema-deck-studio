@@ -263,9 +263,9 @@ The lens is 2.5 m above the floor, between the strips, and looks almost level. T
 | 2 | -1.2, 1.9, 1.6 | -0.6, 2.86, -10.5 | 44.5° |
 | 3 | -0.8, 2.22, -5.6 | -0.95, 2.67, -15 | 40° |
 | 4 | -0.95, 2.44, -12.3 | -1.14, 2.59, -16 | 35° |
-| 4.8 | -1.20, 2.53, -14.82 | -1.23, 2.585, -16 | 32.4° |
-| 5.4 | -1.245, 2.54, -15.035 | -1.245, 2.585, -16 | 32° |
-| 7 | -1.245, 2.54, -15.035 | -1.245, 2.585, -16 | 32° |
+| 4.8 | -1.20, 2.55, -14.82 | -1.23, 2.605, -16 | 32.4° |
+| 5.4 | -1.245, 2.568, -15.035 | -1.245, 2.613, -16 | 32° |
+| 7 | -1.245, 2.568, -15.035 | -1.245, 2.613, -16 | 32° |
 A flight of 20 m down the aisle, past the ladder at our left. Soft start, soft end. The lit picture never leaves the screen. Sharp: the lit picture and the magnifier; what stands behind them melts.
 
 ### Light and air
