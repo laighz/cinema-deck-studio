@@ -21,14 +21,14 @@ Script of a scene that exists, written from its film, its measurement and its co
 ## Things
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
-| next sheet | flat, a printed card with a white edge of 5 px | `kit.flat`, one `F.shader` per sheet with a `slot`; `F.flight` goes from slot to slot, from beat 4 on `endless` | 12 sheets, 6 of them drawn at once inside each other; sheet 13 is sheet 4 again | The hero. The next picture is seen before it is entered, so there is no cut and no surprise, only a way. Without it the scene is four slides. That one sees through to the third and fourth card says the claim before the words do | stays |
-| red block | flat, a cut of paper with the grain of wood | drawn per pixel, turned around its lower corner | 1; 408 px square, orange and dark red streaks | Works by itself, on and on, two fields forward, two back. Without it sheet 1 is a title. The three paler fields show where it will land, so one waits for the fall | leaves by camera in beat 2 |
+| next sheet | flat, a printed card with a cream edge of 10 px | `kit.flat`, one `F.shader` per sheet with a `slot`; `F.flight` goes from slot to slot, from beat 4 on `endless` | 12 sheets, 6 of them drawn at once inside each other; sheet 13 is sheet 4 again | The hero. The next picture is seen before it is entered, so there is no cut and no surprise, only a way. Without it the scene is four slides. That one sees through to the third and fourth card says the claim before the words do | stays |
+| red block | flat, a painted square with the strokes of a wide brush | drawn per pixel, turned around its lower corner | 1; 408 px square, orange and dark red streaks | Works by itself, on and on, two fields forward, two back. Without it sheet 1 is a title. The three paler fields show where it will land, so one waits for the fall | leaves by camera in beat 2 |
 | fan | flat, a chart | `F.shader` (or `fan` of `F.poster`) | 26 blades in two blues, each 3.6°, so that a full circle would be 100; yellow band near the edge; red hub with a turning half disc | The share as an area that opens. One blade is one percent, so the number can be counted in the drawing | leaves by camera in beat 3 |
 | single blade | flat, a chart | the same function with one blade | 1; red, 630 px long, 36 px wide at the top, a small turning disc at its foot | The value before. Same radius and same angle as one blade of the fan: the comparison needs no axis | leaves by camera in beat 3 |
 | card fan | flat, cut paper | `cards` of `F.poster` | 5 cards, red, yellow, blue, cream, red, 11° apart, fixed at the lower right corner of the next sheet | Points at the next sheet and says that more of them follow. Without it the card lies there unconnected | leaves by camera in beat 3 |
 | wheel diagram | flat, a diagram | `F.mesh`: wheels whose teeth really fit, crank and rod of fixed length | 24 and 12 teeth; black wheel with a cream and red disc, blue wheel with a yellow and red one | The ratio two to one as a fact one can check. The half discs make the speed visible, on plain wheels nobody sees it. The crank pushes the rail on which the next sheet waits | leaves by camera in beat 4 |
 | rollers | flat, a drawing | seven discs with a turning half | 7; 94 px across, 117 px apart | Carry the next sheet, so that it belongs to the machine | leave by camera in beat 4 |
-| selection frame | light | drawn per pixel on top of everything (`kit.shader`; `kit.frame` has crop marks only) | 1; blue line 2.4 px, eight round white handles 9 px in radius, a ninth on a stalk; springs from 26 to 5 px around the card | Says where it goes next, half a second before the lens leaves. In beat 4 it jumps to every new card and so gives the beat of the ride | stays |
+| selection frame | light | drawn per pixel on top of everything (`kit.shader`; `kit.frame` has crop marks only) | 1; blue line 3 px, eight round white handles 10 px in radius, a ninth on a stalk; springs from 26 to 5 px around the picture of the card, so it runs on the cream edge | Says where it goes next, half a second before the lens leaves. In beat 4 it jumps to every new card and so gives the beat of the ride | stays |
 | pattern sheets | flat, prints without words | nine `F.shader`, each with a movement of its own | 9: record player with arcs, loom, belt around wheels, turning scraps, green loops, tree rings, star tiling that flips over, cubes that rise, discs in discs | Nobody can read at this speed, so they are only recognised. Each fills its sheet to the edge and differs in colour and rhythm from the one before, otherwise the speed is not felt | stay |
 | number tag | flat, a label in a corner | digits from an atlas, wide sans in bold, turned with its sheet | one per sheet from the fourth on: "v4", "v5" …, 150 px high on its own sheet, 38 px while the sheet is a card, upper right and upper left in turn | The only measure of how far it has gone | stays |
 | caption strip | flat, a paper label across the frame | drawn over the flight, with a printer's colour bar of 46 px at its upper edge | 1; 318 px high; patches of 92 px, a register mark and a halftone wedge among them | The flight never ends, so the words need ground of their own. The colour bar runs to the left as fast as the flight goes: calm strip and wild picture belong together | stays |
@@ -68,7 +68,7 @@ A black band from y 84 down, its upper edge torn by hand. Block and next sheet s
 ### Camera
 Stands still. The frame shows sheet 1 exactly from edge to edge; the block does all the moving.
 ### Light and air
-No light, no air: ink on paper. Paper tooth and a wobble of 2 to 3 px at every edge are all the texture there is. Shadows are flat shapes, moved to the lower right by 13 to 20 px, in a dark colour of the sheet and not in grey. Lightest #f5f0e3 (cream), darkest #161412 (black), yellow #fdc212.
+No light, no air: ink on paper. Paper tooth, brush strokes on the block and a wobble at the painted edges (block, landing fields, ground) are all the texture there is; cards, wheels and prints have exact edges. Shadows are flat shapes, moved to the lower right by 13 to 20 px, in a dark colour of the sheet and not in grey; this sheet has none. Lightest #f5f0e3 (cream), darkest #161412 (black), yellow #fdc212.
 ### Seconds
 | s | What happens |
 |---|---|
@@ -211,3 +211,94 @@ Caption at x 6–68, y 79–96, 81 px, two lines, on the strip. 0.3 s: a tone be
 A tunnel of the same picture: after two seconds everybody knows it. A flight that gets faster without end: at 1.5 sheets a second it has to calm down, or it is only noise. Words across the patterns.
 ### Hand-over
 The flight itself. The frame shrinks to a small screen in the next scene, on which it goes on.
+
+## Single values
+
+Read from the code. px are pixels of the sheet's own 1920 × 1080, so on a card they shrink with it. "Turn" is counter-clockwise.
+
+**Inks:** red #ef4129, orange #ff7d21, yellow #ffc312, mint #94dbbd, green #0d785c, sky #1794de, ultramarine #292da3, pink #f9b9a7, cream #f4efe2, black #161412. **Type:** headlines Unbounded 300, small lines Geist 500, number of the fan and tags Unbounded 800.
+
+### Cards
+| Sheet | Next card, middle x, y | Width, turn | Shadow | Tag |
+|---|---|---|---|---|
+| 1 | 79.4, 70.1 | 27 %, 0° | none | none |
+| 2 | 84.5, 74.7 | 25 %, 0° | 13 px ultramarine | none |
+| 3 | 85, 66.1 | 25 %, 0° | 16 px black | none |
+| 4 | 57.5, 47.2 | 36 %, 8° | 18 px ultramarine | right, yellow on black |
+| 5 | 42.2, 56.7 | 36 %, 8° | 20 px wine #4d121a | left, red on yellow |
+| 6 | 60, 51.7 | 36 %, 8° | 20 px black | right, cream on red |
+| 7 | 42.8, 45 | 36 %, 8° | 20 px violet #332966 | left, yellow on ultramarine |
+| 8 | 56.9, 43.9 | 36 %, 8° | 20 px dark green #053d33 | right, green on cream |
+| 9 | 45, 52.8 | 36 %, 8° | none | left, pink on black |
+| 10 | 58.1, 54.4 | 36 %, 8° | none | right, cream on ultramarine |
+| 11 | 41.9, 46.7 | 36 %, 8° | none | left, yellow on red |
+| 12 | 55.9, 47.8 | 36 %, 8° | none | right, ultramarine on yellow |
+
+Every card has the cream edge of 10 px. The shadow has the size of card and edge and is moved by the same number to the right and down, along the edges of the sheet it lies on. A tag is 150 px high and sits in its corner without a gap.
+
+### Inks and movement of the pattern sheets
+| Sheet | Inks | Measures | Movement |
+|---|---|---|---|
+| 4 arcs | field sky; arcs cream, yellow, ultramarine, red, cream in turn; tracks and heads black | circles round the next card, first radius 453, then every 77; arcs 55 wide, 60° to 340° long; heads 34 in radius with a cream eye | every arc runs by itself, .32 to .43 rad/s, neighbours against each other; its length breathes |
+| 4 arm | black outline 13, inside red, then yellow; pivot 126 with a cream half | one arm, pivot at x 8.8, y 88.3; two links of 732 | its tip follows the head of the third arc (radius 607); it draws nothing and nothing fades |
+| 5 loom | warp by twelve: 3 cream, ultramarine, 3 yellow, ultramarine, 3 pink, ultramarine. Weft by ten: 4 red, cream, 2 ultramarine, 2 red, yellow. Gaps wine, field above red | threads every 48, 44 wide; twill, two over, two under, its slope turns over every twelve rows; cloth from y 26 down | cloth sinks 57 a second, so a row takes .84 s; the shuttle (390 × 120, black, yellow inside) crosses once per row; the reed bar lifts by 30 and knocks back on every row |
+| 6 belt | field yellow, halves pink and orange in turn; wheels black with sky, red, ultramarine; belt cream, edge black | wheels every 540, radius 192; belt 134 wide on radius 270, over one wheel, under the next; pictures 139 × 79 every 170: disc on red, half disc on sky, square on yellow, ring on ultramarine | belt 156 a second; behind it discs of 240 in radius, .4 rad/s |
+| 7 scraps | field #f7d1c1; four see-through inks #ffcc1a, #fa5c4d, #4db8f2, #8f85e6, each multiplied over the last | four grids of 312, 258, 258 and 552, each turned 9° more; shapes .67 to .97 of a cell by lot: half disc, ring with one quarter filled, ring, wheel with eleven teeth, disc with a slit, flower of seven discs; the last grid is 45 % empty | each turns .4 to 1.2 rad/s, a grid drifts 13 a second |
+| 8 loops | field green; tiles mint and cream like a chessboard; arcs red, black, orange; corners yellow | tiles 192; arcs round two opposite corners, radii 47, 96, 145, 32 wide; discs of 37 on the other two corners | every tile turns 90° each 2.5 s (1.75 s turning, .75 s rest), chess neighbours the other way; the wave leaves the middle, .43 s per tile; half-way a tile is 71 % as large |
+| 9 rings | red, cream, ultramarine, pink, red, yellow | bands 65 wide round the outline of the card; a line of 8 in the middle of each; near the card its rounded shape, from 300 away on five and nine soft lobes | outwards, 55 a second |
+| 10 tiling | light side: thin tiles cream or pink, thick ones yellow, orange, pink. Dark side: thin ultramarine or sky, thick red, #d12924, orange. Seams ultramarine 7 | Penrose, two rhombs, side 79; a ring and a dot on the thick ones, a bar on the thin ones | each tile flips round the line between its two pointed or blunt ends (the long one on thin tiles, the short one on thick): 1 s turning, 2.1 s dark, 1 s turning, 2.1 s light; wave outwards 185 a second |
+| 11 cubes | tops yellow, cream, mint by height, every second with a disc; left walls sky, red, orange per step; right walls ultramarine; seams black | tops 138 × 80; steps of 57, heights 0 to 3 | a step takes .2 to .5 s; waves leave the middle every 5.5 s |
+| 12 discs | field pink; teeth, ring and half disc from the row red, cream, ultramarine, yellow, sky, pink, further along on every level | discs of 428 in radius, set like coins, 888 apart; seven of .318 of the size inside each, four levels; 42, 24, 14, 14 teeth | .22, .38, .54, .70 rad/s, each level against the one before |
+
+### Sheets 1 to 3
+| What | Value |
+|---|---|
+| landing fields | three squares of 396, #ffb008, middles at x 12.2, 33.4, 54.7, y 65.6 |
+| block | square of 408. Orange strokes #fa6b29 cover about 7 %, dark red ones #cc2b1a about 5 %; most are 60 to 150 long, a few 300, up to 12 wide, hard at the sides and soft over 3 px at the ends; orange stays 15 inside the edge, dark red 6. They lie along the base when a fall begins and stand upright when it ends |
+| painted edges | wobble from peak to peak 8 px over about 100 px, plus 3 px over about 20 px; the ground only the long one |
+| fan | blades ultramarine and #3345cc in turn, seams pink 3.4; yellow band 19 wide, 18 inside the tips; tips wave by 8; hub red 93, cream half disc 63, blue dot 20 |
+| dashed circle | whole circle on the hub, cut by the lower edge of the sheet; 100 dashes, one per percent, half dash, half gap, 6 wide; .05 rad/s |
+| card fan | angles 11.5° times 1 to 5, each swings by 3.4° per place |
+| wheels | pitch radius 420 and 210, teeth 46 high; crank pin 129 from the middle, rod 213 long and 36 wide; at its end a yellow block and a black plate of 12 × 180 that reaches the edge of the next card once per turn |
+
+### Speed of the ride (beat 4)
+| s | Sheets a second | Sheet in the frame | Shutter | Way at the left and right edge |
+|---|---|---|---|---|
+| 0 | 0 | 3.0 | shut | 0 px |
+| 2 | .30 | 3.3 | 20 ms | 6 px |
+| 4 | .55 | 4.1 | 22 ms | 12 px |
+| 6 | 1.00 | 5.6 | 36 ms | 35 px |
+| 7.5 | 1.56 (top) | 7.5 | 70 ms | 107 px |
+| 8 | 1.50 | 8.3 | 68 ms | 99 px |
+| 10 | .81 | 10.6 | 24 ms | 19 px |
+| from 10.6 | .78 | +1 every 1.28 s | 22 ms | 17 px |
+
+The way counts the zoom alone, 960 px from the still point. Up to 7.5 s the speed is .165 · e^(.3 · seconds), eased in over the first 1.6 s; from 7.2 to 10.6 s it is led down to .78. The flights of beat 2 and 3 have the same .78 as their top speed (at 1.5 s), so there the shutter never opens beyond 22 ms.
+
+### Strip and paper
+| What | Value |
+|---|---|
+| patches, 92 × 46 | red, yellow, sky, black, pink, ultramarine, mint, orange, register mark on cream, green, halftone wedge (one patch; dots every 11.5, radius 1 to 7) |
+| way of the strip | 210 px per sheet and 14 px a second, to the left |
+| paper of the caption strip | tooth of ±1 %, no clouds, so calmer than the sheets (tooth ±1.75 %, clouds ±1 % of about 50 to 100 px) |
+
+### Cut into beat 1 (water, 2.6 s, begins 1.8 s before second 0)
+| s of the cut | What |
+|---|---|
+| 0–.95 | a front runs from below to the top, slightly to the right, slow at first; torn by ±.1 of the height, foam on its lip |
+| .5–1.7 | the water gets murky: dark teal, lighter sea green on the swells, covering up to 72 % of the picture |
+| .94–1.14 | under it the pictures are exchanged |
+| 1.04–2.24 | the water line falls again, uneven from column to column by ±.3 of the height |
+| 1.1–2.5 | on the cleared picture: threads of water (7 and 13 per height), sliding drops with a trail (11), standing beads in three sizes (17, 38, 84); they dry one by one |
+
+The film of water shifts the print by its slope and blurs it, by a third of the height at most; a drop shifts it by up to a fifth, so it shows the print upside down. Both numbers are limits in the code, not measured in the picture.
+
+### Sound
+| When | What | Level |
+|---|---|---|
+| frame closes | two short high notes | .8, in the ride .35 |
+| flight at 15 % of the way | whoosh | .7 |
+| a sheet fills the frame | pop, a little higher each time | .6, in the ride .3 |
+| beat 4, .3 s | rising tone | .8 |
+
+Block, wheels and paper make no sound of their own.

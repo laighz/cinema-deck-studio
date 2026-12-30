@@ -22,7 +22,7 @@ No glow, curve, corners or grain. The white is exactly #ffffff; the last copy le
 
 **The dark ground.** Blue-black (.12, .125, .14), not black. Seen as a wedge of 0 to 3 % at the edges. Its only job is to turn white into paper.
 
-**The edge between them.** One pixel, covered by share, so the slight slope has no steps. That matters more here than anywhere else: a line one degree off horizontal is the hardest test for smoothing. The shadow lies .4 % to the right and .7 % down, 3 % of the height wide, at most 60 % deep.
+**The edge between them.** One pixel, covered by share, so the slight slope has no steps. That matters more here than anywhere else: a line one degree off horizontal is the hardest test for smoothing. The turned sheet is read once per pixel from a picture of the same size, so its letters get a trace softer (suspected); a rebuild avoided that with a picture of double size and four readings per pixel. The shadow lies 8 units to the right and down, 35 wide, and takes at most 60 % of the ground's brightness: 56 % beside the right and lower edge, 21 % beside the left and upper one.
 
 **The selection frame.** Blue, 2.4 thick, eight white handles of 9 radius, a ninth on a stalk. At the end 1.55 times thicker and without the stalk: at that size the thin line would look lost.
 
@@ -41,24 +41,24 @@ No lens. A table of moments:
 | Beat | Seconds | What |
 |---|---|---|
 | 1 | whole | nothing. It stands until the speaker goes on |
-| 2 | .5–.8 | the frame snaps open around *nothing* (at least 320 × 112) |
+| 2 | .5–.8 | the frame appears around *nothing* (at least 320 × 112). The box has its full size at once; line and handles grow, 13 % too far |
 | 2 | .8–1.5 | the cursor blinks in the empty frame: somebody hesitates |
-| 2 | 1.5–2.7 | 9 letters a second |
+| 2 | 1.5–2.7 | 9 letters a second, the first at 1.6 |
 | 3 | 0–.5 | deleted, 22 a second |
 | 3 | .5–1.5 | blinks. The longest pause of the scene |
 | 3 | 1.5–3.05 | 11 letters a second, a little more certain |
 | 3 | 3.05–4.05 | nothing |
-| 3 | 4.05–6.45 | the frame lets go of the line and opens to 26 inside the edge of the slide, very soft start and stop |
-| 3 | 7.25–9.45 | the slide turns by 1° and shrinks by 3.5 % |
+| 3 | 4.05–6.45 | the frame lets go of the line and opens to 26 inside the edge of the slide, stalk gone at once. Fourth power in and out: seen from 4.6 s on, fastest at 5.25 |
+| 3 | 7.25–9.45 | the slide turns by 1° and shrinks by 3.5 %, on the same curve; seen from 7.7 s on |
 | 3 | then | breathing: frame 4 units, angle ±.03° |
 
-The cursor is a bar of 3.5 × 62, 6 behind the last letter, hard on and off, on for 60 % of a second. The line stays centred while it is typed, so it grows to both sides; that is what a real program does.
+The cursor is a bar of 3.5 × 62, 6 behind the last letter, hard on and off, on for 60 % of a second. It runs on the clock of the scene and does not care about the keys. The frame keeps 30 free at each side of the text and jumps with every letter; the cursor stands inside these 30. The line stays centred while it is typed, so it grows to both sides; that is what a real program does.
 
 The frame is ahead of the event each time: it shows where something will happen, waits, and then it happens.
 
 ## Sound
 
-A room with a mains hum, as at the start of the talk. A key per letter, never the same twice. The frame's two notes an octave lower than before. When the tilt is nearly done a very low pulse, and during it the creak of a board. Five seconds later quiet glass tones, and the hum sinks. So the last thing one hears is the talk's own sound returning, not silence.
+A room with a mains hum, as at the start of the talk. A key per letter, never the same twice. The frame's two notes an octave lower than before. When the frame has nearly reached the edge a very low pulse, and as soon as the tilt can be seen the creak of a board. From second 5 of the beat on quiet glass tones, and the hum sinks to under half. So the last thing one hears is the talk's own sound returning, not silence.
 
 ## What it costs, and how it stays cheap
 
@@ -83,7 +83,7 @@ Seen on the way: the page number does not turn with the sheet, and the frame run
 **1. One wrong degree.**
 
 - *When:* "The end just stops" or "the closing slide needs an effect".
-- *How:* 1. Keep everything upright and exact for the whole scene. 2. At the end turn the entire picture by one degree. 3. Shrink it by 3.5 %, so its corners come into view. 4. A dark, not black, ground behind. 5. A thin shadow to the lower right. 6. 2.2 s, soft at both ends, then stop. 7. Something straight along the edge (bar, frame) shows the angle.
+- *How:* 1. Keep everything upright and exact for the whole scene. 2. At the end turn the entire picture by one degree. 3. Shrink it by 3.5 %, so its corners come into view. 4. A dark, not black, ground behind. 5. A thin shadow to the lower right. 6. 2.2 s, fourth power in and out, then stop. 7. Something straight along the edge (bar, frame) shows the angle.
 - *Without it:* a white slide. With five degrees: a joke.
 - *Kit:* half of it: `kit.flat` can lay a sheet tilted in a darker one, but this has to be the finished frame including the words. The world `page` ends with a bent paper sheet, a richer and louder end.
 
@@ -97,7 +97,7 @@ Seen on the way: the page number does not turn with the sheet, and the frame run
 **3. The tool goes first.**
 
 - *When:* "Things change and I do not see it in time."
-- *How:* 1. Mark the place .3 to 1 s before anything happens there. 2. The mark may stand around an empty place. 3. It grows with the content, with fixed air (24). 4. To make the ground itself the subject, let the mark open from the word to the whole slide in 2.4 s. 5. Scale line and handles with it by half.
+- *How:* 1. Mark the place .3 to 1 s before anything happens there. 2. The mark may stand around an empty place. 3. It grows with the content, letter by letter and without a glide, with fixed air (24 to 30 at the sides). 4. To make the ground itself the subject, let the mark open from the word to the whole slide in 2.4 s. 5. Scale line and handles with it by half.
 - *Without it:* the tilt looks like a fault of the projector.
 - *Kit:* `kit.frame` marks a thing in a 3D world; around flat type and around the whole slide: missing.
 

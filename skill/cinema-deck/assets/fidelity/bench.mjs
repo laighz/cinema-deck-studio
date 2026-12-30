@@ -4,7 +4,7 @@
 // 1920x1080 whatever the size of the window, so two machines can be compared (add &px=1 for the window's own size).
 // "node build.mjs topic.json bench.html --bench" makes a file that starts the run by itself: open it, wait, press Copy.
 // ?cost (or --cost at the build) adds what each part of the picture costs: one frame is drawn and waited for, again and again, once complete and then with one thing
-// taken away: every larger mesh (?cost=5: only the five largest), the shadow map, the smoothing of edges, half of the pixels, everything. The difference is what that thing costs on this card.
+// taken away: every larger mesh (?cost=5: only the five largest), the shadow map, the mirror in the water, the smoothing of edges, half of the pixels, everything. The difference is what that thing costs on this card.
 const BENCH = String.raw`
 ;(async () => {
   const qs = new URLSearchParams(location.search);
@@ -65,17 +65,18 @@ const BENCH = String.raw`
   // the table of costs: things leave by their layer, so scenes that switch parts on and off do not bring them back
   const costs = []; if (COST || qs.has('cost')) { d.hold = true; const J1 = 1, best = (z, k, q) => { let m = [1e9, 0]; for (let i = 0; i < 2; i++) { const r = d.probe(z, k, 5, q); if (r[0] < m[0]) m = r; } return m; };
     for (let z = 0; z < d.scenes.length; z++) for (let k = 0; k < d.scenes[z].beats.length; k++) {
-      const name = d.scenes[z].id + ' ' + (k + 1), stages = d.R[z].stages || []; show('running: what costs what, ' + name); await sleep(30);
+      const name = d.scenes[z].id + ' ' + (k + 1), stages = [...new Set([...(globalThis.__stages || []).filter(S => S.maker && S.maker === d.R[z]), ...(d.R[z].stages || [])])]; show('running: what costs what, ' + name); await sleep(30);
       const [all, own] = best(z, k, J1), list = [['everything', all]], add = (label, ms) => list.push([label, ms, all - ms]); const [small] = best(z, k, .7); add('half of the pixels', small); d.probe(z, k, 1, J1);
       const meshes = []; for (const S of stages) S.world.traverse(o => { if (o.isMesh || o.isPoints) meshes.push(o); });
       const out = (o, off) => { o.layers.mask = off ? 1 << 30 : o.userData.layerWas ?? 1; };
       for (const o of meshes) o.userData.layerWas = o.layers.mask;
       for (const o of meshes) out(o, true); add('all things gone', best(z, k)[0]); for (const o of meshes) out(o, false);
       const lit = stages.filter(S => S.shadow); if (lit.length) { const kept = lit.map(S => S.shadow); lit.forEach(S => { S.shadow = null; }); add('no shadow map', best(z, k)[0]); lit.forEach((S, i) => { S.shadow = kept[i]; }); }
+      const wet = stages.filter(S => S.mirror); if (wet.length) { const kept = wet.map(S => S.mirror); wet.forEach(S => { S.mirror = null; }); add('no mirror in the water', best(z, k)[0]); wet.forEach((S, i) => { S.mirror = kept[i]; }); }
       const four = stages.filter(S => S.frame?.samples > 0); if (four.length) { const kept = four.map(S => S.frame.samples); four.forEach(S => { S.frame.samples = 0; S.frame.dispose(); }); add('no smoothing of edges', best(z, k)[0]); four.forEach((S, i) => { S.frame.samples = kept[i]; S.frame.dispose(); }); d.probe(z, k, 1); }
       const tris = o => { const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3, c = o.count ?? g.instanceCount ?? 1; return n * (Number.isFinite(c) ? c : 1); }, seen = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
-      const big = meshes.map((o, i) => [o, i, tris(o)]).filter(([o, , n]) => n > 5000 && seen(o)).sort((x, y) => y[2] - x[2]).slice(0, +qs.get('cost') || 26);
-      const nameOf = o => { for (let q = o; q; q = q.parent) if (q.userData.thing) return q.userData.thing; return o.name || ''; };
+      if (!meshes.length) add('(this scene names no parts)', all); const big = meshes.map((o, i) => [o, i, tris(o)]).filter(([o, , n]) => n > 5000 && seen(o)).sort((x, y) => y[2] - x[2]).slice(0, +qs.get('cost') || 26);
+      const nameOf = o => { for (let q = o; q; q = q.parent) if (q.userData.thing) return q.userData.thing; return o.name || 'unnamed'; };
       let rest = 0; for (const [o, i, n] of big) { out(o, true); add('#' + i + ' ' + nameOf(o).slice(0, 24) + ' ' + Math.round(n / 1000) + 'k x' + (o.count ?? o.geometry.instanceCount ?? 1), best(z, k)[0]); out(o, false); if (++rest % 6 === 0) await sleep(10); }
       costs.push({ name, own, list, again: best(z, k)[0] }); }
     d.hold = false; }

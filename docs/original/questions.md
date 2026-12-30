@@ -161,3 +161,35 @@ Typed line at x 37–63, y 52–58, Arial 60 px, black. A key stroke for every l
 The question alone and large with music. The slide flies away in 3D or falls over: one degree is enough, because the talk has shown before what one degree does, and more would be a joke. The tilt without the selection frame.
 ### Hand-over
 Nothing follows. The picture stays until the last person has gone.
+
+## Single values
+
+Read from the code. px of a picture 1920 px wide.
+
+| Thing | Value |
+|---|---|
+| title line | Arial 96, middle at 960, 420 |
+| typed line | Arial 60, middle at 960, 590, stays centred while it grows |
+| page number | grey #7f7f7f at 90 %, right end at 1860, middle at y 1026; printed by the deck on the finished picture, so it does **not** tilt with the slide |
+| blue bar | 22 high at the lower edge, 3 of white above it, then the pale line of 5 |
+| cursor, place | 3.5 × 62, from y 560; 6 behind the last letter, alone it stands in the middle |
+| cursor, blink | runs on the clock of the scene, one round in 1.01 s, on for .6 s, hard; it does **not** start anew after a key and also blinks while typing |
+| typing | the count starts at 1.5 s: the first letter stands at 1.61 (beat 2) and 1.59 s (beat 3), the last at 2.72 and 3.05 s |
+| selection frame, size | text plus 30 at each side, at least 320 wide; always 112 high, y 534 to 646. The cursor stands inside the 30 |
+| selection frame, opening | the box has its full size from the first moment. Its line and handles grow from nothing within .3 s (.5 to .8 s) and overshoot by 13 %; visible after .1 s |
+| selection frame, following | jumps with every letter, without a glide, once the line is wider than 260 |
+| selection frame, to the edge | 4.05 to 6.45 s, place, size, line and handles together, line and handles 1.55 times as thick at the end; the stalk goes at the first movement, at once |
+| tilt and shrinking | 7.25 to 9.45 s, both on one curve, clockwise 1°, 96.5 % |
+| curve of both | fourth power in and out: 8x⁴ up to the middle, then mirrored. The first and the last fifth of the time move by less than 2 %; the film therefore shows them from about 4.6 and 7.7 s on |
+| breathing | frame 4 at each side in 7 s; angle 3 % of the degree in 9 s |
+| dark ground | #1f2024 |
+| shadow | shape of the slide, moved 8 to the right and 8 down; 35 wide, from 13 inside its edge to 22 outside, soft at both ends. It takes up to 60 % of the ground's brightness: beside the right and the lower edge 56 % is gone, beside the left and the upper one 21 % |
+| edge of the slide | one px, covered by its share |
+
+| Sound | When | Level |
+|---|---|---|
+| key, for every letter typed or deleted | with the letter | .8 |
+| two short notes | .55 s in beat 2; 4.7 s in beat 3, an octave lower | 1 |
+| very low pulse | 5.6 s, when the frame has nearly reached the edge | .5 |
+| creak | 7.7 s, when the tilt becomes visible | .5 |
+| glass chord comes, hum goes down to under half | from 5 s in beat 3, over about 2 to 4 s | quiet |
