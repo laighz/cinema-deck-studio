@@ -171,7 +171,7 @@ export function makeReferenceDeck(source, input, customFiles = new Map(), { draf
   html = patchSound(html, soundConf(content, customFiles, undefined, own));
   html = patchSharp(html);
   html = scrubReference(html);
-  html = patchBench(html, process.argv.includes('--bench'));
+  html = patchBench(html, process.argv.includes('--bench'), process.argv.includes('--cost'));
   reportTraces(html, input);
 
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];

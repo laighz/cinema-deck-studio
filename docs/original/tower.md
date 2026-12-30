@@ -22,7 +22,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
-| paper wall | solid | one mesh of 40 × 10 cells per sheet, bent and folded in the vertex shader; surface with `kit.shader`: fibre, folds, light that shines through | 47 sheets, 16:9, white. Each bulges by up to 1.1 m in its own way; dark fold line of 10 cm; a gust of 34 cm runs up every 8 s | The hero. It has the format of a slide, so the audience sees its own slide standing in a landscape. It grows sheet by sheet at the same scale: a new sheet instead of a new axis is the whole claim. The folds count the height, the low sun from the side makes every bulge a soft grey band | stays |
+| paper wall | solid | one mesh of 40 × 10 cells per sheet, bent and folded in the vertex shader; surface with `kit.shader`: fibre, folds, light that shines through | 47 sheets, 16:9, white. Each bulges by up to 1.1 m in its own way; dark fold line of 10 cm; a gust of 34 cm runs down every 8 s | The hero. It has the format of a slide, so the audience sees its own slide standing in a landscape. It grows sheet by sheet at the same scale: a new sheet instead of a new axis is the whole claim. The folds count the height, the low sun from the side makes every bulge a soft grey band | stays |
 | red line | solid | tube along the curve, laid on the bent paper, own shadow to the left; ball at the tip, black discs on the points | 1; 25 cm thick on the first sheet, 95 cm from the fifth on, never under 3 px; ball of .4 to 1.3 m radius, half as thick as wide; from 283 m up dashes of 13.6 m with gaps of 8.4 m | The only strong colour, eye and lens follow its tip. Solid is measured, dashed is only continued: that is said without a legend. Without thickness and shadow it would be a line on a screen | stays |
 | chart | flat, print | canvas of 2560 × 1440 as the face of the lowest sheet (`kit.canvas`) | title 1.5 m high, four pale lines, 9 years, 31 px type | Makes the wall a measurement. One line is 7 m, here and at the top. Without it the red line is decoration | stays |
 | labels | flat, print | letters from one canvas on strips that bend with the paper: a plain sans, medium weight, dark brown for the names, pale grey for the numbers | a pale line every 7 m, every fourth 10 cm thick with a number 2.1 m high; six names beside points of the line, 1.3 to 3.1 m high, larger the higher; the last one stands at 283 m, the tip in beat 4 has no name | The floor numbers of the lift. They run past the lens and make speed and height readable. Without them the flight runs along a white wall | stay |
@@ -43,10 +43,10 @@ Script of a scene that exists, written from its film, its measurement and its co
 | Layer | Who or what | What it does, how fast | Beats |
 |---|---|---|---|
 | front | ground | the mirror trembles on its small ripples | 1 |
-| middle | paper wall | sways by 7 cm, a gust of 34 cm runs up every 8 s | all |
+| middle | paper wall | sways by 7 cm, a gust of 34 cm runs down every 8 s | all |
 | middle | mist | drifts over the water in front of the wall | 1 |
 | back | birds | 22 circle once in 52 s | 1, 2 |
-| front | paper wall | the lower sheet sways in the gust that runs up every 8 s | 2 |
+| front | paper wall | the lower sheet sways in the gust that runs down every 8 s | 2 |
 | middle | birds | the upper flock of 16 circles left of the wall | 3 |
 | middle | cloud deck | the near cloud tops drift to the left at 7 m/s | 3 |
 | back | cloud deck | the clouds drift to the left at 7 m/s as far as the horizon | 3 |
@@ -187,7 +187,7 @@ First frame = last frame of beat 2. The eye reads the words, goes along the hori
 | Horizon | 5 to 16 km | 54–57 | clouds melt into a white line |
 | Sky | – | 0–54 | clean blue, darker upwards |
 ### Ground
-The cloud deck takes its place: tops as large as hills, close ones 200 m wide, flat strips far away. The real ground is only a blue in the gaps. It ends in haze at 16 km.
+The cloud deck takes its place: tops as large as hills, close ones 200 m wide, flat strips far away. The real ground is only a blue in the gaps. The deck ends at 5.2 km, beyond it only haze.
 ### Camera
 | s | Lens at | Looks at | Angle |
 |---|---|---|---|

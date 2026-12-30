@@ -15,6 +15,8 @@ Three things critics asked about: a 0 is allowed and useful, it means the line f
 
 Write the grades and the weaknesses into `review/scores.md`, one round under the other. Fix the lowest scene first, then the weakness that several scenes share. After two rounds stop polishing a scene that still fails: its idea is the problem, not its light. Go back to the storyboard and give the claim another picture: a new hero, not a new light. Do this for at least the lowest scene and for a peak below 12 before you hand over; a new still costs little, a peak that nobody remembers costs the talk. That is one round for two scenes, then stop, whatever the grades say: no fresh author has reached 12 on average so far. Only then deliver, and say which scenes stay below 12.
 
+The sentence a critic writes is the way to the repair: look it up in [techniques](techniques.md), which is sorted by such sentences.
+
 ## Better, or only different?
 
 Grades swing by one to three points from critic to critic, so a repair that lifts a frame a little does not show in them. A pair does. Keep the old review folder, build the new version, and let two strangers choose:

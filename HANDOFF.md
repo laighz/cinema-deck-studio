@@ -25,7 +25,8 @@ The order is [docs/handoff/MODEL-SCENE.md](docs/handoff/MODEL-SCENE.md) (German,
 2. Running: the script of `stopped` for the bridges deck, then the scene moves from `evals/model-scene` into `examples/bridges`.
 3. Running: the other scenes after [docs/handoff/REST-SCENES.md](docs/handoff/REST-SCENES.md), each in its folder `out/model/<scene>/` (not in git). `chain` and `film` first, then `charts` and `crack`, then `fog` (only quiet life), `call` stays. Two blind critics per scene (old, new, target).
 4. **Until all scenes are in, the bridges deck does not build without `--draft`** and the test "the guide has a complete example" stops at `chain`: by the new rule 12 of its 19 beats are too still.
-5. Still open for the user: the measurement of `musterszene-messung.html` on their M4.
+5. Measured by the user on 30 December: the model scene runs at 30 fps on their M4 (19 and 25.5 ms per frame, goal 14). Fewer pixels do not help. Next: the table of costs (`build.mjs … --cost`) from the same machine, then take the most expensive part down, then the same budget for the other scenes. See findings, point 25.
+6. The way into the analysis is [techniques.md](skill/cinema-deck/references/techniques.md): sorted by complaint, every line leads to a page. A builder adds the missing parts to `kit.living` after [docs/handoff/KIT-PARTS.md](docs/handoff/KIT-PARTS.md).
 
 A script also runs as code now: `script.mjs code topic.json <scene>` (grey boxes, camera, words).
 
