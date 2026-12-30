@@ -39,11 +39,11 @@
 | roof flap | solid | the same bars, one pane with a frame, a rod | 1 | Explains the draught that moves the film, and lets the last ray in | stays open |
 | rails | solid | plain bars and clips of the kit | 20, dark iron, 5 cm; a clip on every strip | Film has to hang on something | stay |
 | floor | solid | one shader: boards with their own tones, joints, nails, wear along the aisle, a soft mirror | 94 boards side by side, each 3 to 5 m long | Carries the coloured light; it leads down the aisle | leaves by camera |
-x
+| ladder | solid | `ladder` of the library (CC0), on a cart of kit planks with four wheels | 1; 2.7 m high with its cart, dark wood | Somebody hangs up all this. The known size in the hall | leaves by camera |
 | light table | solid | `table` of the library (CC0), on it a slanted light desk of the kit with a glowing glass, three pieces of film, three tins `can`, a stool | 1 | The place where somebody works, and it is still switched on. The magnifier comes from here | leaves by camera |
 | mug | solid | `mug` of the library, yellow enamel (CC BY), steam from `living.smoke` | 1; the steam rises 50 cm | Whoever works here has left a minute ago | leaves by camera |
 | baskets | solid | `basket` of the library (CC0) with rolled film from the kit | 3 | Like washing: the next strips to hang up | leave by camera |
-x
+| plants | solid | `planter` and `potplant` of the library (CC0), leaves from `living.foliage` and `living.tuft`, a watering can | 43 along both walls, 40 cm to 1.6 m high, three kinds, in groups of two to five | Life along the glass, green against the blue shade | stay, out of the picture in beat 3 |
 | creeper | solid | leaves of the kit on two ribs, grown along the arch | 5,000 leaves of 9 cm | The garden comes in. It frames the picture at the left | stays |
 | garden | solid | `living.foliage` with real leaves, `living.lump` for the hills, a lawn | 60 trees 5 to 9 m high, 2 rows of hills | The world outside, bright and awake; what one sees through old glass | stays |
 | haze | air | the air of the kit (`living.air`), one for all things | blue-grey away from the sun, warm towards it: a tenth after 5 m, a third after 18 m, two thirds after 45 m | Layers: every rank is paler than the one before | stays |
@@ -83,25 +83,26 @@ The last frame of the scene before, a round light on dark steel, shrinks into a 
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
 | light on the steel, first | 0–100 | 0–100 | #fff0c8 #4a4038 | the last frame of the scene before: a warm round light on a steel plate, still as large as the screen |
-| first strip | 55–98 | 0–100 | #fbe7b4 #4a2c1c | the sun shines through it. Its middle picture fills x 60 to 92, y 29 to 71; the ones above and below are cut by the edges. In every picture: cream sky, a grey beam that rises to the right, #8f9ba8 with rust #a8623a, a brace, a strip of river, white corners, a red dot. Beside the pictures the brown base with bright holes |
-| glass | 0–55 | 0–56 | #6d95c4 #2f5688 | the vault of the hall, far out of focus: calm blue with the soft paler bands of the ribs, the ground for the words |
-| garden | 0–24 | 40–60 | #8fa86a #3d5a4a | through the glass at the left: soft green balls of light |
-| film strips | 0–55 | 17–66 | #b49a78 #46556a | the left block, 16 m away, in the shade of the cloud, dull and soft; at x 46 to 55 the ranks behind the first strip, warmer |
-| floor | 0–55 | 62–100 | #7d7a7c #3a4050 | boards in blue shade, out of focus, a first warm patch at x 40 to 55 |
-| ladder | 0–5 | 0–100 | #4d4a50 #23262f | the edge of it, dark and soft, cut by the left edge |
-| caption | 5–49 | 10–39 | #fbf7ef | on the blue glass |
-First frame = last frame of the scene before. The eye goes to the strip in the sun and waits for what comes down; the hall behind it is too soft to compete.
+| first strip | 56–96 | 0–100 | #fbdf90 #6a4028 | the sun shines through it. Its middle picture fills x 61 to 91, y 31 to 68; the ones above and below are cut by the edges. In every picture an evening sky with streaks, a grey beam that rises to the right, its web in shade, rust #a8623a on it, a brace, a strip of glittering river, white corners, a red dot. Beside the pictures the brown base with bright holes, a bright line on both edges, two hair scratches, specks of dust |
+| glass | 0–48 | 0–40 | #4d7db8 #2f5688 | the vault of the hall, a little out of focus: blue with thin dark ribs |
+| garden | 0–48 | 32–68 | #8fa86a #3d5a4a | through the glass and at the end of the aisle: green |
+| film strips | 0–55 | 4–68 | #8a86a0 #3c4c68 | the left block, 16 m away, in the shade of the cloud, dull and soft, the ground for the words; at x 47 to 55 the next strip of the right block, in the sun, turquoise |
+| floor | 0–48 | 62–100 | #d8bc94 #4a5a74 | boards in blue shade, on them a wide warm patch where the sun comes through a gap in the cloud, x 12 to 48, y 74 to 95 |
+| ladder | 7–23 | 43–96 | #c49a60 #2c2622 | behind the words, on its cart, its boards in the sun |
+| garden, right | 96–100 | 0–100 | #7d8a70 #4a5a78 | beside the first strip: strips of the right block, soft, and green behind them |
+| caption | 6–49 | 10–39 | #fbf7ef | on the shaded film and the blue glass |
+First frame = last frame of the scene before. The eye goes to the strip in the sun and waits for what comes down; the hall behind it is soft and in shade, but one sees that it is a hall.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
 | Front | 0.4 m | 0–100 | The first strip, every grain of the film to be seen |
-| Middle | 2 to 6 m | 0–100 | Edges of the next strips, the ladder, soft |
+| Middle | 2 to 10 m | 0–100 | The next strips, the ladder on its cart, a basket with rolled film in a patch of sun |
 | Back | 16 to 40 m | 17–66 | The left block, the ribs, the far end in haze |
 | Outside | 45 m and more | 0–60 | Garden and sky behind the glass |
 
 ### Ground
-We stand between hanging film; in front of us film from the upper to the lower edge. The floor shows only at the left, y 62 to 100: boards in soft blue shade that run away to the far end.
+We stand between hanging film; in front of us film from the upper to the lower edge. The floor shows only at the left, y 62 to 100: boards that run away to the far end, in blue shade with one patch of sun.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
@@ -109,10 +110,10 @@ We stand between hanging film; in front of us film from the upper to the lower e
 | 0 | 0.862, 2.17, 0.575 | 0.892, 2.18, 0 | 34° |
 | 5.1 | 0.87, 2.17, 0.55 | 0.897, 2.18, 0 | 34° |
 | 6 | 0.87, 2.17, 0.55 | 0.897, 2.18, 0 | 34° |
-Two hands from the strip, which stands in the right half. It creeps 2 cm nearer. Sharp: the first strip; everything behind it melts.
+Two hands from the strip, which stands in the right half. It creeps 2 cm nearer. Sharp: the first strip; the hall behind it is soft by 6 pixels, one still sees what stands there.
 
 ### Light and air
-A cloud lies over the hall, only its edge is already free: the sun stands behind the first strip and shines through it, warm white #fbe7b4, and through the upper pictures of the next ranks. The hall behind lies in soft blue shade, #6d95c4 in the glass, #46556a on the film. A glow lies round every bright picture. Lightest #fff6dc in the holes of the film, darkest #2a1a12 on the base of the film.
+A cloud lies over the hall, only its edge is already free: the sun stands behind the first strip and shines through it, warm white #fbe7b4, and through the upper pictures of the next ranks. A gap in the cloud lets a second patch of sun on the boards 12 m away. The rest of the hall lies in soft blue shade, #4d7db8 in the glass, #46556a on the film. A glow lies round every bright picture. Lightest #fff6dc in the holes of the film, darkest #2a1a12 on the base of the film.
 
 ### Seconds
 | s | What happens |
@@ -129,15 +130,16 @@ A cloud lies over the hall, only its edge is already free: the sun stands behind
 - picture with the crack: stays, one of the soft ones far left
 - glass, ribs, rails, roof flap, floor, garden, haze, sun: stay
 - ladder, light table, mug, baskets, plants, creeper: stay
-- magnifier: stays, over the aisle at the first left rank, too small and soft to be seen
+- magnifier: stays, on the light desk at our left, outside the picture
 - coloured light: stays, a first patch on the boards
+- shafts: stay, not yet to be seen
 - light on the steel: leaves by the cut, faded into the film at 3.2 s
 
 ### Words and sound
 Caption x 6, y 10–33, 76 px, three lines up to 42 % wide, "In May 2019 a", "drone filmed a", "bridge in Memphis."; under it the source line "Arkansas Department of Transportation, 2021", 28 px, y 36–39. White on the blue glass. Sound: a clockwork music, quiet, begins with the cut; one `tick` with every picture, at 2.7, 3.3, 3.9 and 4.5 s.
 
 ### Not like this
-A drone in the sky. A projector with a beam. A black hall. A strip of film that waves like a ribbon. White empty frames. The crack in one of the near pictures. A sharp busy hall behind the words.
+A drone in the sky. A projector with a beam. A black hall. A strip of film that waves like a ribbon. White empty frames. The crack in one of the near pictures. A sharp busy hall behind the words. A blurred nothing behind the words.
 
 ### Hand-over
 The first strip. The lens goes back from it, and it becomes one of 470.
@@ -150,36 +152,37 @@ We step back, the cloud goes, and the sun runs through one rank after the other.
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| glass | 0–62 | 0–60 | #7fabd8 #24508f | deep blue sky through the vault, the ground for the words; it gets pale and warm towards the sun |
-| ribs | 0–60 | 0–66 | #b7c6d6 #5f7794 | thin pale arches, the nearest ones at the left edge and over the words only as quiet lines; behind x 35 they stand close and melt into the haze |
-| sun | 61–64 | 8–13 | #fffaf0 #f7eee0 | half behind the upper end of the film, its glow over x 45 to 80, y 0 to 30 |
-| film strips | 47–100 | 0–76 | #fbe0a4 #57412f | the right block, a wall of coloured light that runs away to the aisle. Near ones 4 % wide, cream, honey, turquoise and sky blue, taller than the screen; far ones under 1 % wide, pale. Their upper ends step down from 60, 10 to 47, 47, their lower ends up from 72, 76 to 47, 64 |
-| first strip | 70–74 | 0–76 | #fbe7b4 #6b4a34 | now one of them |
-| film strips, left block | 27–45 | 39–66 | #e8d3a8 #8a8f98 | 13 side by side in every rank, nine ranks, softer and paler, with the haze between them |
-| picture with the crack | 44–45 | 57–59 | #c8c4b4 #8c8a80 | grey among the others; nobody is told |
+| glass | 0–66 | 0–60 | #5a90cc #1c4a88 | deep blue sky through the vault, the ground for the words; it gets pale and warm towards the sun. Its bars are only a little lighter than the sky |
+| ribs | 0–66 | 0–66 | #8d9fae #4a5c6e | thin arches, darker than the sky; behind x 35 they stand close and melt into the haze |
+| sun | 59–63 | 7–13 | #fffaf0 #f7eee0 | half behind the upper end of the film, its glow over x 45 to 80, y 0 to 30 |
+| film strips | 46–100 | 0–100 | #fbdc90 #57412f | the right block, coloured light that runs away to the aisle. Near ones 4 % wide, honey, turquoise, sky blue, coral, taller than the screen, no two feet at the same height; far ones under 1 % wide, pale. At x 67 to 71 and 81 to 85 lanes through which one sees the glass wall and the garden; two strips there show their edge |
+| first strip | 70–74 | 0–73 | #fbdc90 #6b4a34 | now one of them, honey |
+| film strips, left block | 26–45 | 37–69 | #e8c890 #8a8f98 | 13 side by side in every rank, softer and paler, with the haze between them |
+| picture with the crack | 43–45 | 56–59 | #c8c4b4 #8c8a80 | grey among the others; nobody is told |
 | garden | 0–34 | 40–68 | #a9b86a #3f5f4c | through the left wall: crowns with real leaves, sunny side to the right, hills in the haze behind |
 | creeper | 0–13 | 20–78 | #7f9a3c #2c4a2a | on the two nearest ribs of the left side, cut by the edge |
 | plants | 0–34 | 62–84 | #7d9440 #34502f | the row along the wall, smaller and smaller |
-| ladder | 29–39 | 36–86 | #6a5140 #2e2722 | dark against the bright far strips, a shadow runs from it towards the lens |
-| light table | 0–32 | 82–100 | #fff3d8 #6e4e34 | cut by the left and the lower edge; its pane glows |
-| mug | 26–28 | 79–84 | #f0b51e #8a5c0c | yellow, with steam up to y 68 |
-| floor | 0–100 | 66–100 | #d8b98c #6b5a58 | warm boards; the coloured light lies on them in long bands |
-| coloured light | 14–96 | 68–100 | #ffd98a #6fb0c0 | bands of soft pictures that run towards the lens and to the left |
-| caption | 5–50 | 10–41 | #fbf7ef | on the blue glass |
-First frame = last frame of beat 1. The eye goes from the sun along the wall of film into the depth and back to the number. What else could catch it: the ladder and the table; both are darker than the film and stay under the horizon of the words.
+| ladder | 36–44 | 53–76 | #b09060 #2e2722 | dark against the bright far strips |
+| light table | 0–39 | 78–100 | #fff3d8 #3a2a1e | the best worked thing in front: the slanted glass glows, x 0 to 29, y 78 to 96, three pieces of film lie on it, and the magnifier, x 6 to 20, y 79 to 92, which makes a blue picture larger; its red cord goes over the edge of the table; cut by the left and the lower edge |
+| shafts | 33–62 | 10–85 | #fff0c8 #e8d0a8 | the clearest one from the sun over the end of the aisle down to the boards |
+| mug | 32–36 | 88–95 | #f0c030 #6a5410 | yellow, with steam up to y 65 |
+| floor | 14–100 | 66–100 | #e8cfa0 #8a7468 | warm boards; the coloured light lies on them in soft patches |
+| coloured light | 14–100 | 68–100 | #f0b080 #a0c8b8 | wide patches, honey and coral, one in five turquoise or blue, broken at the joints of the boards |
+| caption | 5–48 | 9–37 | #fbf7ef | on the blue glass, above the trees |
+First frame = last frame of beat 1. The eye goes from the sun along the wall of film into the depth and back to the number. What else could catch it: the ladder and the table; both stay under the horizon of the words.
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
-| Front | 4 to 6 m | 0–100 | Light table with the mug at the lower left, the first ranks at the right, taller than the screen |
+| Front | 3 to 6 m | 0–100 | Light desk with the magnifier and the mug at the lower left, the first ranks at the right, taller than the screen |
 | Hero | 5 to 34 m | 0–76 | The right block, closer and closer |
-| Middle | 10 m | 36–86 | The ladder, plants and creeper along the wall |
+| Middle | 14 m | 53–76 | The ladder, plants and creeper along the wall |
 | Left | 21 to 33 m | 39–66 | The left block, a wall of small light pieces |
 | End | 43 m | 39–67 | The end wall, half gone in the haze |
 | Outside | 50 to 900 m | 0–68 | Garden, hills, sky |
 
 ### Ground
-Boards that run down the hall. They come into view 5 m in front of us, bright where the sun lies on them, with the coloured bands of the strips and thin shadow lines of the ribs; under the right block they lie in coloured shade. The stone foot of the wall closes them at the left, the haze at the far end.
+Boards that run down the hall. They come into view 5 m in front of us, bright where the sun lies on them, with soft patches of colour and thin shadow lines of the ribs; under the right block they lie in coloured shade. The stone foot of the wall closes them at the left, the haze at the far end.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
@@ -191,7 +194,7 @@ Boards that run down the hall. They come into view 5 m in front of us, bright wh
 | 4 | -1.38, 1.66, 4.95 | -0.17, 2.82, -5.8 | 47.5° |
 | 4.8 | -1.5, 1.64, 5.2 | -0.2, 2.80, -6 | 48° |
 | 8 | -1.5, 1.64, 5.2 | -0.2, 2.80, -6 | 48° |
-One step back out of the ranks, 5 m, and down to eye height, looking up by 6°, so the hall towers. Soft start, soft end. In the end everything is sharp.
+One step back out of the ranks, 5 m, and down to the height of the light desk, looking up by 6°, so the hall towers. Soft start, soft end. In the end everything is sharp.
 
 ### Light and air
 The edge of the cloud runs from the lens to the far end: where it has passed, the sun goes through the film and the colours fall on the boards. The sun stands 17° right of the aisle and 25° high, behind the film; so every strip shines and its base stays dark, and shadows and colours come towards the lens. Blue sky light fills the shade, #6b7f9c on the iron. Haze: every rank a little paler, warm #f3e2c4 towards the sun, #a9bdd6 at the left. Lightest #fffaf0 at the sun, darkest #2e2722 under the ladder and on the base of the near film.
@@ -211,18 +214,19 @@ The edge of the cloud runs from the lens to the far end: where it has passed, th
 - first strip: stays, now one of 470
 - picture with the crack: stays, at 44, 58, lit like all the others; nobody is told
 - coloured light: changes, from one first patch to the whole floor
+- shafts: change, from nothing to clear bands, as the sun gets through, 2 to 5 s
 - glass, ribs, rails, roof flap, floor, garden, haze, sun: stay
 - ladder, light table, mug, baskets, plants, creeper: stay
-- magnifier: stays, over the aisle at 46, 56, half a per cent of the screen wide
+- magnifier: stays, on the light desk; it comes into the picture with the step back
 
 ### Words and sound
-Figure "5 hours" 210 px at x 6, y 10–27, up to 50 % wide; under it "of film, one picture per second", 38 px, y 31–35; then the source line "NC State University, 2021 · Illustration", 28 px, y 37–41. White, on the blue glass. Sound: `whoosh` at .4 s with the step back; `swell` at 1.4 s with the sun; `gust` at 2.3 s; `paper` three times, 2.6, 3.4 and 4.3 s, softer and farther, the rustle of the strips; the clockwork music goes on.
+Figure "5 hours" 186 px at x 6, y 9–24, up to 48 % wide; under it "of film, one picture per second", 38 px, y 28–31; then the source line "NC State University, 2021 · Illustration", 28 px, y 34–37, above the trees. White, on the blue glass. Sound: `whoosh` at .4 s with the step back; `swell` at 1.4 s with the sun; `gust` at 2.3 s; `paper` three times, 2.6, 3.4 and 4.3 s, softer and farther, the rustle of the strips; the clockwork music goes on.
 
 ### Not like this
-A dark hall. A person in the aisle. Bare floor. Strips that hang from nothing. Strips like bar codes, without pictures, all at the same height. A greenhouse full of palms in which the film is lost. An arrow to the right picture.
+A dark hall. A person in the aisle. Bare floor. Strips that hang from nothing. Strips like bar codes, without pictures, all at the same height. A fence without a gap. A floor with stripes like a fan. A greenhouse full of palms in which the film is lost. An arrow to the right picture.
 
 ### Hand-over
-The picture at 44, 58. It is the only one that keeps the sun.
+The picture at 44, 58. It is the only one that keeps the sun. And the magnifier, which now has work.
 
 ## Beat 3 · 7 s · "< 1 second shows the crack. Nobody noticed."
 
@@ -232,12 +236,12 @@ A cloud goes before the sun. One ray still falls through the open flap on one pi
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
-| magnifier | 54–96 | 0–86 | #6a675f #14100c | ring x 54 to 96, y 15 to 86, glass x 57 to 93, y 18 to 82; the handle goes up from the ring to the upper edge at x 75 |
-| picture in the magnifier | 60–90 | 32–68 | #d5d6cf #0a0705 | a light grey beam with two rows of rivets that rises a little; above and below it khaki water, #a99a72; the crack at x 76 to 79, black, wide at the top, a hair at the bottom, rust on both sides, #a8623a. White corners, red dot, bright holes at both sides. Above and below it half of the next pictures |
-| film strips | 0–100 | 0–100 | #8a8478 #2f3c50 | in soft blue shade, their pictures dull, out of focus; the strip of the lit picture goes on above and below the magnifier, x 66 to 84 |
-| glass | 0–100 | 0–60 | #7d97b8 #45617f | between the strips: the far end of the hall and the sky under the cloud, soft |
-| floor | 0–100 | 74–100 | #6f7686 #39424f | between the feet of the far strips, soft |
-| caption | 5–44 | 10–48 | #fbf7ef | on the shaded film |
+| magnifier | 57–98 | 0–85 | #d8c8b0 #14100c | ring x 57 to 98, y 12 to 85, glass x 59 to 95, y 16 to 83; the handle goes up from the ring to the upper edge at x 76 |
+| picture in the magnifier | 60–94 | 29–70 | #d5d6cf #0a0705 | a light grey beam with two rows of rivets that rises a little; above and below it khaki water, #a99a72; the crack at x 78 to 82, black, wide at the top, a hair at the bottom, rust on both sides, #a8623a. White corners, red dot. Above and below it half of the next pictures |
+| film strips | 0–100 | 0–100 | #7d90b0 #2f3c50 | in soft blue shade, out of focus; the strip of the lit picture goes on above and below the magnifier, x 63 to 87; between the near ones far ones that still have sun, #c88850 |
+| glass | 0–100 | 0–60 | #5f88bc #45617f | between the strips: the sky under the cloud, soft |
+| floor | 0–100 | 74–100 | #e0c498 #5a6478 | between the feet of the strips the boards of the far end, still in the sun: the warm rest |
+| caption | 5–54 | 10–44 | #fbf7ef | on the shaded film |
 First frame = last frame of beat 2. The eye goes to the crack: the darkest thing in the lightest place.
 
 ### Depth
@@ -249,7 +253,7 @@ First frame = last frame of beat 2. The eye goes to the crack: the darkest thing
 | End | 10 to 25 m | 0–80 | The end of the hall, glass, green and pale sky, out of focus |
 
 ### Ground
-The lens is 2.5 m above the floor, between the strips, and looks almost level. The boards show only far behind and soft, y 74 to 100, in blue shade.
+The lens is 2.5 m above the floor, between the strips, and looks almost level. The boards show only far behind and soft, y 74 to 100, in the last sun of the hall.
 
 ### Camera
 | s | Lens at | Looks at | Angle |
@@ -265,30 +269,32 @@ The lens is 2.5 m above the floor, between the strips, and looks almost level. T
 A flight of 20 m down the aisle, past the ladder at our left. Soft start, soft end. The lit picture never leaves the screen. Sharp: the lit picture and the magnifier; what stands behind them melts.
 
 ### Light and air
-From .2 to 1.8 s the shade of the cloud comes from the far end towards us: the colours go from the boards, the film falls back to a third of its light, blue and soft, #8a8478. It does not get dark: the sky still stands over the glass, #7d97b8. One ray is left; it comes through the open flap, a thin bright band in the haze, and ends on one picture, #fff0cc from afar. In the end this picture is the lamp of the scene: it lights the ring of the magnifier from behind. Lightest #fff6dc in the holes beside the picture, darkest #0a0705 in the crack.
+From .2 to 1.8 s the shade of the cloud comes from the far end towards us: the colours go from the boards, the film falls back to a third of its light, blue and soft, #8a8478. It does not get dark: the sky still stands over the glass, #7d97b8, and the last ranks and the boards at the far end keep their sun. One ray is left; it comes through the open flap, a thin bright band in the haze, and ends on one picture, #fff0cc from afar. In the end this picture is the lamp of the scene: it lights the ring of the magnifier from behind. Lightest #fff6dc in the holes beside the picture, darkest #0a0705 in the crack.
 
 ### Seconds
 | s | What happens |
 |---|---|
 | 0–.7 | The old number leaves upwards |
+| .1–1.5 | A runner on the rail over the aisle pulls the red cord tight, the magnifier rises from the light desk and swings over the aisle |
 | .2–1.8 | The shade of a cloud runs up the hall, only one picture keeps the sun |
-| .8–5.4 | The flight down the aisle. The ladder passes on our left at 2.7 s |
-| 3.9–6.7 | Event: the gust pushes the magnifier along its rail. It swings in from the right, passes the picture, the crack slides through the glass at 5 s and is gone again; it swings back and stops exactly over it at 6.6 s |
+| .8–5.4 | The flight down the aisle, behind the magnifier. The ladder passes on our left at 3 s |
+| 3.9–6.7 | Event: the runner stops over the picture. The magnifier swings in from the right, passes the picture, the crack slides through the glass at 5 s and is gone again; it swings back and stops exactly over it at 6.6 s |
 | 5–7 | The number and its lines rise |
 | from 7 | Everything stands, 4 s and longer (`hold` in the deck) |
 
 ### Things
 - film strips: stay, in shade
 - picture with the crack: stays, the only one in the sun
-- magnifier: moves, along its rail to the picture
+- magnifier: moves, from the light desk along the rail to the picture
 - first strip, ladder, light table, mug, baskets, floor: leave by camera until 4 s
 - plants, creeper, ribs, rails, roof flap: leave by camera until 4.8 s
-- coloured light: leaves by light, with the sun
+- coloured light: leaves by light, with the sun, only at the far end a rest stays
+- shafts: leave by light until 1.4 s
 - glass, garden, haze: stay, in shade
 - sun: leaves by light, behind the cloud; one ray stays
 
 ### Words and sound
-Figure "< 1" 210 px at x 6, y 10–27; "second", 47 px, y 29–33; "shows the crack. Nobody noticed.", 38 px, y 36–40; then the source line "NC State University, 2021 · Arkansas Department of Transportation, 2021", 28 px, two lines, y 41–48. White, up to 39 % wide. Sound: `gust` at .2 s, the wind that comes with the cloud, and `paper` at .7 s; `whoosh` at 1.6 s with the flight; `creak` at 4 s, the runner of the magnifier on its rail; `clink` at 6.5 s, as it comes to rest; the music goes on, quiet.
+Figure "< 1" 210 px at x 6, y 10–27; "second", 47 px, y 29–33; "shows the crack. Nobody noticed.", 38 px, y 36–40; then the source line "NC State University, 2021 · Arkansas Department of Transportation, 2021", 28 px, one line, y 41–44. White, up to 54 % wide. Sound: `gust` at .2 s, the wind that comes with the cloud; `creak` at .45 s as the cord takes up the magnifier; `paper` at .7 s; `gear` at 1 and 2.5 s, quiet, the runner on its rail; `whoosh` at 1.6 s with the flight; `creak` at 4.5 s as the runner stops; `clink` at 6.5 s, as it comes to rest; the music goes on, quiet.
 
 ### Not like this
 A black hall. A cut to the lit picture. A crack with a red circle. A hand. A magnifier that lies flat like a symbol, or a zoom without a tool. A photo of the real crack. Bright pictures behind the words.

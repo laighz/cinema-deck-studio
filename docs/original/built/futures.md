@@ -2,7 +2,7 @@
 
 **The trick:** every body is a plain shape. What looks rich is one light for all: shade baked once from above, air in the colour of the sky behind each thing, dabs of light and dark on everything green. The sun one sees and the sun that lights the land are two.
 
-Read in the code unless marked **[m]** measured in a frame, **[s]** seen with the term switched off, **[c]** calculated, **[g]** guess.
+Read in the code unless marked **[m]** measured in a frame, **[s]** seen with the term switched off, **[c]** calculated.
 
 ## Drawing order
 
@@ -53,7 +53,7 @@ Once, at the start: a noise tile (256²), a noise volume (64³), and per world t
 
 **Waves.** Only a slope, never a body: three noises of 4.5, .9 and .3 m that drift different ways; .085 steep, .13 more in a gust, flat at the shore.
 
-**Strokes.** Nobody draws them. The slope tears up the mirror picture, twice as far vertically as sideways; the low lens presses the pieces into level dashes. Far from the sun the white dashes **are mirrored clouds and houses** [s]. Mirror share follows the angle and stops at 80 %. Foam lies at the shore; caps come only in gusts.
+**Strokes.** Nobody draws them. The slope tears up the mirror picture, clouds included and not blurred, 1.7 times as far vertically as sideways; the low lens presses the pieces into level dashes. Far from the sun the white dashes **are mirrored clouds and houses** [s]. Mirror share follows the angle and stops at 80 %. Foam lies at the shore; caps come only in gusts.
 
 ### Slopes and woods (22 %)
 
@@ -153,11 +153,11 @@ Last beat, second 5; frames in `out/built/futures/`.
 
 **4. One big shade, baked from above.** *When:* "things float", "the lawn is a green area". *How:* (1) look straight down once and store heights, crowns as lids; (2) from every dot walk towards the key and store how high one must be to see it; (3) a fine picture for the stage, a coarse one for the land; (4) every body asks it; (5) let the shade of the hero fill a quarter of the front, without spots of light. *Without it:* the picture has no dark. *Kit:* `kit.shadows` does half of it: only round one place.
 
-**5. Lawn as light, blades as strokes.** *When:* "plastic lawn", "carpet", "noise". *How:* (1) blades 2 to 3 px wide at any distance; (2) lit like the ground, not by their own face; (3) tip twice as bright as root; (4) the ground a third darker under blades, equal where they end; (5) two sizes of patches, straw where both meet; (6) blades cut into something bright at the crest. *Without it:* mud, or combed felt. *Kit:* `kit.living.lawn` does it, except (4).
+**5. Lawn as light, blades as strokes.** *When:* "plastic lawn", "carpet", "noise". *How:* (1) blades 2 to 3 px wide at any distance; (2) lit like the ground, not by their own face; (3) tip twice as bright as root; (4) the ground a third darker under blades, equal where they end; (5) two sizes of patches, straw where both meet; (6) blades cut into something bright at the crest. *Without it:* mud, or combed felt. *Kit:* `kit.living.lawn` does half of it: thinner blades, no (4).
 
 **6. Dabs and a cut rim.** *When:* "lollipops". *How:* (1) four overlapping balls; (2) cell noise at about a tenth of the crown, bright in the middle, dark at the rim; (3) let it tilt the surface; (4) where the ball turns away, cut out all between the dabs; (5) dark foot; (6) a colour per tree, mostly dark, few straw and rust. *Without it:* balloons. *Kit:* `kit.living` does half of it: dabs of light, no tilt, no cut.
 
-**7. Water that tears a mirror.** *When:* "blue stripes", "a blue plate". *How:* (1) draw shore and sky upside down, small; (2) slope from three noises, 5 : 1 : ⅓; (3) shift the look-up by it, mostly vertically; (4) cap the mirror at 80 %, teal below; (5) flat at the shore, rougher in gusts; (6) put something white behind the water: it makes the strokes. *Without it:* glass. *Kit:* `kit.mirror` does half of it: the tearing is missing.
+**7. Water that tears a mirror.** *When:* "blue stripes", "a blue plate". *How:* (1) draw shore, sky and clouds upside down, small; (2) slope from three noises, 5 : 1 : ⅓; (3) shift the look-up by it, mostly vertically; (4) cap the mirror at 80 %, teal below; (5) flat at the shore, rougher in gusts; (6) put something white behind the water: it makes the strokes. *Without it:* glass. *Kit:* `kit.ocean` with `reflect` does half of it: it tears, but blurs the mirror; `kit.living.river` has no clouds in it.
 
 **8. Cream in the shade.** *When:* "houses like stickers", "grey boxes". *How:* (1) off-white roofs, four near wall colours; (2) two weak warm lights for walls only, from the lens side; (3) a grid shifted by a seventh, with holes from a second noise; (4) dark bushes between; (5) windows that melt before they flicker. *Without it:* concrete. *Kit:* missing.
 
@@ -172,10 +172,10 @@ Our model scene (`stopped`, on `kit.living`):
 | Sun | rings 24° to 3° | 13° and 5°; sky turns blue sooner |
 | Crown | cell dabs, tilt, cut rim | soft dabs, whole outline; real leaves only near |
 | Greens | olive to straw, a colour per tree | seven close blue-greens, few rust |
-| Blades | tip .7 against .3 at the root; darker ground below | .20 to 1.26, stronger; ground not darkened |
+| Blades | 2 to 3 px; darker ground below | from 1.1 px; ground not darkened |
 | Houses | shade lifted to cream, roofs off-white | shade slate blue, coloured roofs, better windows |
-| Water | torn mirror | drawn strokes in patches |
+| Water | sharp mirror with clouds, torn; the strokes come by themselves | strokes drawn by hand; the mirror shifts by under 1 % and holds no clouds |
 | Mountains | snow in tongues | none; `kit.terrain` keeps steep rock bare, but does not lower the snow line on flat ground |
 | Clouds | volumes, own light, shade on land | painted puffs; `kit.clouds` throws shade, `kit.living` does not ask for it |
 
-Change first: air, crowns, warm walls, torn mirror. Cloud shade and light through leaves can wait.
+Change first: air, crowns, warm walls, clouds in the mirror. Cloud shade and light through leaves can wait.

@@ -2,7 +2,7 @@
 
 The machinery that all thirteen scenes share. Read in the code unless a line says measured, seen or suspected. Sizes in units of a 1920 × 1080 frame or in % of the picture height.
 
-**The trick:** the picture is handled as light until the very last step, and everything that makes it look like film (glow, corners, grain) is small. What carries is the order of the steps and that each scene gets its own numbers. Eight of thirteen scenes run the full film finish, two a reduced one, three none at all, because print has no lens.
+**The trick:** the picture is handled as light until the very last step, and everything that makes it look like film (glow, corners, grain) is small. What carries is the order of the steps and numbers of its own for each scene. Eight scenes run the full film finish, two a reduced one, three none: print has no lens.
 
 ## Drawing order
 
@@ -24,9 +24,9 @@ During a cut two scenes run at once, each with steps 1–6. Scenes further away 
 
 The finish has one surface: the frame. From coarse to fine:
 
-**Glow.** The step down reads 13 points per pixel (middle, four near, eight farther), so nothing flickers when a bright dot crosses a pixel edge. Only the first step has a threshold. It is soft and keeps the hue. Very bright pixels count less there (each reading divided by 1 + .12 × its brightness), so a single hot one cannot fire. The step up is a 3 × 3 tent, .85 as wide as the grid. All six sizes add up to one shape: tight core, wide skirt. Strength on screen is the scene's glow value × .27. Halo colour: red up, blue down by 35 % of the scene's halo value, so the skirt turns warm while the core stays white.
+**Glow.** The step down reads 13 points per pixel (middle, four near, eight farther), so nothing flickers. Only the first step has a threshold. It is soft and keeps the hue. Very bright pixels count less there (each reading divided by 1 + .12 × its brightness), so a single hot one cannot fire. The step up is a 3 × 3 tent, .85 as wide as the grid. Six sizes add up to a tight core with a wide skirt. On screen the table's glow value counts × .27. Halo: red up, blue down by 35 % of its value, so the skirt turns warm and the core stays white.
 
-**Exposure and tone curve.** After the glow is added, not before. Two curves in use: one with firm blacks and quick saturation (tower, swarm, lamp, selectall, futures: "firm"), one that lets very bright colours go pale (boat, dominoes, aim, "soft"). The soft curve is always paired with more contrast (1.1–1.36) and often more saturation, because it comes out flat.
+**Exposure and tone curve.** After the glow is added, not before. Two curves in use: one with firm blacks and quick saturation (tower, swarm, lamp, selectall, futures: "firm"), one that lets very bright colours go pale (boat, dominoes, aim, "soft"). The soft curve comes out flat, so it always goes with more contrast (1.1–1.36).
 
 **Contrast, saturation, tint.** On display values, around the middle grey, then around the brightness. Gain (warm, 2–4 % less blue) and lift (blacks raised by .3–1.8 of 100, mostly to blue) last.
 
@@ -62,9 +62,9 @@ The finish has one surface: the frame. From coarse to fine:
 
 ## Bodies and copies
 
-**Words.** Every block draws its letters once into a picture of its own, at the real pixel size of the screen (up to 6 ×), with .3 of the size as margin. Then each letter is a small quad with its own shift, stretch, turn, slant, opacity, blur and colour. Letter pairs keep their kerning. Line distance 1.12. No shadow, no box behind them.
+**Words.** Every block draws its letters once at the real pixel size of the screen. Then each letter is a small quad with its own shift, stretch, turn, slant, opacity, blur and colour. Kerning is kept, line distance is 1.12. No shadow, no box.
 
-- *In:* letters rise by 1.15 of their size out of an invisible line, fast then slow, one after the other. Each needs half of the total time, so half of them move at once. *Out:* upward through the same line, slow then fast. Others: from blur (.28 of the size, 6 % larger), typing, scatter, letter spacing closing, dropping with overshoot.
+- *In:* letters rise by 1.15 of their size out of an invisible line, fast then slow, one after the other. Each needs half of the total time, so half of them move at once. *Out:* upward through the same line, slow then fast. Other ways: out of a blur, typed, scattered, dropped with overshoot.
 - *In the picture:* on top of the grade, in a place the scene keeps calm. Where words belong to a thing (sheet, calendar leaf, road sign) they are drawn into the scene with its depth and light and go through the grade with it.
 
 **Page number.** 22 units, 60 from the right, 54 from the bottom, 75 % opaque. Face and colour are chosen per scene and per state. It changes letter by letter and switches in the middle of a cut. **Mouse pointer:** gone after 2.2 s. Its position still moves the lens a hand's width, smoothed.
@@ -79,7 +79,7 @@ Exposure, threshold, contrast and corners are fed by the value that drives the s
 
 **While the speaker talks** nothing stands. Two or three slow sines with unrelated periods (30 to 60 s) move the lens: turn .3°, shift .1 m near and up to 1.6 m in a wide view. Drawn sheets breathe too: 1 to 4 units, .03°. Grass, water and paper have clocks of their own.
 
-**The cuts.** Both scenes stay alive, both pictures are mixed as linear light, and the first and last frame are exact copies. Each scene is told how far it has come in or gone, and uses it (the lens pulls back, the sound falls). Pressing again runs the cut 3.5 times faster.
+**The cuts.** Both scenes stay alive and know how far they have come in or gone. Mixing is done in linear light; the first and last frame are exact copies. Pressing again runs the cut 3.5 times faster.
 
 | Cut | Into | Seconds | What it does with the two pictures | Why no fade |
 |---|---|---|---|---|
@@ -96,11 +96,11 @@ Exposure, threshold, contrast and corners are fed by the value that drives the s
 
 Common to the ones with a paper: a shadow made of two blurs (near and sharp, far and wide), moved right and down, tinted blue-grey, never black.
 
-**Slow machines.** The frame time is smoothed (6 % new). Above 21 ms for 1.2 s the picture drops to 84, 70, 58 % of its pixels; below 18.5 ms for 5 s it goes back up, at most three failed tries per step, never during a cut. Scenes thin themselves with the same number: fewer blades, fewer cloud steps. Before the talk every scene is drawn at the middle and end of each beat and every cut at .2, .5 and .8, so nothing is compiled in front of the audience.
+**Slow machines.** Above 21 ms per frame for 1.2 s the picture drops to 84, 70, 58 % of its pixels; below 18.5 ms for 5 s it goes back up, at most three failed tries per step, never during a cut. Scenes thin themselves with the same number: fewer blades, fewer cloud steps. Before the talk every scene is drawn at the middle and end of each beat and every cut at .2, .5 and .8, so nothing is compiled in front of the audience.
 
 ## Sound
 
-All computed, no recordings. **Sources:** about 28 hits, each in up to seven variants, never the same twice in a row, pitch ±0–12 %. Whatever has a pitch is snapped to one natural scale above one low root (36.7 Hz), so a click in one scene fits the chord of the next. Beds are loops of 8.2 s made from spectra with random phases (strings, choir, air, iron, mains hum, murmurs of up to 1,300 voices), in mono below 170 Hz. **Room:** a hall of 4.6 s and a small room of .55 s, sent per sound. Then compressor (5 : 1 above −15 dB) and a soft limit.
+All computed, no recordings. **Sources:** about 28 hits, each in up to seven variants, never the same twice in a row, pitch ±0–12 %. Whatever has a pitch is snapped to one natural scale above one low root (36.7 Hz), so a click in one scene fits the chord of the next. Beds are loops of 8.2 s (strings, choir, air, iron, mains hum, murmurs), in mono below 170 Hz. **Room:** a hall of 4.6 s and a small room of .55 s, sent per sound. Then compressor (5 : 1 above −15 dB) and a soft limit.
 
 **Never silent.** Each scene has one bed whose level swells ±22 % on two slow sines. **Tied to the picture:** the scene hands over five values between 0 and 1 (wind, water, hum, tension, speed) with each frame. They drive level and filter together, up in .12 s, down in .4 s. Hits fire when a picture value passes a mark going forward, never on a jump or backwards. Cut sounds sit on fractions of the cut (hit at 28.5 %, tear at 56 %, each crease). In the hit the old bed is gone within a tenth of a second, and that hole makes the blow.
 
@@ -118,7 +118,7 @@ Not yet rendered (see below).
 *When:* "The night was lovely, then the sun came up and everything went milky."
 *How:* 1. Name the value that drives the scene (height, scale, time of day). 2. Set two grades, one for each end. 3. Blend exposure, glow, threshold, contrast and corners with that same value. 4. Direction towards day: exposure down by a fifth, threshold doubled, glow halved, contrast up by .1 to .15, corners down by a third. 5. Check both ends and the middle.
 *Without it:* either the night has no lamps or the day has no whites.
-*Kit:* half of it: the palette gives one fixed grade per scene. Moving values have to be handed to `finish` or `present` with every frame, and no template does that.
+*Kit:* half of it: the palette gives one fixed grade per scene. Moving values have to be handed to `finish` or `present` with every frame; only the template `traced` does that.
 
 **2. Threshold by brightness of the place, not by taste.**
 *When:* "Everything glows a bit, it looks like a cheap filter."

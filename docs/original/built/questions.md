@@ -66,7 +66,17 @@ Two flat rectangles and four words. The extra picture exists only from the tilt 
 
 ## Take away and look
 
-Not yet rendered.
+Beat 3 at 13 s, frames in `out/built/questions/`.
+
+| Switched off | What happened | Carries? |
+|---|---|---|
+| the shrinking by 3.5 % | the sheet fills the frame, only two thin dark slivers are left above and at the side. It reads as a badly hung projector | yes, most of all |
+| one degree, five instead | corners and bar leave the frame, the type looks like a stunt | yes: the small number is the idea |
+| the blue-black ground, pure black instead | the sheet is cut out of nothing, as if the beamer had no picture there. With .12 there is a place behind it | yes |
+| the shadow | hardly seen at full size, only a trace of air at the right edge is gone | little |
+| handles and thickness of the frame (a hairline was left) | a border, no longer a tool that holds the slide | half |
+
+Seen on the way: the page number does not turn with the sheet, and the frame runs through it. Nobody in a room will notice, but a rebuild should put the number on the sheet.
 
 ## Techniques to take over
 
