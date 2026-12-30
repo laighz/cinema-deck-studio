@@ -63,4 +63,4 @@ Deck level: heroes stand off from their surroundings (`lost heroes`), at least o
 
 ## Presenter controls
 
-→, Space or click to advance, ← to go back, N for inline notes, P for a notes window, O for the overview, A for autoplay, M for mute, F for fullscreen, and . for blackout. Clicking or pressing a key starts browser audio. Scene URLs use `#scene`, `#scene-2`, and so on. `?prewarm` prepares every scene before the talk.
+→, Space or click to advance, ← to go back, N for inline notes, P for a notes window, O for the overview, A for autoplay, M for mute, F for fullscreen, and . for blackout. Clicking or pressing a key starts browser audio. Scene URLs use `#scene`, `#scene-2`, and so on. At the start a bar runs while the deck draws every scene, beat and cut once and times it, so nothing loads or stumbles during the talk: open the file before the audience comes in. Enter, Space, Escape or → end the preparation early; `?quick` or a scene link skips it.

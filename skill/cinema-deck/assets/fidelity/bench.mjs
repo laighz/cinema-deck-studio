@@ -38,7 +38,7 @@ const BENCH = String.raw`
   const story = () => { const s = x => ((x - start) / 1000).toFixed(1).padStart(6) + ' s  ', runs = []; for (const [a, d] of long) { const r = runs[runs.length - 1]; if (r && a - r.end < 1500) { r.end = a + d; r.n++; r.max = Math.max(r.max, d); } else runs.push({ at: a, end: a + d, n: 1, max: d }); }
     return '\n\nwhat happened when\n' + [...log.map(([t, k, id]) => [t - start, k + ' ' + id]), ...marks.map(([t, l]) => [t - start, '[' + l + ']']), ...runs.map(r => [r.at, 'SLOW for ' + ((r.end - r.at) / 1000).toFixed(1) + ' s: ' + r.n + ' frames over 100 ms, worst ' + Math.round(r.max) + ' ms'])].sort((a, b) => a[0] - b[0]).map(([t, l]) => s(t + start) + l).join('\n'); };
   const rows = [], marks = [], show = note => {
-    text.textContent = 'Cinema Deck benchmark  ' + (note || '') + '\n' + gpu + '\n' + size() + '\n' + 'beat'.padEnd(24) + '   fps median   p95  worst   cpu   gpu   res trace\n' +
+    text.textContent = 'Cinema Deck benchmark  ' + (note || '') + '\n' + gpu + '\n' + size() + '\n' + (d.prepared ? 'prepared in ' + d.prepared.toFixed(1) + ' s: ' + d.pace.map(p => p.scene + ' ' + p.beat + ' ' + p.ms + ' ms' + (p.step < 1 ? ' at ' + p.step : '')).join(', ') + '\n' : '') + 'beat'.padEnd(24) + '   fps median   p95  worst   cpu   gpu   res trace\n' +
       rows.map(r => r.label.padEnd(24) + String(r.median ? Math.round(1000 / r.median) : 0).padStart(6) + String(r.median).padStart(7) + String(r.p95).padStart(6) + String(r.worst).padStart(7) +
         String(r.cpu ?? '-').padStart(6) + String(r.gpu ?? '-').padStart(6) + String(r.resolution).padStart(6) + String(r.trace ?? '-').padStart(6) + (r.p95 > 33.4 ? '  slow' : '')).join('\n') + (note?.startsWith('running') ? '' : story());
   };

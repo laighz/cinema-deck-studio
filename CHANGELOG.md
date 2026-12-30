@@ -278,3 +278,8 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **Required section `## Life` in every script:** who is here, what moves by itself in front, in the middle and at the back, or why the place is empty. The build stops without it. The thirteen scripts in `docs/original` have it.
 - **`kit.living`** (`living.mjs`): the parts of the model scene for every scene: painted sky and haze, hours of the day, copies, woods with leaves, houses, lawn, river with wakes, smoke, gulls, cloth, far lamps. Moved out of the scene without changing a pixel.
 - The rubric has a line for life (14 of 16 points to pass).
+
+## Ready before the first picture
+- **A deck prepares itself before the talk:** behind a bar with its title it draws every scene, beat and cut once. After that no shader is compiled and nothing is loaded (test: `scripts/test-prepare.mjs`). The reference has always done this; our build had made it an option (`?prewarm`), which is gone.
+- **Every beat is timed first** (`window.__deck.pace`, also in the output of `?bench`). A scene over 20 ms starts with the resolution this computer can hold, not with a visible drop in front of the audience, and keeps its pixels where fewer of them do not help.
+- Enter, Space, Escape or → end the preparation early; `?quick` or a scene link skips it.

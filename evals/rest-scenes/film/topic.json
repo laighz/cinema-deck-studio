@@ -426,7 +426,7 @@
   "board": {
     "film": {
       "claim": "The crack was on film for two years and nobody knew.",
-      "shot": "A strip of film hangs in front of us and the sun shines through its pictures: steel, rust, water, sky. It is pulled on, picture after picture. We step back into a tall glass hall where 375 strips hang like washing, the sun comes out behind them and throws their colours on the floor. A cloud comes, one picture twenty metres away keeps the sun, and a magnifier on a cord swings in front of it.",
+      "shot": "A strip of film hangs in front of us and the sun shines through its pictures: steel, rust, water, sky. It is pulled on, picture after picture. We step back into a tall glass hall where 470 strips hang like washing, the sun comes out behind them and throws their colours on the floor. A cloud comes, one picture twenty metres away keeps the sun, and the magnifier from the light desk runs down the hall on its cord and swings in front of it.",
       "over": "It won against the found picture shown large: then the audience sees the crack at once and never feels how much there was to look through.",
       "asks": "Then what does it take, if seeing is not enough?",
       "hero": {
@@ -444,7 +444,7 @@
         "why": "painted light makes five hours of film glow like stained glass, and a real magnifier gives the room a job: look for it",
         "effect": "sun through film, coloured light on a wooden floor, haze that takes the last ranks, a lens that bends the picture behind it"
       },
-      "onlyHere": "One picture stands for one second, so 375 strips of 48 pictures hang in the hall and exactly one picture shows the crack",
+      "onlyHere": "One picture stands for one second, so 470 strips with 18,000 pictures hang in the hall and exactly one picture shows the crack",
       "fact": "film-hours",
       "surprise": "A cloud takes the sun from 17,999 pictures and leaves it on the right one.",
       "link": {
@@ -460,7 +460,7 @@
           "fact": "film-year"
         },
         {
-          "frame": "The whole film: 375 strips hang like washing in a tall glass hall, the sun shines through them and their colours lie on the boards; a ladder, a light table and a steaming mug show that somebody works here",
+          "frame": "The whole film: 470 strips hang like washing in a tall glass hall, the sun shines through them and their colours lie on the boards; a ladder, a light desk with a magnifier and a steaming mug show that somebody works here",
           "view": "a few steps back, at eye height, looking down the aisle and a little up",
           "change": "the cloud goes, and the sun runs through the film rank after rank, down to the far end",
           "fact": "film-hours"
@@ -468,7 +468,7 @@
         {
           "frame": "The hall lies in soft blue shade, one picture still has sun; behind the magnifier that hangs in front of it a grey beam with a rusty crack",
           "view": "right in front of one picture, an arm's length away",
-          "change": "a cloud goes before the sun, one picture twenty metres away keeps its ray, and a magnifier swings along its rail and stops in front of it",
+          "change": "a cloud goes before the sun, one picture twenty metres away keeps its ray, and the magnifier rises from the light desk, runs down the hall on its cord and stops in front of it",
           "fact": "film-second"
         }
       ]

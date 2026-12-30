@@ -27,7 +27,7 @@ Read `HANDOFF.md` first. It has the goal, the current state, known gaps and the 
 - `docs/original/`: the thirteen scenes of the reference as scripts, `scheme.md` is their scheme on one page. Study material: scheme yes, code, texts, motifs and numbers no.
 - `docs/rebuild-test.md`: what strangers built from those scripts alone, compared picture by picture, and the rules that came out of it.
 - `docs/reference-anatomy.md`: notes on how each reference scene is built (shaders, passes, camera, beats, sound).
-- `scripts/`: helper scripts and the tests behind `npm test` (`test-tools.mjs` logic, `test-world.mjs` one pixel check, `test-examples.mjs` every built example).
+- `scripts/`: helper scripts and the tests behind `npm test` (`test-tools.mjs` logic, `test-world.mjs` one pixel check, `test-prepare.mjs` everything is ready before the first picture, `test-examples.mjs` every built example).
 
 ## Commands
 

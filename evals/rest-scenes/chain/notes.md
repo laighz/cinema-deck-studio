@@ -19,3 +19,17 @@
 - Beat 1: key light from az -33 (nearly where the sun stands) instead of -64, fill `#7c93ea` 1.12: snow and roofs in blue shade, warm only on edges and left walls. Bars in silver paint (the bridge had aluminium paint), rust from the edges, bare ring round the pin.
 - Rush hour: 20 cars queue in the right lane from the lens to the bank, seven of them on the seven pieces of road, four arrive during the beat. In beat 2 they go down with their piece (`onPiece`) and the water closes over them; nobody is shown. Behind the tower the queue stands. A second street with eleven cars runs along the quay and goes on after the fall.
 - Beat 3: hills of the left bank lower (12 + 27 l instead of 30 + 52 l), lens aimed 0.22 m higher per 10 m, words end at y 44 instead of 49, clouds below the source line; village visible; plate with own rust; torch pool with a clear edge.
+
+## Pass 3, second round
+
+- `kit.living` lump stands above its own zero (stones floated): boulders are now a jittered icosahedron. The kit's models remember a tint by its colour OBJECT: changing the object later does nothing, so lamps and torch use a fixed list of colours (`STEP`, `litAt`). The lamp file has its own emission (`mEmiC` set to 0).
+- `fuse(set)`: the plain-coloured parts of a library object as one mesh, colour in the corners. Pickup 22 meshes to 2, tug 19 to 2: about 40 draw calls less. Reusable.
+- Ground bounce of the day was meadow green and made the undersides of the truss lime; now `#7c8f98` (water below).
+- Bars: striped paint under orange light looked like wood. Now metallic grey paint (metal .62, mirrors the sky), key light less orange (`#ffb67e` 4.0).
+- Snow that lay on the road floats round the wreck (98 crusts), gulls circle low in front of the tug and rise after the blow.
+
+## Pass 4, first of the two last rounds
+
+- Beat 1: bars in dark steel (base .065 to .315, metal .38), sun line with a limit and weaker beyond 12 m, so the chain at the upper right is no longer white; hangers and road beams in lighter paint; woods on the far hill at the left; boulders with corners.
+- Beat 2: broad strokes of afterglow on the river (`uAfterK`, `uAfter`, `uBlue`, put into the river's shader in the scene), light of the road lamps on everything low near the tear, the last piece of road (index 6) swings down and stays hanging from the tear with its wheel tracks, pieces 5, 4 and 3 lie below it in a line.
+- Beat 3: pier as a tapered wall with an arch, coping and base instead of an H.
