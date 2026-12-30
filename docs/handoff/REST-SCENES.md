@@ -7,6 +7,8 @@ The user has seen `stopped` and wants the rest built like it. Their words, trans
 2. `evals/model-scene/notes.md`, sections Pass 3 to 5b, and `evals/model-scene/scenes/stopped.js` as a model for the code; the picture: `docs/model-scene/passes.jpg` (lower right is the accepted one)
 3. the script, the scene and the board entry of its scene in `skill/cinema-deck/examples/bridges/`, and the scripts of the scene before and after it for the cuts
 
+4. `references/techniques.md`, the way into the analysis of the reference. Before pass 1 choose the three techniques that will carry your scene and read their pages; when a frame looks wrong, look up the sentence you would say about it. For every technique you use, one line in `notes.md`: the complaint, the page, what you did, better, equal or worse, and **what the page did not tell you**. `charts` and `crack` are the test of this guide: a scene it was not taken from. Technique yes, motif never.
+
 ## Rules
 - Work only in `out/model/<scene>/` (own topic.json with this one scene, script/, scenes/, models/, sounds/). Nothing else in the repo is changed. No commits, no agents, no network except `models.mjs`.
 - **First the script** (`script/<scene>.md`): new light, new places, `## Life`, no people. `script.mjs check` has no error left. Then the five passes, one end frame at a time, each looked at in full size and enlarged. Every beat has one event; nothing vanishes; the last scene is as rich as the first.
@@ -14,7 +16,7 @@ The user has seen `stopped` and wants the rest built like it. Their words, trans
 - Same hand as the model scene: painted, soft, warm light against blue shade, real leaves on woods in the middle distance, words on calm ground.
 - Solid things people know come from the 3D library (`models.mjs`, licence CC0 or CC BY, credit recorded). What grows, ground, water, sky, paper, light, type and plain building parts come from the kit. Nothing drawn flat that has a body.
 - Nothing of the reference talk: no code, text, motif or number of it, no hint at its author. `source.html` stays untouched.
-- Budget at 1920 × 1080 for the end frame of every beat: at most 2.3 million triangles and 90 draw calls in the picture, 3.2 million with shadows and mirror. Nobody has measured the speed on a real graphics card.
+- Budget at 1920 × 1080 for the end frame of every beat: at most 1.2 million triangles and 90 draw calls in the picture, 1.6 million with shadows and mirror. Measured on the user's M4 (30 December): the model scene with 1.5 to 2 million takes 19 and 25.5 ms for a frame, the goal is 14, and fewer pixels did not help. Copies behind the lens or outside the picture are left out, a tree under 25 pixels gets the cheap crown.
 - The machine has four cores and no graphics card, and two builders share it. Render single moments (`film.mjs deck.html dir scene --at 2:8`), at most two at a time; whole films only at the end of passes 3 and 5. A command that takes longer than a minute is split.
 - `notes.md` is written while you work: one section per pass with numbers, weak spots, reusable functions.
 

@@ -227,6 +227,20 @@ Beat 3 lost for the reason it always lost: **a big swell and a second colour in 
 
 What the builder reported: the script says a tilt of 40° where its boxes give 27°; two horizons differ by 2.5 to 4 % of the height from what the camera gives; a caption ends .4 s after its beat. All of it lies under the tolerance of the checker. One fault of its own cost it 15 minutes: a patch on a shader searched for text the kit renames, the page threw at load, and `film.mjs` waited for a deck that would never be ready. The tools stop at the first page error now.
 
+### With the page on how it is built (30 December 2026)
+
+From here on a builder gets two texts: the script (what one sees) and the page how the scene is built (`skill/cinema-deck/references/built/`). First result: the posters of `loop`.
+
+![left the original, right the rebuild: block, fan, ride](rebuild/loop.jpg)
+
+| Moment | Critic 7 | Critic 8 | What decided it |
+|---|---|---|---|
+| block | **the original**, slightly | **the original**, slightly | the block stands upright there and "reads as a placeholder tile", here it is rolling |
+| fan | **the original**, clearly | **the original**, clearly | no numbers on the fan |
+| ride | **the original**, clearly | **the original**, night and day | "smeared mud", here every nested sheet reads |
+
+Read it with care, all three pairs are tilted in favour of the rebuild: another moment of the roll in the first, a test deck without the labels in the second, a longer shutter in the third, which looks worse in a still and probably better in motion. What it does show: script and page together are enough for this scene, and nobody saw which one was the copy. Its builder still had to guess the inks of nine patterns, the size of their cells and which sheet throws which shadow. Such lists of single values belong into the script, not on the page of techniques.
+
 ## Open deviations
 
 - **Boat.** In the stronger model's version: beat 3 has no real swell and one brown for sky and water, the strip of sea hides the hull in beat 2. In the smaller model's: the great wave behind the boat at second 3 of the last beat; a fountain of spray around the hull instead of a sheet to one side; no calm water and no bright edge where the hull meets the sea.

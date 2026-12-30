@@ -4,7 +4,7 @@
 // 1920x1080 whatever the size of the window, so two machines can be compared (add &px=1 for the window's own size).
 // "node build.mjs topic.json bench.html --bench" makes a file that starts the run by itself: open it, wait, press Copy.
 // ?cost (or --cost at the build) adds what each part of the picture costs: one frame is drawn and waited for, again and again, once complete and then with one thing
-// taken away: every larger mesh, the shadow map, the smoothing of edges, half of the pixels, everything. The difference is what that thing costs on this card.
+// taken away: every larger mesh (?cost=5: only the five largest), the shadow map, the smoothing of edges, half of the pixels, everything. The difference is what that thing costs on this card.
 const BENCH = String.raw`
 ;(async () => {
   const qs = new URLSearchParams(location.search);
@@ -74,7 +74,7 @@ const BENCH = String.raw`
       const lit = stages.filter(S => S.shadow); if (lit.length) { const kept = lit.map(S => S.shadow); lit.forEach(S => { S.shadow = null; }); add('no shadow map', best(z, k)[0]); lit.forEach((S, i) => { S.shadow = kept[i]; }); }
       const four = stages.filter(S => S.frame?.samples > 0); if (four.length) { const kept = four.map(S => S.frame.samples); four.forEach(S => { S.frame.samples = 0; S.frame.dispose(); }); add('no smoothing of edges', best(z, k)[0]); four.forEach((S, i) => { S.frame.samples = kept[i]; S.frame.dispose(); }); d.probe(z, k, 1); }
       const tris = o => { const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3, c = o.count ?? g.instanceCount ?? 1; return n * (Number.isFinite(c) ? c : 1); }, seen = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
-      const big = meshes.map((o, i) => [o, i, tris(o)]).filter(([o, , n]) => n > 5000 && seen(o)).sort((x, y) => y[2] - x[2]).slice(0, 26);
+      const big = meshes.map((o, i) => [o, i, tris(o)]).filter(([o, , n]) => n > 5000 && seen(o)).sort((x, y) => y[2] - x[2]).slice(0, +qs.get('cost') || 26);
       const nameOf = o => { for (let q = o; q; q = q.parent) if (q.userData.thing) return q.userData.thing; return o.name || ''; };
       let rest = 0; for (const [o, i, n] of big) { out(o, true); add('#' + i + ' ' + nameOf(o).slice(0, 24) + ' ' + Math.round(n / 1000) + 'k x' + (o.count ?? o.geometry.instanceCount ?? 1), best(z, k)[0]); out(o, false); if (++rest % 6 === 0) await sleep(10); }
       costs.push({ name, own, list, again: best(z, k)[0] }); }
