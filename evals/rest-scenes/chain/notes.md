@@ -61,3 +61,28 @@ Measured with `work/passes.mjs` (counts the draw calls of one frame). Between th
 
 `kit.living.copies` writes the colours of the copies into the geometry it is given. Two sets with the same geometry overwrite each other: the woods of the right bank had read the colours of the left one, and past their end. Give every set `geometry.clone()`. The kit itself is unchanged; other scenes may have the same fault.
 - `kit.living.houses` picks light and colour of a window with a hash of the interpolated normal `ln`. It wobbles in its last digits, so single windows fall into dots and crackle. The scene rounds `ln` in its copy of the shader; the kit has the fault still.
+
+## Last round (two blind critics)
+
+Backup of the state before it: `work/chain-before-13.js`; edits: `work/patch13.py`, `work/patch14.py`.
+
+- Beat 3, light: the pool is no disc any more but a curve over the angle (`torchOn`, `uKeyK` = strength, width of the core, width of the skirt, spill): hot gauss core, soft skirt, a faint ring of the reflector. A third of it is white, so blue paint does not turn it cyan. Every rivet throws a short shadow away from the torch (`rivD`, distance to the nearest rivet, asked three times along the light).
+- Beat 3, plate: `sheet(NI, NJ)` is a rolled sheet 3 cm thick on a smaller packing plate, square below, tapered above, dished, one corner bent out (`bendAt`; the rivets follow it). Worn bright edge, rust in flakes, streaks, scratches. The 107 far plates use the same shape with a 4 × 4 grid.
+- Beat 3, pier: `stoned(material)` puts courses of stone (92 cm, unequal lengths), streaks under the coping, a dark wet foot and shade under the arch into the kit's material by exact replacement; it throws when the kit's shader changes. Rim light .55 to .14, that was the glow.
+- Beat 3, the blue thing at the edge was a lorry in the lane beside the lens. Lorries now drive in the far lane only.
+- Beat 3, words: block 12 to 20 px higher, source line in white and medium weight, scrim 1 instead of .3 in this beat. Price: the sky at the upper left is a deeper blue, the mean of the picture fell from .509 to .450.
+- Beat 2: edges of the pieces more ragged, broken concrete with an asphalt layer on top, cracks, some snow left, 117 steel bars (`wires`, `pull(t)`), straight and hidden until their piece breaks off, then bent. Floes are bodies with a dark wet rim, a step and snow on top (`floeGeo`).
+- Beat 1: the cut-off pickup is gone (its piece lies half below the picture, there is no place where it stands whole). 19 cars queue, 6 fall. Houses: window frames, crossbars, sills with snow, shade under the eaves, corner boards, warm light of the lane at the foot of the walls.
+
+## The five heaviest parts (triangles in the picture, end of the beat, `work/weigh.mjs`)
+
+| beat 1 | | beat 2 | | beat 3 | |
+|---|---|---|---|---|---|
+| woods | 458,532 | woods | 508,808 | woods | 355,084 |
+| queue | 171,581 | queue | 171,581 | hills | 54,017 |
+| front chain with its snow | 108,032 | front chain with its snow | 108,032 | second bridge | 52,928 |
+| hills | 54,017 | hills | 54,017 | cars | 50,572 |
+| second bridge | 52,928 | second bridge | 52,928 | tow | 35,852 |
+| **all, picture / shadow / mirror** | 1,130,879 / 362,865 / 741,574 | | 1,193,013 / 362,865 / 802,168 | | 643,292 / 58,800 / 505,600 |
+
+The frame rate on a real graphics card is not measured; the machine here has none.

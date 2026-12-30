@@ -12,7 +12,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 |---|---|---|---|
 | sheet | 0, -5.5, 0 | 19.2 × 8.5 × 0.3 | in beat 1. Its lower corners stand off the wall, right 0.8, left 0.45. From beat 2 on it is many times larger than the picture |
 | title strip | 0, 2.96, 0.07 | 19.2 × 2.44 × 0.05 | top strip of the planner, covers the upper edge of the sheet; from beat 2 on it stands 0.62 in front of the wall |
-| big day | 0.2 to 5.75, 0.6 to -0.1, 0 to 0.5 | 0.65 × 0.53, then 4.0 × 2.5 | 1 July. First a square like all others, from second 6 of beat 2 at the second place, turned by 14° |
+| big day | 0.2 to 5.75, 0.6 to -0.1, 0 to 0.5 | 0.65 × 0.53, then 4.0 × 2.5 | 1 July. First a square like all others, from second 6 of beat 2 at the second place, turned by -8° |
 | small day | -3.7 to -6.55, -1.5 to -3.1, 0 | 0.65 × 0.53, then 0.73 × 0.54 | 12 April. It hardly changes its size, only its place, and turns by -39° |
 | middle of the fan | -8.5 to -8.4, -0.75, 0.2 | 0.7 | the point around which the sheet is bent; the first of January lies 0.7 beside it |
 
@@ -23,7 +23,7 @@ Script of a scene that exists, written from its film, its measurement and its co
 | title strip | flat, stiff strip of paper | `kit.print` on a grid of 60 × 6, a black cloth edge below, four staples with a highlight | 1; 19.2 × 2.44; year 176 px, caption 68 to 70 px of 1080 | Carries year and caption as print, so type, light and shadow belong together. It keeps its size while everything under it grows: the measure for the change. Its shadow on the sheet shows how far it stands off | leaves by action in beat 4: it flies up, towards the lens |
 | wall | flat, felt | plane with a fibre texture (`kit.material` "fabric"), pure red | 1; 80 × 50 units, 0.2 behind the sheet, 1.9 behind it in beat 4 | The one colour. It is seen only where the sheet ends, so it shows its outline: a frame, a fan, four corners | stays |
 | big day | solid, a cell of the sheet | part of the sheet, a mesh of 48 × 40 for this one cell; its 24 hours and their minutes appear in finer print as it grows | 1; 5 % of the width, then 23 %, then 85 % | The proof and the goal. Everybody finds it in beat 1 as one of 365, in beat 3 it is framed, in beat 4 it opens and becomes the ground for the last sentence | stays |
-| small day | solid, a cell of the sheet | part of the sheet | 1; 4 to 5 % of the width | The first station of the reading in beat 3. Without it the big day has no neighbour to be compared with: same paper, same digits, one 17th of the area | leaves by action in beat 4: it is squeezed into the margin |
+| small day | solid, a cell of the sheet | part of the sheet | 1; 4 to 5 % of the width | The first station of the reading in beat 3. Without it the big day has no neighbour to be compared with: same paper, same digits, one 25th of the area | leaves by action in beat 4: it is squeezed into the margin |
 | window shadow | light | pattern of the light (`pattern: { kind: 'window' }`), bars at right angles, turned by 20° | a grid of 8.4 × 6.2 units, bars 0.5 wide with soft edges; takes 22 to 44 % of the light | Shows that the paper lies in a room and that its surface is bent: straight on the flat sheet, curved on the swollen day. Without it large white areas are empty | stays |
 | selection frame | light | thin frame with eight round handles and a ninth on a stalk, drawn per pixel on the glass (`kit.shader`; `kit.frame` has crop marks only) | 1; line 3 px, handles 9 px in radius, blue on white | The finger that points. It jumps from the small to the big day and turns while it jumps, so the eye makes the comparison that the scene is about | leaves by light in beat 4 |
 | label strips | flat, cut paper | `kit.note`: warm white strip with fibres and a hard and a soft shadow, 0.3 to 0.5° askew | 3; 78, 100 and 120 px high | Labels as things on the sheet. Dark type directly on the grid could not be read between digits and rules | leave by action in beat 4 |
@@ -146,7 +146,7 @@ Everything. The caption stays through beat 3.
 
 ## Beat 3 · 6 s
 ### Says
-Two dates to hold on to. On a small day something begins, on the big day it is all there. Between them lie 80 days and seventeen times the area.
+Two dates to hold on to. On a small day something begins, on the big day it is all there. Between them lie 80 days and twenty-five times the area.
 ### First and last frame
 | Thing | x | y | Colour | Note |
 |---|---|---|---|---|
@@ -245,3 +245,24 @@ Caption at x 20–81, y 56–64, 84 px, centred, ink #121214, printed on the pap
 A zoom of the lens into the cell, with the neighbours leaving the picture: they have to stay as a margin, otherwise it is any white page. A new white slide with the sentence. Years that count up as a number.
 ### Hand-over
 The big day is a window: its print fades, its paper turns dark, and the next scene appears inside its four edges, which run to the corners of the picture in 2.8 s.
+
+## Single values
+
+From the code, for this one picture. How it is built stands in the skill (`references/built/calendar.md`).
+
+**Growth.** The curve goes through these points (day of the year, area against the first day of the curve), smooth between them in the logarithm:
+
+| Day | Date | Area | Growth per day |
+|---|---|---|---|
+| 0 | 1 January | 1.7 | 2.65 % |
+| 45 | 15 February | 6 | 3.05 % |
+| 101 | 12 April | 40 | 3.7 % |
+| 181 | 1 July | 1,000 | 4.15 % |
+
+So 1 July has 25 times the area of 12 April. Our measurement agrees (391 × 238 px against 71 × 52); "seventeen times" in the first version of this script was wrong.
+
+**Sheet.** 27 columns of 14 days, a flat cell .653 × .53. The rows lean by one 14th of a column, so the last day of a column stands at the height of the first of the next: one long line of days. In the fan the big day lies 14.2 units from the centre, the centre at -8.5, .75.
+
+**The big day in percent of its height (width = 1.23 × height when flat, 1.6 in the fan).** Digit: 12.5 high, 4.5 from the corner. Month: 3.4 high, right beside the digit. Hours: 6 × 4, their numbers 8.5 % of an hour high, set 8 % from its corner; the third row stays empty for the caption. Whole years: 90 × 74 % of an hour, 5 from the left, 20 from the top; the first at 2.6 s of beat 4 in the fifth hour of the second row, the others .9 to 6.1 s later, each new print 6.5 to 9 s after the last.
+
+**Lamp.** Direction -.74, .56, .50, in the last beat .37 instead of .50; it wanders by .12 to the side in 23 s.

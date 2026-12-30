@@ -155,3 +155,17 @@ Caption x 7–49, y 23–40, two lines, 80 px, white on blue, in the left half t
 A new slide "Thank you". A strip with an end or with an arrow. A cut from below to above: the turn of the head is the point. A caption beside a wall that is seen from the side as a chart.
 ### Hand-over
 The lens dives onto the empty sheet until it fills the picture, and the next scene begins on it.
+
+## Single values
+
+From the code, for this one picture. How it is built stands in the skill (`references/built/pile.md`). The bend of the road is zero: height = e^(x / 6), in metres.
+
+| Moment | The lens stands at x, y, z | looks at |
+|---|---|---|
+| end of beat 1 | 25 before the last sheet, 9.5 high, 8 aside | 16 behind it, 3.4 high, 8.5 to the other side |
+| end of beat 2 | 14 before it, 5.2 high, 4.2 aside, sways by .8 | 44 behind it, 50 high, 17 to the other side |
+
+- **Papers.** 130 × 130 m around the bend, none nearer than 9 m to the middle of the road; so the nearest one in the end frame of beat 1 can be a few metres from the lens.
+- **Sky.** Mid blue from 21°, deep blue from 17° upwards and complete only overhead. Nobody shifted the clouds for the words: they stand on whatever is there.
+- **Pictures.** In the order of the talk. Nobody sorted them by brightness.
+- **Selection frame.** 8 px outside the sheet, appears at 10.9 s, gone .6 s after the next beat begins.

@@ -25,20 +25,20 @@ Measured: 18 drawing steps and about 6,600 triangles, by far the cheapest scene 
 1. Three colours by height: peach (.86, .72, .62) at the horizon, mid blue (.42, .60, .86) at about 21°, deep blue (.07, .18, .50) overhead. The peach takes only the lowest fifth.
 2. Sun 29° high, left behind the lens's right shoulder at first. No disc. Two glows on top of each other: a wide one (.22) that warms a quarter of the sky, and a tight one (.35). Colour (1, .78, .5).
 3. Clouds on a flat ceiling: the direction of view is divided by its height above the horizon, so clouds overhead are large and those far off flat and dense. That perspective is what makes them a sky and not a wallpaper.
-4. Their shape: noise whose place is shifted by a second noise. This gives torn, combed streaks (seen: like high ice clouds). Soft threshold from .52 to .86, so most of the edge is thin veil.
+4. Their shape: noise of five octaves whose place is shifted by a second one, by up to one wave in both directions. One wave of the first is .65 of the ceiling's height, of the second .45. This gives torn, combed streaks (seen: like high ice clouds). Soft threshold from .52 to .86 of a noise that averages about .5, so about a quarter of the sky is covered (seen) and most of the edge is thin veil.
 5. Faded out below 13°, strength at most .75, white a trace warm, drift .012 a second: seen only by somebody who waits.
 
 **Ground (the lower half in beat 1).** 1.2 m under the road, so the road floats.
 
 1. Two blue-greys (.36, .40, .48) and (.50, .53, .58) in patches of about 29 m, pushed out of shape by a noise of 9 m.
 2. 5 % fine mottle of about 1 m.
-3. A soft shadow along the road, 55 % deep, gone after about 3 m from the edge, only where the road is still low. It helps to lift the road, but less than expected (see below).
+3. A soft shadow centred under the road, 55 % deep at its edge and gone after about 3 m, fading along the road from 10 m before the bend to 20 m behind it. It helps to lift the road, but less than expected (see below).
 4. A mirror of the sky: .12 when looking down, rising to .62 at a flat angle, bent by a 3 % ripple. The peach of the horizon lies in the distance of the ground.
 5. Haze of .42 % per metre into the colour that the sky has *in this very direction* just above the horizon. At 300 m it is seven tenths, at 700 m all of the colour: there is no horizon line, and no place where the world ends.
 
 Seen: it could be wet concrete, ice or fog. That it is not decided helps; nobody asks where this is.
 
-**Road.** Paper white at .93, never 1. Fibre noise at two sizes (11 cm and 3 cm, ±2.5 %). Light: warm sun (1.02, .88, .70) × .92 by the angle, plus light from the sky × .72, blue on what lies (.50, .60, .76), nearly grey on what stands. So the flat part is a cool white and the upright part turns to cream, and the curve is modelled without a single shadow on it. A trace of gloss (5 %). Haze .21 % per metre, at most 92 %, into the sky behind; above 230 to 520 m the road dissolves completely. It has no end.
+**Road.** Paper white at .93, never 1. Fibre noise at two sizes (11 cm and 3 cm, ±2.5 %). Light: warm sun (1.02, .88, .70) × .92 by the angle, plus light from the sky × .72, blue on what lies (.50, .60, .76), half of that on what stands, nearly grey (.46, .45, .47) from below. So the flat part is a cool white and the upright part turns to cream, and the curve is modelled without a single shadow on it. A trace of gloss (5 %). Haze .21 % per metre, at most 92 %, into the sky behind; above 230 to 520 m the road dissolves completely. It has no end.
 
 **Pictures on the road.** 16 × 9 m, one each 10.15 m, on a road of 17.5 m: a margin of .75 m at the sides and 1.15 m between. They are the last frames of the earlier scenes, kept at 640 × 360. They take light and haze like the paper does.
 
@@ -48,7 +48,7 @@ Seen: it could be wet concrete, ice or fog. That it is not decided helps; nobody
 
 The curve of the road: height = e^(length / 6 m). Flat at the near end, 1 m high at the bend, 10 m high 14 m later, then as good as straight up. One formula carries the shape, the place of each picture, the papers' clearance and the lens.
 
-260 papers, 1.6 × .9 m × .55 to 1.05, the format of the pictures. They **sink** at 1.1 to 2.1 m a second in a column of 120 m that wraps round, sway by 2 m, tumble on two axes. Each stays at least 9 m from the middle of the road, so none ever covers a picture. Lit by how flat they stand to the sun: some flash white, some are grey. Haze .6 % per metre into light blue.
+260 papers, 1.6 × .9 m × .55 to 1.05, the format of the pictures. They **sink** at 1.1 to 2.1 m a second in a column of 120 m that wraps round, sway by 2 m, tumble on two axes. Each stays at least 9 m from the middle of the road, so none ever covers a picture. Lit by how flat they stand to the sun: some flash white, some are grey. Haze .6 % per metre into light blue (.78, .86, .95).
 
 ## Light and air
 
@@ -56,7 +56,7 @@ One warm sun, one blue sky, no thrown shadows except the soft one under the road
 
 ## Lens and time
 
-38°. Beat 1 (12 s): one value runs from the last picture to the first, from 1.6 to 10.6 s, slow, fast, slow. The lens looks square at the road with "up" along the road, so the pictures pass from bottom to top like a film. Distance: picture fills the frame, 21 m, 17 m, plus 8 m in the fastest part. From 8.6 to 12 s it leaves the axis and lands low beside the road. **That is the reveal.** Beat 2 (.2 to 6 s): it looks up along the road and opens to 50°.
+38°. Beat 1 (12 s): one value runs from the last picture to the first, from 1.6 to 10.6 s, slow, fast, slow. The lens looks square at the road with "up" along the road, so the pictures pass from bottom to top like a film. Distance: picture fills the frame, 21 m, 17 m, plus 8 m in the fastest part. From 8.6 to 12 s it leaves the axis and lands low beside the road; in the same 3.4 s "up" turns back from the road to the real up. **That is the reveal.** Beat 2 (.2 to 6 s): it looks up along the road and opens to 50°.
 
 It never stands: turn ±.34° and ±.27° with periods of 30 and 37 s, mouse up to 2°.
 

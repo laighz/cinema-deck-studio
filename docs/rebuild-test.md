@@ -259,6 +259,8 @@ What the three builders had to guess now stands as "Single values" at the end of
 
 With these two all thirteen scenes have been rebuilt by somebody who had never seen them.
 
+Their gap lists were answered from the code, the answers stand on the two pages and as "Single values" at the end of the two scripts. What explains the visible differences: the puckers are 6 or 7 per seam, 8 % long and a slope only (the rebuild had 15, as real height), and the crumpled end consists of two slow waves in paper coordinates, not of noise. One number in our script was wrong: 1 July has 25 times the area of 12 April, not 17.
+
 ## Open deviations
 
 - **Boat.** In the stronger model's version: beat 3 has no real swell and one brown for sky and water, the strip of sea hides the hull in beat 2. In the smaller model's: the great wave behind the boat at second 3 of the last beat; a fountain of spray around the hull instead of a sheet to one side; no calm water and no bright edge where the hull meets the sea.

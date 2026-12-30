@@ -19,10 +19,10 @@ Measured: 6 to 7 steps.
 
 **Sheet** (fills most of every end frame). From coarse to fine:
 
-1. *Shape.* A flat sheet has long waves of .03 to .1 units; the lower corners lift .8 and .45. Where cells are tiny it is crumpled (.05 to .1). A cell larger than one unit swells like a pillow, .2 to .27 of its side, capped.
-2. *Seam.* Fine puckers run away from the edge and die out; the valley is dark (.42 at the seam, full light 20 % into the cell).
+1. *Shape.* A flat sheet has long waves of .03 to .1 units; the lower corners lift .8 and .45. Cells under .75 units are crumpled, under .12 completely: two slow waves in paper coordinates, .1 and .07 units high, one every three rows and one every two columns. Waves, not noise, so the small end folds in rings and never looks like foil. A cell larger than one unit swells like a pillow, .2 of its side, .27 in the last beat, capped at 1.3 units. Its section is (1 − x²)(1 − y²) to the power .6: steep at the seam, broad on top. In the last beat the power goes and the pillow gets flat shoulders.
+2. *Seam.* Puckers run away from the edge: 7 on a long side, 6 on a short one, down to a third after 8 % of the side, none at the corners. Every seam has its own start, the same for both neighbours. They live in the light only (a slope, no height), so the outline stays clean; higher or more of them and the paper turns into burlap or fur. The valley is dark (.42 at the seam, .72 in the last beat, full light 20 % into the cell).
 3. *Slits.* When a cell is 130 to 380 pixels high, two thirds of the edges tear open along 25 to 85 % of their length, up to 1.7 % wide, with a frayed border, a pale lip and a dark gap.
-4. *Fibre.* A picture of 1024² with 5,200 short curved strokes, 8 to 68 pixels long, and two fine noises, stored with its slopes. One tile is about 15 cm. Tone ± 10 %, slope .42. As a cell grows, the next finer tile blends in, so grain is never enlarged.
+4. *Fibre.* A picture of 1024² with 5,200 short curved strokes, 8 to 68 pixels long, and two fine noises, stored with its slopes. One tile is about 15 cm. Tone ± 10 %. The slope is weak: 1.6 times the step between two neighbouring pixels of that picture, times .42. As a cell grows, the next finer tile blends in, so grain is never enlarged.
 5. *Tone.* (.905, .895, .868), cloudy by 2.5 %; every other month 5 % darker.
 6. *Print,* multiplied into the paper: black (.028, .028, .031), red (.80, .045, .035). Its cover follows the fibre by about a third.
 
@@ -37,14 +37,17 @@ Measured: 6 to 7 steps.
 No copies. The sheet is one mesh of 27 × 14 cells, 8 cuts per cell, 48 × 40 for the large one, 88,320 triangles. Every point knows its place on the paper; its place in space comes from a table of 512 values of the growth curve.
 
 - **Area equals number.** Not the width.
-- **No gaps.** Rows spread into rays about 11.5° apart, columns into rings. So width and height grow together and neighbours keep one common edge.
-- **Last beat.** A second value blends into a lens-like map: the large cell straight up to 86 % of the width, all others pressed into the margin, falling back by 1.15.
+- **No gaps.** Rows spread into rays 11.45° apart, columns into rings. The radius comes from the area: add up the growth along the days, L; then radius = √(1 + 2 · turn · L) / turn. If the growth is exponential, the height of a cell (radius × angle) and its width grow by the same share, here a fourth to a third per column, so cells keep their proportion and neighbours one common edge.
+- **From flat to fan.** The one value multiplies the *logarithm* of the growth and the turn per row. At 0 the radius is endless and the sheet flat; nothing is blended in space, so nothing folds. Size is blended in the logarithm too.
+- **Last beat.** A second value (e-shaped, 4.6 s) blends into a lens-like map: the large cell straight up to 86 % of the width, the others pressed into the margin by 1 − 1 / (1 + ½ · number of cells away), so the first neighbours keep most of the room and the hundredth still has a line. The margin falls back by 1.15 and loses light with that same number, .93 to .70; the large cell keeps a dark rim of .66.
 
 ## Light and air
 
 - **Lamp** from the upper left, 28° above the paper, later 22°. Brightness is divided by that of a flat sheet: flat is exactly 1, and every slope shows as lighter or darker. So a raking lamp does not darken the page.
-- Key (1, .972, .925) × .8, sky (.90, .955, 1.04) × .31, a warm rest (.085, .07, .055). Contact shade acts on the sky part only.
-- **Cast shadow:** 6 samples, constant softness of about .17 units.
+- Key (1, .972, .925) × .8, sky (.90, .955, 1.04) × .31, a warm rest (.085, .07, .055). Contact shade acts on sky and rest. In the last beat key (1.06, .985, .87) × .8 and a *warm* sky (.99, .965, .935) × .36, or the shade turns grey.
+- **Shoulder instead of exposure.** The lights add up to 1.19 on flat paper. Everything above .72 is pressed softly, so the sheet ends at .9 and slopes towards the lamp still have room.
+- The turn into shade is softened: four fifths of the key follow a wrapped light.
+- **Cast shadow:** 6 samples, constant softness of about .17 units, asked from a point .02 above the paper; without that lift a flat sheet under so low a lamp greys itself with a woven pattern.
 - **Window bars:** a grid of 8.4 × 6.2 units turned by about 20°, edges .5 soft, strength 29, 22, then 44 %. Thrown along the light, they bend over every pillow; they wander.
 - **Grade:** no haze, no glow; contrast 1.06, saturation 1.05 to 1.15, rim from 16 down to 3 % darker, grain 2.2 %.
 
