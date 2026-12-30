@@ -25,7 +25,7 @@
 | garden | -60 to 60, 0, -120 to 20 | 7 | outside the glass: lawn, 60 trees in groups, a hedge, two rows of wooded hills behind them |
 | sun | 290, 422, -870 | 18 | direction only: 17° to the right of the aisle, 25° high |
 | magnifier | -1, 2.41, -15.93 | 0.36 × 0.72 × 0.05 | its last place, 7 cm in front of the film, its handle upwards on a red cord from the rail; the middle of its glass is at -1, 2.583, the radius of the glass 0.17. In beats 1 and 2 it lies on the light desk at -3, 1.1, 2 with its glass over a piece of film |
-| light on the steel | 1.05, 2.12, 0.004 | 0.182 × 0.123 × 0.01 | exactly on the 29th picture of the first strip |
+| light on the steel | 1.05, 2.13, 0.004 | 0.182 × 0.102 × 0.01 | on the 29th picture of the first strip, as wide as it |
 
 ## Things
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |

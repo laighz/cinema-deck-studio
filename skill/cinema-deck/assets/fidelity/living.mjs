@@ -102,8 +102,8 @@ export function cinemaLiving(ctx, kit) {
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.userData.noCast = mesh.userData.noReflect = true; S.world.add(mesh); return mesh; };
   const dress = (S, m, L, T) => { m.geometry.setAttribute('aLook', new THREE.InstancedBufferAttribute(L, 4)); m.geometry.setAttribute('aTwo', new THREE.InstancedBufferAttribute(T, 4)); m.frustumCulled = false; S.world.add(m); return m; };
 
-  // Many copies of one body. places: [x, y, z, turn, width, height, depth, colour, second colour, light of the colour]
-  const copies = (S, geometry, places, look) => { const n = places.length, m = new THREE.InstancedMesh(geometry, look.isMaterial ? look : solid(S, look), n), L = new Float32Array(n * 4), T = new Float32Array(n * 4), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
+  // Many copies of one body. places: [x, y, z, turn, width, height, depth, colour, second colour, light of the colour]. The body is cloned: the colours of the copies live in its attributes, and two sets that shared one body used to read each other's
+  const copies = (S, geometry, places, look) => { const n = places.length, m = new THREE.InstancedMesh(geometry.clone(), look.isMaterial ? look : solid(S, look), n), L = new Float32Array(n * 4), T = new Float32Array(n * 4), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
     places.forEach(([x, y, z, r = 0, w = 1, h = w, d = w, a = '#9a9a9a', b = '#6b5a48', k = 1], i) => { m.setMatrixAt(i, M.compose(p.set(x, y, z), Q.setFromAxisAngle(Y, r), s.set(w, h, d))); L.set([...paint(a).map(v => v * k), wild(i + 1.3)], i * 4); T.set([...paint(b).map(v => v * k), wild(i + 2.7)], i * 4); });
     return dress(S, m, L, T); };
   // Bars from point to point: [a, b, thickness, depth, colour, light of the colour, level]. level: the bar is a plank that lies flat, thickness is its width

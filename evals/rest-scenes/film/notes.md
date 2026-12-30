@@ -33,3 +33,40 @@ Order: `docs/handoff/REST-SCENES.md`, scene 4. Glass drying house, bright mornin
 - Lanes: `lane(x, z)` works in screen coordinates of beat 2 and leaves out strips in two and a half lanes up to z = -13.5, so one sees trees and depth. Behind the picture with the crack seven more places are empty (calm ground and warm depth in beat 3).
 - Number of strips is whatever the places give; the lengths (30, 36, 42) are dealt out so that the sum is exactly 18,000. The scene throws an error if it is not.
 - First strip: `body()` (web in shade, light upper flange), low sun and streaks in its sky, glitter, scratches, dust specks, a bright line on both edges.
+
+## Pass 5: movement, cut, cost
+**Events.** Beat 1: the film is pulled down by four pictures, a tick each. Beat 2: the sun runs down the hall while the lens steps back. Beat 3: the cloud comes back, the magnifier rises from the light desk, runs down the hall on its cord ahead of the lens, passes the crack once and stops over it.
+**Cut.** Tried in a deck of two scenes with `chain` in front of it (state of 30 December): the last frame shrinks onto the middle picture of the strip and fades into it. Its plane is as wide as the picture (18.2 × 10.2 cm), with 12.3 cm height it lay over the holes of the film. The cut into the next scene is not tried.
+
+**Triangles**, counted at the end of every beat, all passes of one running frame:
+
+| Pass | before | now |
+|---|---|---|
+| picture | 0.93 to 0.94 M | 0.66 / 0.67 / 0.66 M (42 / 52 / 42 draw calls) |
+| shadows | 0.87 M | 0.26 M |
+| mirror of the floor | 0.91 M | 0.19 M |
+| one of the six small pictures for metal and glass, while a beat moves | 0.93 M | 0.04 M |
+| sum | 3.65 M | 1.15 / 1.16 / 1.15 M |
+
+Five heaviest parts in the picture: garden trees 121,000 · planters 89,000 · hills 88,000 · half-far trees 59,000 · shrubs 53,000. Then pots 48,000, hedge 40,000, all the film 24,000.
+What was done: `seen(x, z, wide)` / `kept(list, wide)` leave out copies that no row of the camera ever shows (tested every tenth of a second, up to 2 : 1); garden without shadow, mirror and probe; two pots 24 and 30 m away are plain clay pots with a shrub. Nothing of it is to be seen: the frames differ in single leaves (mean difference under 1 of 255), because copies vary by their number in the list. No tree in the picture is under 25 pixels high except the hills, which are `lump` already.
+**Speed on a real graphics card is not measured.** Not in the triangle count: the shader of the strips draws the near pictures anew for every pixel, and `tint` (320 × 768, up to 16 lookups) runs every frame.
+
+**Checks on the final build**: see the end of this file.
+
+## Reusable
+- `freeSun` / `pEdge`, `pFar`, `pGap`, `pRay`: a cloud as an edge on the floor along the rays, with a far end, a gap and one ray that stays; every material reads it through `pattern`.
+- `shine` → `tint` → `filmLight`: light that has gone through hanging things, as a small picture of the floor.
+- `softer(d)`: thin bars and small pictures read a coarser level by the blur the lens will give them, so the blur weaves no pattern.
+- `sheet` / `small`: every picture once in one texture, far copies read it, near ones draw it exactly.
+- `lane(x, z)`: gaps in a crowd that are gaps in the picture, not in the plan.
+- `seen` / `kept`: leaves out what no camera row shows. Worth having in the kit.
+- `shaft`: one visible band of light along the rays, without a volume pass.
+- `eye`: glass of a magnifier that draws the thing behind it again, larger; clear while it flies.
+- `rope`: a cord from two ends and one point between, slack to tight.
+
+## Weak spots, worst first
+1. The top of the table and the stool are almost white in the low sun, the wood is hard to see.
+2. Rolled film in the baskets looks like plain cylinders, the wicker is noisy from afar.
+3. The crack picture is pale and lies still behind the glass; in the blur of beat 3 a faint weave is left between the strips.
+4. Colours on the floor are soft now, mostly honey and coral, little blue.

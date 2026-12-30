@@ -17,6 +17,7 @@ import { judgeQuote, pageText } from '../skill/cinema-deck/assets/fidelity/sourc
 import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import { cinemaMeadow } from '../skill/cinema-deck/assets/fidelity/meadow.mjs';
+import { cinemaLiving } from '../skill/cinema-deck/assets/fidelity/living.mjs';
 import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
@@ -400,6 +401,17 @@ test('worlds: every one is documented, offered and plays known sounds', () => {
     const c = { title: 'T', sequence: [w], scenes: { [w]: { module: w + '.js', beats: [{}, {}, {}] } } }; assert.deepEqual(checkSound(c, new Map([[w, { expression: worldCode.get(w) }]])).errors, [], w);
     const b = checkBoard({ sequence: [w], scenes: c.scenes, facts: [], board: { [w]: { render: { how: 'traced', world: w } } } }, { models: {} }); assert.ok(!b.errors.some(e => /render\.world/.test(e)), 'board.mjs does not know ' + w);
   }
+});
+
+// Two woods that shared one crown read each other's colours: the colours of the copies live in the attributes of the body.
+test('kit.living: two sets of copies of one body keep their own colours', () => {
+  class Body { constructor() { this.attributes = {}; } setAttribute(k, v) { this.attributes[k] = v; return this; } clone() { const b = new Body(); b.attributes = { ...this.attributes }; return b; } }
+  const any = class { compose() { return this; } set() { return this; } setFromAxisAngle() { return this; } };
+  const THREE = new Proxy({ InstancedMesh: class { constructor(geometry, material, count) { Object.assign(this, { geometry, material, count }); } setMatrixAt() {} }, InstancedBufferAttribute: class { constructor(array) { this.array = array; } } }, { get: (o, k) => o[k] || any });
+  const living = cinemaLiving({}, { THREE }), S = { world: { add() {} } }, crown = new Body(), look = { isMaterial: true };
+  const red = living.copies(S, crown, [[0, 0, 0, 0, 1, 1, 1, '#ff0000']], look), blue = living.copies(S, crown, [[0, 0, 0, 0, 1, 1, 1, '#0000ff']], look);
+  assert.deepEqual([...red.geometry.attributes.aLook.array].slice(0, 3), [1, 0, 0]); assert.deepEqual([...blue.geometry.attributes.aLook.array].slice(0, 3), [0, 0, 1]);
+  assert.equal(crown.attributes.aLook, undefined, 'the body itself stays as it was');
 });
 
 test('copies: a template with other values is found, a new motif is not', () => {

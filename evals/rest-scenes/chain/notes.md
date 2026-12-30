@@ -33,3 +33,31 @@
 - Beat 1: bars in dark steel (base .065 to .315, metal .38), sun line with a limit and weaker beyond 12 m, so the chain at the upper right is no longer white; hangers and road beams in lighter paint; woods on the far hill at the left; boulders with corners.
 - Beat 2: broad strokes of afterglow on the river (`uAfterK`, `uAfter`, `uBlue`, put into the river's shader in the scene), light of the road lamps on everything low near the tear, the last piece of road (index 6) swings down and stays hanging from the tear with its wheel tracks, pieces 5, 4 and 3 lie below it in a line.
 - Beat 3: pier as a tapered wall with an arch, coping and base instead of an H.
+
+## Pass 4 and 5, last round
+
+- Beat 1 and 2: the snow on a bar belongs to its own upper edge (it filled the whole side when the torn bar turned over); the torn bar is dull (`rough .86, metal 0`, sun line .22), so it no longer flares white at .8 s.
+- Beat 2: snow slides off the pieces of road that stand steep; asphalt with a yellow centre line, pale edge lines and joints shows, so the wreck and the hanging piece read as road. Lamp glow only near the tear (z > -75), so the boulders of the bank stay in the shade.
+- Beat 3: the tow is 10 m farther left, the lens flies past the tug instead of through its mast. The masthead light of the tug hung in the air (its pole is thinner than a pixel): its corners are moved into the hull. The lorry has a painted band instead of a blank white side.
+- The change of the year goes by light during the flight (.6 to 2.6 s of beat 3), no cut, no black.
+
+### Fewer triangles
+
+| | picture | shadow | mirror | sum | draw calls in the picture |
+|---|---|---|---|---|---|
+| before, beat 1 | 1,604,000 | 502,000 | 1,411,000 | 3,517,000 | 64 |
+| beat 1 | 1,116,000 | 346,000 | 785,000 | 2,248,000 | 72 |
+| beat 2 | 1,170,000 | 346,000 | 837,000 | 2,354,000 | 73 |
+| beat 3 | 691,000 | 48,000 | 554,000 | 1,293,000 | 53 |
+
+Measured with `work/passes.mjs` (counts the draw calls of one frame). Between the end frames before and after, .1 to .6 % of the pixels differ by more than 40 of 255.
+
+- `tallest(thing, ...eyes)`: how high a copy stands at most in a picture of 1080 lines while the lens goes its way (sampled every .1 s, windows up to 2:1). 0: never seen, not planted. Under 25 pixels: `lump` (60 triangles). Up to 42: the small crown (372). Only above that the rich one (1,296).
+- The right bank is planted twice: for the evening (its trees are small there) and for the flight from 1.3 s of beat 3 on, which comes close to them. Only one of the two is drawn. Copies are sorted by the beat that needs them first, `count` follows the beat.
+- `coarse(set, cell)`: a library object with fewer faces: corners in one cell become one, folded and double faces go. For the 35 cars on the second bridge and on the quay, which stand 15 pixels high.
+- Cars and road lamps are left out of the mirror; far cars cast no shadow.
+
+### A trap in the kit
+
+`kit.living.copies` writes the colours of the copies into the geometry it is given. Two sets with the same geometry overwrite each other: the woods of the right bank had read the colours of the left one, and past their end. Give every set `geometry.clone()`. The kit itself is unchanged; other scenes may have the same fault.
+- `kit.living.houses` picks light and colour of a window with a hash of the interpolated normal `ln`. It wobbles in its last digits, so single windows fall into dots and crackle. The scene rounds `ln` in its copy of the shader; the kit has the fault still.
