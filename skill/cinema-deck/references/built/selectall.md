@@ -17,7 +17,7 @@ Read in the code unless marked **measured** (frames, renders with a term switche
 | 6 | globe with its air, then trails | full | |
 | 7 | glow, grade, words | six halvings | |
 
-`scheme.md` gives computed planets 30 to 50 steps. Counted: 19 and 18 with the globe, 30 only with the shells.
+Drawing steps: 19 and 18 with the globe, 30 only with the shells.
 
 ## Surfaces
 

@@ -13,7 +13,7 @@ Read in the code unless a line says seen (in the film) or measured. A sheet is 3
 | 3 | blur along the way of the lens, only while something moves by more than .6 pixel; paper band and colour strip; selection frame | full | screen |
 | 4 | words on the band, page number | full | – |
 
-No glow, no curve, no corners, no grain in the film sense. `scheme.md` counts loop among the scenes with the common finish: wrong for this one.
+No glow, no curve, no corners, no grain in the film sense.
 
 ## Surfaces
 
@@ -61,7 +61,7 @@ Drawn from the inside out, no pixel is computed for a sheet that is hidden there
 
 ## Take away and look
 
-Frames in `out/built/loop/`: beat 1 at 5 s, beat 2 at 5 s, beat 4 at 8 s.
+Beat 1 at 5 s, beat 2 at 5 s, beat 4 at 8 s.
 
 | Switched off | What happened | Carries? |
 |---|---|---|

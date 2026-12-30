@@ -232,7 +232,7 @@ First frame = last frame of beat 2. The eye goes along the glitter to the sun an
 | Sky | far | 0–52 | Open bright sky around the sun; above it the clouds, torn and lit from below |
 
 ### Ground
-A long swell under short steep chop (`length` 120, `amp` 1.2, `wind` 2.2, `mist` .0042). It lifts boat and lens (`sea.heightAt`) and carries them on its crest: at 6 s the water falls away in front of the lens, its edge at 15 to 20 m hides the valley (bottom 80 m off, 10 m down), and the next crest, 130 m away, stands behind the boat as a hill whose slope takes 28 % of the picture height (`swell` 4.5, `sea.trough` at the last place of the lens). The whole slope of this hill is covered with short bright dashes, because every small wave on it mirrors a piece of the golden sky. Where a wave is thin against the sun it shines green. A strip of foam behind the boat.
+A long swell under short steep chop (`length` 120, `amp` 1.2, `wind` 2.2, `mist` .0042). It lifts boat and lens (`sea.heightAt`) and carries them on its crest: at 6 s the water falls away in front of the lens, its edge at 15 to 20 m hides the valley (bottom 80 m off, 10 m down), and the next crest, 130 m away, stands behind the boat as a hill whose slope takes 28 % of the picture height (`swell` about 16 by calculation, the kit has only `sea.trough` and no crest yet). The whole slope of this hill is covered with short bright dashes, because every small wave on it mirrors a piece of the golden sky. Where a wave is thin against the sun it shines green. A strip of foam behind the boat.
 
 ### Camera
 | s | Lens at | Looks at | Angle |

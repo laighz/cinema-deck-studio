@@ -24,7 +24,7 @@ Read in the code; the table near the end is rendered, *(suspected)* is a guess.
 | Layer, coarse to fine | Size | Strength | Follows |
 |---|---|---|---|
 | bulge of the body | whole sheet, up to 1.1 m deep | three slow waves | number of the sheet; **zero at both folds**, so neighbours stay joined |
-| gust | the same waves | 7 cm at rest, 34 cm in a gust every 8 s, 60 cm while a sheet opens | runs **down** the wall (the script says up, wrongly) |
+| gust | the same waves | 7 cm at rest, 34 cm in a gust every 8 s, 60 cm while a sheet opens | runs **down** the wall |
 | **shade bands**, in the normal only | 55 m, bent by a second wave, plus 23 m diagonal | lean of 4.9° and 2.9°, towards the sun only | other phase on every sheet, drifts once in 28 s; 45 % on the printed sheet |
 | roll at the fold | 3.5 m on both sides | lean of 6°, opposite ways | distance to the fold: below darker, above lighter |
 | fold | .8 m soft shade 10 %, line of 10 cm that halves the colour | | the same |

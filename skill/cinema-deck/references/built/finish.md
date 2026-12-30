@@ -58,7 +58,7 @@ The finish has one surface: the frame. From coarse to fine:
 
 **What the differences do.** Day scenes (tower, futures, dominoes): threshold 1.3–3, so only sun and glints glow and a white wall stays a wall; corners ≤ .16, no halo. Night scenes (swarm, lamp, selectall): threshold .55–.7, so every lamp has a skirt; corners .22–.35, halo .4–.6. Paper (calendar, pile): no curve, so white stays white. Inside a scene the values move with its light: lamp lowers the exposure and doubles the threshold as the sun comes up.
 
-`scheme.md` point 5 says "the same finish for all". Right is: the same steps in the same order, but three scenes skip the last pass, calendar has no glow and no curve, pile no curve, corners or grain; the fringe is in one scene, the halo in five. `scheme.md` needs that correction.
+The same steps in the same order, not the same finish: three scenes skip the last pass, calendar has no glow and no curve, pile no curve, corners or grain; the fringe is in one scene, the halo in five.
 
 ## Bodies and copies
 
@@ -110,7 +110,7 @@ All glow pictures together hold a third of the pixels of the frame. Soft things 
 
 ## Take away and look
 
-One moment of boat (beat 3, 5.9 s) with single steps off, and two scenes with the grade of the other. Frames in `out/built/finish/`, the untouched tower and swarm in `out/built/tower/base` and `out/built/swarm/base`.
+One moment of boat (beat 3, 5.9 s) with single steps off, and two scenes with the grade of the other.
 
 | Switched off or swapped | What happened | Carries? |
 |---|---|---|

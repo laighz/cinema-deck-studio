@@ -66,7 +66,7 @@ Two flat rectangles and four words. The extra picture exists only from the tilt 
 
 ## Take away and look
 
-Beat 3 at 13 s, frames in `out/built/questions/`.
+Beat 3 at 13 s.
 
 | Switched off | What happened | Carries? |
 |---|---|---|

@@ -14,7 +14,7 @@ We have the scripts of the thirteen scenes (`docs/original/<scene>.md`: what one
    The lock is a must: the machine has four cores, no graphics card, and other builders are rendering. At most eight renders per scene, one at a time. Delete the copies of the deck when you are done, keep the frames.
 4. Write the page while you read, section by section, so that nothing is lost if you are interrupted.
 
-## The page: `docs/original/built/<scene>.md` (English, 900 to 1,800 words, tables where they help)
+## The page: `skill/cinema-deck/references/built/<scene>.md` (English, 900 to 1,800 words, tables where they help)
 
 ```
 # How <scene> is built
@@ -39,6 +39,6 @@ A **technique** has: a name that says the effect; **when** (the complaint it cur
 - No mention of an author or of where the reference comes from.
 - Say what you measured, what you read in the code and what you only suspect.
 - If the page contradicts `scheme.md`, the script or `reference-anatomy.md`, check it and say which is right.
-- Write only in `docs/original/built/<your scenes>.md` and `out/built/<your scenes>/`. No commits, no agents, no network, nothing else changed.
+- Write only in `skill/cinema-deck/references/built/<your scenes>.md` and `out/built/<your scenes>/`. No commits, no agents, no network, nothing else changed.
 
 Report back in at most fifteen lines: the three techniques per scene that decide most, what surprised you when you took something away, and what our kit cannot do yet.

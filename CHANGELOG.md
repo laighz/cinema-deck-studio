@@ -279,6 +279,12 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **`kit.living`** (`living.mjs`): the parts of the model scene for every scene: painted sky and haze, hours of the day, copies, woods with leaves, houses, lawn, river with wakes, smoke, gulls, cloth, far lamps. Moved out of the scene without changing a pixel.
 - The rubric has a line for life (14 of 16 points to pass).
 
+## How the reference is built, in the skill
+- **`references/techniques.md`:** 96 ways of building, sorted by the sentence somebody says about a weak frame ("the hills look pasted on", "copy and paste", "black glass"). Each leads to a page with the steps, what is missing without it and what the kit does.
+- **`references/built/`:** fourteen pages, one for each of the thirteen reference scenes and one for the shared finish: surfaces, bodies, light, air, lens, time, sound, cost. For every scene three to five parts were switched off and the same moment rendered again, so the pages say what carries a picture and what nobody misses.
+- Corrected in our older notes: the finish is not the same for all scenes, the swell of the sea, the gust on the paper wall, staples, falling dominoes, sinking papers.
+- `?cost` and `build.mjs --cost`: the benchmark switches off one part of the picture after the other and writes what each one costs on this graphics card.
+
 ## Ready before the first picture
 - **A deck prepares itself before the talk:** behind a bar with its title it draws every scene, beat and cut once. After that no shader is compiled and nothing is loaded (test: `scripts/test-prepare.mjs`). The reference has always done this; our build had made it an option (`?prewarm`), which is gone.
 - **Every beat is timed first** (`window.__deck.pace`, also in the output of `?bench`). A scene over 20 ms starts with the resolution this computer can hold, not with a visible drop in front of the audience, and keeps its pixels where fewer of them do not help.

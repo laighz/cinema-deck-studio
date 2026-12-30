@@ -1,9 +1,9 @@
 # Order: parts of the kit that the analysis asks for
 
-The analysis of the reference (`docs/original/built/*.md`) says for every technique whether our kit can do it. This order closes the gaps that decide most for landscapes. Style: soft sun with a wide glow, coloured soft shade, solarpunk, shapes a little blocky, not photorealistic. No people.
+The analysis of the reference (`skill/cinema-deck/references/built/*.md`) says for every technique whether our kit can do it. This order closes the gaps that decide most for landscapes. Style: soft sun with a wide glow, coloured soft shade, solarpunk, shapes a little blocky, not photorealistic. No people.
 
 ## Material
-`docs/original/built/futures.md` (all of it, above all "Surfaces", "Take away and look", "Techniques to take over", "What our kit does differently"), technique 1 to 3 of `lamp.md`, `docs/original/built/futures-away.jpg`, `skill/cinema-deck/references/passes.md`, `skill/cinema-deck/assets/fidelity/living.mjs`, `kit.mjs`, `light.mjs`. **Do not open `source.html` or `out/source/`.** You write your own code from the words; that is what keeps the kit ours, and it tests the pages. Techniques may also be taken from open sources with a free licence (MIT and the like): then name source and licence in your report.
+`skill/cinema-deck/references/built/futures.md` (all of it, above all "Surfaces", "Take away and look", "Techniques to take over", "What our kit does differently"), technique 1 to 3 of `lamp.md`, `skill/cinema-deck/references/built/futures-away.jpg`, `skill/cinema-deck/references/passes.md`, `skill/cinema-deck/assets/fidelity/living.mjs`, `kit.mjs`, `light.mjs`. **Do not open `source.html` or `out/source/`.** You write your own code from the words; that is what keeps the kit ours, and it tests the pages. Techniques may also be taken from open sources with a free licence (MIT and the like): then name source and licence in your report.
 
 ## Parts, in this order
 1. **Air that asks the sky.** One function gives the colour of the sky for any direction; the air of every body takes the colour of the sky a hand above the horizon behind it; a clear zone round the stage; at most about a third at the farthest land. The river asks the same function.

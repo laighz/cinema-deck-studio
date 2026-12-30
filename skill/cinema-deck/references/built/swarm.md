@@ -25,7 +25,7 @@ Rings around the lens, from half its height to 15 km, each wider by the same fac
 4. From 220 m up a warm sheen over dense places; on the sea five looks **behind** the point, 26 to 650 m: what shines on the shore draws a long track.
 
 ### Sheets
-1.6 × .9 m, glowing by themselves (no lamp-lit desk, there the anatomy is wrong), .9 bright at the edge, 1.04 in the middle. Every point of a page carries the moment at which it is written, so one rising number writes it in 9 to 18 s. The back is 36 % as bright and yellowish: light through paper.
+1.6 × .9 m, glowing by themselves (no desk, no lamp), .9 bright at the edge, 1.04 in the middle. Every point of a page carries the moment at which it is written, so one rising number writes it in 9 to 18 s. The back is 36 % as bright and yellowish: light through paper.
 
 ### Streams of text
 One strip of 24 lines serves canal, sheets and white sheet. On the canal 20 rows, 14.4 m wide, 700 m to both sides, laid into the **bent** coordinates of the grid, so they follow every curve; each row has its own line, start and speed (10 to 20 m/s), soft at the sides, brighter pulses running along. Through all sheets it runs as if they were windows on one text.

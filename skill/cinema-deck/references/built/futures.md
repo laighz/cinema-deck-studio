@@ -119,7 +119,9 @@ No sample. Wind follows the share of the green world, a low hum that of the grey
 
 ## Take away and look
 
-Last beat, second 5; frames in `out/built/futures/`.
+Last beat, second 5. The four that decide most, side by side: complete, without the air, without the baked shade, without the slope of the waves.
+
+![Complete, without the air, without the baked shade, without the slope of the waves](futures-away.jpg)
 
 | Switched off | What happened to the picture | Carries? |
 |---|---|---|
@@ -141,7 +143,7 @@ Last beat, second 5; frames in `out/built/futures/`.
 | Glitter; glow of the lens | 5 % under the sun; nothing | no |
 | Two suns (key put where one sees the sun) | Slope, island, bridge and sails grey, shade floods the front; only the town stays, by its own lights | yes |
 
-**Against our other pages.** The script lets the mountains lose two thirds of their contrast; it is 43 %, as in the town. Its forty puffs in the crown do not exist: leaves sit round twigs. `scheme.md` gives all scenes a colour fringe; this one has none.
+**Easily guessed wrong.** The mountains lose 43 % of their contrast, as much as the town, not two thirds. There are no puffs in the crown of the tree: leaves sit round twigs. No colour fringe.
 
 ## Techniques to take over
 

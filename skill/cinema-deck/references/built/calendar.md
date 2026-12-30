@@ -30,15 +30,15 @@ Measured: 6 to 7 steps.
 
 **Wall.** Red felt (.56, .03, .022): the same fibre picture at two sizes (3.2 and 10.8 units) with steeper slopes than the paper (.8, .6). It hangs .16 behind the sheet, so shadows stay tight; in the last beat it moves back by 1.75.
 
-**Head strip.** Paper 19.2 × 2.44 units, edge of woven black cloth, 4 staples with their own small shadow and highlight. It comes forward from .07 to .62, and its shadow shows how far. (`reference-anatomy.md` has metal rings and a red strip; that is wrong.)
+**Head strip.** Paper 19.2 × 2.44 units, edge of woven black cloth, 4 staples with their own small shadow and highlight. It comes forward from .07 to .62, and its shadow shows how far.
 
 ## Bodies and copies
 
 No copies. The sheet is one mesh of 27 × 14 cells, 8 cuts per cell, 48 × 40 for the large one, 88,320 triangles. Every point knows its place on the paper; its place in space comes from a table of 512 values of the growth curve.
 
-- **Area equals number.** Not the width, as `reference-anatomy.md` has it.
+- **Area equals number.** Not the width.
 - **No gaps.** Rows spread into rays about 11.5° apart, columns into rings. So width and height grow together and neighbours keep one common edge.
-- **Last beat.** A second value blends into a lens-like map: the large cell straight up to 86 % of the width, all others pressed into the margin, falling back by 1.15. `reference-anatomy.md` puts this one beat too early.
+- **Last beat.** A second value blends into a lens-like map: the large cell straight up to 86 % of the width, all others pressed into the margin, falling back by 1.15.
 
 ## Light and air
 

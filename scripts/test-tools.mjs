@@ -719,6 +719,14 @@ test('seen: the light that a grade turns into the colour a script asks for', asy
   assert.throws(() => seenLight('#ffffff', { tone: 'agx' }), /aces/); assert.throws(() => seenLight('white', posts[0]), /#rrggbb/);
 });
 
+test('techniques: every line of the guide leads to the technique it names, none is left out, nothing of the talk stands on the pages', () => {
+  const at = new URL('../skill/cinema-deck/references/', import.meta.url), guide = readFileSync(new URL('techniques.md', at), 'utf8'), rows = [...guide.matchAll(/^\| .+? \| (.+?) \| \[(\w+) (\d+)\]\(built\/(\w+)\.md\) \| (.) \|$/gm)], head = s => s.toLowerCase().replace(/\.$/, '').split(',')[0];
+  const pages = readdirSync(new URL('built/', at)).filter(f => f.endsWith('.md')), named = new Set(rows.map(r => r[4] + ' ' + r[3])); let all = 0; assert.equal(pages.length, 14);
+  for (const p of pages) { const page = readFileSync(new URL('built/' + p, at), 'utf8'), own = page.slice(page.indexOf('## Techniques')), id = p.slice(0, -3); assert.ok(page.includes('## Techniques'), p); assert.doesNotMatch(page, /out\/|scheme\.md|reference-anatomy/, p + ' names files that are not in the skill');
+    for (const [, n, title] of own.matchAll(/\*\*(\d+)\. (.+?)\*\*/g)) { all++; assert.ok(named.has(id + ' ' + n), 'not in the guide: ' + id + ' ' + n + ' ' + title); const r = rows.find(q => q[4] === id && q[3] === n); assert.ok(head(title).startsWith(head(r[1]).slice(0, 18)), id + ' ' + n + ' is "' + title + '", the guide says "' + r[1] + '"'); assert.match(r[5], /[●◐○]/); } }
+  assert.equal(all, rows.length);
+});
+
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {
   const t = JSON.parse(await readFile(dir + f, 'utf8'));
   assert.ok(Array.isArray(t.facts) && t.story, f + ' needs facts and story');

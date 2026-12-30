@@ -50,7 +50,7 @@ Kit: ● does it, ◐ does half of it (the page says which half), ○ missing, w
 |---|---|---|---|
 | Blue stripes. A blue plate. | Water that tears a mirror | [futures 7](built/futures.md) | ◐ |
 | A carpet with ripples. | The sea has a valley | [boat 1](built/boat.md) | ◐ |
-| Sea and sky are the same brown. | Three hues on one wave | [boat 2](built/boat.md) | ◐ |
+| Sea and sky are the same brown. Syrup. | Three hues on one wave | [boat 2](built/boat.md) | ◐ |
 | Painted metal. | Light through the crest | [boat 3](built/boat.md) | ● |
 | The light on the ground is a texture, the shafts are cones. | One net for everything under water | [boat 4](built/boat.md) | ◐ |
 | Green fog under water. | Water swallows red first | [boat 5](built/boat.md) | ● |

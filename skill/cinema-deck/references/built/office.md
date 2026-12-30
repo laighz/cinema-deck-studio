@@ -67,7 +67,7 @@ Two pictures at most are drawn at once, and only for .6 s. The marched letters r
 
 ## Take away and look
 
-Frames in `out/built/office/`, beat 3 at 12.1, 18.9 and 20 s.
+Beat 3 at 12.1, 18.9 and 20 s.
 
 | Switched off | What happened | Carries? |
 |---|---|---|

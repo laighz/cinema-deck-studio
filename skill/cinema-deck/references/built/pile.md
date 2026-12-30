@@ -48,7 +48,7 @@ Seen: it could be wet concrete, ice or fog. That it is not decided helps; nobody
 
 The curve of the road: height = e^(length / 6 m). Flat at the near end, 1 m high at the bend, 10 m high 14 m later, then as good as straight up. One formula carries the shape, the place of each picture, the papers' clearance and the lens.
 
-260 papers, 1.6 × .9 m × .55 to 1.05, the format of the pictures. They **sink** at 1.1 to 2.1 m a second in a column of 120 m that wraps round, sway by 2 m, tumble on two axes. Each stays at least 9 m from the middle of the road, so none ever covers a picture. Lit by how flat they stand to the sun: some flash white, some are grey. Haze .6 % per metre into light blue. `reference-anatomy.md` says they drift upwards: wrong. The script is right.
+260 papers, 1.6 × .9 m × .55 to 1.05, the format of the pictures. They **sink** at 1.1 to 2.1 m a second in a column of 120 m that wraps round, sway by 2 m, tumble on two axes. Each stays at least 9 m from the middle of the road, so none ever covers a picture. Lit by how flat they stand to the sun: some flash white, some are grey. Haze .6 % per metre into light blue.
 
 ## Light and air
 
@@ -70,7 +70,7 @@ One formula for sky and ground, one ribbon, one kind of paper. No shadow map, no
 
 ## Take away and look
 
-End frames of both beats, in `out/built/pile/`. The pictures on the road are blank tiles there, because no scene had been visited.
+End frames of both beats. The pictures on the road are blank tiles there, because no scene had been visited.
 
 | Switched off | What happened | Carries? |
 |---|---|---|

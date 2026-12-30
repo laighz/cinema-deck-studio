@@ -49,7 +49,7 @@ Thirty copies of one box, 1/8 as thick and 9/16 as wide as high, each half again
 | Windows | per pixel: cells 3.2 to 4.8 m × 3.5 m, 52 % dark, none at the foot or roof edge; their mean tone when smaller than a pixel |
 | Trees | about 1,200 balls with wobbly normals, 3 dull greens |
 
-**What stands when** hangs on the size of the hero: small things leave above .9 m, books 8 m, room 40 m, garden 260 m; town enters at 35 cm, hills at 1.2 m, behind walls, haze or blur. So script and `scheme.md` are wrong that everything stands from second 0 (x-ray of beat 1: table, room, garden).
+**What stands when** hangs on the size of the hero: small things leave above .9 m, books 8 m, room 40 m, garden 260 m; town enters at 35 cm, hills at 1.2 m, behind walls, haze or blur. Not everything stands from second 0: in beat 1 there are only table, room and garden.
 
 ## Light and air
 
@@ -64,7 +64,7 @@ Thirty copies of one box, 1/8 as thick and 9/16 as wide as high, each half again
 
 One value drives all: the number of the falling piece. Twelve camera keys hang on it, not on seconds, and lead by a quarter of a piece.
 
-- **Fall.** No physics (`reference-anatomy.md` is wrong). Only the foremost piece has a curve (a third even, two thirds to the power of 2.3) until it touches the next at 30°. Each one behind is solved by geometry from the one it leans on: 30, 54, 67, 72, 73, 74° (computed).
+- **Fall.** No physics. Only the foremost piece has a curve (a third even, two thirds to the power of 2.3) until it touches the next at 30°. Each one behind is solved by geometry from the one it leans on: 30, 54, 67, 72, 73, 74° (computed).
 - **Rhythm.** First piece 1.4 s, the next .47 s later, every interval 2.3 % shorter, .25 s at the end.
 - **Last piece.** Leans 1°, swings, falls with the power of 3.3, brakes before the lens and never stops.
 - **Blur** falls from 3 % of the picture height at 1 cm to .08 % at more than a kilometre, about with the cube root of the size (computed). A real lens would lose it far faster.
