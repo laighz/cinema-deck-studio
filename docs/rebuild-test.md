@@ -250,6 +250,15 @@ Read it with care, all three pairs are tilted in favour of the rebuild: another 
 
 What the three builders had to guess now stands as "Single values" at the end of `docs/original/loop.md`, `office.md` and `questions.md`. Answering their questions from the code also found mistakes in our own pages, the largest one: the ride through the posters peaks at 1.56 sheets a second, not at .78.
 
+![left the original in a test deck, right the rebuild: calendar fan and last page, sky road twice](rebuild/calendar-pile.jpg)
+
+`calendar` and `pile`, also looked at by us only. The test deck of the original shows its road without pictures, so a blind pair would have been tilted; the rebuild has pictures from our own example worlds on it.
+
+- **calendar:** the fan stood at the first render, from the page and one map that keeps the angles: rays 11.6° apart, a column .248 larger than the one before. Months, frame, prints of whole years and the thick pile of pages at the end are there. Not as good: the puckers at the seams are long and furry, in the original they are short dents; the small end of the fan is crumpled like foil, there it folds in rings.
+- **pile:** three rounds. One sky formula gives haze and mirror as well, so there is no line at the horizon, and the road runs out of the picture the same way. Its clouds are more streaked, its words smaller.
+
+With these two all thirteen scenes have been rebuilt by somebody who had never seen them.
+
 ## Open deviations
 
 - **Boat.** In the stronger model's version: beat 3 has no real swell and one brown for sky and water, the strip of sea hides the hull in beat 2. In the smaller model's: the great wave behind the boat at second 3 of the last beat; a fountain of spray around the hull instead of a sheet to one side; no calm water and no bright edge where the hull meets the sea.
