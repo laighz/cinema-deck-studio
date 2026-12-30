@@ -241,6 +241,15 @@ From here on a builder gets two texts: the script (what one sees) and the page h
 
 Read it with care, all three pairs are tilted in favour of the rebuild: another moment of the roll in the first, a test deck without the labels in the second, a longer shutter in the third, which looks worse in a still and probably better in motion. What it does show: script and page together are enough for this scene, and nobody saw which one was the copy. Its builder still had to guess the inks of nine patterns, the size of their cells and which sheet throws which shadow. Such lists of single values belong into the script, not on the page of techniques.
 
+![left the original, right the rebuild: flat poster, metal letters, chart, closing slide](rebuild/office-questions.jpg)
+
+`office` and `questions` were only looked at by us, no blind critic saw them. The first row shows two different posters of the same series, the third two different charts, so they compare the hand and not the picture.
+
+- **questions:** hardly to be told apart: one degree of tilt, dark ground, frame and shadow are the same. Its builder called the page "enough to build the scene in one go".
+- **office:** type, frame, page numbers and quiet chart sit. The metal letters have a harder mirror and a dark seam, there they are satin and take their dark edge from the ground that shows through the outer 10 px. The clouds behind them are smoother than there.
+
+What the three builders had to guess now stands as "Single values" at the end of `docs/original/loop.md`, `office.md` and `questions.md`. Answering their questions from the code also found mistakes in our own pages, the largest one: the ride through the posters peaks at 1.56 sheets a second, not at .78.
+
 ## Open deviations
 
 - **Boat.** In the stronger model's version: beat 3 has no real swell and one brown for sky and water, the strip of sea hides the hull in beat 2. In the smaller model's: the great wave behind the boat at second 3 of the last beat; a fountain of spray around the hull instead of a sheet to one side; no calm water and no bright edge where the hull meets the sea.
