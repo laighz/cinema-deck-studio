@@ -81,31 +81,36 @@ Seen on the way: the page number does not turn with the sheet, and the frame run
 ## Techniques to take over
 
 **1. One wrong degree.**
-*When:* "The end just stops" or "the closing slide needs an effect".
-*How:* 1. Keep everything upright and exact for the whole scene. 2. At the end turn the entire picture by one degree. 3. Shrink it by 3.5 %, so its corners come into view. 4. A dark, not black, ground behind. 5. A thin shadow to the lower right. 6. 2.2 s, soft at both ends, then stop. 7. Something straight along the edge (bar, frame) shows the angle.
-*Without it:* a white slide. With five degrees: a joke.
-*Kit:* half of it: `kit.flat` can lay a sheet tilted in a darker one, but this has to be the finished frame including the words. The world `page` ends with a bent paper sheet, a richer and louder end.
+
+- *When:* "The end just stops" or "the closing slide needs an effect".
+- *How:* 1. Keep everything upright and exact for the whole scene. 2. At the end turn the entire picture by one degree. 3. Shrink it by 3.5 %, so its corners come into view. 4. A dark, not black, ground behind. 5. A thin shadow to the lower right. 6. 2.2 s, soft at both ends, then stop. 7. Something straight along the edge (bar, frame) shows the angle.
+- *Without it:* a white slide. With five degrees: a joke.
+- *Kit:* half of it: `kit.flat` can lay a sheet tilted in a darker one, but this has to be the finished frame including the words. The world `page` ends with a bent paper sheet, a richer and louder end.
 
 **2. Pauses are the script.**
-*When:* "The typing effect looks like a typing effect."
-*How:* 1. Cursor first, alone, for .7 s. 2. 9 to 11 letters a second; deleting twice as fast. 3. After a deletion a whole second of nothing. 4. The second line a little faster than the first. 5. A second of nothing after the last letter. 6. One key sound per letter, each different.
-*Without it:* text that appears.
-*Kit:* `label.set()` types; the table of pauses is missing.
+
+- *When:* "The typing effect looks like a typing effect."
+- *How:* 1. Cursor first, alone, for .7 s. 2. 9 to 11 letters a second; deleting twice as fast. 3. After a deletion a whole second of nothing. 4. The second line a little faster than the first. 5. A second of nothing after the last letter. 6. One key sound per letter, each different.
+- *Without it:* text that appears.
+- *Kit:* `label.set()` types; the table of pauses is missing.
 
 **3. The tool goes first.**
-*When:* "Things change and I do not see it in time."
-*How:* 1. Mark the place .3 to 1 s before anything happens there. 2. The mark may stand around an empty place. 3. It grows with the content, with fixed air (24). 4. To make the ground itself the subject, let the mark open from the word to the whole slide in 2.4 s. 5. Scale line and handles with it by half.
-*Without it:* the tilt looks like a fault of the projector.
-*Kit:* `kit.frame` marks a thing in a 3D world; around flat type and around the whole slide: missing.
+
+- *When:* "Things change and I do not see it in time."
+- *How:* 1. Mark the place .3 to 1 s before anything happens there. 2. The mark may stand around an empty place. 3. It grows with the content, with fixed air (24). 4. To make the ground itself the subject, let the mark open from the word to the whole slide in 2.4 s. 5. Scale line and handles with it by half.
+- *Without it:* the tilt looks like a fault of the projector.
+- *Kit:* `kit.frame` marks a thing in a 3D world; around flat type and around the whole slide: missing.
 
 **4. Real white.**
-*When:* "The white slide looks grey and dirty after the film scenes."
-*How:* 1. Skip the whole grade: no curve, no corners, no grain. 2. Check a pixel: 255, 255, 255. 3. Let a single tired colour mark the edge. 4. Put the brightest scene right after the deepest one.
-*Without it:* a bright grey that looks like bad paper.
-*Kit:* `kit.flat` keeps its colours, but has paper tooth by default: set `paper` to 0, and take pure white as the field.
+
+- *When:* "The white slide looks grey and dirty after the film scenes."
+- *How:* 1. Skip the whole grade: no curve, no corners, no grain. 2. Check a pixel: 255, 255, 255. 3. Let a single tired colour mark the edge. 4. Put the brightest scene right after the deepest one.
+- *Without it:* a bright grey that looks like bad paper.
+- *Kit:* `kit.flat` keeps its colours, but has paper tooth by default: set `paper` to 0, and take pure white as the field.
 
 **5. Plain, but set.**
-*When:* "A plain slide looks unfinished."
-*How:* 1. Two sizes only, 1.6 to 1 (96 and 60). 2. Title above the middle, at 39 %. 3. 16 % of the height between the lines' middles. 4. More than half stays empty *below*, where the event comes. 5. One colour, one bar, one number.
-*Without it:* centred text in the centre: a notice.
-*Kit:* `F.print` does it; nothing asks for the empty half.
+
+- *When:* "A plain slide looks unfinished."
+- *How:* 1. Two sizes only, 1.6 to 1 (96 and 60). 2. Title above the middle, at 39 %. 3. 16 % of the height between the lines' middles. 4. More than half stays empty *below*, where the event comes. 5. One colour, one bar, one number.
+- *Without it:* centred text in the centre: a notice.
+- *Kit:* `F.print` does it; nothing asks for the empty half.

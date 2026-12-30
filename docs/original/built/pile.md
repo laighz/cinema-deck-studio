@@ -32,13 +32,13 @@ Measured: 18 drawing steps and about 6,600 triangles, by far the cheapest scene 
 
 1. Two blue-greys (.36, .40, .48) and (.50, .53, .58) in patches of about 29 m, pushed out of shape by a noise of 9 m.
 2. 5 % fine mottle of about 1 m.
-3. A soft shadow along the road, 55 % deep, gone after about 3 m from the edge, only where the road is still low. It is what lifts the road.
+3. A soft shadow along the road, 55 % deep, gone after about 3 m from the edge, only where the road is still low. It helps to lift the road, but less than expected (see below).
 4. A mirror of the sky: .12 when looking down, rising to .62 at a flat angle, bent by a 3 % ripple. The peach of the horizon lies in the distance of the ground.
-5. Haze of .42 % per metre into the colour that the sky has *in this very direction* just above the horizon. So at 300 m ground and sky are one: there is no horizon line, and no place where the world ends.
+5. Haze of .42 % per metre into the colour that the sky has *in this very direction* just above the horizon. At 300 m it is seven tenths, at 700 m all of the colour: there is no horizon line, and no place where the world ends.
 
 Seen: it could be wet concrete, ice or fog. That it is not decided helps; nobody asks where this is.
 
-**Road.** Paper white at .93, never 1. Fibre noise at two sizes (11 cm and 3 cm, ±2.5 %). Light: sun (1.02, .88, .70) × .92 by the angle, plus light from the sky, grey low down and blue where the road stands up. So the flat part is warm white and the upright part turns cool, and the curve is modelled without a single shadow on it. A trace of gloss (5 %). Haze .21 % per metre, at most 92 %, into the sky behind; above 230 to 520 m the road dissolves completely. It has no end.
+**Road.** Paper white at .93, never 1. Fibre noise at two sizes (11 cm and 3 cm, ±2.5 %). Light: warm sun (1.02, .88, .70) × .92 by the angle, plus light from the sky × .72, blue on what lies (.50, .60, .76), nearly grey on what stands. So the flat part is a cool white and the upright part turns to cream, and the curve is modelled without a single shadow on it. A trace of gloss (5 %). Haze .21 % per metre, at most 92 %, into the sky behind; above 230 to 520 m the road dissolves completely. It has no end.
 
 **Pictures on the road.** 16 × 9 m, one each 10.15 m, on a road of 17.5 m: a margin of .75 m at the sides and 1.15 m between. They are the last frames of the earlier scenes, kept at 640 × 360. They take light and haze like the paper does.
 
@@ -52,7 +52,7 @@ The curve of the road: height = e^(length / 6 m). Flat at the near end, 1 m high
 
 ## Light and air
 
-One warm sun, one blue sky, no thrown shadows except the soft one under the road. Shade is the same white with less yellow. Three hazes with three rates: papers .6, ground .42, road .21 % per metre. The road goes farthest, so the eye follows it.
+One warm sun, one blue sky, no thrown shadows except the soft one under the road. Shade is the same white, only bluer. Three hazes with three rates: papers .6, ground .42, road .21 % per metre. The road goes farthest, so the eye follows it.
 
 ## Lens and time
 
@@ -70,48 +70,64 @@ One formula for sky and ground, one ribbon, one kind of paper. No shadow map, no
 
 ## Take away and look
 
-Not yet rendered.
+End frames of both beats, in `out/built/pile/`. The pictures on the road are blank tiles there, because no scene had been visited.
+
+| Switched off | What happened | Carries? |
+|---|---|---|
+| haze by direction, one fixed blue-grey instead | a ruler line across the whole frame, 250/228/211 above it and 212/219/232 below. The ground becomes a sea with an end | yes, more than anything else |
+| ceiling for the clouds, noise straight on the dome | streaks run steeply up like curtains, nothing gets smaller towards the horizon | yes |
+| mirror and patches of the ground | a grey-violet studio backdrop: no wetness, no size, the road hangs before a wall | yes |
+| the second noise in the clouds, and the sun's glow | round cotton wool, softer and more ordinary. Still a sky | half |
+| two-coloured light on the paper | measured: lying 233/233/237 and standing 241/237/236 become 227/226/225 and 235/235/236. Little on paper, but the road looks like yellowed plastic beside the bluish ground | half |
+| shade beside the road | the ground there goes from 172/178/190 to 198/205/217. The road still floats, by colour and overlap | little |
 
 ## Techniques to take over
 
 **1. No horizon line.**
-*When:* "The ground ends like a table" or "a hard line runs behind everything".
-*How:* 1. Compute the sky as a formula of direction. 2. For each point of the ground ask that formula for the direction to it, lifted 1 to 2° above the horizon. 3. Fade the ground into this answer: about .4 % per metre, complete at 500 m. 4. Never one fixed fog colour: towards the sun it must be warm, away from it blue. 5. Do the same for every body, with a smaller rate for the hero.
-*Without it:* two halves of a picture, glued.
-*Kit:* `kit.stage` does it with `haze: 'sky'`, which is on by itself only where the view goes beyond 1,000 m. Smaller places get one flat fog colour.
+
+- *When:* "The ground ends like a table" or "a hard line runs behind everything".
+- *How:* 1. Compute the sky as a formula of direction. 2. For each point of the ground ask that formula for the direction to it, lifted 1 to 2° above the horizon. 3. Fade the ground into this answer: about .4 % per metre, done at 700 m. 4. Never one fixed fog colour: towards the sun it must be warm, away from it blue. 5. Do the same for every body, with a smaller rate for the hero.
+- *Without it:* two halves of a picture, glued.
+- *Kit:* `kit.stage` does it with `haze: 'sky'`, which is on by itself only where the view goes beyond 1,000 m. Smaller places get one flat fog colour.
 
 **2. Sky ceiling.**
-*When:* "The clouds look like smoke on glass."
-*How:* 1. Think of a flat ceiling and find where the look meets it. 2. Put the noise there, not on the dome. 3. Shift the noise by a second one. 4. A wide soft threshold (a third of the range), so 60 % of a cloud is veil. 5. Fade out below 13°. 6. Strength .75, never pure white. 7. One slow drift.
-*Without it:* blotches of one size everywhere.
-*Kit:* `kit.sky` does it with `cirrus`; its default (.35, in some palettes .25) is paler than this sky.
 
-**3. Warm where it lies, cool where it stands.**
-*When:* "White things look like plastic."
-*How:* 1. White at .93. 2. Sun warm, by angle. 3. Sky light: grey from the side, blue from above, added everywhere. 4. No grey shade: a turned face loses yellow first. 5. Fibre ±2.5 % in two sizes. 6. Gloss under 5 %.
-*Without it:* a curve one cannot read.
-*Kit:* `kit.surface` does it, the paper needs a strength of detail this low.
+- *When:* "The clouds look like smoke on glass."
+- *How:* 1. Think of a flat ceiling and find where the look meets it. 2. Put the noise there, not on the dome. 3. Shift the noise by a second one. 4. A wide soft threshold (a third of the range), so 60 % of a cloud is veil. 5. Fade out below 13°. 6. Strength .75, never pure white. 7. One slow drift.
+- *Without it:* blotches of one size everywhere.
+- *Kit:* `kit.sky` does it with `cirrus`; its default (.35, in some palettes .25) is paler than this sky.
 
-**4. Lifted by its shadow.**
-*When:* "It lies there like a sticker."
-*How:* 1. Leave a gap of about 1/15 of the width between the thing and the ground. 2. A soft shade on the ground beside it, half as deep as a cast shadow, gone after twice the gap. 3. Let it vanish as the thing rises. 4. Ground a third darker than the thing.
-*Without it:* road and ground are one plane.
-*Kit:* half of it: `kit.shadows` casts, `kit.ao` darkens contacts; a wide soft shade for something that floats low comes only from a large sun.
+**3. Cool where it lies, cream where it stands.**
+
+- *When:* "White things look like plastic."
+- *How:* 1. White at .93. 2. Sun warm, by angle. 3. Sky light: blue from above, nearly grey from the side, added everywhere at three quarters. 4. So each turn of the paper changes its hue before its brightness: a few steps of 255 are enough. 5. Fibre ±2.5 % in two sizes. 6. Gloss under 5 %.
+- *Without it:* a curve one cannot read.
+- *Kit:* `kit.surface` does it, the paper needs a strength of detail this low.
+
+**4. A ground that has seen the sky.**
+
+- *When:* "The floor is a grey plate."
+- *How:* 1. Two near tones of blue-grey in patches about twice as wide as the hero, their outline bent by a noise a third of that size, 5 % mottle on top. 2. Ask the sky formula in the mirrored direction: 12 % when looking down, 60 % at a flat angle. 3. Ripple of 3 %, slowly moving. 4. A soft shade beside the hero, half as deep as a cast shadow. 5. Fade into the sky as in 1.
+- *Without it:* a studio backdrop.
+- *Kit:* half of it: smooth surfaces mirror the picture the stage takes of its surroundings, `kit.mirror` mirrors bodies; the wide patches have to be asked for.
 
 **5. The room's shape is kept for the end.**
-*When:* "One sees everything at once and then nothing happens."
-*How:* 1. Ride square to the surface and near it, so it fills two thirds of the frame. 2. "Up" is the direction of the ride. 3. Farther away in the fastest part, nearer at stops. 4. Slow, fast, slow over 9 s. 5. Before the ride ends, leave the axis and go low to the side. 6. Then the shape is the picture.
-*Without it:* a gallery wall.
-*Kit:* `kit.shots` and `kit.track` can do it, no template shows it. The `recap` world does something else: pictures on stones, seen from the side.
+
+- *When:* "One sees everything at once and then nothing happens."
+- *How:* 1. Ride square to the surface and near it, so it fills two thirds of the frame. 2. "Up" is the direction of the ride. 3. Farther away in the fastest part, nearer at stops. 4. Slow, fast, slow over 9 s. 5. Before the ride ends, leave the axis and go low to the side. 6. Then the shape is the picture.
+- *Without it:* a gallery wall.
+- *Kit:* `kit.shots` and `kit.track` can do it, no template shows it. The `recap` world does something else: pictures on stones, seen from the side.
 
 **6. Paper in the air with rules.**
-*When:* "Random confetti."
-*How:* 1. The papers have the format of the hero's parts. 2. They sink slowly, about 1.5 m a second, sway more than they fall. 3. A corridor stays free: nothing in front of the hero or the words. 4. Light by angle to the sun, so a few flash. 5. Three sizes of distance: some large and near, most small. 6. Haze stronger than on the hero.
-*Without it:* the sky is a backdrop.
-*Kit:* `kit.prints` and `kit.flakes` do half of it; the free corridor has to be set by hand.
+
+- *When:* "Random confetti."
+- *How:* 1. The papers have the format of the hero's parts. 2. They sink slowly, about 1.5 m a second, sway more than they fall. 3. A corridor stays free: nothing in front of the hero or the words. 4. Light by angle to the sun, so a few flash. 5. Three sizes of distance: some large and near, most small. 6. Haze stronger than on the hero.
+- *Without it:* the sky is a backdrop.
+- *Kit:* `kit.prints` and `kit.flakes` do half of it; the free corridor has to be set by hand.
 
 **7. Few strong colours, all of them in the hero.**
-*When:* "Everything is pretty and nothing is important."
-*How:* 1. Measure the saturation of the place: here under .25 on the ground. 2. Give the strong colours to the things that carry the story. 3. White margin round each. 4. No tone curve, or the pictures turn into other pictures.
-*Without it:* the pictures fight the sky.
-*Kit:* missing as a check; `metrics.mjs` measures the frame as a whole.
+
+- *When:* "Everything is pretty and nothing is important."
+- *How:* 1. Measure the saturation of the place: here under .25 on the ground. 2. Give the strong colours to the things that carry the story. 3. White margin round each. 4. No tone curve, or the pictures turn into other pictures.
+- *Without it:* the pictures fight the sky.
+- *Kit:* missing as a check; `metrics.mjs` measures the frame as a whole.

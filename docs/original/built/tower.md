@@ -1,8 +1,8 @@
 # How tower is built
 
-**The trick:** light that grazes the paper, and one number that rules the weather. The sun stands 72° off the face of the wall, so a lean of 5° changes its brightness by a quarter. Sky, light, haze and the bend of the earth are not timed: they follow the height of the lens, so no change is noticed as an effect.
+**The trick:** light that grazes the paper, and one number that rules the weather. The sun stands 72° away from the direction the wall faces, so a lean of 5° changes its brightness by a quarter. Sky, light, haze and the bend of the earth are not timed: they follow the height of the lens, so no change is noticed.
 
-Read in the code unless marked: the table near the end is rendered, *(suspected)* is a guess.
+Read in the code; the table near the end is rendered, *(suspected)* is a guess.
 
 ## Drawing order
 
@@ -24,7 +24,7 @@ Read in the code unless marked: the table near the end is rendered, *(suspected)
 | Layer, coarse to fine | Size | Strength | Follows |
 |---|---|---|---|
 | bulge of the body | whole sheet, up to 1.1 m deep | three slow waves | number of the sheet; **zero at both folds**, so neighbours stay joined |
-| gust | the same waves | 7 cm at rest, 34 cm in a gust every 8 s, 60 cm while a sheet opens | runs **down** the wall (the script says up; the code says down) |
+| gust | the same waves | 7 cm at rest, 34 cm in a gust every 8 s, 60 cm while a sheet opens | runs **down** the wall (the script says up, wrongly) |
 | **shade bands**, in the normal only | 55 m, bent by a second wave, plus 23 m diagonal | lean of 4.9° and 2.9°, towards the sun only | other phase on every sheet, drifts once in 28 s; 45 % on the printed sheet |
 | roll at the fold | 3.5 m on both sides | lean of 6°, opposite ways | distance to the fold: below darker, above lighter |
 | fold | .8 m soft shade 10 %, line of 10 cm that halves the colour | | the same |
@@ -51,13 +51,13 @@ Ripples of 22 m (lean 1.7°) and 4.3 m (.9°). A mirror, 20 % from above, near 1
 
 - **Light in it.** Every step looks three times towards the sun, 11, 38 and 110 m away. What lies there darkens at a fast rate (85 %) and a slow one (15 %): dark bellies, never black. Fill from the sky .45 at the floor, 1.15 at the top.
 - **Placed by hand.** Around the wall the cover is raised (190 m) while the lens passes, and lowered later so that its foot shows from above.
-- In beat 3 the deck fades between 2.3 and 5.2 km; the 16 km of the script hold for beat 4 only.
+- In beat 3 the deck fades from 2.3 to 5.2 km; the script's 16 km hold for beat 4 only.
 
 ### Sky
 Three colours by height: horizon (falls off within 6°), middle (18°), zenith; the lower two once towards the sun, once away from it. Three sets: evening up to 110 m (dull rose, orange four times as bright), day from 300 m, space from 420 to 1,240 m (black but for a band of 1°).
 
 ## Bodies and copies
-47 times one sheet of 40 × 10 cells, folded like a map (88°), each beginning where the one below ends. Opening is driven by **the tip of the line**, not the clock: 3 to 5 sheets ahead of it, overshooting by 8 %. 
+47 times one sheet of 40 × 10 cells, folded like a map (88°), each beginning where the one below ends. Opening is driven by **the tip of the line**, not the clock: 3 to 5 sheets ahead of it, overshooting by 8 %.
 
 ## Light and air
 
@@ -79,13 +79,13 @@ The sun on things falls between 120 and 162 m and returns between 246 and 278 m;
 - Shutter .55 of a frame; slow waves of 23 to 50 s on the lens.
 
 ## Sound
-Wind of three bands of filtered noise, brighter with height, thin in space; a rush follows the speed of the lens; under it ten string voices that seem to rise for ever. A rustle for every second sheet, a rising tone just before the clouds end. All hang on the height of the tip.
+Wind of three bands of filtered noise, brighter with height, thin in space; a rush follows the speed of the lens; under it ten string voices that seem to rise for ever. A rustle for every second sheet, a rising tone just before the clouds end.
 
 ## What it costs, and how it stays cheap
-Clouds at half size, 30 steps a pixel below, 46 above, longer with distance, ending at 1 % of light left. No real shadows. The mirror only while one can see it. 61,712 triangles at most.
+Clouds at half size, 30 steps a pixel below, 46 above, longer with distance, ending at 1 % of light left. No real shadows. 61,712 triangles at most.
 
 ## Take away and look
-Seven renders, 960 × 540. Share = pixels changed by more than 12 of 255, highest moment, for both terms of a render together.
+Seven renders, 960 × 540. Share = pixels changed by more than 12 of 255 at the highest moment, all terms of a render together.
 
 | Switched off | What happened | Carries? |
 |---|---|---|
@@ -94,21 +94,21 @@ Seven renders, 960 × 540. Share = pixels changed by more than 12 of 255, highes
 | Fibre, patches, tone per sheet | not seen at this size (0 to 1 %) | no |
 | Three looks to the sun in the cloud | one beige from below, flat jigsaw pieces from above (25 %) | **yes** |
 | Bites in the cloud | from above nearly the same, rims a little rounder | little |
-| Clouds in front of the wall | hard cut along the wall, blue sky beside grey paper: the change of light stands naked (49 %) | **yes** |
+| Clouds in front of the wall | blue sky beside grey paper: the change of light stands naked (49 %) | **yes** |
 | Raised cover round the wall | the lens flies through a gap, no cloud at all (55 %) | **yes** |
 | Tatters, uneven tops | an even grey wall inside; above, one milky mass without islands (45 %) | **yes** |
 | Light on the paper fixed to evening | cream wall inside grey cloud and in space, pasted in (62 %) | **yes** |
 | Shrinking earth | no horizon, no night, an ordinary aerial view (60 %) | **yes** |
-| Night side | left half as bright as the right, no ground for words (48 %) | yes |
+| Night side | no dark ground for words (48 %) | yes |
 | Ground haze by height | nothing (1 %): the veils do it | no |
-| Mist veils | the person jumps forward as a black cut-out, the ground is crisp to its foot (3 %) | for depth |
+| Mist veils | the person jumps forward as a black cut-out (3 %) | for depth |
 | Salt ridges | foreground a smooth mirror without size (1 %) | for size |
 
 ## Techniques to take over
 
 **1. Raking light makes the material.**
 *When:* "A white rectangle, not paper."
-*How:* 1. Put the sun 70° or more off the face. 2. Tilt the normal, not the body, in slow waves: one per sheet, a second 2.3 times as narrow, diagonal. 3. Lean 3 to 5°, towards the sun only. 4. New phase on every piece. 5. Let them drift, once in half a minute. 6. A counter-lean at both sides of each fold. Fibre comes last, for close views.
+*How:* 1. Put the sun 70° or more away from the direction the paper faces. 2. Tilt the normal, not the body, in slow waves: one per sheet, a second 2.3 times as narrow, diagonal. 3. Lean 3 to 5°, towards the sun only. 4. New phase on every piece. 5. Let them drift, once in half a minute. 6. A counter-lean at both sides of each fold. Fibre comes last, for close views.
 *Without it:* flat cut-outs, however fine the grain.
 *Kit:* missing: `kind: 'paper'` has fibre and light through it, `kit.prints` a curl, neither has slow bands. `kit.shader` can carry them.
 

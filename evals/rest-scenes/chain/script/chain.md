@@ -14,11 +14,11 @@
 | road | 5.5, 21.2, -21 | 8.6 × 0.8 × 50 | x 1.2 to 9.8. Seven pieces, one under every joint J0 to J6, cut halfway between two joints at z = 3.6, -3.6, -10.9, -18, -25, -31.8, -38.5, -46. What lies nearer than z = 3.6 never comes into the picture and is not built |
 | tower | 5.5, 0, -48.2 | 15.4 × 45.6 × 2.4 | two lattice legs, 1.4 m wide, at x = -1.5 and x = 12.5; a top beam from leg to leg at y 44.6 to 45.6, on which the chains lie at x = 0 and x = 11, 1.5 m inside the legs; from y = 29 upwards four fields of crossed braces between the legs |
 | road behind the tower | 5.5, 21.2, -102 | 8.6 × 0.8 × 112 | begins at z = -46 between the legs, runs level to z = -158, where the slope of the far bank has risen to 22 m and takes it; piers under it at z = -108 and z = -134; two more chains run from the top beam down to its edges at z = -108, with a hanger every 7 m |
-| queue | 7.6, 22, -106 | 1.9 × 1.5 × 98 | 14 cars in the right lane from z = -57 to the town, 5.4 m long, 1.6 to 2.6 m between them |
+| queue | 7.6, 22, -76 | 1.9 × 1.5 × 158 | 20 cars in the right lane from the lens to the town, 5.3 to 5.6 m long, uneven gaps; one on each of the 7 pieces of road, 13 behind the tower |
 | second bridge | -180, 18, -170 | 300 × 10 × 8 | from x = -330 to x = -30, without its piers; two trusses at z = -166 and z = -174, lower chord y 18, upper chord y 26, a post at x = -83 and every 4 m from there; road between them at y = 18, .4 m thick on cross beams; piers from the water up to y 18 at x = -31, -71, -119, -167, -215, -263, -311; at x = -27 it comes ashore on a wall of pale concrete, 16 m wide at the top, 34 m at the water |
 | cars | -180, 18, -170 | 300 × 1.5 × 5 | 16 on the second bridge, in two lanes at z = -168.3 and z = -171.7, gaps of 8 to 60 m |
 | plate | -83, 17.35, -166 | 1.5 × 1.3 × 0.08 | on the outer face of the front truss, its middle on the lower chord |
-| tow | -50, 0, -118 | 9 × 9 × 56 | a tug of 19 m behind two barges of 18 m in a row, bows towards -z; in beat 3 a second one lies at -190, 0, -118 |
+| tow | -60, 0, -118 | 9 × 9 × 56 | a tug of 19 m behind two barges of 18 m in a row, bows towards -z; in beat 3 a second one lies at -190, 0, -118 |
 | street lamps | 14 to 170, 3, -170 to -112 | 6 | 46 lamp posts, 5 m high, along the quay and three lanes up the slope |
 | gulls | -60 to -20, 5 to 14, -120 to -60 | 1.2 | 16 behind the tow |
 
@@ -26,15 +26,15 @@
 | Thing | Body | Made with | Number, size, shape | Why it is there, what fails without it, what it works with | Ends |
 |---|---|---|---|---|---|
 | joint | solid | pin: a plain round bar of the kit. Both ends: `nut` of this deck (hex nut out of "Nuts And Bolts"), same paint as the bars | pin 26 cm thick, 1.2 m long, x -.6 to .6; nuts 45 cm wide, 16 cm thick, at x = -.5 and .5. On the pin from left to right: bar of the upper link at x -.35, of the lower link at -.18, a gap of 21 cm, lower link at .18, upper link at .35. In the gap a flat steel strap, 8 cm wide, lies round the pin and carries the hanger | The hero. Without the pin two bars are only two bars; with it one sees what they hang on. The low sun paints its left side gold, the snow on it is blue on the right | its halves leave the pin in beat 2 |
-| front chain | solid | bars cut from plate with round eyes (`kit.extrude`), cream paint over rust, painted in the shader | 8 links, each of two equal bars side by side. The links take turns: J0 to J1 bars at x = -.35 and .35, J-1 to J0 and J1 to J2 at -.18 and .18, and so on. Bar 8.3 m long, 7.45 m from pin to pin, head 85 cm high, shaft 50 cm high, 15 cm thick. A plain pin without nuts at every joint except J0 | Two rails that run up to the tower: the count of two is the whole message. Left faces gold, a clean blue shade between the two bars, snow along both upper edges | broken; 7 links hang from the tower, the lower one falls out of the picture |
+| front chain | solid | bars cut from plate with round eyes (`kit.extrude`), dull silver-grey paint over dark steel, rust that eats in from the edges, bare metal round the pin, painted in the shader | 8 links, each of two equal bars side by side. The links take turns: J0 to J1 bars at x = -.35 and .35, J-1 to J0 and J1 to J2 at -.18 and .18, and so on. Bar 8.3 m long, 7.45 m from pin to pin, head 85 cm high, shaft 50 cm high, 15 cm thick. A plain pin without nuts at every joint except J0 | Two rails that run up to the tower: the count of two is the whole message. Left faces gold, a clean blue shade between the two bars, snow along both upper edges | broken; 7 links hang from the tower, the lower one falls out of the picture |
 | back chain | solid | the same bars | 7 links from J0 on | Shows that the road hangs on both sides. Without it the bridge looks like half of one | breaks too, 6 links hang from the tower |
 | hangers | solid | `girders` of this deck, a thin one, stretched | 14: from J0 to J6 of both chains straight down to the ends of the cross beams, 12 cm thick. So every piece of road hangs on two: one at the front chain (x = 0), one at the back chain (x = 11) | Say that the road hangs on the chain. Without them the road floats | fall with the road |
 | road | solid | slab of the kit with thin snow, two pairs of wheel tracks and the long shadows of the hangers; edge beams, cross beams and rails from `girders` | 7 pieces, 7 m long; edge beam 80 cm high; under every joint a cross beam 11.4 m long that sticks out on both sides to x = 0 and x = 11 | The weight on the chain, and what is lost | falls into the river |
 | road lamps | light | `lamp` of this deck (street lamp), warm glow, a pool of light on the snow | two rows at x = 1.2 and x = 9.8, masts 8 m high, at z = 4, -11, -26, -41 and behind the tower at -58, -73, -88; 14 in all | The two rows of lights from the scene before live on. They come on one after the other in beat 1 and show the way of the road into the depth | the front eight go out and fall with the road, the six behind the tower stay on |
 | tower | solid | `girders`: every leg four H beams with crossed L bars between them | 45 m high, grey-blue paint, a warm line on every edge that looks to the sun | What the chain hangs on. It says how high all this is | stays |
 | road behind the tower | solid | as the road, one piece, with chains and hangers of its own, on two piers of concrete | 112 m | The bridge goes on. After the fall it shows where the road was cut | stays |
-| queue | solid | library: "Chrysler Saratoga 1960", "1965 Chevrolet C10", "Old truck", tinted cream, turquoise, brick red, dark blue, mustard | 14 vehicles that wait bumper to bumper behind the tower for the lights of the town, red tail lamps, small clouds from the exhausts; 4 more pass us in beat 1 and join it, 3 come towards us and leave. From 5.0 s of beat 1 on the road before the tower is empty | It is the rush hour of a Friday, ten days before Christmas. When the road is gone the last car stands 9 m from the edge and its brake lamps burn. No car ever stands on a piece that falls | stays |
-| second bridge | solid | `girders` near the plate, plain bars farther off; pale concrete piers | two trusses 8 m high, from post to post one diagonal, leaning left and right in turn, 75 fields; chords 50 cm, posts 40 cm, diagonals 30 cm thick, all of H beams with rivets along their edges; 7 piers; on the road a lamp every 12 m, 10 m high, so that it rises 2 m above the upper chord. Paint: dull grey in 1967, fresh pale green-blue today | The bridge of beat 3. Planted from the first second as lace before the sun | stays |
+| queue | solid | library: "Chrysler Saratoga 1960", "1965 Chevrolet C10", "Old truck", tinted cream, turquoise, brick red, dark blue, mustard | 20 vehicles that wait for the lights of the town, red tail lamps, small clouds from the exhausts; the last 4 of them drive up and stop during beat 1, 3 come towards us and leave | It is the rush hour of a Friday, ten days before Christmas; the American Society of Civil Engineers calls the bridge packed. The 7 on the pieces go down with them and the water closes over them, no person is shown. 13 stand on behind the tear, their brake lamps burn | 7 fall with the road, 13 stay |
+| second bridge | solid | `girders` near the plate, plain bars farther off; pale piers of stone, each a tapered wall with one arch through it, a coping and a base | two trusses 8 m high, from post to post one diagonal, leaning left and right in turn, 75 fields; chords 50 cm, posts 40 cm, diagonals 30 cm thick, all of H beams with rivets along their edges; 7 piers; on the road a lamp every 12 m, 10 m high, so that it rises 2 m above the upper chord. Paint: dull grey in 1967, fresh pale green-blue today | The bridge of beat 3. Planted from the first second as lace before the sun | stays |
 | cars | solid | in 1967 the models of the queue, today "sedan", "van", "coach" and "lorry" as in the scene with the arches | 16, both directions, 9 m/s in winter, 13 m/s today, never in step | Traffic goes on over there while our road is gone; today it runs by behind the lattice, an arm's length from the plate | stays |
 | plate | solid | a steel plate of the kit in the paint of the second bridge; bolt heads: the single rivet of `girders` (Rivet_low4) | 1.5 × 1.3 m, 44 heads of 5 cm in rows along the members. Five members meet on it: the chord from the left and from the right, the post from above, two diagonals from above at a slant. Rust only in the seams, a stroke of yellow chalk where the last visitor stopped | The opposite of the joint: here many ways carry the load. It hangs on the side of the truss that the sun does not reach, that is why somebody needs a flashlight by day | stays |
 | river | solid | `kit.living.river`: level strokes, each one mirrors its own piece of sky, wakes, the mirror of banks and bridges | from bank to bank, 290 to 480 m, 5 m deep at the bridge | Depth under the road. It carries the sun as a broken road of gold, later the last light, later the morning | stays |
@@ -62,7 +62,7 @@
 | Layer | Who or what | What it does, how fast | Beats |
 |---|---|---|---|
 | front | snow | large soft flakes drift past, slanting to the left, gold against the sun; in beat 3 wool of the poplars, slower, rising a little | all |
-| middle | queue | cars pass at 9 m/s, join the end, brake lamps go on; then exhaust clouds rise in the cold | 1 |
+| middle | queue | cars pass at 11 m/s, join the end, brake lamps go on; then exhaust clouds rise in the cold | 1 |
 | middle | tow | glides away at 1.6 m/s, its wake opens, gulls behind it | 1, 2 |
 | middle | front chain | the hanging chain swings by 2° | 2 |
 | back | chimney smoke | rises 15 m and leans to the left | 1, 2 |
@@ -87,7 +87,7 @@ Look at what held the road: two bars on a pin, and again two, all the way up. Th
 | road | 53–100 | 55–100 | #8d93b0 #4a4c62 | seen from above, blue snow with dark tracks, gold strokes between the shadows of the rail; its left edge from 65, 100 to 53, 56 |
 | road lamps | 51–98 | 21–42 | #ffe2b0 | the heads: left row 60, 21 · 55, 32 · 53, 36; right row 98, 21 · 74, 32 · 66, 36; both rows meet at the tower. Just lit, small halos |
 | tower | 48–68 | 1–100 | #8d7f86 #3a3f5a | its feet stand in the water behind the road; gold lines on the left edges |
-| queue | 57–65 | 44–57 | #a8544a #2f3148 | behind the tower, red lamps and pale clouds, small |
+| queue | 57–100 | 44–96 | #a8544a #2f3148 | turquoise and grey-brown cars near us, then smaller and smaller to the tower and behind it, red lamps and pale clouds |
 | second bridge | 0–39 | 43–50 | #6b5a62 #3b3a52 | dark lace before the glow, chords at y 44 and 50, cars with lamps on it; two piers under it down to y 62 |
 | sun | 32–36 | 37–42 | #fff6e0 | disc just above the farthest hills; glow #f6b874 out to 9 % round it, #c98a8c at 20 % |
 | tow | 18–33 | 60–78 | #5c4a50 #2c2b40 | dark in the gold water, bow to the upper right, wake opens to the lower left |
@@ -134,7 +134,7 @@ Key: the last sun, warm #ffb06a, from the left and a little ahead, 14° high, on
 | s | What happens |
 |---|---|
 | 0–2.6 | Event: the lens draws back from the one joint, and the chain behind it runs up to the tower |
-| 0–5 | Four cars pass us and join the queue behind the tower, three come the other way and leave past the lens |
+| 0–5 | Four cars pass us and join the queue on the road before us, three come the other way and leave past the lens |
 | .4–1.4 | The caption rises, line by line |
 | 2.6–5.4 | The lamps come on: the road from the front to the back, then the quay, then the lanes |
 | 2.6–6 | The picture stands. Snow drifts, the tow glides, smoke rises, the lens creeps back by 20 cm |
@@ -150,7 +150,7 @@ Caption x 6, y 9–22, 56 px, two lines: "Each link was two bars." and "There wa
 The chain from the side, so that the back bar hides behind the front one. A chain of rings. Bars in the empty air without road and river. Everything grey in grey. A town of equal boxes on bare snow. A label with an arrow.
 
 ### Hand-over
-The joint and the lens. The next beat breaks exactly the bar that is nearest to us. The road before the tower is empty.
+The joint and the lens. The next beat breaks exactly the bar that is nearest to us. Seven cars stand on the road that hangs on it.
 
 ## Beat 2 · 7 s · "One broke, and the chain / had nothing left."
 
@@ -165,7 +165,7 @@ The left bar tears, the right one slips off the pin. The chain is open, and the 
 | back chain | 56–58 | 8–71 | #7f7f98 #282c48 | the same beside the right leg, ends just above the water |
 | road behind the tower | 39–57 | 35–44 | #7d86ac #2c3150 | ends between the legs in a torn edge with bent rails; its six lamps burn |
 | queue | 45–55 | 33–38 | #d8523c #2a2d48 | stands at the edge, two rows of red lamps, exhaust clouds |
-| road | 52–66 | 70–92 | #6c78a0 #1f2542 | three pieces stick out of the water at a slant, 2 to 3 m high: those from J3 (62, 88), J4 (59, 82) and J6 (54, 74) |
+| road | 52–66 | 70–92 | #6c78a0 #1f2542 | the last piece (J6) hangs down from the tear between the legs, snow and wheel tracks still on it; before it three pieces stick out of the water at a slant, 2 to 3 m high, in one line with it: those from J5, J4 and J3 (62, 88); crusts of snow float round them |
 | second bridge | 0–29 | 32–40 | #4b5276 #20253f | whole, lamps on, cars run on it; piers down to y 51 |
 | hills | 0–40 | 24–34 | #7f7397 #46466e | before the last light |
 | left bank | 0–6 | 27–36 | #4c4d74 #33365a | far end |
@@ -217,7 +217,7 @@ The sun touches the hills when the bar tears and is gone at 3.5 s; gold turns to
 | .6–1.6 | The torn bar springs up by 25°, turns about J1 and swings down. The sun begins to sink behind the hills, it is gone at 3.5 s |
 | .9–1.3 | The pin tips by 25°, its right end down. The right bar slides to that end, pushes the nut off and is free |
 | 1.3–1.9 | Event: the chain is open. The lower link and the pin drop out of the picture, the 7 links above whip up and swing towards the tower |
-| 1.5–2.8 | The road goes: at 1.5 s the piece under the joint then its neighbours towards the tower, the next one .22 s later each (J6 at 2.8 s). Until its turn comes a piece is held by its neighbour towards the tower. Then its front hanger is loose, it turns .7 s long about its back edge, held by the back hanger, until its front edge hangs 35° lower; the back hanger tears and it falls 21 m in 2.0 s, turning slowly. Its two hangers fall with it |
+| 1.5–2.8 | The road goes: at 1.5 s the piece under the joint then its neighbours towards the tower, the next one .22 s later each (J6 at 2.8 s). Until its turn comes a piece is held by its neighbour towards the tower. Then its front hanger is loose, it turns .7 s long about its back edge, held by the back hanger, until its front edge hangs 35° lower; the back hanger tears and it falls 21 m in 2.0 s, turning slowly. Its two hangers and its car fall with it. The last piece, at the tower, does not tear off: it swings down on its back edge and stays hanging |
 | 1.6–2.4 | The brake lamps of the queue flare up, from the edge backwards |
 | 2.0 | The back chain parts at J1, its 6 upper links swing to the tower |
 | 3.0–4.2 | The caption rises, in the calm upper left |
@@ -230,18 +230,18 @@ The sun touches the hills when the bar tears and is gone at 3.5 s; gold turns to
 - front chain: changes: 7 links hang from the tower at the end, the lower one falls out of the picture
 - back chain: changes: parts at 2.0 s, 6 links hang from the tower at the end
 - hangers: leave by action, they fall with the road
-- road: changes: seven pieces fall by action, three of them stick out of the river at the end
+- road: changes: six pieces fall by action, three of them stick out of the river at the end, the seventh hangs from the tear
 - road lamps: change: the front eight die and fall with the road, the six behind the tower stay on
 - sun: leaves by light, it sets
-- queue: changes, its brake lamps flare up; it stands
+- queue: changes: 7 cars fall with their pieces and sink, 13 stand behind the tear, their brake lamps flare up
 - tow, gulls: move on
 - tower, road behind the tower, second bridge, cars, plate, river, far bank, left bank, hills, woods, town, street lamps, chimney smoke, village, sails, sky, snow: stay
 
 ### Words and sound
-Caption x 6, y 8–20, 52 px (at 56 the first line touches the tower), two lines, white, on the deep blue; under it from 4 s on the source line "American Society of Civil Engineers, 2026", y 21–24, 24 px. Sound: `creak`, low, at .2 s; `slam` and `snap` together at .6 s, then half a second of nothing; `thud` at 1.3 s when the chain opens; `gust` at 2.1 s under the flight of the lens; `param('water')` rises from 1.6 s and falls after 5.5 s; one `splash` with a `thud` under it for every piece that hits the river, each a little lower; at the end only the place.
+Caption x 6, y 8–20, 52 px (at 56 the first line touches the tower), two lines, white, on the deep blue; under it from 4 s on the source line "American Society of Civil Engineers, 2026", y 21–24, 24 px. Sound: `creak`, low, at .2 s; `slam` and `snap` together at .6 s, then half a second of nothing; `thud` at 1.3 s when the chain opens; `gust` at 2.1 s under the flight of the lens; `param('water')` rises from 1.6 s and falls after 5.5 s; one `splash` with a `thud` under it for every piece that hits the river, each a little lower; a `gull` at 2.7 s, when the birds rise; at the end only the place.
 
 ### Not like this
-An explosion with fire. Cars or people in the fall. The whole bridge sinking as one piece. Pieces that fade out. Everything breaking at the same moment, so that nobody sees that it began with one bar. A red crack drawn on the steel. A town that goes dark.
+An explosion with fire. People in the fall, or a car shown near while it falls. The whole bridge sinking as one piece. Pieces that fade out. Everything breaking at the same moment, so that nobody sees that it began with one bar. A red crack drawn on the steel. A town that goes dark.
 
 ### Hand-over
 The second bridge, far left, is whole, with lamps on and cars on it. The next beat flies there.

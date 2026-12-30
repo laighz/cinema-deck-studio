@@ -1,0 +1,15 @@
+// where the page itself spends its time in one frame of the live loop: self time per function, and what is sent to the card
+import { chromium } from 'playwright'; import { pathToFileURL } from 'node:url';
+const [, , deck, hash, secs = '14', w = '320'] = process.argv;
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: false, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await (await b.newContext({ offline: true, viewport: { width: +w, height: Math.round(+w * 9 / 16) } })).newPage(); p.setDefaultTimeout(3e5); p.on('pageerror', e => console.log('ERROR', e.message));
+await p.addInitScript(() => { const P = WebGL2RenderingContext.prototype, c = window.__gl = { on: false, frames: 0, n: {}, bytes: {} }, size = a => a?.byteLength ?? 0;
+  for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'bufferData', 'bufferSubData', 'texImage2D', 'texSubImage2D', 'bindFramebuffer', 'useProgram', 'uniform1f', 'uniform3f', 'uniform4f', 'uniformMatrix4fv', 'uniform4fv', 'uniform3fv', 'bindTexture', 'clear', 'getProgramParameter', 'readPixels', 'getError', 'checkFramebufferStatus', 'clientWaitSync']) { const old = P[k]; P[k] = function (...a) { if (c.on) { c.n[k] = (c.n[k] || 0) + 1; if (/buffer(Sub)?Data/.test(k)) c.bytes[k] = (c.bytes[k] || 0) + (k === 'bufferSubData' ? (a[4] ? a[4] * a[2].BYTES_PER_ELEMENT : size(a[2])) : size(a[1])); } return old.apply(this, a); }; }
+  const loop = () => { if (c.on) c.frames++; requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+await p.goto(pathToFileURL(deck).href + '?quick' + hash); await p.waitForFunction(() => window.ready === true); await p.waitForTimeout(9000);
+const cdp = await p.context().newCDPSession(p); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await p.evaluate(() => { window.__gl.on = true; }); await cdp.send('Profiler.start'); await p.waitForTimeout(+secs * 1000);
+const { profile } = await cdp.send('Profiler.stop'); const gl = await p.evaluate(() => { window.__gl.on = false; return window.__gl; }); const n = gl.frames || 1;
+const self = new Map(), dt = profile.timeDeltas, by = new Map(profile.nodes.map(k => [k.id, k])); profile.samples.forEach((id, i) => self.set(id, (self.get(id) || 0) + dt[i] / 1000));
+const sum = new Map(); for (const [id, ms] of self) { const f = by.get(id).callFrame, k = (f.functionName || '(anon)') + ' ' + f.lineNumber + ':' + f.columnNumber; sum.set(k, (sum.get(k) || 0) + ms); }
+console.log('frames', n); console.log([...sum].sort((a, b) => b[1] - a[1]).slice(0, 26).map(([k, ms]) => (ms / n).toFixed(2).padStart(8) + ' ms/frame  ' + k).join('\n'));
+console.log('per frame:', Object.entries(gl.n).map(([k, v]) => k + ' ' + (v / n).toFixed(1)).join(', ')); console.log('KB per frame:', Object.entries(gl.bytes).map(([k, v]) => k + ' ' + (v / n / 1024).toFixed(0)).join(', ')); await b.close();

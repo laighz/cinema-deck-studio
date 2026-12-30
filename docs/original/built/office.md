@@ -23,13 +23,13 @@ No grade on 1 to 6: a colour in the plan is the colour on the screen. No grain, 
 
 **The template sheet.** Pure white. System sans in black, 96 then 80, a second line in 44 grey. Bullets 46 in a black that is not quite black, 108 apart. Lower bar: 22 of a tired blue, 3 of nothing, a line of 5 in a paler blue. Nothing is centred well, nothing is wrong either. That accuracy is the joke.
 
-**The dull chart.** Every default left in: hairlines in light grey, labels of 20 (too small for a room), title of 30, a legend with the default name of a data row, tick labels tilted by nothing, line of 5 with round caps. Drawn at double size and shrunk: this alone makes it look like a real program and not like a sketch.
+**The dull chart.** Every default left in: hairlines in light grey, labels of 20 (too small for a room), title of 30, a legend with the default name of a data row, a line of 5 with round caps. Drawn at double size and shrunk: this alone makes it look like a real program and not like a sketch.
 
 **Ground of the ten word pictures.** One flat colour each, chosen so neighbours clash in temperature: white, cold light grey, pale blue, full yellow, mint, ultramarine, pink, orange, blurred pastel sky, dusk blue. No two in a row share brightness and hue. Text in a dark tone of the same family (navy on pale blue, black-green on mint, wine on pink), rarely black.
 
 **Bodies out of type (number 8).** The word is turned into an exact picture of distances to its edge, 768 × 192 dots. A ray walks through a block of that shape in at most 90 steps. Tops cream, sides deep orange-red, ground orange, a low warm sun, a soft shadow as long as the letters are high, tinted red-brown, not grey. The whole word leans and the letters stand at different angles.
 
-**Liquid metal (number 9).** Height from the same distances, rounded like a cushion, disturbed by slow noise. It mirrors an invented sky of five soft bands plus one thin bright line. The ground is the same sky, blurred. That thin line running along the edge of every letter is what says "metal" (seen).
+**Liquid metal (number 9).** Height from the same distances, rounded like a cushion, disturbed by slow noise. It mirrors an invented sky of soft bands (peach, cream, blue, night blue) plus one thin bright line. The ground is a blurred sky of the same hues, darkened softly around the word. What says "metal" is that blue and peach change sides wherever a stroke turns.
 
 **The sheets (number 10).** White paper, lit warm on one side and blue in the shade, in front of a plain blue ramp. Single sheets go nearly black-blue when turned away (seen), which gives a word made of paper its sparkle.
 
@@ -41,7 +41,7 @@ No grade on 1 to 6: a colour in the plan is the colour on the screen. No grain, 
 - *Rings* (7): ten circles, about 490 letters, neighbours against each other, two colours, whole repeats only.
 - *Wall of words* (6): 19 lines of 46, sliding against each other, size swinging by ±35 % in a wave, with a hole round the big word.
 - *Blocks* (5): 60 in three rows, time cut to 14 steps a second, letters hop by 26.
-- *Paper*: 7,000 sheets. Each has a place on the word (drawn by lot from the letters' area), a start far away, its own spin and delay. Turned pieces are never two-tone by hand, light does it.
+- *Paper*: 7,000 sheets. Each has a place on the word (drawn by lot from the letters' area), a start far away, its own spin and delay. Light alone makes some white and some dark.
 
 ## Light and air
 
@@ -67,48 +67,63 @@ Two pictures at most are drawn at once, and only for .6 s. The marched letters r
 
 ## Take away and look
 
-Not yet rendered.
+Frames in `out/built/office/`, beat 3 at 12.1, 18.9 and 20 s.
+
+| Switched off | What happened | Carries? |
+|---|---|---|
+| the colour in the shade of the block letters, grey of the same darkness instead | the shadow comes loose from the orange and lies there like a second object; the letters look pasted on. At once clip art | yes, most of all |
+| tight spacing of the 400-unit word, 0 instead of −.055 | the word gets a tenth longer and falls apart into seven letters; it touches the disc instead of sitting in it | yes |
+| the thin bright line in the mirrored sky of the metal letters | almost nothing: a few glints on the edges go. The metal is made by blue and peach changing sides along each stroke, and by the soft dark halo behind the word | little |
+
+A fourth test (darker hairlines in the final chart) had no effect in the test deck, which draws its own chart there. The statement about the chart is therefore only read and seen, not tested.
 
 ## Techniques to take over
 
 **1. One constant through all cuts.**
-*When:* "A row of effects, like a screen saver."
-*How:* 1. Pick a small tool, not a decoration: selection frame, cursor, ruler, pin. 2. It must touch every picture at the word or number that counts. 3. It jumps there in about a third of a second, overshoots by a tenth. 4. It arrives *before* the change is over. 5. Same line and colour throughout; turn it only where it would vanish. 6. It moves by 2 or 3 units while waiting. 7. Take it away one picture before the end.
-*Without it:* the pictures are strangers.
-*Kit:* half of it: the template `montage` keeps one drawn line through all looks, `kit.frame` marks a thing in a 3D place. A tool with handles that jumps to the next word is missing.
+
+- *When:* "A row of effects, like a screen saver."
+- *How:* 1. Pick a small tool, not a decoration: selection frame, cursor, ruler, pin. 2. It must touch every picture at the word or number that counts. 3. It jumps there in about a third of a second, overshoots by a tenth. 4. It arrives *before* the change is over. 5. Same line and colour throughout; turn it only where it would vanish. 6. It moves by 2 or 3 units while waiting. 7. Take it away one picture before the end.
+- *Without it:* the pictures are strangers.
+- *Kit:* half of it: the template `montage` keeps one drawn line through all looks, `kit.frame` marks a thing in a 3D place. A tool with handles that jumps to the next word is missing.
 
 **2. A mask per change, made from the next picture.**
-*When:* "Every cut is the same swipe."
-*How:* 1. List what the next picture is made of: disc, lines, pixels, rays. 2. Use this as the edge. 3. Hard edge, one pixel soft, no fade. 4. Under half of the shorter picture's length. 5. Both keep moving. 6. Never two alike in a row.
-*Without it:* rhythm without surprise.
-*Kit:* missing: `montage` changes its looks from one frame to the next, without a mask.
+
+- *When:* "Every cut is the same swipe."
+- *How:* 1. List what the next picture is made of: disc, lines, pixels, rays. 2. Use this as the edge. 3. Hard edge, one pixel soft, no fade. 4. Under half of the shorter picture's length. 5. Both keep moving. 6. Never two alike in a row.
+- *Without it:* rhythm without surprise.
+- *Kit:* missing: `montage` changes its looks from one frame to the next, without a mask.
 
 **3. Speed up, hold, brake.**
-*When:* "It drags" or "it is one long rattle."
-*How:* 1. First picture the longest, about 1.9 s. 2. Shorten each by 10 to 30 % down to about 1 s. 3. Stay there for three. 4. Then lengthen by a fifth each. 5. Last one 2.5 times the shortest. 6. Then a still sheet for as long as the speaker likes.
-*Without it:* equal lengths, and the audience counts.
-*Kit:* `montage` does it for up to five looks (1.15, .8, .8 s, the last one stands). A longer row needs lengths by hand.
+
+- *When:* "It drags" or "it is one long rattle."
+- *How:* 1. First picture the longest, about 1.9 s. 2. Shorten each by 10 to 30 % down to about 1 s. 3. Stay there for three. 4. Then lengthen by a fifth each. 5. Last one 2.5 times the shortest. 6. Then a still sheet for as long as the speaker likes.
+- *Without it:* equal lengths, and the audience counts.
+- *Kit:* `montage` does it for up to five looks (1.15, .8, .8 s, the last one stands). A longer row needs lengths by hand.
 
 **4. Set type as if each poster had its own printer.**
-*When:* "Ten colours, one font: a theme picker."
-*How:* 1. Change face, size, case, spacing and place together. 2. Heavy grotesque: letter spacing −.035 at 170, −.055 at 400. 3. Serif italic: with double rules, thick outside, thin inside. 4. Condensed capitals: fill the sheet edge to edge, letters trade widths. 5. Pixel letters: time in steps, places on the pixel grid. 6. Size between 170 and 980, never a middle size.
-*Without it:* big words with air between the letters, and they look typed instead of set.
-*Kit:* `kit.type` does it (`fill`, `stepped`, `wall`, `rings`). Tight spacing by size is not a default.
+
+- *When:* "Ten colours, one font: a theme picker."
+- *How:* 1. Change face, size, case, spacing and place together. 2. Heavy grotesque: letter spacing −.035 at 170, −.055 at 400. 3. Serif italic: with double rules, thick outside, thin inside. 4. Condensed capitals: fill the sheet edge to edge, letters trade widths. 5. Pixel letters: time in steps, places on the pixel grid. 6. Size between 170 and 980, never a middle size.
+- *Without it:* big words with air between the letters, and they look typed instead of set.
+- *Kit:* `kit.type` does it (`fill`, `stepped`, `wall`, `rings`). Tight spacing by size is not a default.
 
 **5. Text in the darkest tone of its ground.**
-*When:* "Harsh, like a warning sign", or "flat, like a web page".
-*How:* 1. One full ground colour. 2. Text: same hue family, very dark, still coloured. 3. One strong shape at most in a second hue. 4. Neighbouring pictures differ in brightness *and* temperature. 5. No grey.
-*Without it:* black on everything: ten slides, not ten prints.
-*Kit:* half of it: `kit.flat` has palettes with one ink for all colours.
+
+- *When:* "Harsh, like a warning sign", or "flat, like a web page".
+- *How:* 1. One full ground colour. 2. Text: same hue family, very dark, still coloured. 3. One strong shape at most in a second hue. 4. Neighbouring pictures differ in brightness *and* temperature. 5. No grey.
+- *Without it:* black on everything: ten slides, not ten prints.
+- *Kit:* half of it: `kit.flat` has palettes with one ink for all colours.
 
 **6. Shade that keeps the colour of its ground.**
-*When:* "The 3D letters look like clip art."
-*How:* 1. Low sun from one corner. 2. Shadow about as long as the letter is high. 3. Shadow = ground colour, darker and a step towards red or blue, never mixed with black. 4. Sides a deeper hue than the top. 5. Soften the shadow with distance from the foot.
-*Without it:* grey dirt on orange.
-*Kit:* bodies in a stage get coloured shade; for type with a body: missing.
+
+- *When:* "The 3D letters look like clip art."
+- *How:* 1. Low sun from one corner. 2. Shadow about as long as the letter is high. 3. Shadow = ground colour, darker and a step towards red or blue, never mixed with black. 4. Sides a deeper hue than the top. 5. Soften the shadow with distance from the foot.
+- *Without it:* grey dirt on orange.
+- *Kit:* bodies in a stage get coloured shade; for type with a body: missing.
 
 **7. The quiet chart after the storm.**
-*When:* "The chart looks like the program's default."
-*How:* 1. Three hairlines, barely visible. 2. Labels 28 or more, middle grey. 3. One line in one colour, 9 thick, all else grey. 4. Names at the points, no legend. 5. Scale so that the emptiness says something. 6. No movement at all after it arrives.
-*Without it:* put the legend and the tick grey back and it is the dull chart of the start: compare the two in this very scene.
-*Kit:* `kit.flat` lines, dots and print do it; the choice of the scale is the author's.
+
+- *When:* "The chart looks like the program's default."
+- *How:* 1. Three hairlines, barely visible. 2. Labels 28 or more, middle grey. 3. One line in one colour, 9 thick, all else grey. 4. Names at the points, no legend. 5. Scale so that the emptiness says something. 6. No movement at all after it arrives.
+- *Without it:* put the legend and the tick grey back and it is the dull chart of the start: compare the two in this very scene.
+- *Kit:* `kit.flat` lines, dots and print do it; the choice of the scale is the author's.
