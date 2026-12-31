@@ -1284,13 +1284,42 @@ ${LX.BODY}`;
     const area = front && cx1 > cx0 && cy1 > cy0 ? (cx1 - cx0) * (cy1 - cy0) / (1920 * 1080) : 0;
     globalThis.__cinemaHero = { ...out, box: [x0, y0, x1, y1], area: +area.toFixed(4), onscreen: area > 0 };
   }
+  // Copies nobody can see are not drawn. A still set (kit.living.copies, bars) hands over only the copies that the lens, the mirror in the water or the map of shadows can meet, with four degrees to spare,
+  // and sorts again when the lens has gone a metre or turned by two degrees. The picture stays the same to the last pixel. Outside a draw the arrays keep the order the scene knows; a scene that writes into them is noticed.
+  const SP = { c: V(), m: new THREE.Matrix4(), v: new THREE.Matrix4(), q: new THREE.Quaternion(), dir: V() };
+  function spare(S) {
+    if (globalThis.__cinemaWhole || S.spare === false || S.below) return;   // __cinemaWhole: everything, for the tests and the table of costs
+    const T = S.thrift ||= { sets: [], many: -1, live: false, done: false, at: V(1e9), turn: new THREE.Quaternion(), key: V(), lens: 0 }, cam = S.camera;
+    if (T.many !== S.world.children.length) { T.many = S.world.children.length; const old = new Map(T.sets.map(e => [e.o, e])); T.sets = [];
+      S.world.traverse(o => { const g = o.geometry; if (!o.isInstancedMesh || !o.userData.still || o.instanceMatrix.count < 8) return; const n = o.instanceMatrix.count, tris = (g.index ? g.index.count : g.attributes.position.count) / 3 * n; if (tris < 2000) return;
+        T.sets.push(old.get(o) || { o, attrs: [o.instanceMatrix, ...(o.instanceColor ? [o.instanceColor] : []), ...Object.values(g.attributes).filter(x => x.isInstancedBufferAttribute)].map(x => ({ x, all: x.array, some: new x.array.constructor(x.array.length), v: -1 })), ball: new Float32Array(n * 4), k: n, now: '' }); });
+      if (!S.world.userData.thrift) { S.world.userData.thrift = true; S.world.onBeforeRender = (r, s, c) => { const T = S.thrift, use = T.live && (c === S.camera || c === S.mirror?.cam || c === S.shadow?.cam); for (const e of T.sets) hand(e, use && e.k < e.n * .9); };
+        S.world.onAfterRender = () => { for (const e of S.thrift.sets) { e.o.count = e.n; for (const q of e.attrs) q.x.array = q.all; } }; } }
+    cam.updateMatrixWorld(); const wet = S.mirror ? (S.mirror.water ? S.mirror.water.level : S.mirror.level) : null, L = S.shadow, lens = Math.tan(cam.fov * Math.PI / 360), wide = Math.max(cam.aspect || 0, S.frame.width / S.frame.height); cam.getWorldPosition(SP.c); cam.getWorldQuaternion(SP.q); SP.dir.copy(S.shared.keyDir.value);
+    const anew = !T.done || SP.c.distanceTo(T.at) > 1 || SP.q.angleTo(T.turn) > .035 || lens > T.lens * 1.02 || lens < T.lens * .8 || wide !== T.wide || wet !== T.wet || !!L !== T.lit || L && SP.dir.angleTo(T.key) > .01;
+    if (anew) { T.at.copy(SP.c); T.turn.copy(SP.q); T.lens = lens; T.wide = wide; T.wet = wet; T.lit = !!L; T.key.copy(SP.dir); } T.live = T.done = true;
+    for (const e of T.sets) { const moved = e.attrs.some(q => q.x.version !== q.v), n = e.o.count, bend = e.o.matrixWorld.elements.some((v, i) => v !== e.w?.[i]); if (moved || bend) weigh(e); if (anew || moved || bend || n !== e.n) sort(S, T, e, n); }
+  }
+  function weigh(e) { const g = e.o.geometry, m = e.o.instanceMatrix.array; if (!g.boundingSphere) g.computeBoundingSphere(); const b = g.boundingSphere; e.w = [...e.o.matrixWorld.elements];
+    for (let i = 0; i < e.ball.length / 4; i++) { SP.m.fromArray(m, i * 16).premultiply(e.o.matrixWorld); SP.dir.copy(b.center).applyMatrix4(SP.m); e.ball[i * 4] = SP.dir.x; e.ball[i * 4 + 1] = SP.dir.y; e.ball[i * 4 + 2] = SP.dir.z; e.ball[i * 4 + 3] = b.radius * SP.m.getMaxScaleOnAxis() * 1.3 + .2; } }
+  function sort(S, T, e, n) {
+    const E = SP.v.copy(S.camera.matrixWorld).invert().elements, y = Math.atan(T.lens) + .07, x = Math.atan(T.lens * T.wide) + .07, ty = Math.tan(y), tx = Math.tan(x), sy = 1 / Math.cos(y), sx = 1 / Math.cos(x), B = e.ball, L = S.shadow && !e.o.userData.noCast ? S.shadow : null, D = T.key;
+    const meets = (a, b, c, r) => { const z = -(E[2] * a + E[6] * b + E[10] * c + E[14]); return z > -r && Math.abs(E[0] * a + E[4] * b + E[8] * c + E[12]) <= Math.max(z, 0) * tx + r * sx && Math.abs(E[1] * a + E[5] * b + E[9] * c + E[13]) <= Math.max(z, 0) * ty + r * sy; }; let k = 0;
+    for (let i = 0; i < n; i++) { const a = B[i * 4], b = B[i * 4 + 1], c = B[i * 4 + 2], r = B[i * 4 + 3], p = Math.hypot(a - T.at.x, b - T.at.y, c - T.at.z); let on = p < 30 + r || meets(a, b, c, r) || T.wet !== null && meets(a, 2 * T.wet - b, c, r);
+      if (!on && L) { const u = a - L.center.x, v = b - L.center.y, w = c - L.center.z, s = u * D.x + v * D.y + w * D.z; on = Math.hypot(u - s * D.x, v - s * D.y, w - s * D.z) < L.radius * 1.5 + Math.abs(s) * .01 + r; }
+      if (on) { for (const q of e.attrs) { const z = q.x.itemSize; for (let j = 0; j < z; j++) q.some[k * z + j] = q.all[i * z + j]; } k++; } }
+    e.n = n; e.k = k; e.now = '';
+  }
+  function hand(e, some) { const now = some ? 'some' : 'all'; if (some) { e.o.count = e.k; for (const q of e.attrs) q.x.array = q.some; }
+    if (e.now !== now || e.attrs.some(q => q.x.version !== q.v)) { e.now = now; for (const q of e.attrs) { q.x.clearUpdateRanges(); if (some) q.x.addUpdateRange(0, Math.max(1, e.k) * q.x.itemSize); q.x.needsUpdate = true; q.v = q.x.version; } } }
   function finish(S, target, state, post = {}) {
     heroFrame(S);
     if (S.flat) { S.flat.render(target, state); S.overlay.render(target); return; }   // print keeps its colours: no film look, no scrim
     if (S.water?.mesh.visible) { const W = S.water, t = panorama(S); W.sea.update(state.t); W.u.panOn.value = t ? 1 : 0; if (t) W.u.pan.value = t; }   // here and not in tick(): a jump into a beat runs through many ticks but draws once
+    spare(S);
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     LX.capture(S, state); if (S.mirror) mirrorPass(S); if (S.below) belowPass(S);
-    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg }); S.sight = { texture: S.frame.depthTexture, ray: false }; gauge(S, S.frame.depthTexture, false);
+    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg }); if (S.thrift) S.thrift.live = false; S.sight = { texture: S.frame.depthTexture, ray: false }; gauge(S, S.frame.depthTexture, false);
     let img = S.frame;
     if (S.ao && !S.cut) img = LX.occlude(S, img);
     if (S.beams && !S.cut) img = LX.shine(S, img, state);

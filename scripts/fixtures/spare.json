@@ -1,0 +1,5 @@
+{
+  "title": "Copies nobody sees",
+  "sequence": ["spare"],
+  "scenes": { "spare": { "title": "Spare", "module": "./scenes/spare.js", "beats": [{ "caption": "All round", "notes": "Test scene.", "seconds": 9, "hold": 1 }] } }
+}

@@ -1,0 +1,18 @@
+{
+ "rowboat": {
+  "id": "439c61b8881b483688be86e7ad0cbd1e",
+  "name": "Boat",
+  "author": "pamruta",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/439c61b8881b483688be86e7ad0cbd1e",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "cabin": {
+  "id": "9cf56ec5285244fa91541df5341f839b",
+  "name": "Low Poly Wood Cabin",
+  "author": "emijar",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/9cf56ec5285244fa91541df5341f839b",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ }
+}
