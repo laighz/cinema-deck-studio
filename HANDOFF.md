@@ -13,7 +13,21 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Now: the model scene (since 25 December 2026)
+## Now: quality in all areas (since 30 December 2026)
+
+The order is [docs/handoff/QUALITY.md](docs/handoff/QUALITY.md) (German, the user's own words). It replaces the order below; its rules on style, people and verdicts stay. No merge into `main`. Reports in German, ten sentences at most.
+
+| Step | State (31 December) |
+|---|---|
+| 1 speed | The user has the measuring deck `out/abgabe/musterszene-kosten-2.html` (built with `--cost`), their table is missing. Saved since the 30 fps with the same picture to the last pixel: unseen copies, equal corners, the held shadow map (findings, point 25). `load.mjs` counts every beat against the budget. The last frame of `stopped` stays 1.1 million triangles over it |
+| 2 gaps | [docs/quality/gaps.md](docs/quality/gaps.md): 21 rules from the sources, 7 there, 12 half, 2 missing. The top five are being built after [docs/quality/BUILD.md](docs/quality/BUILD.md): 1 soft depths, 2 leaves in front of the lens, 3 a living meadow in `out/near/`; 4 cloud masses, 5 mountains and rock in `out/far/`. Both hand over a patch against the kit as of commit f12dd28; everything they add has to be switched on by a scene |
+| 3 cheap spots | Six rules in [critic.md](skill/cinema-deck/references/critic.md), last rows of the table. The spots themselves are repaired in `chain` and `film` |
+| 4 checks | Open: two blind critics of the smaller model, old, new and target. Then show the user the three pictures side by side **and wait for the verdict** |
+| 5 skill | Only after the verdict: techniques.md, the script field "What counts as a failure", a fresh agent's deck |
+
+Scenes of the bridges deck: `chain` is in (last repairs in beat 2 and 3), `film` before its hand-over, `charts` being built, `crack` next (only beat 1: its dusk is empty), `fog` and `call` stay.
+
+## Before: the model scene (since 25 December 2026)
 
 The order is [docs/handoff/MODEL-SCENE.md](docs/handoff/MODEL-SCENE.md) (German, the user's own words). The rebuild of the reference ([docs/rebuild-test.md](docs/rebuild-test.md)) goes on: the user corrected this on 26 December, see the next paragraph. One scene of our own, `stopped` of the bridges deck and above all its beat 2, is built in five passes (light in grey, large areas, density, life, taking away) until it stands beside `references/targets/futures-3.jpg`. After every pass two blind critics compare it with the old scene and with the target: which one looks cheaper, which one deserted, why. The log with all verdicts: [docs/model-scene.md](docs/model-scene.md). The last version is saved in `evals/model-scene` (builds with `--draft`, the script `script/stopped.md` still describes the old scene). No people in it, the user's decision.
 
