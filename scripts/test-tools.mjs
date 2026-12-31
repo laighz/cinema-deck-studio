@@ -742,8 +742,8 @@ test('techniques: every line of the guide leads to the technique it names, none 
 
 test('load: the picture is the largest pass with bodies in it, shadows and mirror count too, the blur passes do not hide it', () => {
   const s = sums([['320x180', 1000, 1000], ['320x180', 500, 1], ['2048x2048', 700, 100], ['160x90', 100, 2000], ['640x360', 1, 1]]);
-  assert.equal(s.calls, 5); assert.equal(s.all, 1000500 + 70000 + 200000 + 1); assert.deepEqual(over(s), []);
-  const shade = sums([['1920x1080', 2000, 700], ['4096x4096', 2000, 300]]); assert.equal(shade.passes[0].target, '1920x1080'); assert.equal(shade.all, 2e6); assert.match(over(shade).join(), /all passes 2,000,000 of 1,600,000/); assert.deepEqual(over({ picture: BUDGET.picture, all: BUDGET.all, calls: BUDGET.calls + 1 }), ['draw calls 91 of 90']);
+  assert.equal(s.picture, 1000500); assert.equal(s.calls, 5); assert.equal(s.all, 1000500 + 70000 + 200000 + 1); assert.deepEqual(over(s), []);
+  const shade = sums([['1920x1080', 2000, 700], ['4096x4096', 2000, 300]]); assert.equal(shade.picture, 1.4e6); assert.equal(shade.passes[0].target, '1920x1080'); assert.equal(shade.all, 2e6); assert.match(over(shade).join(), /all passes 2,000,000 of 1,600,000/); assert.deepEqual(over({ picture: BUDGET.picture, all: BUDGET.all, calls: BUDGET.calls + 1 }), ['draw calls 91 of 90']);
 });
 
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {

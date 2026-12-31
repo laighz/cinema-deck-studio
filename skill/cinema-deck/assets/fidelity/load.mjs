@@ -4,8 +4,8 @@
 // Budget (see references/passes.md): 1.2 M triangles in the picture, 1.6 M with shadows and mirror, 90 draw calls. Milliseconds need the real machine: build with --cost, or open deck.html?bench.
 import { createRequire } from 'node:module'; import { openDeck } from './open.mjs';
 export const BUDGET = { picture: 1.2e6, all: 1.6e6, calls: 90 };
-/** rows of draws [target, triangles, copies] to the sums a budget needs. The picture is the pass at the largest target with bodies in it. */
-export function sums(draws) { const by = new Map(); for (const [t, n, c] of draws) { const q = by.get(t) || { target: t, calls: 0, triangles: 0 }; q.calls++; q.triangles += n * c; by.set(t, q); } const area = t => t.split('x').reduce((a, b) => a * b, 1), solid = [...by.values()].filter(q => q.triangles > 200), picture = solid.sort((a, b) => area(b.target) - area(a.target))[0]?.triangles || 0;
+/** rows of draws [target, triangles, copies] to the sums a budget needs. The picture is the largest pass with bodies in it that has the shape of the screen: a shadow map is a square and often larger. */
+export function sums(draws) { const by = new Map(); for (const [t, n, c] of draws) { const q = by.get(t) || { target: t, calls: 0, triangles: 0 }; q.calls++; q.triangles += n * c; by.set(t, q); } const side = t => t.split('x').map(Number), area = t => side(t)[0] * side(t)[1], solid = [...by.values()].filter(q => q.triangles > 200 && side(q.target)[0] !== side(q.target)[1]), picture = solid.sort((a, b) => area(b.target) - area(a.target))[0]?.triangles || 0;
   return { picture: Math.round(picture), all: Math.round([...by.values()].reduce((s, q) => s + q.triangles, 0)), calls: draws.length, passes: [...by.values()].sort((a, b) => b.triangles - a.triangles) }; }
 export const over = s => Object.keys(BUDGET).filter(k => s[k] > BUDGET[k]).map(k => ({ picture: 'triangles in the picture', all: 'triangles of all passes', calls: 'draw calls' })[k] + ' ' + s[k].toLocaleString('en') + ' of ' + BUDGET[k].toLocaleString('en'));
 
