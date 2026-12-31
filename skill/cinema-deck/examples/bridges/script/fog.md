@@ -53,7 +53,10 @@
 | front | fog | the near billows roll on by 1.8 m in a second | 2 |
 | middle | fog | row behind row rolls on by 1.8 m in a second | 2 |
 | back | fog | the flat rows at the horizon drift by 1.8 m in a second | 2 |
-| back | water | the swell and the streaks of foam move under us | 3 |
+| back | water | swell of 17 m runs on by 5 m in a second, small waves of 3.3 m by 2.3 m in a second, the streaks of foam ride on them | 3 |
+
+Empty, beat 1, front: rail and walkway beside us stand as if nothing could ever move them; that is what the caption says and what beat 3 takes back.
+Empty, beat 3, front and middle: lens and road stand still after the swing, so that the gap between the dashed line and the edge can be read like a ruler.
 
 ## Beat 1 · 5 s · "We trust a bridge because it holds still."
 

@@ -31,7 +31,7 @@
 
 | Layer | Who or what | What it does, how fast | Beats |
 |---|---|---|---|
-| middle | light | runs along one line after the other, from left to right, at the speed of the voice | 1 |
+| middle | light | runs along four lines one after the other, from left to right, each in .9 to 1.4 s, the speed of the voice | 1 |
 | back | sheet | the brightness of the red sheet goes up and down by 3 %, once in four seconds | 2 |
 
 ## Beat 1 · 9 s · "We need to get people off the bridge immediately."
