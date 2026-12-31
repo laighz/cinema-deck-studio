@@ -28,6 +28,7 @@ import { BEDS, catalogue, measure, schema } from '../skill/cinema-deck/assets/fi
 import { checkSound, cuesIn, soundConf } from '../skill/cinema-deck/assets/fidelity/sounddeck.mjs';
 import { checkOwn, packSound, readWav, unpack } from '../skill/cinema-deck/assets/fidelity/ownsound.mjs';
 import { best, heardAs } from '../skill/cinema-deck/assets/fidelity/listen.mjs';
+import { BUDGET, over, sums } from '../skill/cinema-deck/assets/fidelity/load.mjs';
 
 const dir = 'skill/cinema-deck/assets/fidelity/';
 let passed = 0;
@@ -737,6 +738,12 @@ test('techniques: every line of the guide leads to the technique it names, none 
   for (const p of pages) { const page = readFileSync(new URL('built/' + p, at), 'utf8'), own = page.slice(page.indexOf('## Techniques')), id = p.slice(0, -3); assert.ok(page.includes('## Techniques'), p); assert.doesNotMatch(page, /out\/|scheme\.md|reference-anatomy/, p + ' names files that are not in the skill');
     for (const [, n, title] of own.matchAll(/\*\*(\d+)\. (.+?)\*\*/g)) { all++; assert.ok(named.has(id + ' ' + n), 'not in the guide: ' + id + ' ' + n + ' ' + title); const r = rows.find(q => q[4] === id && q[3] === n); assert.ok(head(title).startsWith(head(r[1]).slice(0, 18)), id + ' ' + n + ' is "' + title + '", the guide says "' + r[1] + '"'); assert.match(r[5], /[●◐○]/); } }
   assert.equal(all, rows.length);
+});
+
+test('load: the picture is the largest pass with bodies in it, shadows and mirror count too, the blur passes do not hide it', () => {
+  const s = sums([['320x180', 1000, 1000], ['320x180', 500, 1], ['2048x2048', 700, 100], ['160x90', 100, 2000], ['640x360', 1, 1]]);
+  assert.equal(s.calls, 5); assert.equal(s.all, 1000500 + 70000 + 200000 + 1); assert.deepEqual(over(s), []);
+  const shade = sums([['1920x1080', 2000, 700], ['4096x4096', 2000, 300]]); assert.equal(shade.passes[0].target, '1920x1080'); assert.equal(shade.all, 2e6); assert.match(over(shade).join(), /all passes 2,000,000 of 1,600,000/); assert.deepEqual(over({ picture: BUDGET.picture, all: BUDGET.all, calls: BUDGET.calls + 1 }), ['draw calls 91 of 90']);
 });
 
 for (const f of ['example.json', 'example-traced.json', 'example-qualitative.json']) {

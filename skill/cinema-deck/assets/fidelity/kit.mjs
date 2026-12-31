@@ -1302,12 +1302,15 @@ ${LX.BODY}`;
   }
   function weigh(e) { const g = e.o.geometry, m = e.o.instanceMatrix.array; if (!g.boundingSphere) g.computeBoundingSphere(); const b = g.boundingSphere; e.w = [...e.o.matrixWorld.elements];
     for (let i = 0; i < e.ball.length / 4; i++) { SP.m.fromArray(m, i * 16).premultiply(e.o.matrixWorld); SP.dir.copy(b.center).applyMatrix4(SP.m); e.ball[i * 4] = SP.dir.x; e.ball[i * 4 + 1] = SP.dir.y; e.ball[i * 4 + 2] = SP.dir.z; e.ball[i * 4 + 3] = b.radius * SP.m.getMaxScaleOnAxis() * 1.3 + .2; } }
-  function sort(S, T, e, n) {
-    const E = SP.v.copy(S.camera.matrixWorld).invert().elements, y = Math.atan(T.lens) + .07, x = Math.atan(T.lens * T.wide) + .07, ty = Math.tan(y), tx = Math.tan(x), sy = 1 / Math.cos(y), sx = 1 / Math.cos(x), B = e.ball, L = S.shadow && !e.o.userData.noCast ? S.shadow : null, D = T.key;
-    const meets = (a, b, c, r) => { const z = -(E[2] * a + E[6] * b + E[10] * c + E[14]); return z > -r && Math.abs(E[0] * a + E[4] * b + E[8] * c + E[12]) <= Math.max(z, 0) * tx + r * sx && Math.abs(E[1] * a + E[5] * b + E[9] * c + E[13]) <= Math.max(z, 0) * ty + r * sy; }; let k = 0;
-    for (let i = 0; i < n; i++) { const a = B[i * 4], b = B[i * 4 + 1], c = B[i * 4 + 2], r = B[i * 4 + 3], p = Math.hypot(a - T.at.x, b - T.at.y, c - T.at.z); let on = p < 30 + r || meets(a, b, c, r) || T.wet !== null && meets(a, 2 * T.wet - b, c, r);
-      if (!on && L) { const u = a - L.center.x, v = b - L.center.y, w = c - L.center.z, s = u * D.x + v * D.y + w * D.z; on = Math.hypot(u - s * D.x, v - s * D.y, w - s * D.z) < L.radius * 1.5 + Math.abs(s) * .01 + r; }
-      if (on) { for (const q of e.attrs) { const z = q.x.itemSize; for (let j = 0; j < z; j++) q.some[k * z + j] = q.all[i * z + j]; } k++; } }
+  function sort(S, T, e, n) {   // runs while the lens flies, so it is written for speed: no hypot, no call per copy, whole runs copied at once
+    const E = SP.v.copy(S.camera.matrixWorld).invert().elements, y = Math.atan(T.lens) + .07, x = Math.atan(T.lens * T.wide) + .07, ty = Math.tan(y), tx = Math.tan(x), sy = 1 / Math.cos(y), sx = 1 / Math.cos(x), B = e.ball, L = S.shadow && !e.o.userData.noCast ? S.shadow : null, D = T.key, dx = D.x, dy = D.y, dz = D.z, reach = L ? L.radius * 1.5 : 0, lx = L ? L.center.x : 0, ly = L ? L.center.y : 0, lz = L ? L.center.z : 0;
+    const e0 = E[0], e1 = E[1], e2 = E[2], e4 = E[4], e5 = E[5], e6 = E[6], e8 = E[8], e9 = E[9], e10 = E[10], e12 = E[12], e13 = E[13], e14 = E[14], X = T.at.x, Y = T.at.y, Z = T.at.z, times = T.wet !== null && !e.o.userData.noReflect ? 2 : 1, runs = e.runs ||= new Int32Array(e.ball.length / 2 + 2); let k = 0, r2 = 0, open = -1;
+    for (let i = 0, o = 0; i < n; i++, o += 4) { const a = B[o], b0 = B[o + 1], c = B[o + 2], r = B[o + 3], p = a - X, q = b0 - Y, s0 = c - Z; let on = p * p + q * q + s0 * s0 < (30 + r) * (30 + r);
+      for (let t = 0; !on && t < times; t++) { const b = t ? 2 * T.wet - b0 : b0, z = -(e2 * a + e6 * b + e10 * c + e14); if (z <= -r) continue; const f = z > 0 ? z : 0, u = e0 * a + e4 * b + e8 * c + e12; if ((u < 0 ? -u : u) > f * tx + r * sx) continue; const v = e1 * a + e5 * b + e9 * c + e13; on = (v < 0 ? -v : v) <= f * ty + r * sy; }
+      if (!on && L) { const u = a - lx, v = b0 - ly, w = c - lz, s = u * dx + v * dy + w * dz, m = reach + (s < 0 ? -s : s) * .01 + r; on = u * u + v * v + w * w - s * s < m * m; }
+      if (on) { k++; if (open < 0) open = i; } else if (open >= 0) { runs[r2++] = open; runs[r2++] = i; open = -1; } }
+    if (open >= 0) { runs[r2++] = open; runs[r2++] = n; }
+    if (k < n * .9) for (const q of e.attrs) { const z = q.x.itemSize, from = q.all, to = q.some; let w = 0; for (let i = 0; i < r2; i += 2) { const a = runs[i] * z, b = runs[i + 1] * z; if (b - a > 96) { to.set(from.subarray(a, b), w); w += b - a; } else for (let j = a; j < b; j++) to[w++] = from[j]; } }
     e.n = n; e.k = k; e.now = '';
   }
   function hand(e, some) { const now = some ? 'some' : 'all'; if (some) { e.o.count = e.k; for (const q of e.attrs) q.x.array = q.some; }

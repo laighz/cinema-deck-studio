@@ -3,7 +3,7 @@
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit;
 
-  const { wild, wave2, hills2, shore, paint, pick, AIR, HEAVEN, solid, LAY, leafage, built, houses, lawn, dress, copies, bars, sparks, smoke, flock, cloths, part, facets, join, box, gable, puff, lump, foliage, tuft, plumes, river, dome } = kit.living;
+  const { wild, wave2, hills2, shore, paint, pick, AIR, HEAVEN, solid, LAY, leafage, built, houses, lawn, dress, copies, bars, sparks, smoke, flock, cloths, part, facets, join, box, gable, puff, lump, foliage, tuft, plumes, river, dome, hold } = kit.living;
 
   // ---------------------------------------------------------------------------------------------------------------- this place
   const RAD = Math.PI / 180, LENS = { at: [-252, 384], yaw: 25.6, eye: 16, hor: .54, sun: 7 };   // the two arches take 63 : 37 of the picture
@@ -354,7 +354,7 @@
     enter() { cues.reset(); },
     update(s) { const slow = Object.create(s); slow.t = s.t * .45; cam.pose(slow); captions.update(s);
       const p = s.beat > 0 ? s.p[1] : 0, tau = p * 8, one = s.beat > 0 ? 9 : s.p[0] * 9, night = smooth(p / .2) * (1 - smooth((p - .34) / .22)), day = smooth((p - .34) / .3), eve = Math.max(0, 1 - night - day), dark = eve * .9 + night; hours(eve, Math.min(night, 1 - eve), Math.max(0, 1 - eve - Math.min(night, 1 - eve)), !s.beat || p < .27); S.rest = s.beat > 0 ? Math.max(0, (s._since?.[1] ?? 0) - 8.5) : 0;
-      const lampsOut = 1 - smooth((tau - 3) / 1.4); S.night.value = dark * lampsOut; S.lamps2.value = (eve + night * .6) * lampsOut; S.glare.amount = .07 * day + .035 * eve + .03 * night; S.queue.value = s.beat > 0 ? 1 - smooth(tau / 1.0) : 1; S.rows.value = clamp((one - .7) / .26 + .5, 0, 13); S.home.value = .55 + .55 * dark; clock.value = tau; S.clear.value = day; S.steel.value = lerp(.58, .40, day);
+      const lampsOut = 1 - smooth((tau - 3) / 1.4); S.night.value = dark * lampsOut; S.lamps2.value = (eve + night * .6) * lampsOut; S.glare.amount = .07 * day + .035 * eve + .03 * night; hold(S, p > .385); S.queue.value = s.beat > 0 ? 1 - smooth(tau / 1.0) : 1; S.rows.value = clamp((one - .7) / .26 + .5, 0, 13); S.home.value = .55 + .55 * dark; clock.value = tau; S.clear.value = day; S.steel.value = lerp(.58, .40, day);
       S.skyRun.value.set(smooth((tau - .7) / 1.1) * (1 - smooth((tau - 2.7) / .9)), .26 * tau, -.375 * (1 - smooth((tau - .3) / 5.2)) + .00014 * s.t);
       on.value.set(dark * lampsOut, 0, dark * lampsOut, (1 - smooth(p / .2)) * (.35 + .65 * (Math.sin(s.t * 6.5) > 0 ? 1 : 0))); on2.value.set(1, tau < 2.4 ? 1 - smooth((tau - 1.9) / .45) : smooth((tau - 2.45) / .4) * lampsOut, 1, .55 + .45 * dark); S.sparks.visible = dark * lampsOut > .01; S.gate.visible = p < .3; S.slope.visible = tau < 2.9; for (const m of S.world.children) if (NEAR.has(m.userData.thing)) m.visible = !m.userData.onlyCast && p > .385; S.smoke.visible = tau > 4;
       for (const [m, all, day1] of S.trim) m.count = tau > 5.65 ? day1 : all;
