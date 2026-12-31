@@ -25,7 +25,15 @@ The order is [docs/handoff/QUALITY.md](docs/handoff/QUALITY.md) (German, the use
 | 4 checks | Open: two blind critics of the smaller model, old, new and target. Then show the user the three pictures side by side **and wait for the verdict** |
 | 5 skill | Only after the verdict: techniques.md, the script field "What counts as a failure", a fresh agent's deck |
 
-Scenes of the bridges deck: `chain` is in (last repairs in beat 2 and 3), `film` before its hand-over, `charts` being built, `crack` next (only beat 1: its dusk is empty), `fog` and `call` stay.
+**Stopped on 31 December, 12:30 UTC, because the user's usage ran out.** Everything is in git, nothing is half merged. Scenes of the bridges deck: `chain` and `film` are in and tested, `stopped`, `fog` and `call` stay. The near gaps (1 to 3) are merged into the kit; the new model scene with all switches is `evals/kit-parts/scenes/stopped.js`, options in [evals/wip/near/notes.md](evals/wip/near/notes.md). Unfinished work of the three builders, **not reviewed**, in `evals/wip/`:
+
+| Folder | What | What is missing |
+|---|---|---|
+| `charts/` | the scene is built, five passes done, 64 charts counted | last build after the window posts were darkened (value .42), all checks, then move in: `python3 -I evals/wip/movein.py charts go` (it expects the folder as `out/model/charts/`); its mug and books are new models, look for name conflicts |
+| `crack/` | beat 1 rebuilt: town, river, rail, snow, softer light | script of beat 1, comparison of beats 2 and 3 with before, all checks |
+| `far/` | clouds, their shade, mountains, rock: `far.patch` against `outdoor.mjs` of commit f12dd28, `scenes.patch` for model, cove and chain | the last idea `rubble()` is open; merge after the near patch, check that everything switched off is the same picture, test-spare |
+
+Next, in this order: 1. `charts` in. 2. Far patch in. 3. `crack` in, then the deck builds without `--draft`. 4. One model scene with near and far parts; the bright tuft of grass at the lower right is too loud. 5. Two blind critics, old pictures from the deck of commit 18d1281 or older. 6. Show old, new and target, wait for the verdict. 7. Step 5 of the order. The user's table from the M4 is still missing.
 
 ## Before: the model scene (since 25 December 2026)
 
