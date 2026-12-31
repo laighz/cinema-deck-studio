@@ -1134,6 +1134,23 @@ ${LX.BODY}`;
     return S.dof;
   }
 
+  // Things right in front of the lens, far out of focus: leaves that hang into the picture, stems and seed heads at its lower edge. They are drawn by themselves at half size, every dot is spread over its own circle of blur, and the soft
+  // layer is laid over the picture, so an edge melts into what lies behind it. kit.dof cannot do that: it blurs the leaf inside its hard outline. Costs three small draws and no more triangles; everything else stays as sharp as before.
+  // kit.foreground(S, things, { … }): things: one or several of the scene's objects (what kit.model, kit.models, kit.crown().mesh or kit.living.copies gave back); they still throw their shadow and stand in the mirror.
+  // The layer lies on top of everything: only for things that nothing else stands in front of. A circle wider than the thing itself turns it to fog: leaves of ten pixels take 4 to 5, stems and seed heads 3 to 4
+  // blur: radius of the circle in pixels of 1080 lines for a thing `at` metres away; focus: the distance that is sharp; most: the largest circle. set({ blur, at, focus, most }) while the scene runs; blur 0 draws them sharp again
+  function foreground(S, things, look = {}) {
+    const F = S.front ||= { list: [], k: { blur: 7, at: 20, focus: 240, most: 16 }, t: gfx.target({ scale: .5, depthTexture: true, samples: 4, mips: true }), soft: gfx.target({ scale: .5 }), full: gfx.target({}),
+      spread: gfx.pass(`uniform sampler2D tA, tD; uniform vec4 uLens; uniform vec2 uClip;   // uLens: blur per 1/metre, 1/focus, the largest circle, the circle where the depth is lost
+      void main(){ float px=uRes.y/1080., R=uLens.z*px+.7; if(textureLod(tA,vUv,ceil(log2(R))+.5).a<.0004){ o=vec4(0.); return; } vec4 s=vec4(0.); float W=1e-5;
+        for(int i=0;i<44;i++){ float a=float(i)*2.39996323, r=sqrt((float(i)+.5)/44.)*R; vec2 uv=vUv+vec2(cos(a),sin(a))*r/uRes; vec4 q=textureLod(tA,uv,0.); float z=textureLod(tD,uv,0.).r, d=uClip.x*uClip.y/(uClip.y-z*(uClip.y-uClip.x)), c=max(.7,(z>.99999?uLens.w:min(abs(1./d-uLens.y)*uLens.x,uLens.z))*px), w=(1.-smoothstep(c-.8,c+.8,r))/(c*c); s+=vec4(min(q.rgb,vec3(8.)),q.a)*w; W+=w; }
+        o=s/W; }`, { tA: null, tD: null, uLens: new THREE.Vector4(), uClip: new THREE.Vector2() }), lay: gfx.pass('uniform sampler2D tA, tN; void main(){ vec4 n=texture(tN,vUv), c=texture(tA,vUv); o=vec4(c.rgb*(1.-n.a)+n.rgb,c.a); }', { tA: null, tN: null }) };
+    for (const t of [].concat(things)) { const o = t.mesh || t; if (F.list.includes(o)) continue; F.list.push(o); }
+    F.set = o => { for (const [k, v] of Object.entries(o)) { if (!(k in F.k)) throw new Error(`kit.foreground: '${k}' is not one of ${Object.keys(F.k).join(', ')}.`); F.k[k] = v; } }; F.set(look); return F;
+  }
+  function frontPass(S, img) { const F = S.front, { blur, at, focus, most } = F.k, u = F.spread.u, per = blur / Math.abs(1 / at - 1 / focus);
+    u.tA.value = F.t.texture; u.tD.value = F.t.depthTexture; u.uLens.value.set(per, 1 / focus, most, Math.min(blur, most)); u.uClip.value.set(S.camera.near, S.camera.far); F.spread.render(F.soft); F.lay.u.tA.value = img.texture; F.lay.u.tN.value = F.soft.texture; F.lay.render(F.full); return F.full; }
+
   // the narrowest measure that needs no extra line: no lone word on the last line of a caption or a strip
   function balanced(text, opts, max) {
     const t = ctx.text(text, { ...opts, maxWidth: max }), n = t.lines.length; let lo = max / 4, hi = Math.min(max, t.width + 1);
@@ -1323,7 +1340,10 @@ ${LX.BODY}`;
     spare(S);
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     LX.capture(S, state); if (S.mirror) mirrorPass(S); if (S.below) belowPass(S);
-    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg }); if (S.thrift) S.thrift.live = false; S.sight = { texture: S.frame.depthTexture, ray: false }; gauge(S, S.frame.depthTexture, false);
+    const near = S.front && S.front.k.blur > 0 ? S.front.list.filter(o => o.visible) : []; for (const o of near) o.visible = false;
+    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
+    if (near.length) { for (const o of near) { o.visible = true; o.traverse(q => q.layers.enable(1)); } const on = S.shared.shareOn.value; S.shared.shareOn.value = 0; S.camera.layers.set(1); gfx.draw(S.world, S.camera, S.front.t, { color: 0, alpha: 0 }); S.camera.layers.set(0); S.shared.shareOn.value = on; }
+    if (S.thrift) S.thrift.live = false; S.sight = { texture: S.frame.depthTexture, ray: false }; gauge(S, S.frame.depthTexture, false);
     let img = S.frame;
     if (S.ao && !S.cut) img = LX.occlude(S, img);
     if (S.beams && !S.cut) img = LX.shine(S, img, state);
@@ -1334,11 +1354,13 @@ ${LX.BODY}`;
       R.pass.u.tA.value = img.texture; R.pass.u.uSun.value.set(R.sun.x * .5 + .5, R.sun.y * .5 + .5); R.pass.u.uVis.value = vis * R.strength; R.pass.render(R.half);
       R.mix.u.tA.value = img.texture; R.mix.u.tR.value = R.half.texture; R.mix.render(R.full); img = R.full;
     }
-    if (S.glare) img = glarePass(S, img);
-    const ap = (S.aperture ?? 0) * (S.dof?.aperture ?? 0);
-    if (S.dof && ap > .001 && !S.cut) {
+    const ap = (S.aperture ?? 0) * (S.dof?.aperture ?? 0), soft = S.dof && ap > .001 && !S.cut;
+    if (near.length && !soft) img = frontPass(S, img);
+    if (S.glare && !(near.length && soft)) img = glarePass(S, img);
+    if (soft) {
       const D = S.dof.pass.u; D.tA.value = img.texture; D.tD.value = S.frame.depthTexture; D.uNear.value = S.camera.near; D.uFar.value = S.camera.far;
       const f = S.focus ?? 10, r = S.focusRange; D.uFocus.value.set(Math.min(f * .96, r ? r[0] : f), Math.max(f * 1.04, r ? r[1] : f)); D.uAp.value = ap; S.dof.pass.render(S.dof.t); img = S.dof.t;
+      if (near.length) { img = frontPass(S, img); if (S.glare) img = glarePass(S, img); }   // kit.dof does not know the depth of the front layer: it comes on top of its result, and the glare lies over both
     }
     present(S, img, target, { ...S.pal.post, ...post, time: state.t });
   }
@@ -1437,7 +1459,7 @@ ${LX.BODY}`;
   const name = (what, ...parts) => { if (typeof what !== 'string' || !what.trim() || !parts.length) throw new Error("kit.name('boat', mesh, …): the name of the thing in the script first, then its parts."); for (const p of parts) { const o = p?.isObject3D ? p : p?.mesh; if (!o?.isObject3D) throw new Error('kit.name(' + JSON.stringify(what) + ', …): that is no part of the scene.'); o.userData.thing = what; } return parts[0]; };
   const known = (kind, f) => (S, ...a) => { const n = S.world?.children.length ?? 0, r = f(S, ...a); for (const c of S.world?.children.slice(n) || []) c.userData.kind ??= typeof kind === 'function' ? kind(...a) : kind; return r; };
   sky = known('sky', sky); ocean = known('sea', ocean); terrain = known('ground', terrain); clouds = known('clouds', clouds); room = known('room', room); scatter = known((l, o) => o?.model || o?.shape || 'pine', scatter); dust = known('dust', dust); flakes = known('flakes', flakes); splash = known('splash', splash); line = known('line', line); print = known('print', print);
-  const KIT = { name, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), crown: known('crown', crown), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, table, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX /* flat, POSTER */, ...TX /* type */, ...MX /* measure, note, frame, fly, pages */, ...BX /* tumble */, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
+  const KIT = { name, foreground, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), crown: known('crown', crown), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, table, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX /* flat, POSTER */, ...TX /* type */, ...MX /* measure, note, frame, fly, pages */, ...BX /* tumble */, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
   let alive = null; Object.defineProperty(KIT, 'living', { get: () => alive ||= __cinemaLiving(ctx, KIT) });   // living.mjs: what fills a place outdoors and moves in it
   return KIT;
 }

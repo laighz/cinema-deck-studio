@@ -23,14 +23,6 @@
   "url": "https://polyhaven.com/a/magnifying_glass_01",
   "source": "Poly Haven"
  },
- "man": {
-  "id": "b6f6740f883b4749abac47af0045a9dd",
-  "name": "Business Man - Low Polygon game character",
-  "author": "manoeldarochadeoliveira",
-  "licence": "CC BY 4.0",
-  "url": "https://sketchfab.com/3d-models/b6f6740f883b4749abac47af0045a9dd",
-  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
- },
  "flaked": {
   "id": "rusty_metal_02",
   "name": "Rusty Metal 02",
@@ -290,5 +282,77 @@
   "licence": "CC BY 4.0",
   "url": "https://sketchfab.com/3d-models/de8abcae5abf47edba0c22655bcf1454",
   "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "tinmug": {
+  "id": "15418a900807467495ea46f574effd20",
+  "name": "Soviet Enamel Mug",
+  "author": "Rusty-exe",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/15418a900807467495ea46f574effd20",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "ladder": {
+  "id": "wooden_ladder_02",
+  "name": "Wooden Ladder 02",
+  "author": "JN_3DPRINTINGNERD",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/wooden_ladder_02",
+  "source": "Poly Haven"
+ },
+ "table": {
+  "id": "WoodenTable_01",
+  "name": "Wooden Table 01",
+  "author": "Ethan Place",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/WoodenTable_01",
+  "source": "Poly Haven"
+ },
+ "basket": {
+  "id": "wicker_basket_01",
+  "name": "Wicker Basket 01",
+  "author": "Kuutti Siitonen",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/wicker_basket_01",
+  "source": "Poly Haven"
+ },
+ "can": {
+  "id": "ed2f560e03394c61acac3f097db6e8a6",
+  "name": "Film Reel",
+  "author": "fisherfx.pro",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/ed2f560e03394c61acac3f097db6e8a6",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "wateringcan": {
+  "id": "watering_can_metal_01",
+  "name": "Watering Can Metal 01",
+  "author": "Charles Nderitu",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/watering_can_metal_01",
+  "source": "Poly Haven"
+ },
+ "stool": {
+  "id": "painted_wooden_stool",
+  "name": "Painted Wooden Stool",
+  "author": "Kirill Sannikov",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/painted_wooden_stool",
+  "source": "Poly Haven"
+ },
+ "potplant": {
+  "id": "potted_plant_02",
+  "name": "Potted Plant 02",
+  "author": "Rico Cilliers",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/potted_plant_02",
+  "source": "Poly Haven"
+ },
+ "planter": {
+  "id": "planter_box_01",
+  "name": "Planter Box 01",
+  "author": "James Ray Cock",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/planter_box_01",
+  "source": "Poly Haven"
  }
 }
