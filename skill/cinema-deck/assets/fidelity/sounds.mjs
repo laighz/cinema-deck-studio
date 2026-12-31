@@ -6,7 +6,8 @@
 //   node sounds.mjs --calibrate                the same, then writes the trims to sound.levels.json
 //   node sounds.mjs --reference                measures the reference's own thirteen beds again (sound.levels.json → reference)
 //   node sounds.mjs --wav folder [name …]      writes what was measured as WAV files
-//   node sounds.mjs --deck topic.json out.wav  the soundtrack of a whole talk (places, schemes, songs, cuts; without the scenes' effects)
+//   node sounds.mjs --deck topic.json out.wav [--cues deck-motion.json]   the soundtrack of a whole talk: places, schemes, songs, cuts, and the effects of the scenes
+//                                              at the seconds motion.mjs --out has written down
 //   node sounds.mjs --schema                   writes sound.schema.json from the sound book
 import { realpathSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -42,14 +43,14 @@ export async function render(jobs, { title = 'Sound check', trims = {}, visit, c
   const page = `<!doctype html><script>(()=>{${await engine()}
     const sound=(${cinemaSound.toString()})(${TABLES},${JSON.stringify(given || { title, trim: trims, scenes })}), add=sound.install(); let bank;
     window.play=async j=>{ bank??=D3(add(k3())); bank.all(); const ctx=new OfflineAudioContext(2,${SR}*j.seconds,${SR}), a=G3({context:ctx,bank}), dt=.05, line=j.timeline;
-      if(line){ let k=0; for(let i=0;i*dt<j.seconds;i++) ctx.suspend(i*dt).then(()=>{ while(k<line.length-1&&line[k+1].at<=i*dt+1e-6){ k++; if(line[k].cut) a.emit('transition',line[k].cut); } const q=line[k]; a.update(dt,{scene:q.scene,beat:q.beat}); ctx.resume(); }); }
+      if(line){ let k=0; for(let i=0;i*dt<j.seconds;i++) ctx.suspend(i*dt).then(()=>{ while(k<line.length-1&&line[k+1].at<=i*dt+1e-6){ k++; if(line[k].cut) a.emit('transition',line[k].cut); } const q=line[k]; a.update(dt,{scene:q.scene,beat:q.beat}); for(const h of j.hits||[]) if(!h.done&&h.at<=i*dt+1e-6){ h.done=1; a.hit(h.name,h.opts); } ctx.resume(); }); }
       else
       for(let i=0;i*dt<j.seconds;i++) ctx.suspend(i*dt).then(()=>{ a.update(dt,{scene:j.key,beat:Math.min(j.beats-1,Math.floor(i*dt/j.seconds*j.beats))}); if(j.effect&&i===4) a.hit(j.effect,{}); ctx.resume(); });
       const b=await ctx.startRendering(), text=c=>{ const u=new Uint8Array(b.getChannelData(c).buffer); let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); };
       return { L:text(0), R:text(1), error:a._?.err?String(a._.err.stack||a._.err).slice(0,400):'' }; }; })();</script>`;
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   try { const tab = await browser.newPage(); tab.on('pageerror', e => { throw e; }); await tab.setContent(page);
-    const f = s => { const b = Buffer.from(s, 'base64'); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, run = j => tab.evaluate(q => window.play(q), { key: j.key, seconds: j.seconds, beats: j.beats, effect: j.effect, timeline: j.timeline });
+    const f = s => { const b = Buffer.from(s, 'base64'); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, run = j => tab.evaluate(q => window.play(q), { key: j.key, seconds: j.seconds, beats: j.beats, effect: j.effect, timeline: j.timeline, hits: j.hits });
     // every offline context renders on its own thread: four at a time, reported in order
     const under = []; for (let i = 0; i < jobs.length; i++) { while (under.length < 4 && i + under.length < jobs.length) under.push(run(jobs[i + under.length])); const r = await under.shift(); await visit(jobs[i], f(r.L), f(r.R), r.error); }
   } finally { await browser.close(); }
@@ -60,6 +61,9 @@ export function timelineOf(content, conf) {
   const line = []; let at = 0; content.sequence.forEach((id, i) => { const s = content.scenes[id]; s.beats.forEach((b, k) => { line.push({ at, scene: conf.scenes[id] ? 'sound:' + id : s.soundBed || id, beat: k, ...(k || !i ? {} : { cut: { name: s.transition || 'fade', dur: 1.8, from: content.sequence[i - 1], to: id } }) }); at += (b.delay || 0) + (b.seconds ?? b.dur ?? 4) + (b.hold ?? 3); }); });
   return { line, seconds: Math.ceil(at) };
 }
+
+/** The effects motion.mjs has written down, on the clock of the whole talk. */
+export const hitsOf = (line, rows) => rows.flatMap(r => { const q = line.find(l => l.scene.replace(/^sound:/, '') === r.scene && l.beat === r.beat - 1); return q ? (r.cues || []).map(([t, name, opts]) => ({ at: Math.round((q.at + t) * 100) / 100, name, opts })) : []; }).sort((a, b) => a.at - b.at);
 
 /* ------------------------------------------------ measuring ------------------------------------------------ */
 // K-weighting of ITU-R BS.1770 at 48 kHz: a shelf above 1.7 kHz and a high-pass at 38 Hz, as two biquads.
@@ -85,7 +89,7 @@ export function measure(L, R, skip = 3) {
   const r1 = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n;
   return { lufs: r1(mean(heard)), quiet: r1(sorted[Math.floor(sorted.length * .1)] ?? -99), loud: r1(sorted[Math.floor(sorted.length * .95)] ?? -99), peak: r1(peak, 3), centre: Math.round(Math.exp(logf / all)), air: r1(10 * Math.log10(high / all + 1e-9)), width: r1(1 - (ll * rr > 0 ? lr / Math.sqrt(ll * rr) : 1), 2), tuned: tones ? r1(on / tones, 2) : null, silent: r1(part.filter(v => v < -62).length / Math.max(1, part.length), 2), bad };
 }
-const wav = (L, R) => { const n = L.length, b = Buffer.alloc(44 + n * 4); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 4, 40); for (let i = 0; i < n; i++) { b.writeInt16LE(Math.max(-1, Math.min(1, L[i])) * 32767 | 0, 44 + i * 4); b.writeInt16LE(Math.max(-1, Math.min(1, R[i])) * 32767 | 0, 46 + i * 4); } return b; };
+export const wav = (L, R) => { const n = L.length, b = Buffer.alloc(44 + n * 4); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 4, 40); for (let i = 0; i < n; i++) { b.writeInt16LE(Math.max(-1, Math.min(1, L[i])) * 32767 | 0, 44 + i * 4); b.writeInt16LE(Math.max(-1, Math.min(1, R[i])) * 32767 | 0, 46 + i * 4); } return b; };
 
 /** One effect: its loudest 0.4 s, its peak, how long it rings (until 40 dB below its loudest moment). */
 export function measureHit(L, R) {
@@ -123,16 +127,19 @@ export function schema() {
   return { $schema: 'https://json-schema.org/draft/2020-12/schema', title: 'Sound of a cinema deck', description: 'Generated by sounds.mjs --schema from soundbook.mjs. The fields "sound" of the deck and its scenes and "music" of a beat.', type: 'object',
     properties: { sound: { $ref: '#/$defs/deckSound' }, scenes: { type: 'object', additionalProperties: { type: 'object', properties: { sound: { $ref: '#/$defs/sceneSound' }, beats: { type: 'array', items: { type: 'object', properties: { music: { $ref: '#/$defs/music' }, room: { description: 'How loud the place is at this beat.', type: 'number', minimum: 0, maximum: 1, default: 1 } } } } } } } },
     $defs: {
-      deckSound: { type: 'object', additionalProperties: false, properties: { theme: { description: 'The tune of the talk as numbers in the overtone row, 0 is a rest. Left out, it is drawn from the title.', type: 'array', minItems: 3, maxItems: 16, items: { enum: [0, 8, 9, 10, 11, 12, 13.5, 15, 16, 18, 20, 22, 24] } }, level } },
-      sceneSound: { type: 'object', additionalProperties: false, minProperties: 1, not: { required: ['scheme', 'song'] }, properties: { scheme: named(BOOK.SCHEMES, 'How the sound behaves from the first beat to the last.'), song: named(BOOK.SONGS, 'A piece of music instead of a scheme.'), place: named(BOOK.PLACES, 'What the room sounds like.'), level, placeLevel: level, tools: { description: 'Effects that the schemes work and dread play.', type: 'array', minItems: 1, maxItems: 4, items: effect } } },
+      deckSound: { type: 'object', additionalProperties: false, properties: { theme: { description: 'The tune of the talk as numbers in the overtone row, 0 is a rest. Left out, it is drawn from the title.', type: 'array', minItems: 3, maxItems: 16, items: { enum: [0, 8, 9, 10, 11, 12, 13.5, 15, 16, 18, 20, 22, 24] } }, level,
+        own: { description: 'Sounds the book does not have, by name. A name of the book may be used again; then the deck plays this one instead.', type: 'object', propertyNames: { pattern: '^[a-z][a-z0-9-]*$' }, additionalProperties: { type: 'object', additionalProperties: false, required: ['file', 'hear', 'from'], properties: { file: { description: 'A WAV beside the topic, or up to six takes that take turns.', anyOf: [{ type: 'string', pattern: '[.][wW][aA][vV]$' }, { type: 'array', minItems: 1, maxItems: 6, items: { type: 'string', pattern: '[.][wW][aA][vV]$' } }] }, hear: { description: 'What somebody hears who does not see the picture.', type: 'string', minLength: 4 },
+          from: { description: 'The tool that calculated the sound, or name, author, licence and url of the recording.', anyOf: [{ type: 'string', minLength: 4 }, { type: 'object', additionalProperties: false, required: ['name', 'author', 'licence', 'url'], properties: { name: { type: 'string' }, author: { type: 'string' }, licence: { type: 'string' }, url: { type: 'string' } } }] }, seconds: { description: 'Cuts the sound to the length of what is seen.', type: 'number', minimum: 0.05, maximum: 8 }, level: { type: 'number', exclusiveMinimum: 0, maximum: 1.5 } } } } } },
+      sceneSound: { type: 'object', additionalProperties: false, minProperties: 1, not: { required: ['scheme', 'song'] }, properties: { scheme: named(BOOK.SCHEMES, 'How the sound behaves from the first beat to the last.'), song: named(BOOK.SONGS, 'A piece of music instead of a scheme.'), place: named(BOOK.PLACES, 'What the room sounds like.'), level, placeLevel: level, tools: { description: 'Effects that the schemes work and dread play.', type: 'array', minItems: 1, maxItems: 4, items: { anyOf: [effect, { description: 'A sound of the talk\'s own (sound.own).', type: 'string', pattern: '^[a-z][a-z0-9-]*$' }] } } } },
       music: { description: 'What the music does at this beat.', oneOf: [...named(BOOK.MOODS).oneOf, { type: 'number', minimum: 0, maximum: 1 }] }, effect } };
 }
 
 async function main() {
-  const args = process.argv.slice(2), flag = n => args.includes('--' + n), folder = flag('wav') ? resolve(args[args.indexOf('--wav') + 1]) : null, names = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--wav');
+  const args = process.argv.slice(2), flag = n => args.includes('--' + n), folder = flag('wav') ? resolve(args[args.indexOf('--wav') + 1]) : null, cueFile = flag('cues') ? args[args.indexOf('--cues') + 1] : null, names = args.filter((a, i) => !a.startsWith('--') && !['--wav', '--cues'].includes(args[i - 1]));
   if (flag('list')) { for (const [title, list] of [['schemes', BOOK.SCHEMES], ['places', BOOK.PLACES], ['songs', BOOK.SONGS], ['moods', BOOK.MOODS]]) { console.log('\n' + title); for (const [n, d] of Object.entries(list)) console.log('  ' + n.padEnd(12) + (d.says ? d.says + ' ' + d.beats : d)); } console.log('\neffects'); for (const [g, l] of Object.entries(BOOK.EFFECTS)) console.log('  ' + g + ': ' + l.join(' ')); return; }
-  if (flag('deck')) { const [input, out = 'soundtrack.wav'] = names, topic = JSON.parse(await readFile(resolve(input), 'utf8')), { soundConf } = await import('./sounddeck.mjs'), conf = soundConf(topic); if (!conf) throw new Error('No scene of this talk uses the sound book.'); const { line, seconds } = timelineOf(topic, conf); conf.use = undefined;
-    await render([{ name: 'talk', timeline: line, seconds, beats: 1 }], { conf, visit: async (j, L, R, error) => { if (error) throw new Error(error); await mkdir(dirname(resolve(out)), { recursive: true }); await writeFile(resolve(out), wav(L, R)); const kl = weigh(L), kr = weigh(R);
+  if (flag('deck')) { const [input, out = 'soundtrack.wav'] = names, topic = JSON.parse(await readFile(resolve(input), 'utf8')), { soundConf } = await import('./sounddeck.mjs'), { ownSounds } = await import('./ownsound.mjs'), conf = soundConf(topic, new Map(), undefined, await ownSounds(topic, dirname(resolve(input)))); if (!conf) throw new Error('No scene of this talk uses the sound book.'); const { line, seconds } = timelineOf(topic, conf); conf.use = undefined;
+    const rows = cueFile ? JSON.parse(await readFile(resolve(cueFile), 'utf8')) : [], hits = hitsOf(line, rows); if (cueFile && !hits.length) throw new Error(cueFile + ' names no effects. Write it with motion.mjs deck.html --out folder, from a deck built with this kit.');
+    await render([{ name: 'talk', timeline: line, hits, seconds, beats: 1 }], { conf, visit: async (j, L, R, error) => { if (error) throw new Error(error); await mkdir(dirname(resolve(out)), { recursive: true }); await writeFile(resolve(out), wav(L, R)); const kl = weigh(L), kr = weigh(R);
       line.forEach((q, k) => { const a = Math.floor(q.at * SR), b = Math.min(L.length, Math.floor((line[k + 1]?.at ?? seconds) * SR)); let e = 0; for (let i = a; i < b; i++) e += kl[i] ** 2 + kr[i] ** 2; console.log(`${String(Math.round(q.at)).padStart(4)} s  ${q.scene.padEnd(16)} beat ${q.beat + 1}  ${(-.691 + 10 * Math.log10(e / (b - a) + 1e-12)).toFixed(1)} LUFS`); }); const m = measure(L, R); console.log(`${out}: ${seconds} s, ${m.lufs} LUFS, peak ${m.peak}`); } }); return; }
   if (flag('schema')) { await writeFile(new URL('./sound.schema.json', import.meta.url), JSON.stringify(schema(), null, 1) + '\n'); console.log('Written: sound.schema.json'); return; }
   if (flag('check') || flag('calibrate') || flag('reference') || folder) {

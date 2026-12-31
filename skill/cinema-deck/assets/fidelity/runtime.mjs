@@ -7,6 +7,10 @@ import { cinemaFlat } from './flat.mjs';
 import { cinemaType } from './type.mjs';
 import { cinemaMarks } from './marks.mjs';
 import { cinemaTumble, cinemaBodies } from './bodies.mjs';
+import { cinemaMeadow } from './meadow.mjs';
+import { cinemaLiving } from './living.mjs';
+import { cinemaOutdoor } from './outdoor.mjs';
+import { cinemaCarry } from './cuts.mjs';
 import { customScene } from './custom.mjs';
 
 const refs = Object.freeze({
@@ -17,7 +21,7 @@ export const beatCounts = Object.freeze({
   office: 3, tower: 4, boat: 3, loop: 4, swarm: 4, dominoes: 3, calendar: 4,
   lamp: 3, selectall: 3, aim: 4, futures: 3, pile: 2, questions: 3,
 });
-export const transitions = ['fade', 'portal-in', 'portal-out', 'fold', 'wash', 'flaps',
+export const transitions = ['fade', 'portal-in', 'portal-out', 'carry', 'wash', 'flaps',
   'slam', 'daybreak', 'line', 'tear'];
 
 const FOCUS = `uniform sampler2D tA,tB; uniform float p;
@@ -125,7 +129,7 @@ function customBindings(content, files) {
     const variable = '__cinemaCustomScene' + index;
     const spec = {
       ...scene, id, locale: content.locale || 'en', transition: scene.transition ?? 'fade',
-      options: scene.options || {}, assets: embed(file.assets || {}),
+      options: scene.options || {}, assets: embed(file.assets || {}), ...(file.script ? { script: file.script } : {}),
     };
     declarations.push('const ' + variable + '=__cinemaCreateCustom(JSON.parse(' + script(JSON.stringify(spec)) + '),(' +
       file.expression + '\n),' + script(content.sequence[index - 1] ?? null) + ');');
@@ -134,7 +138,7 @@ function customBindings(content, files) {
     sound.push([id, scene.soundBed ?? '__cinema_generic_scene__']);
   });
   const custom = declarations.length
-    ? 'const __cinemaAssets=' + script(shared) + ';\nconst __cinemaLight=' + cinemaLight.toString() + ';\nconst __cinemaWorld=' + cinemaWorld.toString() + ';\nconst __cinemaFlat=' + cinemaFlat.toString() + ';\nconst __cinemaType=' + cinemaType.toString() + ';\nconst __cinemaMarks=' + cinemaMarks.toString() + ';\nconst __cinemaTumble=' + cinemaTumble.toString() + ';\nconst __cinemaBodies=' + cinemaBodies.toString() + ';\nconst __cinemaLibrary=' + cinemaLibrary.toString() + ';\nconst __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
+    ? 'const __cinemaAssets=' + script(shared) + ';\nconst __cinemaLight=' + cinemaLight.toString() + ';\nconst __cinemaWorld=' + cinemaWorld.toString() + ';\nconst __cinemaFlat=' + cinemaFlat.toString() + ';\nconst __cinemaType=' + cinemaType.toString() + ';\nconst __cinemaMarks=' + cinemaMarks.toString() + ';\nconst __cinemaTumble=' + cinemaTumble.toString() + ';\nconst __cinemaBodies=' + cinemaBodies.toString() + ';\nconst __cinemaLibrary=' + cinemaLibrary.toString() + ';\nconst __cinemaMeadow=' + cinemaMeadow.toString() + ';\nconst __cinemaOutdoor=' + cinemaOutdoor.toString() + ';\nconst __cinemaLiving=' + cinemaLiving.toString() + ';\nconst __cinemaKit=' + cinemaKit.toString() + ';\nconst __cinemaCarry=' + cinemaCarry.toString() + ';\nconst __cinemaCreateCustom=' + customScene.toString() + ';const __cinemaSoundBeds=new Map(' + script(sound) + ');\n' +
       declarations.join('\n') + '\n'
     : '';
   const transitionOverrides = content.sequence.filter(id => Object.hasOwn(refs, id) && content.scenes[id].transition)
@@ -164,6 +168,9 @@ function patchCustomHooks(source) {
   // The plain cut is a pull of focus: the old picture goes soft while the new one comes into focus. A cross dissolve would lay two readable pictures on each other.
   html = occurrence(html, 'P3={dur:.7,create(i){let t=i.gfx.pass("uniform sampler2D tA,tB; uniform float p; void main(){ o=mix(texture(tA,vUv),texture(tB,vUv),smoothstep(0.,1.,p)); }"',
     'P3={dur:.85,create(i){let t=i.gfx.pass(' + JSON.stringify(FOCUS.replace(/\s*\n\s*/g, ' ')) , 'plain cut');
+  // the cut that keeps a thing (cuts.mjs) opens like a morning, so it takes that sound
+  html = occurrence(html, 'h.audio.emit("transition",{name:D,', 'h.audio.emit("transition",{name:D==="carry"?"daybreak":D,', 'sound of the carry cut');
+  html = occurrence(html, 'transitions:{fade:P3,', 'transitions:{fade:P3,carry:__cinemaCarry(),', 'carry cut');
   return occurrence(html, 'O3(M,y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)',
     'O3(M,__cinemaSoundBeds.get(y)??y,S,T?w&&w.name==="slam"||R?E*.9:Math.max(1.2,E*1.1):.8)', 'custom audio bed');
 }
@@ -190,7 +197,7 @@ export function patchRuntime(source, content, files = new Map()) {
     `let cinemaLine=Promise.resolve();const cinemaLive=W=>g===W.i||b&&(b.from===W.i||b.to===W.i),cinemaFrame=()=>new Promise(k=>requestAnimationFrame(k)),cinemaLog=(k,id)=>{globalThis.__cinemaLog&&__cinemaLog.push([performance.now(),k,id])};
 async function cinemaRest(W){if(n)return!0;const G=a.gl,s=G.fenceSync(G.SYNC_GPU_COMMANDS_COMPLETE,0);G.flush();const t0=performance.now();do await cinemaFrame();while(b||performance.now()-t0<4e3&&G.clientWaitSync(s,0,0)===G.TIMEOUT_EXPIRED);G.deleteSync(s);await cinemaFrame();return!cinemaLive(W)&&!R}
 async function cinemaCompile(){if(n)return;for(const S of(a.fresh||[]).splice(0)){try{let s=S.scene,c=S.camera;if(S.material){s=new a.THREE.Scene;s.add(new a.THREE.Mesh(new a.THREE.PlaneGeometry(1,1),S.material));c=new a.THREE.Camera}await Promise.race([a.r.compileAsync(s,c),new Promise(k=>setTimeout(k,2e4))])}catch{}}}
-async function ft(W){if(!(W._warm||R||!n&&cinemaLive(W))){W._warm=!0,a.busy=!0,cinemaLog("load",W.def.id);try{u.quiet=!0,await W.init(),u.quiet=!1,await cinemaCompile(),cinemaLog("compiled",W.def.id),W.park(!1);let D=W.s;for(let pt=0;pt<D.n;pt++)for(let ht of[!0,!1]){if(!await cinemaRest(W))return;u.quiet=!0,W.reset(pt,!0),`, 'gentle warm-up');
+async function ft(W){if(!(W._warm||R||!n&&cinemaLive(W))){W._warm=!0,a.busy=!0,cinemaLog("load",W.def.id);try{u.quiet=!0,await W.init(),u.quiet=!1,await cinemaCompile(),cinemaLog("compiled",W.def.id),W.park(!1);let D=W.s;for(let pt=0;pt<D.n;pt++)for(let ht of[!0,!1]){if(!await cinemaRest(W))return;cinemaBar&&cinemaBar(.15+.6*(pt+(ht?0:.5))/D.n);u.quiet=!0,W.reset(pt,!0),`, 'gentle warm-up');
   next = occurrence(next, 'W.step(1e-4),W.render(p);let z=A(W.def.enterWith||"fade");',
     'W.step(1e-4),W.render(p),u.quiet=!1}if(!await cinemaRest(W))return;nt(W.i);if(!await cinemaRest(W))return;u.quiet=!0;let z=A(W.def.enterWith||"fade");', 'warm-up thumbnail capture');
   next = occurrence(next, 'catch(D){console.warn("warm",W.def.id,D&&D.message)}W.reset(0),u.quiet=!1}}', 'catch(D){console.warn("warm",W.def.id,D&&D.message)}finally{u.quiet=!1,a.busy=!1}(n||!cinemaLive(W))&&W.reset(0),cinemaLog("ready",W.def.id)}}', 'warm-up end');
@@ -198,12 +205,28 @@ async function ft(W){if(!(W._warm||R||!n&&cinemaLive(W))){W._warm=!0,a.busy=!0,c
   // resolution for ever. Now one long frame is a hitch, and long frames for most of a second are not (four seconds while the next scenes are being prepared).
   // Every scene has its own step. The old rule gave up after three drops for the rest of the talk, so one heavy scene made all later ones soft. And while a
   // computed world can still do with fewer rays (gfx.spare, world.mjs), the frame keeps its pixels: type and objects stay sharp.
-  next = occurrence(next, 'function $(W){if(n||document.hidden||W>200)return;', 'let cinemaStall=0,cinemaScene=-1;const cinemaStep=[];function $(W){if(n||document.hidden)return;if(W<=200)cinemaStall=0;else{if((cinemaStall+=W)<(a.busy?4e3:800))return;W=Math.min(W,600)}if(!b&&g>=0&&g!==cinemaScene){cinemaScene=g;Pt.fill(0);rt=14;U=j=0;const q=J[cinemaStep[g]||0];if(q!==_){_=q;Mt();return}}', 'resolution of slow computers');
+  next = occurrence(next, 'function $(W){if(n||document.hidden||W>200)return;', 'let cinemaStall=0,cinemaScene=-1;const cinemaStep=[];function $(W){if(n||document.hidden)return;if(W<=200)cinemaStall=0;else{if((cinemaStall+=W)<(a.busy?4e3:800))return;W=Math.min(W,600)}if(!b&&g>=0&&g!==cinemaScene){cinemaScene=g;Pt.fill(st.pace.length?3:0);rt=14;U=j=0;const q=J[cinemaStep[g]||0];if(q!==_){_=q;Mt();return}}', 'resolution of slow computers');
   next = occurrence(next, 'rt>21&&U>1200?D<J.length-1&&(Pt[D]++,_=J[D+1],U=j=0,rt=14,Mt())', 'rt>21&&U>1200?D<J.length-1&&!(performance.now()<a.spare)&&(Pt[D]++,_=J[D+1],b||(cinemaStep[g]=D+1),U=j=0,rt=14,Mt())', 'resolution step of one scene');
   next = occurrence(next, 'Pt[D-1]<3&&!b&&(_=J[D-1],', 'Pt[D-1]<3&&!b&&(_=J[D-1],cinemaStep[g]=D-1,', 'resolution step back up');
   next = occurrence(next, 'm[W].render(d),a.copy(d,z)', 'a.still=!0,m[W].render(d),a.still=!1,a.copy(d,z)', 'thumbnail quality');
-  next = occurrence(next, 'if(window.__deck=r,!o&&!s.has("quick"))',
-    'if(window.__deck=r,!o&&s.has("prewarm")&&!s.has("quick")&&!location.hash)', 'optional full prewarm');
+  // Everything gets ready before the first picture: behind a bar every scene, beat and cut is drawn, so nothing is compiled or loaded while somebody speaks. Then every
+  // beat is timed. A scene too slow for this computer gets the resolution it can hold, before the audience sees it; where fewer pixels do not help, it keeps them.
+  // Not with ?quick, not with a link to a scene (#kitchen-3): those open at once and load the next scenes in the background. Enter, Space, Escape or → end it early.
+  next = occurrence(next, 'await ft(m[z]),a.gl.finish(),z>1&&m[z].park(!0),', 'cinemaStop||(cinemaBar=k=>W&&W((z+k)/m.length),await ft(m[z]),cinemaStop||await cinemaPace(z),cinemaBar=null,m[z].stages=(globalThis.__stages||[]).filter(S=>!S.of&&(S.of=!0)),z>1&&m[z].park(!0)),', 'preparation of every scene');
+  next = occurrence(next, 'st.warmAll=async W=>{Mt();', `let cinemaStop=!1,cinemaDot,cinemaBar=null;st.pace=[];st.hurry=()=>{cinemaStop=!0};
+st.probe=(z,k,n=5,q=0)=>{const W=m[z],px=new Uint8Array(4);cinemaDot||=a.target({w:1,h:1,type:$e});const see=()=>{a.copy(p,cinemaDot);a.r.readRenderTargetPixels(cinemaDot,0,0,1,1,px)};if(q&&q!==_){_=q;Mt()}
+W.park(!1);u.quiet=!0;W.reset(k,!0);W.inst.enter&&W.inst.enter(W.s);W.step(1);W.render(p);see();let own=0;const t0=performance.now();for(let i=0;i<n;i++){const c0=performance.now();W.step(1/60);W.render(p);own+=performance.now()-c0;see()}u.quiet=!1;return[(performance.now()-t0)/n,own/n]};
+async function cinemaPace(z){const W=m[z],n0=W.s.n,px=new Uint8Array(4);if(!W.ready)return;cinemaDot||=a.target({w:1,h:1,type:$e});
+const shot=()=>{const t0=performance.now();W.step(1/60);W.render(p);a.copy(p,cinemaDot);a.r.readRenderTargetPixels(cinemaDot,0,0,1,1,px);return performance.now()-t0};
+const all=async()=>{const list=[];for(let k=0;k<n0;k++){u.quiet=!0;W.reset(k,!0);W.step(1e-4);let best=1/0;for(let i=0;i<6;i++){const ms=shot();best=Math.min(best,ms);if(ms>200)break}u.quiet=!1;list.push(best);cinemaBar&&cinemaBar(.75+.25*(k+1)/n0);await cinemaFrame()}return list};
+let step=0,list=await all();while(Math.max(...list)>20&&step<J.length-1&&!cinemaStop){_=J[step+1];Mt();const less=await all();if(Math.max(...less)>Math.max(...list)*.92)break;step++;list=less}
+if(_!==J[0]){_=J[0];Mt()}cinemaStep[z]=step;list.forEach((ms,k)=>st.pace.push({scene:W.def.id,beat:k+1,ms:+ms.toFixed(1),step:J[step]}));u.quiet=!0;W.reset(0);u.quiet=!1}
+st.warmAll=async W=>{Mt();`, 'timing of every beat');
+  next = occurrence(next, 'if(requestAnimationFrame(tt),R)return;', 'if(requestAnimationFrame(tt),R||st.hold)return;', 'pause for the cost table');
+  next = occurrence(next, 'if(window.__deck=r,!o&&!s.has("quick"))', 'if(window.__deck=r,!o&&!s.has("quick")&&!location.hash)', 'preparation before the talk');
+  next = occurrence(next, 'u.className="load",u.innerHTML="<p>Opening presentation</p><div><i></i></div>",document.getElementById("ui").append(u);',
+    'u.className="load",u.style.cssText="background:#0b0c0f;color:#c9ced6;font:16px/1.4 system-ui,sans-serif;gap:18px",u.innerHTML=\'<p style="max-width:70vw"></p><div style="height:2px;border:0;background:#2a2d34"><i style="background:#e6e9ee;transition:width .3s"></i></div>\',u.querySelector("p").textContent=document.title,document.getElementById("ui").append(u);const cinemaKey=k=>{["Enter"," ","Escape","ArrowRight"].includes(k.key)&&(k.preventDefault(),r.hurry())},cinemaT=performance.now();addEventListener("keydown",cinemaKey);', 'loading bar');
+  next = occurrence(next, 'f.style.width=Math.round(h*100)+"%"}),u.remove()}', 'f.style.width=Math.round(h*100)+"%"}),r.prepared=(performance.now()-cinemaT)/1e3,removeEventListener("keydown",cinemaKey),u.remove()}', 'end of the preparation');
   next = occurrence(next, 'r.start(c,l&&l[2]?+l[2]-1:0)',
     'r.start(c,l&&l[1]===c&&l[2]?Math.max(0,Math.min(e.find(k=>k.id===c).beats.length-1,+l[2]-1)):0)',
     'bounded start position');

@@ -17,3 +17,4 @@ evals/**/*.bak
 
 # single-scene build files while working on a topic
 evals/**/dev.json
+scripts/.*.mjs

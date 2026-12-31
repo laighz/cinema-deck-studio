@@ -5,10 +5,11 @@
 // Use it for "out there", "every day", "for years", "nobody comes". Make it yours: what stands there (a bench, a bicycle, a goal, a school
 // bus), which trees, which season (snow: 1), and what the day does to it. The light always changes something the caption speaks about.
 // options: hours (0..1, how far the day goes in beat 3; .8 is the last sun, 1 the blue hour) · windows (panes of your own model as in kit.panes, or false) · kind ('tree' | 'pine' | 'shrub': what grows in the land around; the wood behind the house is pine or tree) · snow (0..1)
+// arrive (true: starts from the view in which another "place" ended. With "transition": "carry" the house then stands still while another season grows around it)
 (ctx, spec) => {
   const { kit } = ctx, { THREE, clamp, smooth, lerp } = kit, o = spec.options || {}, day = clamp(o.hours ?? 1), wood = o.kind === 'pine' ? 'pine' : 'tree';
   const S = kit.stage({ fov: 36, near: .1, far: 2600, fog: .0005, fogFall: .012, haze: 'sky', sun: [-66, 24], palette: { base: 'gold', key: '#ffe6c4', keyI: 4.2, fill: '#8fb0dc', fillI: .75, bounce: .8, fog: '#c4d0dc', post: { exposure: o.snow ? .88 : 1.3, contrast: 1.22, vignette: .22, saturation: .98 } } });
-  const yard = kit.outside(S, { kind: o.kind || 'tree', snow: o.snow || 0, grass: o.snow ? 0 : 8, room: 52, seed: 5 });
+  const yard = kit.outside(S, { kind: o.kind || 'tree', snow: o.snow || 0, grass: !o.snow, room: 52, seed: 5 });
 
   // The hero is white, so it stands before shade: a dark wood close behind it. In front of the lens a tree out of focus: the eye looks in from somewhere (not in snow: white on white is a smudge).
   const wild = k => { const v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); }, rows = Array.from({ length: 34 }, (_, i) => { const a = -.95 + 1.9 * (i % 17) / 16, d = i < 17 ? 21 : 30; return [Math.sin(a) * d * 1.5 + 4 * (wild(i) - .5), 0, -Math.cos(a) * d + 5 * (wild(i + 50) - .5), wild(i + 9) * 6.28, .95 + .5 * wild(i + 70)]; });
@@ -22,11 +23,11 @@
     { at: [.399, upper, .408], size: tall, face: 'z' }, { at: [.57, upper, -.138], size: tall, face: 'x' }, { at: [.57, lower, -.138], size: tall, face: 'x' }];
   const home = o.windows === false ? null : kit.panes(S, one, o.windows || glass), spill = kit.lamps(S, [{ at: [5.2, 1.7, 3.2], to: [8, 0, 5], color: '#ffb163', power: 0, reach: 2.4, angle: 84, size: .6 }]);
   kit.shadows(S, { center: [0, 0, 0], radius: 26, size: 4096, sun: .025 }); kit.dof(S, { aperture: 1 }); kit.rays(S, { strength: .12 }); kit.hero(S, body);
-  const rig = kit.shots(S, [
+  const rig = kit.shots(S, [...(o.arrive ? [{ pos: [15, 3.2, 34], look: [3.4, 6.2, 0], fov: 30, focus: 36, aperture: .3 }] : []),
     { pos: [-3, .5, 17], look: [-3.4, 4.6, 0], fov: 38, aperture: .3 },
     { pos: [-13, 1.3, 36], look: [-3.2, 6, 0], fov: 30, ease: 'glide', start: .04, focus: 37, aperture: .5 },
     { pos: [15, 3.2, 34], look: [3.4, 6.2, 0], fov: 30, ease: 'glide', start: .02, focus: 36, aperture: .3 },
-  ].slice(0, Math.max(1, spec.beats.length)));
+  ].slice(0, Math.max(1, spec.beats.length) + (o.arrive ? 1 : 0)));
   const captions = kit.captions(S, spec.beats), cues = kit.cues(), sun = S.shared.sunDir.value;
   // with a real sky the sun alone decides the light: move it, and sky, shadows, haze and exposure follow
   const at = k => { const az = lerp(-66, -174, smooth(clamp(k / .8))) / 57.29578, el = (k < .8 ? lerp(24, 1.2, k / .8) : lerp(1.2, -2, (k - .8) / .2)) / 57.29578; sun.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); };
@@ -38,5 +39,6 @@
       cues.update(s, [[(s.p[1] ?? 0) > .1, 'gust', { gain: .4 }], [k > .5, 'swell', { gain: .35 }], [late > .02, 'switch', { gain: .4 }]]);
     },
     render(target, s) { kit.tick(S, s); kit.finish(S, target, s); },
+    carry: kit.carry(S, one),
   };
 }

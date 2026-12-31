@@ -13,12 +13,70 @@ An agent that has only this skill must be able to take a topic and, on its own:
 
 The reference is the deck in `skill/cinema-deck/assets/fidelity/source.html`; `reference/` holds frames of its screen recording. "Matches the reference" means: shown side by side with reference frames, a viewer cannot pick the new scenes out as cheaper (see the rubric below).
 
-## Current state (v14, what has to change next)
+## Now: quality in all areas (since 30 December 2026)
 
-**Start here:** [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German) holds the user's latest criticism, the causes found so far and the order of work. The pictures beside it show the evidence.
+The order is [docs/handoff/QUALITY.md](docs/handoff/QUALITY.md) (German, the user's own words). It replaces the order below; its rules on style, people and verdicts stay. No merge into `main`. Reports in German, ten sentences at most.
 
-- **The user's verdict on our decks:** things vanish between beats, solid objects are drawn flat and look cheap, the paper boat cut appears without water, lawns are bare. None of this is repaired yet.
-- **New way of working, asked for by the user, not started:** write the reference deck down backwards as a very detailed script, let a fresh agent rebuild a scene from the text alone, change the format until the picture comes out, then make every author write that script first.
+| Step | State (31 December) |
+|---|---|
+| 1 speed | The user has the measuring deck `out/abgabe/musterszene-kosten-2.html` (built with `--cost`), their table is missing. Saved since the 30 fps with the same picture to the last pixel: unseen copies, equal corners, the held shadow map (findings, point 25). `load.mjs` counts every beat against the budget. The last frame of `stopped` stays 1.1 million triangles over it |
+| 2 gaps | [docs/quality/gaps.md](docs/quality/gaps.md): 21 rules from the sources, 7 there, 12 half, 2 missing. The top five are being built after [docs/quality/BUILD.md](docs/quality/BUILD.md): 1 soft depths, 2 leaves in front of the lens, 3 a living meadow in `out/near/`; 4 cloud masses, 5 mountains and rock in `out/far/`. Both hand over a patch against the kit as of commit f12dd28; everything they add has to be switched on by a scene |
+| 3 cheap spots | Six rules in [critic.md](skill/cinema-deck/references/critic.md), last rows of the table. The spots themselves are repaired in `chain` and `film` |
+| 4 checks | Open: two blind critics of the smaller model, old, new and target. Then show the user the three pictures side by side **and wait for the verdict** |
+| 5 skill | Only after the verdict: techniques.md, the script field "What counts as a failure", a fresh agent's deck |
+
+**Stopped on 31 December, 12:30 UTC, because the user's usage ran out.** Everything is in git, nothing is half merged. Scenes of the bridges deck: `chain` and `film` are in and tested, `stopped`, `fog` and `call` stay. The near gaps (1 to 3) are merged into the kit; the new model scene with all switches is `evals/kit-parts/scenes/stopped.js`, options in [evals/wip/near/notes.md](evals/wip/near/notes.md). Unfinished work of the three builders, **not reviewed**, in `evals/wip/`:
+
+| Folder | What | What is missing |
+|---|---|---|
+| `charts/` | the scene is built, five passes done, 64 charts counted | last build after the window posts were darkened (value .42), all checks, then move in: `python3 -I evals/wip/movein.py charts go` (it expects the folder as `out/model/charts/`); its mug and books are new models, look for name conflicts |
+| `crack/` | beat 1 rebuilt: town, river, rail, snow, softer light | script of beat 1, comparison of beats 2 and 3 with before, all checks |
+| `far/` | clouds, their shade, mountains, rock: `far.patch` against `outdoor.mjs` of commit f12dd28, `scenes.patch` for model, cove and chain | the last idea `rubble()` is open; merge after the near patch, check that everything switched off is the same picture, test-spare |
+
+Next, in this order: 1. `charts` in. 2. Far patch in. 3. `crack` in, then the deck builds without `--draft`. 4. One model scene with near and far parts; the bright tuft of grass at the lower right is too loud. 5. Two blind critics, old pictures from the deck of commit 18d1281 or older. 6. Show old, new and target, wait for the verdict. 7. Step 5 of the order. The user's table from the M4 is still missing.
+
+## Before: the model scene (since 25 December 2026)
+
+The order is [docs/handoff/MODEL-SCENE.md](docs/handoff/MODEL-SCENE.md) (German, the user's own words). The rebuild of the reference ([docs/rebuild-test.md](docs/rebuild-test.md)) goes on: the user corrected this on 26 December, see the next paragraph. One scene of our own, `stopped` of the bridges deck and above all its beat 2, is built in five passes (light in grey, large areas, density, life, taking away) until it stands beside `references/targets/futures-3.jpg`. After every pass two blind critics compare it with the old scene and with the target: which one looks cheaper, which one deserted, why. The log with all verdicts: [docs/model-scene.md](docs/model-scene.md). The last version is saved in `evals/model-scene` (builds with `--draft`, the script `script/stopped.md` still describes the old scene). No people in it, the user's decision.
+
+**New order (26 December 2026, the user's words):** "Ich hab den Nachbau der Orginalszenen aber nicht gestoppt. Alle Maßstab Szene soll komplett analysiert werden und wie die gebaut wurden in den skill aufgenommen". So: (done on 30 December: analysed, each one rebuilt from the page alone, gaps answered from the code) (a) all thirteen reference scenes get a page on how every surface, light, lens, time and sound is made, `skill/cinema-deck/references/built/<scene>.md` after the brief there; (b) the techniques go into the skill in own words and own parts of the kit, tested on a scene they were not taken from; (c) the five scenes not rebuilt yet (office, loop, calendar, pile, questions) are rebuilt from script plus page, in `out/rebuild/r9/`. The bridges scenes go on beside it. `out/source/*.txt` is the reference source wrapped for reading (not in git; ranges in the git log).
+
+**State (26 December 2026): the user has judged.** "The scene already looks very good." They took 5b, for the leafy woods in the background, and want no people in any scene. Order from here:
+
+1. Done: the five passes ([passes.md](skill/cinema-deck/references/passes.md)), the required field Life ([script.md](skill/cinema-deck/references/script.md#life)) and the parts of the model scene as `kit.living` are in the skill, with tests.
+2. Done: `stopped` is in `examples/bridges`.
+3. Running: the other scenes after [docs/handoff/REST-SCENES.md](docs/handoff/REST-SCENES.md), each in its folder `out/model/<scene>/` (not in git, copies in `evals/rest-scenes/`). `chain`: two strangers, six of six votes against the old version, last checks. `film`: beat 2 won, beats 1 and 3 a draw, one more round. `charts`: being built. Then `crack` and `fog` (only quiet life), `call` stays.
+4. **Until all scenes are in, the bridges deck does not build without `--draft`** and the test "the guide has a complete example" stops at `chain`: by the new rule 12 of its 19 beats are too still.
+5. Measured by the user on 30 December: the model scene runs at 30 fps on their M4 (19 and 25.5 ms per frame, goal 14). Fewer pixels do not help. The table of costs (`build.mjs … --cost`, tested by `scripts/test-cost.mjs`) is with the user, their numbers are missing; then take the most expensive part down, then the same budget for the other scenes. See findings, point 25.
+6. The way into the analysis is [techniques.md](skill/cinema-deck/references/techniques.md): sorted by complaint, every line leads to a page. A builder adds the missing parts to `kit.living` after [docs/handoff/KIT-PARTS.md](docs/handoff/KIT-PARTS.md).
+
+A script also runs as code now: `script.mjs code topic.json <scene>` (grey boxes, camera, words).
+
+## Current state (v15, a script before every scene)
+
+**The order of work** is [docs/handoff/PROMPT.md](docs/handoff/PROMPT.md) (German, the user's own words), five steps. Later the user added two things: the look they want is the picture of the tree and the lake (`skill/cinema-deck/references/targets/futures-3.jpg`): soft sun with a glow, softer light, solarpunk, shapes a little blocky on purpose, not photorealism. And: take the **scheme** of the code out of the reference by machine, for every scene, instead of copying by eye. Scheme yes; code, texts, motifs and numbers of the reference no.
+
+| Step | State |
+|---|---|
+| 1 grass and cuts | done. `meadow.mjs` plants where the lens looks in every beat, also in computed worlds; bare ground and senseless `grass` values are reported. `fold` is gone, `carry` took its place, every cut has to carry something (`cuts.mjs`) |
+| 2 the reference as scripts | done. `xray.mjs` takes a running scene apart. [docs/original/scheme.md](docs/original/scheme.md) is the scheme of all thirteen scenes on one page, `docs/original/<scene>.md` the thirteen scripts |
+| 3 rebuild from the text alone | `boat` and `futures` three rounds, `lamp` one round as the proof (a scene nobody had used, one builder, one attempt). The stronger model then built the valley from the same words: two new critics call the original the cheaper picture in all three moments, slightly. It built the sea too: the original looks cheaper in beats 1 and 2, the rebuild in beat 3 (no swell, one brown). Nine rules came out of it, and the verdicts of six blind critics: [docs/rebuild-test.md](docs/rebuild-test.md) |
+| 4 the format in the skill | done. [references/script.md](skill/cinema-deck/references/script.md), `script.mjs` (`new`, `check`, `draw`, `gaps`, `brief`, `compare`), the build refuses a scene without a complete script and with open gaps. Rules that asked for flat scenes or praised things that vanish are out of `board.mjs`, `storyboard.md`, `flat.md`, `choreography.md` |
+| 5 the bridges deck | done. Seven scripts, 0 errors, 0 warnings, each with its gap list. `chain`, `stopped` and `charts` are new, `film`, `call` and `crack` repaired, `fog` stays (its clouds now stream the right way). Ten frames, four rounds of two blind critics: both chose the new frame in seven, no difference in one, split in two (the night of `stopped`, the 64 charts). The reasons are in [docs/findings.md](docs/findings.md), section 5b |
+
+**Open:**
+
+1. **The pace is unmeasured.** There is no graphics card here. `node skill/cinema-deck/assets/fidelity/build.mjs skill/cinema-deck/examples/bridges/topic.json bench.html --bench` writes a file that measures itself on the user's M4. Watch `stopped` (two skies at once, the banks) and `chain`.
+2. **No person has listened to the sound.** The cues stand where the scripts put them, `motion.mjs` holds them against the picture, and a listening model names what it hears (`listen.mjs`; findings 5c). Eight sounds of the bridges deck are new files. The user has a blind page with 19 pairs, old against new (`out/abgabe/klang-vergleich.html`, made with `listen.mjs --page`); eleven of them are book effects that change only if the user prefers the new ones. When the answer comes: put the chosen files into `sound.own` of a talk, or rebuild those effects in `sound.mjs`; do not embed files in the book, every deck would carry them. The soundtrack of the whole talk with all 69 effects: `sounds.mjs --deck … --cues …`.
+3. **A fresh author on a new topic** has not used the script stage yet. All evidence so far comes from the bridges deck and from the rebuilds.
+4. **Known limits of the kit**, reported by the builders and not repaired: the music follows beats only; dust has a glow of its own and cannot rise; `prints` always reserves a back side; the surroundings are photographed again whenever the sum of the lamps changes; the blur of the lens turns points under 6 px into combs; `kit.lamps` throws no shadows; `kit.captions` has no size of its own per line; a terrain has no detail finer than 60 cm on 260 m, so near terraces and snow walls need a mesh of their own.
+5. **Mountains** are the weakest thing left in the rebuilt valley, both critics say so. Rock spurs of one size and one distance read as paper fins or icicles.
+6. **Which model builds.** The stronger one, for every scene (`chain`: 9 of 9 pairs; the valley: from "by far cheaper" to no longer cheaper). The smaller one reads scripts for gaps and judges pairs.
+
+## State v14, what had to change
+
+- **The user's verdict on our decks:** things vanish between beats, solid objects are drawn flat and look cheap, the paper boat cut appears without water, lawns are bare. (Repaired in v15, see above.)
+- **New way of working, asked for by the user (done in v15):** write the reference deck down backwards as a very detailed script, let a fresh agent rebuild a scene from the text alone, change the format until the picture comes out, then make every author write that script first.
 - **New tool `film.mjs`:** a deck in steps of half a second, one sheet per scene. Its list "something happens" also counts snow, wind and water, so read the pictures and not the list.
 - **Repaired and pushed since v13:** black areas on Apple graphics, blocky and crackling water, the iceberg, faults reported by the ninth fresh author. `npm run check` was green before `film.mjs` was added; `film.mjs` has run on two scenes but has no test.
 - **Two fresh earthquake authors:** `evals/round6/quakes2` (the smaller model as before) got 9.7 of 14 from a critic with the targets, no scene passes. `evals/round6/quakes3` (a stronger model) was stopped before its report and has only its own grades, 10.6. The blind comparison of the three earthquake decks was not run, so nobody knows yet whether the stronger model helps.
@@ -90,7 +148,7 @@ On top of v6 below:
 
 What works, in addition to v5:
 
-- **Workflow in the skill.** SKILL.md is an 11-step workflow: intake (at most three questions with defaults) → research (open every source, ledger) → storyline (`story` block) → storyboard → scene design from recipes → captions → build → humanize (`script.mjs export`, `/humanize`, `script.mjs import`) → review → test → bench. References: `research.md`, `storyline.md`, `recipes.md` (eight claim types), `writing.md` ("Sound like a person").
+- **Workflow in the skill.** SKILL.md is an 11-step workflow: intake (at most three questions with defaults) → research (open every source, ledger) → storyline (`story` block) → storyboard → scene design from recipes → captions → build → humanize (`words.mjs export`, `/humanize`, `words.mjs import`) → review → test → bench. References: `research.md`, `storyline.md`, `recipes.md` (eight claim types), `writing.md` ("Sound like a person").
 - **Enforced facts and story.** `facts.mjs`: every number in captions, figures, units, labels and bookend text must match a linked ledger fact (rounding and hedges allowed), sourced facts need `url`, `checked`, `quote`; derived facts need `derivedFrom` and `formula`; illustrations must say so on screen. `story.mjs`: thesis, audience, minutes, action, arc order, callback plant/return, length estimate. Both stop the build unless `--draft`.
 - **Kit look pass.** ACES grades per palette and a `hall` interior palette; height fog coloured by the sky; raymarched cloud slab with self-shadow and cloud shadows on the ground; shadow maps; terrain self-shadows; window light; material kinds (paper, plaster, stone, metal, glass, wet); tree, pine, rock, house shapes; terrain without farms and with snow; spline camera with easing, log rides, holds, focus; depth of field; adaptive caption scrim; cheaper rendering during cuts.
 - **Review without vision.** `metrics.mjs` look rules calibrated on the reference targets (`flat`, `veil`, `no-darks`, `no-highlight`, `blown`, `exposure`) plus a `caption` readability check; `review.mjs --compare scene=glob|all=folder` side-by-side sheets with the closest targets; `bench-run.mjs` runs `?bench` on this machine's GPU.
@@ -123,7 +181,7 @@ Work in milestones. Finish each with a commit, a short note in `CHANGELOG.md` an
 - `references/storyline.md`: how to build the argument arc, in generic terms learned from the reference (hook that breaks the expected format → one concrete scale shock → why intuition fails → escalation through 3–5 physical metaphors → the turn → what to do → callback to a detail planted early). Include a storyboard table template.
 - Intake: the skill asks at most three questions when the answer changes the deck (audience and setting, duration, thesis or desired action, must-use material). Otherwise it states its assumptions and proceeds.
 - Facts ledger in the topic JSON: `facts: [{ id, claim, value, unit, source, year, url }]`; beats reference facts with `fact: "id"`. Lint: every number in a caption, figure or label must match a ledger fact or be marked as an illustration; every fact needs `source` and `url`.
-- `script.mjs export topic.json script.md` / `script.mjs import script.md topic.json`: all captions and notes in one file for the humanize pass and for human editing; the import keeps facts, numbers and sources unchanged and fails if they changed.
+- `words.mjs export topic.json words.md` / `words.mjs import words.md topic.json`: all captions and notes in one file for the humanize pass and for human editing; the import keeps facts, numbers and sources unchanged and fails if they changed.
 - SKILL.md workflow: intake → research (web search, open the sources, fill the ledger) → storyline → storyboard → scene design → build → humanize (export, `/humanize`, import) → lint → review → test → bench.
 
 ### M3 Visual parity

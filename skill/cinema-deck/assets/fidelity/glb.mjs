@@ -15,7 +15,7 @@ export async function reduceModel(input, { faces = 60000, tex = 1024, node, thin
   const clips = root.listAnimations().map(a => ({ name: a.getName() || '?', seconds: +Math.max(0, ...a.listSamplers().map(q => { const t = q.getInput()?.getArray(); return t?.length ? t[t.length - 1] : 0; })).toFixed(2) })).filter(c => c.seconds > 0);
   if (moment !== undefined) hold(root, String(moment));
   pose(root);
-  if (node) { const re = new RegExp(node, 'i'), keep = new Set(); scene.traverse(n => { if (re.test(n.getName()) && n.getMesh()) keep.add(n); }); if (!keep.size) throw new Error('No part matches "' + node + '". Parts: ' + names(scene).join(', '));
+  if (node) { const re = new RegExp(node, 'i'), keep = new Set(); scene.traverse(n => { if (n.getMesh() && (re.test(n.getName()) || re.test(called(n)))) keep.add(n); }); if (!keep.size) throw new Error('No part matches "' + node + '". Parts: ' + names(scene).join(', '));
     scene.traverse(n => { if (n.getMesh() && !keep.has(n)) n.setMesh(null); }); }
   root.listAnimations().forEach(a => { [...a.listChannels(), ...a.listSamplers()].forEach(x => x.dispose()); a.dispose(); });   // the keys of an animation stay in the file as long as its samplers do: 2.4 MB in one figure
   root.listSkins().forEach(s => s.dispose()); root.listCameras?.().forEach(c => c.dispose());
@@ -65,7 +65,10 @@ async function offBlack(mat, src) {
   for (let i = 0; i < n; i++) { const v = Math.max(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]); if (v < 12) black++; data[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (v - 10) / 35))); }
   return black > n * .2 ? { data, info } : null;
 }
-const names = scene => { const out = []; scene.traverse(n => { if (n.getMesh()) out.push(n.getName() || n.getMesh().getName() || '?'); }); return out; };
+// A part goes by its own name. Many files call every part alike ("defaultMaterial"); then the name of its material tells what it is, such as the reel inside a film can
+export const partLabels = list => list.map(([name, material], i) => material && list.some(([other], k) => k !== i && other === name) ? material : name);
+const called = n => n.getMesh().listPrimitives().map(p => p.getMaterial()?.getName() || '').join(' ').trim();
+const names = scene => { const out = []; scene.traverse(n => { if (n.getMesh()) out.push([n.getName() || n.getMesh().getName() || '?', called(n)]); }); return partLabels(out); };
 const count = scene => { let n = 0; scene.traverse(k => { for (const p of k.getMesh()?.listPrimitives() || []) n += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3; }); return Math.round(n); };
 const bright = m => m.getEmissiveFactor().some(v => v > .05);
 const usesUV1 = m => !!m && [m.getBaseColorTextureInfo(), m.getNormalTextureInfo(), m.getMetallicRoughnessTextureInfo()].some(i => i?.getTexCoord() === 1);

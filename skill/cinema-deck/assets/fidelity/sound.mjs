@@ -367,6 +367,9 @@ export function cinemaSound(A, conf = {}) {
   const install = () => {
     const use = conf.use && new Set(conf.use), wanted = n => !use || use.has(n);
     for (const [name, def] of Object.entries(FX)) if (wanted(name)) { A.fx[name] = def; if (def[2].tuned) A.tuned.add(name); }
+    // sounds the talk brought along (ownsound.mjs): one channel, 24 kHz, 16 bits; every second sample is read between its neighbours
+    for (const [name, o] of Object.entries(conf.own || {})) { A.tuned.delete(name); A.fx[name] = [o.data.length, o.gain, { room: .14, hall: .04, jit: .03, prio: 3 }, (r, k) => { const raw = atob(o.data[k % o.data.length]), n = raw.length >> 1, b = buf(n * 2 / SR)[0], at = i => { const v = i < 0 || i >= n ? 0 : raw.charCodeAt(i * 2) | raw.charCodeAt(i * 2 + 1) << 8; return (v > 32767 ? v - 65536 : v) / 32767; };
+      for (let i = 0; i < n && i * 2 < b.length; i++) { b[i * 2] = at(i); if (i * 2 + 1 < b.length) b[i * 2 + 1] = (9 * (at(i) + at(i + 1)) - at(i - 1) - at(i + 2)) / 16; } return done([b], 1, { fade: .002 }); }]; }
     for (const id of Object.keys(conf.scenes || {})) define(id);
     // The bank lists every sample to calculate; the instruments of the songs join it here.
     return makers => { let n = 0; for (const [name, [points, maker]] of Object.entries(INS)) if (wanted(name)) { A.ins[name] = points; for (const h of points) makers['ins.' + name + '.' + h] = { prio: 2.2 + .01 * n++, make: () => maker(rand(h * 97 + name.length * 13), h) }; } return makers; };

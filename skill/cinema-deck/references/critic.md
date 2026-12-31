@@ -15,6 +15,8 @@ Three things critics asked about: a 0 is allowed and useful, it means the line f
 
 Write the grades and the weaknesses into `review/scores.md`, one round under the other. Fix the lowest scene first, then the weakness that several scenes share. After two rounds stop polishing a scene that still fails: its idea is the problem, not its light. Go back to the storyboard and give the claim another picture: a new hero, not a new light. Do this for at least the lowest scene and for a peak below 12 before you hand over; a new still costs little, a peak that nobody remembers costs the talk. That is one round for two scenes, then stop, whatever the grades say: no fresh author has reached 12 on average so far. Only then deliver, and say which scenes stay below 12.
 
+The sentence a critic writes is the way to the repair: look it up in [techniques](techniques.md), which is sorted by such sentences.
+
 ## Better, or only different?
 
 Grades swing by one to three points from critic to critic, so a repair that lifts a frame a little does not show in them. A pair does. Keep the old review folder, build the new version, and let two strangers choose:
@@ -48,6 +50,12 @@ A change stays when both choose it. When both choose the old frame, take the cha
 | "the ending gets smaller" | The last frame stays on the wall while people ask. End close. |
 | "a toy bar chart", "anonymous pegs" | A height or a count drawn as posts, tubes or blocks. Show the amount where it is: the water missing in the shaft, the old line on the wall, the heap of the thing itself. |
 | "stickers on the ground" | A share marked with rings or discs. Colour, light or topple the things themselves. |
+| "a glued-on disc of light" | The pool of a lamp with one brightness and a hard rim. Give it a hot core, a wide soft skirt and one faint ring, let a third of it stay white on coloured paint, and let every raised thing in it (rivets, edges, gravel) throw a short shadow away from the lamp. |
+| "a flat octagonal plate", "a cut-out" | A thing drawn as an outline. It needs a visible thickness, a face that is not quite flat, one bent corner, a bright worn edge and a gap of shade behind it. Then the outline may be as simple as before. |
+| "glowing plastic" (a pier, a post, a wall) | One colour over the whole body, and a shade as strong in colour as the light. Give it joints or courses, stains that follow gravity, a dark wet foot, and a shade with about half the colour of the lit side. |
+| "a placeholder" (a cart, a basket, a crate) | A thing made of a few bars in one colour stands among real ones. Take it from the library, or give it what its neighbours have: two materials, a grain, contents that hang out, a load. What cannot carry that goes into the blur or out of the picture. |
+| "bleached boards", "a white floor" | Sun on a pale floor runs over the top of the scale and takes the grain with it. Sunlit ground stays at .60 to .75 on the screen, so that joints, knots and the colour of the wood remain; the sun shows itself by the shade beside it. |
+| "the headline runs over struts" | Words on a pattern of light and dark lines. First move the lens or the words until sky, wall or water is behind them. If the lines have to stay, bring them within a tenth of the brightness of what is behind them, on every side of the bar. |
 | "neon game texture" | A pure hue at full brightness in a shader of your own. Real water, stone and leaves lie between .05 and .4 and lose colour with depth. |
 | "rows of boxes", "a game asset test" | The amount lies on furniture (desks, shelves, crates), and the furniture is what one sees. Let the thing itself make the amount: hang it, heap it, let it fill the room from the floor to the ceiling, with one person in it and one lamp ([one frame, four attempts](example-deck.md#one-frame-four-attempts)). |
 | "a smeared, stretched texture" | A surface of your own with one direction: lathe marks, brush strokes, wood grain, strata. Seen low and close, lines that run the same way look like pixels pulled apart, even when the real thing has them. Pits, grain, crust and stains without a direction, and the lines only as a hint in some places. |

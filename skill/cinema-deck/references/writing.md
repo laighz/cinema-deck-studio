@@ -49,7 +49,7 @@ The build runs a caption lint and prints a warning for vague phrases, long capti
 
 ## Sound like a person
 
-Captions and notes go through the `humanize` skill before the final build (`script.mjs export`, `/humanize script.md`, `script.mjs import`). If no humanize skill is available, edit `script.md` by hand with these rules. Numbers, units, names, figures and source lines stay exactly as they are; the import refuses the file otherwise.
+Captions and notes go through the `humanize` skill before the final build (`words.mjs export`, `/humanize words.md`, `words.mjs import`). If no humanize skill is available, edit `words.md` by hand with these rules. Numbers, units, names, figures and source lines stay exactly as they are; the import refuses the file otherwise.
 
 - Write notes as the presenter would say them aloud: short sentences, "we" and "you", contractions where natural, stage directions in parentheses ("(Wait for the paper to stop.)").
 - Cut announcement phrases: "It's important to note", "Let's dive in", "In this section", "Here's the thing", "In conclusion".

@@ -43,20 +43,23 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
     if(w.z>.02){ Scan c=scan(L,q.xy,la.xy,sh.xy,size); s.col+=w.z*c.c; s.h+=w.z*c.h; g+=w.z*vec3(c.g.x,c.g.y,0.); }
     s.col*=sMean[L]; s.n=normalize(n+g*relief); return s; }`;
   const MARCH = `
-  float march(vec3 ro,vec3 rd,float t,float far,float px,int n,float k){ for(int i=0;i<n;i++){ float d=map(ro+rd*t,px*t,true); if(d<px*t*.8||t>far) break; t+=d*k; } return t; }
+  bool spent=false;   // true after a march that ran out of steps in the open air: no hit, whatever t says
+  float march(vec3 ro,vec3 rd,float t,float far,float px,int n,float k){ spent=true; for(int i=0;i<n;i++){ float d=map(ro+rd*t,px*t,true); if(d<px*t*.8||t>far){ spent=false; break; } t+=d*k; } return t; }
   vec3 normal(vec3 p,float e){ vec3 n=vec3(0.); for(int i=0;i<4;i++){ vec3 k=2.*vec3(ivec3((i+3)>>1,i>>1,i)&1)-1.; n+=k*map(p+k*e,e,true); } return normalize(n); }   // a loop, so that map is inlined once and long worlds still compile
   float edge(vec3 p,vec3 n,float s){ return sat(1.+map(p-n*s,.02*s,false)/s); }   // 0 on a face, up to 1 within s metres of an outer edge: where paint chips, wood is worn round and steel shines
   float occlusion(vec3 p,vec3 n,float s){ float a=0.; for(int k=1;k<=4;k++){ float h=s*float(k*k)*.25; a+=sat(map(p+n*h,.02*s,false)/h*1.25); } a*=.25; return a*(.15+.85*a); }
   float shadow(vec3 p,vec3 l,float a,float b,float hard,float j){ float s=1.,t=a*(1.+j); for(int i=0;i<26;i++){ float h=map(p+l*t,.01*t,false); s=min(s,hard*h/t); if(s<.005||t>b) break; t+=clamp(h,a*.6+t*.04,b*.12); } s=sat(s); return s*s*(3.-2.*s); }`;
 
-  function world(S, { glsl, uniforms = {}, waves: sea, skins = [], quality = .5, warm = 14, dof = false, sharp = 1.6 }) {
+  function world(S, { glsl, uniforms = {}, waves: sea, skins = [], quality = .5, warm = 14, dof = false, sharp = 1.6, post: ownPost = {} }) {
+    const GRADE = { tone: 'aces', exposure: 1, bloom: .4, threshold: 1, radius: .9, contrast: 1.08, saturation: 1.08, vignette: .26, grain: .024, halation: .4, ...ownPost };
+    const lit = src => src.replace(/\bSEEN\(\s*(#[0-9a-f]{6})\s*\)/gi, (_, h) => S.seen.glsl(h, GRADE));   // SEEN(#73430e): the light that shows as this colour
     const asked = +new URLSearchParams(location.search).get('trace'); if (asked) quality = Math.min(asked, 1);   // deck.html?trace=.25: see what a slow computer will see
     const cam = { uRo: { value: V() }, uX: { value: V() }, uY: { value: V() }, uZ: { value: V() } };
     const U = { tN: { value: volume() }, uSun: { value: V(0, 1, 0) }, uT: { value: 0 }, uFr: { value: 0 }, uJit: { value: new THREE.Vector2() }, uP: { value: new THREE.Vector4() }, ...cam };   // uP: progress of the first four beats
     if (sea) Object.assign(U, sea.uniforms);
     if (skins.length) { if (!stack) throw new Error('kit.world: skins need the library of the kit.'); const T = stack(skins); ctx.cinema.pending.push(T.ready); Object.assign(U, scanUniforms(T)); }
     for (const k in uniforms) U[k] = uniforms[k] && typeof uniforms[k] === 'object' && 'value' in uniforms[k] ? uniforms[k] : { value: uniforms[k] };
-    const trace = gfx.pass(LIB + (sea ? sea.glsl + CAPS(sea.dir) : '') + (skins.length ? SKIN(skins.length) : '') + (glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + glsl.world + `
+    const trace = gfx.pass(LIB + (sea ? sea.glsl + CAPS(sea.dir) : '') + (skins.length ? SKIN(skins.length) : '') + lit(glsl.map || 'float map(vec3 p,float px,bool fine){ return 1e3; }') + MARCH + lit(glsl.world) + `
     void main(){ vec2 uv=(gl_FragCoord.xy+uJit)/uRes*2.-1.; vec3 rd=normalize(uZ+uX*uv.x+uY*uv.y); vec4 c=world(uRo,rd,length(uY)*2./uRes.y*.8,fract(ign(gl_FragCoord.xy)+uFr*.618034)); uvec4 b=floatBitsToUint(c)&0x7f800000u; if(b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u||b.w==0x7f800000u) c=vec4(0.,0.,0.,1e3); o=vec4(clamp(c.rgb,0.,80.),c.a); }`, U);
     if (!ctx.headless) (gfx.fresh ||= []).push(trace);   // the engine compiles it in the background before the scene is shown
     const prev = { pRo: { value: V() }, pX: { value: V() }, pY: { value: V() }, pZ: { value: V() } };
@@ -132,13 +135,13 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
         U.uT.value = state.t; U.uP.value.set(state.p[0] ?? 0, state.p[1] ?? 0, state.p[2] ?? 0, state.p[3] ?? 0); S.shared.seconds.value = state.t; sea?.update(state.t);
         const jump = Math.abs(state.t - last) > .13 || state.t < last || fresh; last = state.t; if (jump) fresh = true; for (let i = 0; i < (!jump ? 1 : ctx.headless ? warm : gfx.still ? 6 : 2); i++) step();   // live, the frames after a cut finish the picture; stills and tests get it at once
 
-        let h = hist[cur]; const things = S.things?.(state); if (things) { const u = join3.u; u.tA.value = h.texture; u.tB.value = things.texture; u.tD.value = things.depthTexture; u.uNF.value.set(S.camera.near, S.camera.far); join3.render(mixed); h = mixed; }
-        S.gauge?.(h.texture, true);
+        let h = hist[cur]; S.traced = h.texture; const things = S.things?.(state); if (things) { const u = join3.u; u.tA.value = h.texture; u.tB.value = things.texture; u.tD.value = things.depthTexture; u.uNF.value.set(S.camera.near, S.camera.far); join3.render(mixed); h = mixed; }
+        S.sight = { texture: h.texture, ray: true }; S.gauge?.(h.texture, true);
         if (lens && W.lens.aperture > 0) { const u = lens.u; u.tA.value = h.texture; u.uFocus.value = W.lens.focus; u.uAp.value = W.lens.aperture; u.uMax.value = W.lens.max; lens.render(soft); h = soft; }
         const s = W.project(U.uSun.value.clone().multiplyScalar(1e4).add(cam.uRo.value)), k = s ? shafts : 0;
         if (k > 0) { shaft.u.tA.value = h.texture; shaft.u.uS.value.set(s[0] * .5 + .5, s[1] * .5 + .5); shaft.render(ray); }
         join.u.tA.value = h.texture; join.u.tR.value = ray.texture; join.u.uPx.value.set(1 / ray.width, 1 / ray.height); join.u.uK.value = k; join.render(out);
-        S.present(out, target, { tone: 'aces', exposure: 1, bloom: .4, threshold: 1, radius: .9, contrast: 1.08, saturation: 1.08, vignette: .26, grain: .024, halation: .4, time: state.t, ...post }); },
+        S.present(out, target, { ...GRADE, time: state.t, ...post }); },
     };
     return W;
   }

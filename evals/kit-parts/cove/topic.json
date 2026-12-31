@@ -1,0 +1,33 @@
+{
+ "title": "The bay before the wind",
+ "locale": "en",
+ "sequence": [
+  "cove"
+ ],
+ "gallery": true,
+ "scenes": {
+  "cove": {
+   "title": "The bay",
+   "module": "./scenes/cove.js",
+   "sound": {
+    "song": "nocturne",
+    "place": "shore",
+    "placeLevel": 0.5
+   },
+   "assets": {
+    "rowboat": "models/rowboat.glb",
+    "cabin": "models/cabin.glb"
+   },
+   "options": {
+    "on": {}
+   },
+   "beats": [
+    {
+     "caption": "The bay wakes before the wind.",
+     "notes": "Nothing moves yet. (Give them a moment to look at the water.) The mist lies where the night left it.",
+     "seconds": 9
+    }
+   ]
+  }
+ }
+}

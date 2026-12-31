@@ -62,7 +62,7 @@
         float hz=1.-exp(-max(t-300.,0.)*.00042); c=mix(c,sky(normalize(vec3(rd.x,max(rd.y,.012),rd.z)))*.92,hz*sunK*T); }
       else { float w=0.; for(int i=0;i<6;i++){ float x=(float(i)+j)*4.2; vec3 q=ro+rd*x; w+=smoothstep(.56,.86,nz(q*vec3(.045,.06,.045)+vec3(uT*.05,0.,uT*.03)).x*.7+nz(q*.13).y*.3); } c=mix(c,vec3(.92,.88,.86),sat(w*.075)*.8); }
       // inside the cloud: rags of it rush past the lens. While it is thick the picture changes from the wide shot to the plan view
-      if(uVeil>.001){ float rag=nz(rd*2.6+vec3(0.,uT*1.7,0.)).x*.6+nz(rd*7.+vec3(0.,uT*3.1,2.)).y*.4; c=mix(c,vec3(.96,.92,.95)*(.62+.74*rag),smoothstep(0.,1.,uVeil*(1.+.8*(rag-.5)*(1.-uVeil)*2.))); }
+      if(uVeil>.001){ float rag=nz(rd*2.6-vec3(0.,uT*1.7,0.)).x*.6+nz(rd*7.-vec3(0.,uT*3.1,2.)).y*.4; c=mix(c,vec3(.96,.92,.95)*(.62+.74*rag),smoothstep(0.,1.,uVeil*(1.+.8*(rag-.5)*(1.-uVeil)*2.))); }
       return vec4(max(c,0.),t); }` }, waves: kit.waves({ size: [17, 3.3], slope: [.10, .13], dir: .9, spread: .8 }) });
   W.sun(118, 13);
   const gauge = kit.measure(S, { from: () => [-13.7, 75.4, -.2], to: () => [-13.7 + W.u.uSwing.value, 75.4, -.2], text: '', offset: 0, ends: 'arrow', color: '#ffffff', size: 36 });

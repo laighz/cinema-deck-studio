@@ -117,11 +117,11 @@ export function reportTraces(html, input) {
   return found;
 }
 
-// Light text gets a soft dark shadow so captions stay readable over bright parts of a picture
-// (the tower's paper wall, the sun on the sea). Dark text is unchanged. captionShadow: 0 turns it off.
+// captionShadow above 0 gives light text a dark rim. Off by default: the kit darkens the picture behind the words (kit.captions, scrim), and on top of that the rim
+// only looked like a default text effect. Seven scenes measured without it: the weakest line stands at 3.7 : 1.
 const TEXT_END = 'a*=vF.x*uAlpha; vec3 c=vC.rgb; if(uLinear>.5) c=mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c)); c*=uGain; o=vec4(c*a,a*vC.a); }';
 export function patchCaptionShadow(html, content) {
-  const k = content.captionShadow ?? 0.8;
+  const k = content.captionShadow ?? 0;
   if (!Number.isFinite(k) || k < 0 || k > 1) throw new Error('Set captionShadow between 0 and 1.');
   if (k === 0) return html;
   return once(html, TEXT_END, 'a*=vF.x*uAlpha; vec3 c=vC.rgb; float lum=dot(c,vec3(.2126,.7152,.0722)), sh=0.;' +

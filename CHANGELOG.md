@@ -243,3 +243,49 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **The sea no longer crackles.** The mirrored sky and the mirrored things are read as coarsely as the ray swings from one pixel to the next (worst field of the iceberg 3.2 % flickering pixels before, .7 % now, at the same sharpness). Foam is a net with holes instead of a haze that looked out of focus, and flanks that lean away keep their ripples.
 - **Words painted on a poster are checked** by the review like printed ones (contrast, a line through a word, words on words). `d.text` takes `mark` and `swipe`, a highlighter that fits its line. `flat.md` now says that `y` is the baseline there and the top in `F.print`.
 - From the report of a fresh author: `ideas.mjs form` (three shots per claim for an author who works alone), "tenfold" counts as ten, unknown transitions are answered with the list, palette keys in any case, the comparison with the last review survives full-size pictures, `motion.mjs deck.html <scene>` works like `review.mjs`.
+
+## Round 8: a script before every scene
+- **New stage: idea, storyboard, script, scene.** `references/script.md` is the format, taken backwards from the reference: plan in numbers, every element with its technique and its reason, frame tables in percent, depth, ground, camera, light with colours, seconds, the fate of every thing, words and sound, forbidden cheap ways, hand-over. `script.mjs` writes the form (`new`), checks (`check`), draws the plan through the lens (`draw`), briefs a stranger who looks for gaps (`gaps`) and the builder (`brief`), and compares the running scene with the text (`compare`).
+- **The build stops** when a scene has no complete script, when a thing leaves without a reason, when a thing with volume is planned flat, and while the list of gaps is open. The rules that asked for a flat scene after three spatial ones, and that praised things which go away, are out of `board.mjs`, `storyboard.md` and `flat.md`.
+- **The reference as scripts:** thirteen scenes in `docs/original/`, their scheme on one page. `xray.mjs` takes a running scene apart by machine.
+- **Proof by rebuilding:** strangers built three scenes from the text alone, up to three rounds. Rules, pictures and what is still weaker: `docs/rebuild-test.md`.
+- **Grass where the lens looks.** `meadow.mjs` plants for every beat, also in computed worlds, up to the corners of the frame; bare ground in front and senseless `grass` values are reported.
+- **Cuts carry something.** `fold` is refused in decks of our own, `carry` took its place, and every cut names what lives on in the next scene.
+- **A painted look:** `kit.stage({ painted: true })`, a soft sun that glows over crowns and ridges, crowns that let light through, milder glare.
+- **Water:** long swell, teal depth, light through the waves, glitter, a look through the surface from above. Two worlds in one picture (`kit.split`), land from a plan, `kit.table` for every table with seconds, `kit.shade`, a flag for rays that ran out of steps.
+- **Shadows of thin things** no longer have bright dots in them: the search for the caster looks straight up first, then up to sixteen times around.
+- `kit.stage({ still: true })` stops the breathing of the lens. `hide` says when it hides nothing. `film.mjs --at cut:.5` films the middle of a cut.
+- **The bridges deck, built from its scripts:** `chain` (a place at night instead of drawings), `stopped` (one night over one bridge without a cut) and `charts` (one desk for all three beats) are new, `film`, `call` and `crack` repaired, `fog` stays. Eight strangers compared ten frames blind: seven times both chose the new one, once they saw no difference, twice they were split.
+- **Clouds with a body:** every painted cloud is a heap of balls with a light and a dark side on a flat foot. `kit.sky(S, { banks })` puts up to eight of them at a place of your own.
+- `kit.crown`: real small leaves on the wood of a library tree, for a tree nearer than about 15 m.
+- Kit repairs seen on lit plain things: flat faces on rounded boxes, no stripes from the soft corner shade, slim boxes for fields of thousands, narrow paths keep their width, no cut clouds behind the camera and opposite the sun.
+- **Sounds of its own:** a talk may bring WAV files (`sound.own`), each with one sentence what is heard and its origin; the build stops without them, refuses NC and ND licences and writes the credit of CC BY sounds into the notes.
+- **An ear (`listen.mjs`):** what does a stranger hear in an effect? It names 12 of the 78 book effects at once, 37 of 78 made by the tool earshot. It makes new sounds from a sentence and builds a blind listening page for people.
+- **Sound on the picture:** `motion.mjs` notes every effect with its second and reports large movements without a sound and blows that hit nothing. `sounds.mjs --deck --cues` writes the soundtrack with all effects.
+- The bridges deck plays eight sounds of its own (steel under load, breaking metal, splash, switch, pen, paper, gust, crash).
+- The tools stop at the first page error instead of waiting for a deck that will never be ready (`open.mjs`).
+
+## Round 9: every scene of the reference rebuilt from its script
+- **No dark rim round light type any more.** The build gave every light caption a hard shadow. Two strangers called it "a default text effect". The kit already darkens the picture behind the words, so the rim is off (`captionShadow`, default 0).
+- **The shade goes with the words.** Where no line stands for more than a second the picture behind it is as bright as it was. `until` lets a caption leave inside its beat.
+- **Colours by their look on the screen:** `S.seen('#rrggbb')`, `S.seen.glsl()` and `SEEN(#rrggbb)` in worlds give the light that the grade turns into this colour.
+- **The script checker asks for the typeface** of everything that carries type, counts how many lines the box of a caption holds, and reads the caption box from the frame table (it never did before).
+- `references/script.md`: the style of a scene stands in every row of its things, not only in the head.
+- **The script runs.** `script.mjs code topic.json <scene>` writes a scene of grey boxes in which every number is the script's: camera, places, sizes, colours, words. The build hands the numbers to every scene that reads `spec.script`, so nobody types them off any more.
+
+## Five passes and life
+- `references/passes.md`: how a place stops looking empty, in five passes (light on grey, large areas, density, life, taking away), with the measures of the model scene.
+- **Required section `## Life` in every script:** who is here, what moves by itself in front, in the middle and at the back, or why the place is empty. The build stops without it. The thirteen scripts in `docs/original` have it.
+- **`kit.living`** (`living.mjs`): the parts of the model scene for every scene: painted sky and haze, hours of the day, copies, woods with leaves, houses, lawn, river with wakes, smoke, gulls, cloth, far lamps. Moved out of the scene without changing a pixel.
+- The rubric has a line for life (14 of 16 points to pass).
+
+## How the reference is built, in the skill
+- **`references/techniques.md`:** 96 ways of building, sorted by the sentence somebody says about a weak frame ("the hills look pasted on", "copy and paste", "black glass"). Each leads to a page with the steps, what is missing without it and what the kit does.
+- **`references/built/`:** fourteen pages, one for each of the thirteen reference scenes and one for the shared finish: surfaces, bodies, light, air, lens, time, sound, cost. For every scene three to five parts were switched off and the same moment rendered again, so the pages say what carries a picture and what nobody misses.
+- Corrected in our older notes: the finish is not the same for all scenes, the swell of the sea, the gust on the paper wall, staples, falling dominoes, sinking papers.
+- `?cost` and `build.mjs --cost`: the benchmark switches off one part of the picture after the other and writes what each one costs on this graphics card.
+
+## Ready before the first picture
+- **A deck prepares itself before the talk:** behind a bar with its title it draws every scene, beat and cut once. After that no shader is compiled and nothing is loaded (test: `scripts/test-prepare.mjs`). The reference has always done this; our build had made it an option (`?prewarm`), which is gone.
+- **Every beat is timed first** (`window.__deck.pace`, also in the output of `?bench`). A scene over 20 ms starts with the resolution this computer can hold, not with a visible drop in front of the audience, and keeps its pixels where fewer of them do not help.
+- Enter, Space, Escape or → end the preparation early; `?quick` or a scene link skips it.

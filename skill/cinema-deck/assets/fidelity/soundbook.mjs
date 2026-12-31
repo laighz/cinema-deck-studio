@@ -50,3 +50,25 @@ export const EFFECTS = {
   body: ['heart', 'breath', 'applause'],
   signals: ['chime', 'ping', 'gong', 'swell', 'fall', 'tada', 'wrong', 'count', 'glitch', 'spring', 'bounce'],
 };
+
+/** What a stranger should hear, in plain words: listen.mjs plays every part to a model that knows real recordings and asks which of
+ *  these sentences fits. Only parts that copy something real stand here; the rest (select, sub, swell, count …) has no real model. */
+export const HEARD = {
+  effects: {
+    tick: 'a clock ticking', click: 'a computer mouse click', type: 'typing on a computer keyboard', whoosh: 'a fast whoosh', thud: 'a heavy thud on the floor', snap: 'something snapping in two', boom: 'a deep cinematic boom', pop: 'a short pop', drip: 'a drop of water falling', creak: 'wood creaking', wave: 'an ocean wave breaking on the shore',
+    paper: 'paper being handled', slam: 'a door slamming shut', domino: 'a domino falling over', bell: 'a bell ringing', splash: 'a splash in water', riser: 'a rising riser building tension', shimmer: 'a magical shimmer of small bells',
+    cluck: 'a chicken clucking', moo: 'a cow mooing', bark: 'a dog barking', chirp: 'a small bird chirping', gull: 'a seagull calling', owl: 'an owl hooting', buzz: 'a fly buzzing',
+    register: 'an old cash register opening with a ring', coin: 'a coin dropped on a table', print: 'a receipt printer printing', drawer: 'a drawer sliding shut', clink: 'two glasses clinking', plate: 'a plate put down on a table', tray: 'a tray set down on a counter',
+    chair: 'a chair scraping over the floor', door: 'a door closing', knock: 'somebody knocking on a door', switch: 'a light switch being flipped',
+    stamp: 'a rubber stamp hitting paper', write: 'a pen writing on paper', scissors: 'scissors cutting paper', rip: 'paper being torn', page: 'a page of a book being turned', tap: 'a finger tapping on wood', match: 'a match being struck',
+    crackle: 'a fire crackling', sizzle: 'food sizzling in a frying pan', chop: 'a knife chopping on a cutting board', pour: 'water being poured into a glass', bubble: 'bubbles rising in water',
+    step: 'a single footstep', snowstep: 'a footstep in snow', gravel: 'a footstep on gravel', rustle: 'leaves rustling', rocks: 'rocks tumbling down', ice: 'ice cracking', gust: 'a gust of wind', thunder: 'thunder',
+    gear: 'a gear mechanism ratcheting', servo: 'a small robot motor moving', engine: 'a car engine running', horn: 'a car horn honking', pass: 'a car driving past', beep: 'an electronic beep', alarm: 'an alarm going off', shutter: 'a camera shutter', spark: 'an electric spark', steam: 'steam hissing out of a pipe', press: 'an industrial press stamping metal',
+    heart: 'a heartbeat', breath: 'somebody breathing', applause: 'an audience clapping', chime: 'a door chime', ping: 'a sonar ping', gong: 'a gong being struck', tada: 'a short triumphant fanfare', wrong: 'a buzzer for a wrong answer', glitch: 'a digital glitch', spring: 'a metal spring boinging', bounce: 'a ball bouncing on the floor',
+  },
+  places: {
+    canteen: 'a busy canteen with many voices and cutlery', kitchen: 'somebody cooking in a kitchen', office: 'a quiet office with keyboards', library: 'a quiet room with a ticking clock', lab: 'a laboratory with humming machines and beeps', crowd: 'a large crowd of people talking in a hall',
+    street: 'a city street with cars passing', city: 'a distant city with traffic far below', train: 'riding inside a train on rails', machine: 'heavy machines in a factory hall', servers: 'fans humming in a server room', field: 'a meadow with wind, birds and insects', forest: 'a forest with birds singing',
+    snow: 'cold winter wind over snow', night: 'crickets at night', rain: 'rain falling on leaves and a roof', storm: 'a storm with strong wind and thunder', shore: 'ocean waves on a beach with seagulls', underwater: 'being under water with bubbles', cave: 'water dripping in a cave with echo', fire: 'a campfire crackling', space: 'the low hum inside a spaceship',
+  },
+};

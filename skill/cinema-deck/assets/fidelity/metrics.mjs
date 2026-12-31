@@ -27,6 +27,8 @@ export const RULES = [
     why: 'no highlight: the brightest 5 % stay under 0.50 although the frame is not a night scene; give the key light a hot spot or rim' },
   { key: 'blown', test: m => m.clip > 0.15 && m.mean < 0.9,
     why: 'blown out: over 15 % of pixels above 0.97; lower exposure or bloom, keep pure white for the sun and the hero rim' },
+  { key: 'bare-ground', test: m => m.ground && m.ground.far > .08 && m.ground.eye < 4 && m.ground.bare > .5,
+    why: 'bare ground: outdoors, and more than half of the lower part of the frame is a painted surface with nothing standing on it. A lawn that is only a colour looks like a carpet. Put real blades where the camera looks (kit.outside plants them, kit.grass(S, land, …) works on a terrain and in a computed world), or stones, leaves, a kerb, tracks; or go lower and let something stand in front. If the ground is empty on purpose (ice, a salt lake), give the beat "look": "bare"' },
   { key: 'exposure', test: m => m.mean < 0.03 || (m.mean > 0.85 && m.saturation > 0.02),
     why: 'exposure: mean luminance outside 0.03-0.85' },
   { key: 'soft', test: m => m.crisp !== undefined && m.crisp < .7,
@@ -120,6 +122,18 @@ export function planes(depth, w = 160, need = 8) {
   const count = new Map(); for (let i = 0; i < depth.length - 1; i++) { if (i % w === w - 1) continue; const a = depth[i], b = depth[i + 1]; if (Math.abs(a - b) > .25) { const k = Math.floor(Math.min(a, b)); count.set(k, (count.get(k) || 0) + 1); } }
   return [...count.values()].filter(n => n >= need).length;
 }
+// Bare ground: outdoors, how much of the lower part of the frame is a surface without anything standing on it? Read from the depth of the end frame: one over the distance runs straight
+// over a plane, however it is painted; blades, stones and roots break it at every second point. view: where the camera stands (kit.gauge). Water does not count.
+export function ground(depth, view, w = 160) {
+  const h = depth.length / w, m = view.m, Q = new Float64Array(w * h), P = new Float64Array(w * h * 3), top = Math.round(h * .42); let far = 0, flat = 0, n = 0; const ys = [];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i, x = ((i + .5) / w * 2 - 1) * view.tan * view.aspect, y = ((j + .5) / h * 2 - 1) * view.tan, len = Math.hypot(x, y, 1), t = 2 ** depth[k], z = view.ray ? t / len : t;
+    if (t > 150) far++; Q[k] = 1 / z; for (let c = 0; c < 3; c++) P[k * 3 + c] = (m[c] * x + m[4 + c] * y - m[8 + c]) * z + m[12 + c]; }
+  const d = (a, b) => [P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]];
+  for (let j = 2; j < top; j++) for (let i = 2; i < w - 2; i++) { const k = j * w + i, q = Q[k], bend = Math.max(Math.abs(Q[k - 1] - 2 * q + Q[k + 1]), Math.abs(Q[k - w] - 2 * q + Q[k + w])) / q; n++; if (bend > .008 || q < 1 / 60) continue;
+    const a = d(k + 1, k - 1), b = d(k + w, k - w), N = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], up = Math.abs(N[1]) / (Math.hypot(...N) || 1), y = P[k * 3 + 1];
+    if (up < .8 || (view.water !== null && view.water !== undefined && Math.abs(y - view.water) < .5)) continue; flat++; ys.push(y); }
+  ys.sort((a, b) => a - b); return { far: +(far / (w * h)).toFixed(3), bare: +(flat / n).toFixed(3), eye: ys.length ? +(m[13] - ys[ys.length >> 1]).toFixed(2) : null };
+}
 export function row(frames) {
   const scenes = new Map(); for (const f of frames) if (!f.cut) (scenes.get(f.scene) || scenes.set(f.scene, []).get(f.scene)).push(f);
   const out = [], light = [...scenes].map(([id, l]) => [id, l.reduce((t, f) => t + f.mean, 0) / l.length]), bright = light.filter(([, v]) => v >= .4);
@@ -152,6 +166,9 @@ export async function measure(files, page, boxes = [], before = [], labels = [],
 }
 
 /** How much each pair of pictures differs: the largest mean difference of any of 16 x 9 fields, 0 to 1. Grain and sway stay under .04, a lamp that went out does not. */
+// The names of frames: gate-1.png is the end of beat 1 (review.mjs), gate-1-2.5.png is second 2.5 of it (film.mjs --at).
+export const isFrame = f => /^[a-z][\w-]*-\d+(\.\d+)?\.png$/.test(f) && !/^(cut|strip|compare)-/.test(f);
+export const frameLabel = f => f.replace('.png', '').replace(/-(\d+)-([\d.]+)$/, ' · beat $1, second $2').replace(/-(\d+)$/, ' · beat $1');
 export async function changed(pairs) {
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await chromium.launch({ chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 });
@@ -168,7 +185,7 @@ export async function changed(pairs) {
 }
 
 // A beat can declare its intended look ("look": "dark" | "bright" | "even" | "still") so the rules that a deliberate choice breaks are skipped.
-const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same', 'small-step'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'] };
+const INTENT = { flat: ['flat', 'veil', 'no-darks', 'no-highlight', 'blown', 'exposure', 'soft'], still: ['same', 'small-step'], dark: ['no-highlight', 'flat', 'exposure'], bright: ['blown', 'no-darks', 'exposure'], even: ['flat', 'veil', 'no-darks', 'no-highlight'], bare: ['bare-ground'] };
 /** List the rule misses of one measurement. A plain template slide (mostly pure white) is exempt from the look rules. */
 // what motion.mjs says about the events of a deck. rows: [{ scene, beat, peak }], peak: change of the whole picture per second at the fastest moment
 // of the beat. summit: the scene the storyboard calls the peak. Reference: middle of the largest events .64, one scene of thirteen below .25
@@ -179,6 +196,15 @@ export function events(rows, summit) {
   if (list.length > 3 && mid < .4) say.push(`quiet deck: the events of the scenes reach ${mid.toFixed(2)} in the middle, those of the reference .64.`);
   if (summit && list.length > 2 && top.has(summit)) { const above = list.filter(e => e[1] > top.get(summit)).length; if (above >= list.length / 2) say.push(`tame peak: ${summit} is meant as the peak of the talk, and in ${above} of ${list.length} scenes more happens (${top.get(summit).toFixed(2)}, the largest event is ${Math.max(...top.values()).toFixed(2)}). Enlarge its event, or make the scene the peak in which something happens.`); }
   return { list, mid, say };
+}
+// Does the sound come when something happens? row: one beat of motion.mjs with `cues` [[second, name, options], …]. The largest movement of a beat wants a sound
+// that starts with it or lands in it; a blow needs something that is hit. Half a second counts as together: a whoosh starts before, a thud ends the way.
+const BLOWS = new Set(['thud', 'snap', 'boom', 'slam', 'splash', 'stamp', 'press', 'gong', 'thunder', 'rocks', 'shutter', 'door']);
+export function soundOnPicture({ curve, step, peak, rest, cues }) {
+  if (!cues) return []; const say = [], from = Math.ceil(.5 / step), up = v => v > rest + .25 * (peak - rest), time = k => (k + .5) * step, near = t => { let m = 0; curve.forEach((v, k) => { if (Math.abs(time(k) - t) <= .5 + step / 2) m = Math.max(m, v); }); return m; };
+  if (peak >= .25) { let k = from; for (let i = from; i < curve.length; i++) if (curve[i] > curve[k]) k = i; let a = k, b = k; while (a > from && up(curve[a - 1])) a--; while (b < curve.length - 1 && up(curve[b + 1])) b++; const lo = time(a) - .6, hi = time(b) + .6; if (!cues.some(c => c[0] >= lo && c[0] <= hi)) say.push(`the largest movement, around ${time(k).toFixed(1)} s, has no effect; fine when a lasting sound (audio.param) carries it`); }
+  if (peak > .05) for (const [t, name, o] of cues) if (BLOWS.has(name) && (o?.gain ?? 1) >= .5 && near(t) < Math.max(.01, rest * 1.5)) say.push(`${name} at ${t.toFixed(1)} s: the picture stands still there`);
+  return say;
 }
 export function judge(m, look) {
   const skip = new Set(INTENT[look || (m.hero?.flat ? 'flat' : m.hero?.underwater ? 'even' : '')] || []);   // posters choose their own values; the caption and hero checks still apply

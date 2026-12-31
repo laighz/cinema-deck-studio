@@ -28,12 +28,13 @@ export function cinemaLight(ctx, K) {
     vec3 skyT(vec3 d){ float az=acos(clamp(dot(normalize(d.xz+1e-5),normalize(sunDir.xz+1e-5)),-1.,1.))/PI, el=asin(clamp(d.y,-1.,1.))/(PI*.5); return textureLod(skyMap,vec2(az,.5+.5*sign(el)*sqrt(abs(el))),0.).rgb*skyK; }`;
   const BODY = `
     // Soft shadows that are sharp where the object touches the ground and widen with distance: first find how far away the caster is, then
-    // soften over the width a light of that size gives. The depth of the receiving plane is followed, so slopes do not shade themselves.
+    // soften over the width a light of that size gives. The depth of the receiving plane is followed, so slopes do not shade themselves. The search looks
+    // straight up first and then sixteen times around: with eight tries single pixels missed a pen or a strap and stood as bright dots in its shadow.
     float shadowAt(vec3 p, vec3 n){ if(shadowOn<.5) return 1.; vec3 X=vec3(shadowMat[0][0],shadowMat[1][0],shadowMat[2][0]), Y=vec3(shadowMat[0][1],shadowMat[1][1],shadowMat[2][1]);
       float inv=length(X), range=2./length(vec3(shadowMat[0][2],shadowMat[1][2],shadowMat[2][2])), px=1./float(textureSize(shadowMap,0).x), tx=2.*px/inv;
       vec2 tilt=clamp(vec2(dot(n,X),dot(n,Y))/inv/max(dot(n,keyDir),.15),-3.,3.); vec3 s=(shadowMat*vec4(p+n*tx*1.6,1.)).xyz*.5+.5; vec2 e=min(s.xy,1.-s.xy); if(min(e.x,e.y)<=0.||s.z>1.) return 1.;
       vec2 g=tilt*2./inv/range; float eps=tx*(1.+length(tilt))/range, a=ign(gl_FragCoord.xy)*6.2832, reach=max(sunSize*.14,px*3.), zb=0., nb=0., least=px*shadowSoft;
-      for(int i=0;i<8;i++){ vec2 d=vogel(i,8.,a)*reach; float z=textureLod(shadowMap,s.xy+d,0.).r; if(z<s.z+dot(g,d)-eps){ zb+=z; nb+=1.; } }
+      float M=lod>.9?16.:lod>.6?12.:8.; for(int i=0;i<16;i++){ if(float(i)>=M) break; vec2 d=i==0?vec2(0.):vogel(i,M,a)*reach; float z=textureLod(shadowMap,s.xy+d,0.).r; if(z<s.z+dot(g,d)-eps){ zb+=z; nb+=1.; } }
       if(nb<.5) return 1.; float w=clamp((s.z-zb/nb)*range*sunSize*inv*.25,least,reach), N=min(lod>.9?32.:lod>.6?16.:8.,8.+w/px*1.6), sum=0.;   // wide edges get more samples, sharp ones need few
       for(int i=0;i<32;i++){ if(float(i)>=N) break; vec2 d=vogel(i,N,a+1.7)*w; sum+=step(s.z+dot(g,d)-eps,textureLod(shadowMap,s.xy+d,0.).r); }
       return mix(1.,sum/N,smoothstep(0.,.05,min(e.x,e.y))); }
@@ -48,7 +49,7 @@ export function cinemaLight(ctx, K) {
     // White things must stay white in the shade: the blue of this light may be at most coolMax times its red. Every palette sets its own limit.
     vec3 tame(vec3 c){ float l=dot(c,LUM), d=(c.b-l)-coolMax*(c.r-l), m=(coolMax-1.)*l; return d>m?mix(vec3(l),c,m/max(d,1e-6)):c; }
     // The photograph decides mostly how bright each side is and only partly its colour: a room full of lamp light would else fill its own shadows with orange.
-    vec3 ambient(vec3 n){ vec3 g=bounce(), s=fillC*.36*skyI, a=mix(g,s,.5+.5*n.y); if(envOn>.5){ vec4 e=textureLod(envMap,n,4.); vec3 q=e.rgb*e.a; float la=max(dot(a,LUM),1e-5), lq=max(dot(q,LUM),1e-5); a=mix(a/la,q/lq,.22)*mix(la,lq*dot(mix(g,s,.6),LUM),.75); } return tame(a); }
+    vec3 ambient(vec3 n){ vec3 g=bounce(), s=fillC*.36*skyI, a=mix(g,s,.5+.5*n.y); if(envOn>.5){ vec4 e=textureLod(envMap,n,4.); vec3 q=e.rgb*e.a; float la=max(dot(a,LUM),1e-5), lq=max(dot(q,LUM),1e-5); a=mix(a/la,q/lq,.22)*mix(la,lq*dot(mix(g,s,.6),LUM),.75); } return tame(a)+faceC*clamp(.4-.6*dot(n,camAhead),0.,1.); }   // faceC: a shimmer on what faces the lens
     // Highlight of the key: GGX with height-correlated masking, as a multiple of the light on a white wall.
     vec3 glint(vec3 F0, float rough, vec3 n, vec3 v, vec3 l){ vec3 h=normalize(v+l); float nl=max(dot(n,l),0.), nv=max(dot(n,v),.02), nh=max(dot(n,h),0.), a=max(rough*rough,.006), a2=a*a, d=(nh*a2-nh)*nh+1.;
       return (F0+(1.-F0)*pow(1.-clamp(dot(v,h),0.,1.),5.))*min(a2/(d*d)*.5/mix(2.*nl*nv,nl+nv,a),36.)*nl; }
@@ -59,7 +60,7 @@ export function cinemaLight(ctx, K) {
       float ga=dot(ng,ng); ng=ga>0.?ng*inversesqrt(ga):n; if(dot(ng,v)<0.) ng=-ng; rough=clamp(rough+min(.5*max(max(dn.x,dn.y),dn.z),.25),.045,1.);   // a normal that turns within one pixel widens the highlight instead of sparkling
       float t=dot(n,keyDir), nl=max(t,0.), nv=clamp(abs(dot(n,v)),.02,1.); kSh=occl*sunAt(p); if(t>0.||soft+thin>0.) kSh*=shadowAt(p,t<0.&&thin>0.?-n:n); else kSh=0.;
       vec3 wrap=soft*softC*.55, dl=max(vec3(t)+wrap,0.)/((1.+wrap)*(1.+wrap)), sun=keyC*dl*1.05*mix(vec3(kSh),vec3(occl),wrap*(1.-smoothstep(-.2,.5,t))), sky=ambient(n)*cavity;
-      float wet=0.; if(waterOn>.5&&p.y<waterLvl){ float dep=waterLvl-p.y; wet=smoothstep(0.,.3,dep); vec2 bn=bent(); vec3 lw=normalize(vec3(bn.x,1.,bn.y)); vec2 cq=p.xz+bn*dep; float cf=max(0.,log2(length(fwidth(cq))*5.+1e-4)), ci=exp2(floor(cf)), cs=caustic(cq/ci); if(cf>0.) cs=mix(cs,caustic(cq/ci*.5),fract(cf)); /* the net of light never gets finer than the pixels: far off the broad waves draw it */ sun=mix(sun,dayC()*soak(dep*1.1)*max(dot(n,lw),0.)*occl*(.24+5.5*cs),wet); sky=mix(sky,murk(n,dep)*1.5*cavity,wet); kSh*=1.-.85*wet; }
+      float wet=0.; if(waterOn>.5&&p.y<waterLvl+seaH*.6){ float dep=max(seaY(p.xz)-p.y,0.); wet=smoothstep(0.,.3,dep); vec2 bn=bent(); vec3 lw=normalize(vec3(bn.x,1.,bn.y)); vec2 cq=p.xz+bn*dep; float cf=max(0.,log2(length(fwidth(cq))*5.+1e-4)), ci=exp2(floor(cf)), cs=caustic(cq/ci); if(cf>0.) cs=mix(cs,caustic(cq/ci*.5),fract(cf)); /* the net of light never gets finer than the pixels: far off the broad waves draw it */ sun=mix(sun,dayC()*soak(dep*1.1)*max(dot(n,lw),0.)*occl*(.24+5.5*cs),wet); sky=mix(sky,murk(n,dep)*1.5*cavity,wet); kSh*=1.-.85*wet; }
       float s=dot(keyDir,v)-t*nv, st=s>0.?s/max(max(nl,nv),.02):s, AF=1./(1.+.2877934*rough), av=AF*(1.+.0724882*rough), rest=(1.-eonE(nv,rough))*(1.-eonE(nl,rough))/max(1.-av,1e-4); vec3 rho=base*(1.-metal);
       vec3 F0=mix(vec3(.04),base,metal), r=reflect(-v,n), glow2=vec3(0.), spark=vec3(0.), varn=vec3(0.), through=vec3(0.);
       for(int i=0;i<16;i++){ if(float(i)>=lampN) break; vec3 a, e=lampAt(i,p,a); if(e.r+e.g+e.b<=1e-5) continue; float q=dot(n,a); if(q>0.){ spark+=e*glint(F0,rough,n,v,a); if(coat>0.) varn+=e*glint(vec3(.04),.12,dot(skin,skin)>0.?skin:n,v,a)*coat; } else if(thin>0.) through-=e*q; glow2+=e*max(vec3(q)+wrap,0.)/((1.+wrap)*(1.+wrap)); }
@@ -184,13 +185,14 @@ export function cinemaLight(ctx, K) {
   function ao(S, { radius = 1, strength = .85 } = {}) {
     S.ao = { radius, strength, half: gfx.target({ scale: .5 }), t: gfx.target({}),
       find: gfx.pass(`${DEPTH} uniform float uR; const float PI=3.14159265; float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
-        vec3 at(vec2 u){ float z=lin(textureLod(tD,u,0.).r); return vec3((u*2.-1.)*uCam.zw*z,-z); }
-        void main(){ float zb=textureLod(tD,vUv,0.).r; if(zb>=1.){ o=vec4(1.,1e4,0.,1.); return; } vec2 px=1./vec2(textureSize(tD,0)); vec3 P=at(vUv), l=at(vUv-vec2(px.x,0.)), r=at(vUv+vec2(px.x,0.)), b=at(vUv-vec2(0.,px.y)), t=at(vUv+vec2(0.,px.y));
+        // place and depth come from the same cell: a half-size pixel lies between two of them, and rounding to one or the other drew stripes across every slanted plain face
+        vec3 at(vec2 u){ vec2 n=vec2(textureSize(tD,0)); u=(floor(u*n)+.5)/n; float z=lin(textureLod(tD,u,0.).r); return vec3((u*2.-1.)*uCam.zw*z,-z); }
+        void main(){ vec2 px=1./vec2(textureSize(tD,0)), uv=(floor(vUv/px-.25)+.5)*px; float zb=textureLod(tD,uv,0.).r; if(zb>=1.){ o=vec4(1.,1e4,0.,1.); return; } vec3 P=at(uv), l=at(uv-vec2(px.x,0.)), r=at(uv+vec2(px.x,0.)), b=at(uv-vec2(0.,px.y)), t=at(uv+vec2(0.,px.y));
           vec3 N=cross(abs(r.z-P.z)<abs(P.z-l.z)?r-P:P-l,abs(t.z-P.z)<abs(P.z-b.z)?t-P:P-b), E=normalize(-P); float nn=dot(N,N), rad=min(uR/(-P.z*uCam.w*2.),.22); if(nn<=0.||rad*uRes.y<1.){ o=vec4(1.,-P.z,0.,1.); return; } N*=inversesqrt(nn);
           float n1=ign(gl_FragCoord.xy), n2=ign(gl_FragCoord.yx+vec2(31.7,11.3)), vis=0.;
           for(int s=0;s<2;s++){ float ph=(float(s)+n1)*PI*.5; vec2 w=vec2(cos(ph),sin(ph)); vec3 D=vec3(w,0.), F=D-dot(D,E)*E, A=normalize(cross(F,E)), M=N-A*dot(N,A); float len=max(length(M),1e-4), g=sign(dot(F,M))*acos(clamp(dot(M,E)/len,-1.,1.));
             vec2 low=vec2(cos(g+PI*.5),cos(g-PI*.5)), h=low;
-            for(int j=0;j<5;j++){ float k=(float(j)+n2)/5.; k=k*k+1.3/(rad*uRes.y); vec2 d=w*vec2(uRes.y/uRes.x,1.)*rad*k; vec3 a=at(vUv+d)-P, c=at(vUv-d)-P; float la=max(length(a),1e-6), lc=max(length(c),1e-6);
+            for(int j=0;j<5;j++){ float k=(float(j)+n2)/5.; k=k*k+1.3/(rad*uRes.y); vec2 d=w*vec2(uRes.y/uRes.x,1.)*rad*k; vec3 a=at(uv+d)-P, c=at(uv-d)-P; float la=max(length(a),1e-6), lc=max(length(c),1e-6);
               h.x=max(h.x,mix(low.x,dot(a,E)/la,clamp(2.-la/uR*1.6,0.,1.))); h.y=max(h.y,mix(low.y,dot(c,E)/lc,clamp(2.-lc/uR*1.6,0.,1.))); }
             float h0=-acos(clamp(h.y,-1.,1.)), h1=acos(clamp(h.x,-1.,1.)), cg=cos(g), sg=sin(g); vis+=len*((cg+2.*h0*sg-cos(2.*h0-g))+(cg+2.*h1*sg-cos(2.*h1-g)))*.25; }
           o=vec4(clamp(vis*.5,0.,1.),-P.z,0.,1.); }`, { tD: null, uCam: new THREE.Vector4(), uR: radius }),

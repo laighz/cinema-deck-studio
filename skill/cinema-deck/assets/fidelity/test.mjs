@@ -99,6 +99,10 @@ try {
           await seek(page, scene.id, beat);
           if (beat === scene.beats - 1) await snap(page, 'scene-' + scene.id);
         }
+        // now the scene exists
+        const unsaid = await page.evaluate(id => { const set = globalThis.__cinemaSaid?.[id], flat = t => String(t).replace(/\s+/g, ' ').trim(); if (!set) return []; const all = flat(set.join(' '));
+          return window.__deck.scenes.find(s => s.id === id).beats.map((b, i) => [i + 1, flat(b.source || '')]).filter(([, t]) => t && !all.includes(t)); }, scene.id);
+        assert.deepEqual(unsaid, [], scene.id + ': the source line of beat ' + unsaid.map(([n, t]) => n + ' ("' + t + '")').join(', beat ') + ' is never set. Print beat.source (kit.captions does it by itself). A number without its source is a claim.');
         console.log(scene.id + ': ' + scene.beats + ' beats');
       }
       if (process.env.REFERENCE_TEST_TRANSITIONS !== 'skip') {

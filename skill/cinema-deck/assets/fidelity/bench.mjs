@@ -3,10 +3,12 @@
 // window.__bench, and in the console. Sound stays muted during the run. The picture always has as many pixels as
 // 1920x1080 whatever the size of the window, so two machines can be compared (add &px=1 for the window's own size).
 // "node build.mjs topic.json bench.html --bench" makes a file that starts the run by itself: open it, wait, press Copy.
+// ?cost (or --cost at the build) adds what each part of the picture costs: one frame is drawn and waited for, again and again, once complete and then with one thing
+// taken away: every larger mesh (?cost=5: only the five largest), the shadow map, the mirror in the water, the smoothing of edges, half of the pixels, everything. The difference is what that thing costs on this card.
 const BENCH = String.raw`
 ;(async () => {
   const qs = new URLSearchParams(location.search);
-  if (!FORCE && !qs.has('bench')) return;
+  if (!FORCE && !qs.has('bench') && !qs.has('cost')) return;
   if (!qs.has('px')) { qs.set('bench', qs.get('bench') || ''); qs.set('px', Math.sqrt(1920 * 1080 / (innerWidth * innerHeight)).toFixed(4)); location.replace(location.pathname + '?' + qs + location.hash); return; }
   const sleep = ms => new Promise(f => setTimeout(f, ms));
   while (!window.ready || !window.__deck) await sleep(100);
@@ -38,7 +40,7 @@ const BENCH = String.raw`
   const story = () => { const s = x => ((x - start) / 1000).toFixed(1).padStart(6) + ' s  ', runs = []; for (const [a, d] of long) { const r = runs[runs.length - 1]; if (r && a - r.end < 1500) { r.end = a + d; r.n++; r.max = Math.max(r.max, d); } else runs.push({ at: a, end: a + d, n: 1, max: d }); }
     return '\n\nwhat happened when\n' + [...log.map(([t, k, id]) => [t - start, k + ' ' + id]), ...marks.map(([t, l]) => [t - start, '[' + l + ']']), ...runs.map(r => [r.at, 'SLOW for ' + ((r.end - r.at) / 1000).toFixed(1) + ' s: ' + r.n + ' frames over 100 ms, worst ' + Math.round(r.max) + ' ms'])].sort((a, b) => a[0] - b[0]).map(([t, l]) => s(t + start) + l).join('\n'); };
   const rows = [], marks = [], show = note => {
-    text.textContent = 'Cinema Deck benchmark  ' + (note || '') + '\n' + gpu + '\n' + size() + '\n' + 'beat'.padEnd(24) + '   fps median   p95  worst   cpu   gpu   res trace\n' +
+    text.textContent = 'Cinema Deck benchmark  ' + (note || '') + '\n' + gpu + '\n' + size() + '\n' + (d.prepared ? 'prepared in ' + d.prepared.toFixed(1) + ' s: ' + d.pace.map(p => p.scene + ' ' + p.beat + ' ' + p.ms + ' ms' + (p.step < 1 ? ' at ' + p.step : '')).join(', ') + '\n' : '') + 'beat'.padEnd(24) + '   fps median   p95  worst   cpu   gpu   res trace\n' +
       rows.map(r => r.label.padEnd(24) + String(r.median ? Math.round(1000 / r.median) : 0).padStart(6) + String(r.median).padStart(7) + String(r.p95).padStart(6) + String(r.worst).padStart(7) +
         String(r.cpu ?? '-').padStart(6) + String(r.gpu ?? '-').padStart(6) + String(r.resolution).padStart(6) + String(r.trace ?? '-').padStart(6) + (r.p95 > 33.4 ? '  slow' : '')).join('\n') + (note?.startsWith('running') ? '' : story());
   };
@@ -60,10 +62,30 @@ const BENCH = String.raw`
       { const at = d.info(); rows.push(stats(at.scene + ' ' + ((at.beat ?? b) + 1), rec, scale())); } rec = null;
     }
   }
+  // the table of costs: things leave by their layer, so scenes that switch parts on and off do not bring them back
+  const costs = []; if (COST || qs.has('cost')) { d.hold = true; const J1 = 1, best = (z, k, q) => { let m = [1e9, 0]; for (let i = 0; i < 2; i++) { const r = d.probe(z, k, 5, q); if (r[0] < m[0]) m = r; } return m; };
+    for (let z = 0; z < d.scenes.length; z++) for (let k = 0; k < d.scenes[z].beats.length; k++) {
+      const name = d.scenes[z].id + ' ' + (k + 1), stages = [...new Set([...(globalThis.__stages || []).filter(S => S.maker && S.maker === d.R[z]), ...(d.R[z].stages || [])])]; show('running: what costs what, ' + name); await sleep(30);
+      const [all, own] = best(z, k, J1), list = [['everything', all]], add = (label, ms) => list.push([label, ms, all - ms]); const [small] = best(z, k, .7); add('half of the pixels', small); d.probe(z, k, 1, J1);
+      const meshes = []; for (const S of stages) S.world.traverse(o => { if (o.isMesh || o.isPoints) meshes.push(o); });
+      const out = (o, off) => { o.layers.mask = off ? 1 << 30 : o.userData.layerWas ?? 1; };
+      for (const o of meshes) o.userData.layerWas = o.layers.mask;
+      for (const o of meshes) out(o, true); add('all things gone', best(z, k)[0]); for (const o of meshes) out(o, false);
+      const lit = stages.filter(S => S.shadow); if (lit.length) { const kept = lit.map(S => S.shadow); lit.forEach(S => { S.shadow = null; }); add('no shadow map', best(z, k)[0]); lit.forEach((S, i) => { S.shadow = kept[i]; }); }
+      const wet = stages.filter(S => S.mirror); if (wet.length) { const kept = wet.map(S => S.mirror); wet.forEach(S => { S.mirror = null; }); add('no mirror in the water', best(z, k)[0]); wet.forEach((S, i) => { S.mirror = kept[i]; }); }
+      const four = stages.filter(S => S.frame?.samples > 0); if (four.length) { const kept = four.map(S => S.frame.samples); four.forEach(S => { S.frame.samples = 0; S.frame.dispose(); }); add('no smoothing of edges', best(z, k)[0]); four.forEach((S, i) => { S.frame.samples = kept[i]; S.frame.dispose(); }); d.probe(z, k, 1); }
+      const tris = o => { const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3, c = o.count ?? g.instanceCount ?? 1; return n * (Number.isFinite(c) ? c : 1); }, seen = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+      if (!meshes.length) add('(this scene names no parts)', all); const big = meshes.map((o, i) => [o, i, tris(o)]).filter(([o, , n]) => n > 5000 && seen(o)).sort((x, y) => y[2] - x[2]).slice(0, +qs.get('cost') || 26);
+      const nameOf = o => { for (let q = o; q; q = q.parent) if (q.userData.thing) return q.userData.thing; return o.name || 'unnamed'; };
+      let rest = 0; for (const [o, i, n] of big) { out(o, true); add('#' + i + ' ' + nameOf(o).slice(0, 24) + ' ' + Math.round(n / 1000) + 'k x' + (o.count ?? o.geometry.instanceCount ?? 1), best(z, k)[0]); out(o, false); if (++rest % 6 === 0) await sleep(10); }
+      costs.push({ name, own, list, again: best(z, k)[0] }); }
+    d.hold = false; }
+  const bill = () => costs.map(c => '\n\nwhat costs what: ' + c.name + ' (the page itself ' + c.own.toFixed(1) + ' ms, everything once more at the end ' + c.again.toFixed(1) + ' ms)\n' + c.list.map(([l, ms, less]) => '  ' + l.padEnd(40) + ms.toFixed(1).padStart(7) + (less === undefined ? '' : ('-' + less.toFixed(1)).replace('--', '+').padStart(8))).join('\n')).join('');
   d.mute(wasMuted); over = true;
   const slow = rows.filter(r => r.p95 > 33.4);
   window.__bench = { gpu, pixels: [canvas.width, canvas.height], userAgent: navigator.userAgent, size: [canvas.clientWidth, canvas.clientHeight, devicePixelRatio], rows, slow: slow.map(r => r.label), log, long };
   show(slow.length ? '- ' + slow.length + ' slow beats (p95 over 33 ms, below 30 fps)' : '- all beats at 30 fps or better');
+  text.textContent += bill(); window.__bench.costs = costs;
   const copy = document.createElement('button'); copy.textContent = 'Copy the result'; copy.style.cssText = 'display:block;margin:12px 0 2px;padding:8px 16px;font:14px system-ui;cursor:pointer';
   copy.onclick = async e => { e.stopPropagation(); const s = getSelection(), g = document.createRange(); g.selectNodeContents(text); s.removeAllRanges(); s.addRange(g);   // marked as well, for browsers that refuse to copy from a file
     try { await navigator.clipboard.writeText(text.textContent); copy.textContent = 'Copied'; } catch { copy.textContent = document.execCommand('copy') ? 'Copied' : 'Marked: copy it with Ctrl+C or Cmd+C'; } };
@@ -74,8 +96,9 @@ const BENCH = String.raw`
 })();
 `;
 
-export function patchBench(html, force = false) {
+export function patchBench(html, force = false, cost = false) {
   const end = html.lastIndexOf('</script>');
   if (end < 0) throw new Error('The reference HTML has an unexpected script layout.');
-  return html.slice(0, end) + BENCH.replace('FORCE', String(force)) + html.slice(end);
+  const first = html.indexOf('<script'), at = html.indexOf('>', first) + 1; html = html.slice(0, at) + (cost ? 'globalThis.__cinemaCost=true;' : "if(/[?&]cost/.test(location.search))globalThis.__cinemaCost=true;") + html.slice(at); const last = html.lastIndexOf('</script>');
+  return html.slice(0, last) + BENCH.replace('FORCE', String(force || cost)).replace('COST', String(cost)) + html.slice(last);
 }

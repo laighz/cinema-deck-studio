@@ -1,11 +1,13 @@
 // Puts the sound book into a deck: checks the "sound" fields of the topic JSON, collects what the scenes need, patches the renderer.
 //   "sound": { "theme": [8, 0, 12, …] }                              once per deck, only if the tune should not come from the title
+//   "sound": { "own": { "icebreak": { "file", "hear", "from" } } }      sounds the book does not have (ownsound.mjs)
 //   scenes.<id>.sound: { "scheme": "climb", "place": "city" }        or { "song": "stroll", "place": "canteen" }; levels: "level", "placeLevel"
 //   scenes.<id>.beats[n].room: 0 … 1                                  how loud the place is at this beat (1 if left out)
 //   scenes.<id>.beats[n].music: "hint" | "build" | "full" | "hush" | "drop" | "slow" | "rush" | 0 … 1
 import { readFileSync } from 'node:fs';
 import { cinemaSound } from './sound.mjs';
 import * as BOOK from './soundbook.mjs';
+import { checkOwn } from './ownsound.mjs';
 import { TABLES, catalogue } from './sounds.mjs';
 
 const TRIMS = JSON.parse(readFileSync(new URL('./sound.levels.json', import.meta.url), 'utf8')).trims;
@@ -26,13 +28,14 @@ export function cuesIn(expression) {
 
 /** Errors for names that do not exist and for homemade sound, warnings where the talk would not sound like one piece. */
 export function checkSound(content, customFiles = new Map()) {
+  const known = new Set([...EFFECTS, ...Object.keys(content.sound?.own || {})]), played = new Set();
   const errors = [], warnings = [], deck = content.sound, seq = content.sequence, songs = new Set(), used = {};
   if (deck !== undefined) { if (!deck || typeof deck !== 'object' || Array.isArray(deck)) errors.push('sound: use an object, for example { "theme": [8, 0, 12, 10] }.');
-    else { for (const k of Object.keys(deck)) if (!['theme', 'level'].includes(k)) errors.push('sound.' + k + ': unknown field. A deck has "theme" and "level"; schemes, songs and places belong to scenes.');
-      if (deck.theme !== undefined && (!Array.isArray(deck.theme) || !deck.theme.length || deck.theme.length > 16 || !deck.theme.every(v => v === 0 || [8, 9, 10, 11, 12, 13.5, 15, 16, 18, 20, 22, 24].includes(v)) || deck.theme.filter(Boolean).length < 3)) errors.push('sound.theme: up to 16 steps out of 0 (rest) 8 9 10 11 12 13.5 15 16 18 20 22 24, at least three notes. These are numbers in the overtone row everything is tuned to.'); } }
+    else { for (const k of Object.keys(deck)) if (!['theme', 'level', 'own'].includes(k)) errors.push('sound.' + k + ': unknown field. A deck has "theme", "level" and "own"; schemes, songs and places belong to scenes.');
+      if (deck.theme !== undefined && (!Array.isArray(deck.theme) || !deck.theme.length || deck.theme.length > 16 || !deck.theme.every(v => v === 0 || [8, 9, 10, 11, 12, 13.5, 15, 16, 18, 20, 22, 24].includes(v)) || deck.theme.filter(Boolean).length < 3)) errors.push('sound.theme: up to 16 steps out of 0 (rest) 8 9 10 11 12 13.5 15 16 18 20 22 24, at least three notes. These are numbers in the overtone row everything is tuned to.'); errors.push(...checkOwn(deck.own)); } }
   seq.forEach((id, i) => {
     const scene = content.scenes[id], s = scene.sound, at = 'scenes.' + id + '.sound', file = customFiles.get(id), custom = !!scene.module;
-    if (file) { for (const cue of cuesIn(file.expression)) if (!EFFECTS.has(cue)) errors.push('scene ' + id + ': there is no effect "' + cue + '".' + closest(cue, EFFECTS) + ' See sounds.mjs --list.');
+    if (file) { for (const cue of cuesIn(file.expression)) { played.add(cue); if (!known.has(cue)) errors.push('scene ' + id + ': there is no effect "' + cue + '".' + closest(cue, known) + ' See sounds.mjs --list, or bring a sound of your own (references/sound.md, "A sound the book does not have").'); }
       if (/\b(AudioContext|createOscillator|createBufferSource|AudioBuffer|new\s+Audio\b)/.test(file.expression)) errors.push('scene ' + id + ': makes its own sound. Take effects, places, songs and schemes from the sound book, so that the whole talk sounds like one piece.'); }
     scene.beats.forEach((b, k) => { if (b.music === undefined) return; const here = 'scenes.' + id + '.beats[' + k + '].music';
       if (!(typeof b.music === 'number' ? b.music >= 0 && b.music <= 1 : Object.hasOwn(BOOK.MOODS, b.music))) errors.push(here + ': use ' + Object.keys(BOOK.MOODS).join(', ') + ' or a number from 0 to 1.'); else if (!s?.song && !s?.scheme) warnings.push(here + ': the scene has no song and no scheme, so this does nothing.'); });
@@ -43,11 +46,12 @@ export function checkSound(content, customFiles = new Map()) {
     for (const [k, list] of [['scheme', BOOK.SCHEMES], ['song', BOOK.SONGS], ['place', BOOK.PLACES]]) if (s[k] != null && !Object.hasOwn(list, s[k])) errors.push(at + '.' + k + ': there is no ' + k + ' "' + s[k] + '".' + closest(s[k], Object.keys(list)));
     if (s.scheme && s.song) errors.push(at + ': take a scheme or a song, not both. Two pieces of music at once are mud.'); if (!s.scheme && !s.song && !s.place) errors.push(at + ': empty. Name a scheme, a song or a place.');
     for (const k of ['level', 'placeLevel']) if (s[k] !== undefined && !(Number.isFinite(s[k]) && s[k] >= 0 && s[k] <= 1.5)) errors.push(at + '.' + k + ': a number from 0 to 1.5. Everything is balanced already, 1 is right for most scenes.');
-    if (s.tools !== undefined) { if (!Array.isArray(s.tools) || !s.tools.length || s.tools.length > 4) errors.push(at + '.tools: one to four effects.'); else for (const t of s.tools) if (!EFFECTS.has(t)) errors.push(at + '.tools: there is no effect "' + t + '".' + closest(t, EFFECTS)); if (!['work', 'dread'].includes(s.scheme)) warnings.push(at + '.tools: only the schemes work and dread play tools.'); }
+    if (s.tools !== undefined) { if (!Array.isArray(s.tools) || !s.tools.length || s.tools.length > 4) errors.push(at + '.tools: one to four effects.'); else for (const t of s.tools) { played.add(t); if (!known.has(t)) errors.push(at + '.tools: there is no effect "' + t + '".' + closest(t, known)); } if (!['work', 'dread'].includes(s.scheme)) warnings.push(at + '.tools: only the schemes work and dread play tools.'); }
     if (scene.soundBed) warnings.push(at + ': replaces soundBed "' + scene.soundBed + '", which can go.');
     if (s.song) songs.add(s.song); if (s.scheme) (used[s.scheme] ||= []).push(id); const before = i ? content.scenes[seq[i - 1]].sound : null;
     if (before && s.scheme && before.scheme === s.scheme) warnings.push(at + ': the slide before already uses the scheme "' + s.scheme + '". The ear should notice that something new begins.');
   });
+  for (const n of Object.keys(deck?.own || {})) if (customFiles.size && !played.has(n) && !EFFECTS.has(n)) warnings.push('sound.own.' + n + ': no scene plays it, so it stays out of the deck.');
   if (songs.size > 4) warnings.push('sound: ' + songs.size + ' different songs. Two or three that return hold a talk together better.');
   for (const [n, ids] of Object.entries(used)) if (ids.length > 2) warnings.push('sound: the scheme "' + n + '" appears in ' + ids.join(', ') + '. Its effect wears off after two.');
   const last = content.scenes[seq.at(-1)]; if (seq.length > 3 && last.sound && !['open', 'dawn', 'reveal', 'rewind'].includes(last.sound.scheme) && !last.sound.song && last.sound.scheme) warnings.push('sound: the last scene ends on "' + last.sound.scheme + '". Close with open, dawn, reveal or the main song.');
@@ -55,15 +59,15 @@ export function checkSound(content, customFiles = new Map()) {
 }
 
 /** What cinemaSound needs to know about this deck; null when no scene uses the sound book. */
-export function soundConf(content, customFiles = new Map(), trims = TRIMS) {
+export function soundConf(content, customFiles = new Map(), trims = TRIMS, own = {}) {
   const scenes = {}, use = new Set(), n = content.sequence.length, book = catalogue({ title: content.title, theme: content.sound?.theme });
   content.sequence.forEach((id, i) => { const { sound: s, beats } = content.scenes[id], file = customFiles.get(id);
     if (file) for (const cue of cuesIn(file.expression)) if (EFFECTS.has(cue) && !REFERENCE.has(cue)) use.add(cue);
     if (!s) return; scenes[id] = { ...(s.scheme ? { scheme: s.scheme, schemeLevel: s.level } : {}), ...(s.song ? { song: s.song, songLevel: s.level } : {}), ...(s.place ? { place: s.place, placeLevel: s.placeLevel } : {}), ...(s.tools ? { tools: s.tools } : {}), beats: beats.length, share: n > 1 ? Math.round(i / (n - 1) * 100) / 100 : 1, ...(beats.some(b => b.music !== undefined) ? { moods: beats.map(b => b.music ?? null) } : {}), ...(beats.some(b => b.room !== undefined) ? { rooms: beats.map(b => b.room ?? 1) } : {}) };
     for (const name of book.needs(s)) use.add(name); });
-  if (!use.size && !Object.keys(scenes).length) return null;
+  if (!use.size && !Object.keys(scenes).length && !Object.keys(own).length) return null;
   const names = new Set(Object.values(scenes).flatMap(s => [s.place, s.song, s.scheme])), trim = Object.fromEntries(Object.entries(trims).filter(([k]) => names.has(k)));
-  return { title: content.title, ...(content.sound?.theme ? { theme: content.sound.theme } : {}), ...(content.sound?.level !== undefined ? { master: content.sound.level } : {}), use: [...use].sort(), trim, scenes };
+  return { title: content.title, ...(content.sound?.theme ? { theme: content.sound.theme } : {}), ...(content.sound?.level !== undefined ? { master: content.sound.level } : {}), use: [...use].sort(), ...(Object.keys(own).length ? { own } : {}), trim, scenes };
 }
 
 const once = (html, find, put, what) => { const i = html.indexOf(find); if (i < 0 || html.indexOf(find, i + 1) >= 0) throw new Error('The reference HTML did not match while adding ' + what + '.'); return html.slice(0, i) + put + html.slice(i + find.length); };

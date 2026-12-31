@@ -1,0 +1,410 @@
+{
+  "title": "The smallest thing you saw",
+  "locale": "en",
+  "sound": {
+    "own": {
+      "creak": {
+        "file": "sounds/creak.wav",
+        "hear": "steel creaking under heavy load",
+        "from": "made with earshot, door/creak"
+      },
+      "snap": {
+        "file": "sounds/snap.wav",
+        "hear": "metal breaking with a loud crack",
+        "from": "made with earshot, slapstick/crack"
+      },
+      "slam": {
+        "file": "sounds/slam.wav",
+        "hear": "heavy metal crashing down",
+        "from": "made with earshot, boom/wide"
+      },
+      "splash": {
+        "file": "sounds/splash.wav",
+        "hear": "a big splash in water",
+        "from": "made with earshot, splash/big"
+      },
+      "switch": {
+        "file": "sounds/switch.wav",
+        "hear": "a switch clicking",
+        "from": "made with earshot, toggle/key_down"
+      },
+      "write": {
+        "file": "sounds/write.wav",
+        "hear": "somebody writing on paper with a pen",
+        "from": "made with earshot, pencil/write",
+        "seconds": 1.2
+      },
+      "paper": {
+        "file": "sounds/paper.wav",
+        "hear": "paper rustling",
+        "from": "made with earshot, paper/ball",
+        "seconds": 0.9
+      },
+      "gust": {
+        "file": "sounds/gust.wav",
+        "hear": "a gust of wind",
+        "from": "made with earshot, wind/open"
+      }
+    }
+  },
+  "facts": [
+    {
+      "id": "gg-side",
+      "claim": "Golden Gate Bridge: maximum sideways deflection at the middle of the main span",
+      "value": 27.7,
+      "unit": "ft",
+      "source": "Golden Gate Bridge, Highway and Transportation District",
+      "year": 2026,
+      "url": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/",
+      "checked": "2026-12-24",
+      "quote": "The maximum transverse deflection, at center span is 27.7 ft (8.4 m)."
+    },
+    {
+      "id": "crack",
+      "claim": "Depth of the crack in the Silver Bridge eyebar when it failed",
+      "value": 0.1,
+      "unit": "in",
+      "source": "Wikipedia, Silver Bridge",
+      "year": 2026,
+      "url": "https://en.wikipedia.org/wiki/Silver_Bridge",
+      "checked": "2026-12-24",
+      "quote": "The crack was only about 0.1 inches (2.5 mm) deep when the link failed"
+    },
+    {
+      "id": "hidden",
+      "claim": "The crack sat on the inside surface of the hole and could not be found without taking the joint apart",
+      "source": "NTSB finding, quoted in Structure Magazine",
+      "year": 2026,
+      "url": "https://www.structuremag.org/article/silver-bridge-failure-1967-aka-point-pleasant-bridge/",
+      "checked": "2026-12-24",
+      "quote": "precluded it being found while the structure was intact by the inspection techniques used",
+      "qualitative": true
+    },
+    {
+      "id": "dead",
+      "claim": "People killed in the Silver Bridge collapse",
+      "value": 46,
+      "unit": "people",
+      "source": "Federal Highway Administration",
+      "year": 2017,
+      "url": "https://highways.dot.gov/newsroom/fhwa-marks-50th-anniversary-silver-bridge-collapse",
+      "checked": "2026-12-24",
+      "quote": "the 46 people who died in the Silver Bridge collapse 50 years ago"
+    },
+    {
+      "id": "evening",
+      "claim": "Date of the Silver Bridge collapse",
+      "value": 1967,
+      "unit": "year",
+      "source": "Federal Highway Administration",
+      "year": 2017,
+      "url": "https://highways.dot.gov/newsroom/fhwa-marks-50th-anniversary-silver-bridge-collapse",
+      "checked": "2026-12-24",
+      "quote": "In the evening of Dec. 15, 1967, during rush hour",
+      "display": [
+        "1967",
+        "December 15",
+        "15"
+      ]
+    },
+    {
+      "id": "pair",
+      "claim": "Eyebars per chain link of the Silver Bridge",
+      "value": 2,
+      "unit": "eyebars",
+      "source": "Wikipedia, Silver Bridge",
+      "year": 2026,
+      "url": "https://en.wikipedia.org/wiki/Silver_Bridge",
+      "checked": "2026-12-24",
+      "quote": "each chain link consisted of just two eyebars in parallel",
+      "display": [
+        "2",
+        "two"
+      ]
+    },
+    {
+      "id": "no-spare",
+      "claim": "The Silver Bridge had no structural redundancy, so one failure took the whole bridge",
+      "source": "American Society of Civil Engineers",
+      "year": 2026,
+      "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/silver-bridge-collapse-and-creation-of-national-bridge-inspections-standards",
+      "checked": "2026-12-24",
+      "quote": "There was no structural redundancy, so this small failure spread across the section and led to the collapse of the entire bridge",
+      "qualitative": true
+    },
+    {
+      "id": "interval",
+      "claim": "Longest regular interval between inspections of a US highway bridge",
+      "value": 24,
+      "unit": "months",
+      "source": "Code of Federal Regulations, 23 CFR 650.311",
+      "year": 2026,
+      "url": "https://www.law.cornell.edu/cfr/text/23/650.311",
+      "checked": "2026-12-24",
+      "quote": "Each bridge must be inspected at regular intervals not to exceed 24 months"
+    },
+    {
+      "id": "arm",
+      "claim": "Definition of a hands-on bridge inspection",
+      "source": "Code of Federal Regulations, 23 CFR 650.305",
+      "year": 2026,
+      "url": "https://www.law.cornell.edu/cfr/text/23/650.305",
+      "checked": "2026-12-24",
+      "quote": "Hands-on inspection. Inspection within arm's length of the member.",
+      "qualitative": true
+    },
+    {
+      "id": "film-year",
+      "claim": "Drone video of the I-40 bridge in Memphis that showed evidence of the fracture",
+      "value": 2019,
+      "unit": "year",
+      "source": "Arkansas Department of Transportation",
+      "year": 2021,
+      "url": "https://portal.arkansas.gov/news/ardot-confirms-failure-in-inspection-process-and-vows-to-increase-redundancies-to-avoid-repeat-event/",
+      "checked": "2026-12-24",
+      "quote": "The drone video that showed evidence of this fracture in May of 2019"
+    },
+    {
+      "id": "film-hours",
+      "claim": "Length of the drone video",
+      "value": 5,
+      "unit": "hours",
+      "source": "NC State University",
+      "year": 2021,
+      "url": "https://scm.ncsu.edu/scm-articles/article/major-i-40-bridge-in-southeast-closed-indefinitely",
+      "checked": "2026-12-24",
+      "quote": "the image of the crack only appears for less than one second of the five-hour video",
+      "display": [
+        "5",
+        "five"
+      ]
+    },
+    {
+      "id": "film-second",
+      "claim": "Time the crack is visible in the drone video (upper limit)",
+      "value": 1,
+      "unit": "second",
+      "source": "NC State University",
+      "year": 2021,
+      "url": "https://scm.ncsu.edu/scm-articles/article/major-i-40-bridge-in-southeast-closed-indefinitely",
+      "checked": "2026-12-24",
+      "quote": "the image of the crack only appears for less than one second of the five-hour video",
+      "display": [
+        "1",
+        "< 1",
+        "<1"
+      ]
+    },
+    {
+      "id": "film-frames",
+      "claim": "One drawn picture per second of a five-hour video: 5 x 3,600",
+      "value": 18000,
+      "unit": "pictures",
+      "illustration": true
+    },
+    {
+      "id": "unnoticed",
+      "claim": "The evidence of damage went unnoticed",
+      "source": "Arkansas Department of Transportation",
+      "year": 2021,
+      "url": "https://portal.arkansas.gov/news/ardot-confirms-failure-in-inspection-process-and-vows-to-increase-redundancies-to-avoid-repeat-event/",
+      "checked": "2026-12-24",
+      "quote": "allowed evidence of damage to the I-40 Mississippi River Bridge to go unnoticed",
+      "qualitative": true
+    },
+    {
+      "id": "missed",
+      "claim": "The same inspector missed the crack in two inspections, 2019 and 2020",
+      "value": 2020,
+      "unit": "year",
+      "source": "Arkansas Department of Transportation",
+      "year": 2021,
+      "url": "https://portal.arkansas.gov/news/ardot-confirms-failure-in-inspection-process-and-vows-to-increase-redundancies-to-avoid-repeat-event/",
+      "checked": "2026-12-24",
+      "quote": "the same employee who conducted the inspection in both 2019 and 2020 failed to carry out his responsibilities correctly",
+      "display": [
+        "2020"
+      ]
+    },
+    {
+      "id": "call",
+      "claim": "Words of the inspector in the call that closed the bridge",
+      "source": "WREG Memphis, recording of the 911 call",
+      "year": 2021,
+      "url": "https://digital-release.wreg.com/?p=933862",
+      "checked": "2026-12-24",
+      "quote": "We need to get people off the bridge immediately",
+      "qualitative": true
+    },
+    {
+      "id": "closed",
+      "claim": "Day the I-40 bridge was shut down",
+      "value": 11,
+      "unit": "May",
+      "source": "DroneDJ",
+      "year": 2021,
+      "url": "https://dronedj.com/2021/05/17/drone-video-i40-memphis-bridge-crack/",
+      "checked": "2026-12-24",
+      "quote": "was shut down indefinitely on May 11 following the discovery of a major crack",
+      "display": [
+        "11",
+        "May 11"
+      ]
+    },
+    {
+      "id": "closed-day",
+      "claim": "The bridge was closed on the day the crack was found",
+      "source": "NPR / Associated Press",
+      "year": 2021,
+      "url": "https://www.npr.org/2021/05/14/996870237/mississippi-river-traffic-reopened-under-damaged-bridge",
+      "checked": "2026-12-24",
+      "quote": "The bridge was closed Tuesday after inspectors found the crack",
+      "qualitative": true
+    },
+    {
+      "id": "closed-year",
+      "claim": "Year the last lanes reopened after the shutdown in May",
+      "value": 2021,
+      "unit": "year",
+      "source": "Wikipedia, Hernando de Soto Bridge",
+      "year": 2026,
+      "url": "https://en.wikipedia.org/wiki/Hernando_de_Soto_Bridge",
+      "checked": "2026-12-24",
+      "quote": "the westbound lanes on August 2, 2021"
+    },
+    {
+      "id": "reopened",
+      "claim": "Day the last lanes of the I-40 bridge reopened",
+      "value": 2,
+      "unit": "August",
+      "source": "Wikipedia, Hernando de Soto Bridge",
+      "year": 2026,
+      "url": "https://en.wikipedia.org/wiki/Hernando_de_Soto_Bridge",
+      "checked": "2026-12-24",
+      "quote": "the westbound lanes on August 2, 2021",
+      "display": [
+        "2",
+        "August 2"
+      ]
+    },
+    {
+      "id": "charted",
+      "claim": "Patients with documented deterioration or new complaints within eight hours before a cardiac arrest in hospital",
+      "value": 54,
+      "unit": "patients",
+      "source": "Schein et al., Chest",
+      "year": 1990,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ext_id:2245680%20src:med&resultType=core&format=json",
+      "checked": "2026-12-24",
+      "quote": "Fifty-four patients (84 percent) had documented observations of clinical deterioration or new complaints within eight hours of arrest",
+      "display": [
+        "54"
+      ]
+    },
+    {
+      "id": "arrests",
+      "claim": "Patients with a cardiac arrest on the ward in the study",
+      "value": 64,
+      "unit": "patients",
+      "source": "Schein et al., Chest",
+      "year": 1990,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ext_id:2245680%20src:med&resultType=core&format=json",
+      "checked": "2026-12-24",
+      "quote": "Sixty-four patients arrested",
+      "display": [
+        "64",
+        "sixty-four"
+      ]
+    },
+    {
+      "id": "eight",
+      "claim": "Hours before the arrest in which the observation was written down",
+      "value": 8,
+      "unit": "hours",
+      "source": "Schein et al., Chest",
+      "year": 1990,
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ext_id:2245680%20src:med&resultType=core&format=json",
+      "checked": "2026-12-24",
+      "quote": "within eight hours of arrest",
+      "display": [
+        "8",
+        "eight"
+      ]
+    }
+  ],
+  "story": {
+    "thesis": "Seeing the small thing and writing it down is not enough: a bridge stays up, and a patient stays alive, because somebody says it out loud.",
+    "audience": "Nurses on hospital wards, no engineering background, probably at a team day or after a shift",
+    "minutes": 6,
+    "action": "At tonight's handover, say the smallest thing you noticed out loud to the next person.",
+    "arc": {
+      "hook": "fog.1",
+      "shock": "crack.3",
+      "why": "chain.2",
+      "escalation": [
+        "chain.3",
+        "film.2",
+        "film.3"
+      ],
+      "turn": "call.1",
+      "act": "charts.3"
+    },
+    "callback": {
+      "detail": "the yellow flashlight",
+      "plant": "crack.1",
+      "return": "charts.3",
+      "first": "a light that passes a crack and does not stop",
+      "last": "the nurse's own light, which stops at one line"
+    }
+  },
+  "sequence": [
+    "stopped"
+  ],
+  "gallery": true,
+  "scenes": {
+    "stopped": {
+      "title": "The lights stop",
+      "module": "./scenes/stopped.js",
+      "transition": "daybreak",
+      "sound": {
+        "song": "nocturne",
+        "place": "night",
+        "placeLevel": 0.7
+      },
+      "assets": {
+        "sedan": "models/sedan.glb",
+        "coach": "models/coach.glb",
+        "lorry": "models/lorry.glb",
+        "van": "models/van.glb",
+        "steamer": "models/steamer.glb",
+        "sailboat": "models/sailboat.glb",
+        "yacht": "models/yacht.glb",
+        "rowboat": "models/rowboat.glb",
+        "bicycle": "models/bicycle.glb",
+        "crate": "models/crate.glb",
+        "gull": "models/gull.glb",
+        "tree": "models/tree.glb",
+        "rocks": "models/rocks.glb",
+        "buoy": "models/buoy.glb",
+        "cabin": "models/cabin.glb"
+      },
+      "options": {},
+      "beats": [
+        {
+          "caption": "They closed it the same day.",
+          "fact": "closed-day",
+          "notes": "The traffic stopped, in all six lanes, in both directions. (Wait until the last car has left the bridge.)",
+          "seconds": 9
+        },
+        {
+          "caption": "The bridge is still standing.",
+          "fact": "reopened",
+          "hold": 5,
+          "say": 0.46,
+          "notes": "The crack had been there for two years or more. Then came one phone call. The bridge was repaired, and on August 2 the last lanes opened again.",
+          "seconds": 8
+        }
+      ]
+    }
+  }
+}

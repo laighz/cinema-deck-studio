@@ -1,5 +1,7 @@
 # Reference anatomy (internal)
 
+**Corrections.** These notes were written from a first reading. Every scene was later taken apart part by part ([the pages](../skill/cinema-deck/references/built/), [guide](../skill/cinema-deck/references/techniques.md)); where the two differ, the pages are right. Known errors below: `calendar` has staples, not metal rings, its strip is black cloth, not red, and the cells grow by area, not by width; `dominoes` falls by geometry solved from the front, not by physics; the papers in `pile` sink, they do not rise; `swarm` starts with a sheet that glows by itself, there is no desk with a lamp.
+
 Reverse-engineering notes on the scenes of the reference deck (`skill/cinema-deck/assets/fidelity/source.html`, recording in `reference/`). For study only: never copy its captions, notes, numbers or subject into a deck. Offsets refer to `source.html`.
 
 ## office (bookend)
