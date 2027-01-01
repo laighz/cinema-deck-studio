@@ -8,7 +8,7 @@ import { checkBoard, cutNeeds, handMade } from '../skill/cinema-deck/assets/fide
 import { brief, count, mix, shots } from '../skill/cinema-deck/assets/fidelity/ideas.mjs';
 import { copied, nearest } from '../skill/cinema-deck/assets/fidelity/copied.mjs';
 import { exportWords, importWords } from '../skill/cinema-deck/assets/fidelity/words.mjs';
-import { events, frameLabel, ground, isFrame, judge, planes, row, soundOnPicture } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
+import { events, lensOnly, frameLabel, ground, isFrame, judge, planes, row, soundOnPicture } from '../skill/cinema-deck/assets/fidelity/metrics.mjs';
 import { factsFromResearch } from '../skill/cinema-deck/assets/fidelity/research.mjs';
 import { checkLedger } from '../skill/cinema-deck/assets/fidelity/facts.mjs';
 import { makeReferenceDeck } from '../skill/cinema-deck/assets/fidelity/build.mjs';
@@ -18,7 +18,8 @@ import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import { cinemaMeadow } from '../skill/cinema-deck/assets/fidelity/meadow.mjs';
 import { cinemaLiving } from '../skill/cinema-deck/assets/fidelity/living.mjs';
-import { bodyOf, boxOf, fillFrames, checkScript, checkScripts, compareScript, faultsOf, faultsPrompt, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { lensAlone, bodyOf, boxOf, fillFrames, checkScript, checkScripts, compareScript, faultsOf, faultsPrompt, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { differ, hourOf } from '../skill/cinema-deck/assets/fidelity/beside.mjs';
 import { countPages } from '../skill/cinema-deck/assets/fidelity/localize.mjs';
 import { findBrowser } from '../skill/cinema-deck/assets/fidelity/browser.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
@@ -87,12 +88,14 @@ test('storyboard: own picture, real link, library models', () => {
   const beat = (frame, change) => ({ frame, change });
   const d = () => ({ sequence: ['a', 'b'], facts: [{ id: 'ratio' }], scenes: { a: { module: 'a.js', beats: [{}] }, b: { module: 'b.js', beats: [{}] } }, board: {
     a: { claim: 'Lunch looks cheap.', shot: 'A dented tray lies on the steel rail of a canteen in cold light. It slides to the till, the price lights up, and the rest of the rail behind it stays dark and empty.', over: 'It won against a plate from above: a plate shows food, the tray goes to the till.', asks: 'What is missing?', hero: { what: 'a canteen tray', model: 'tray', why: 'everybody carries one and nobody looks at the cost on it' }, world: 'a canteen before opening', medium: 'room', light: 'cold strip light', scale: 'hand', render: { how: 'scanned', why: 'only a real tray shows the dents everybody knows' }, beats: [beat('A dented tray lies on the steel rail in cold light', 'the tray slides to the till')], onlyHere: 'The tray is the one from the canteen where the talk is held', fact: 'ratio' },
-    b: { claim: 'The receipt is long.', shot: 'The till beside the tray prints one line and does not stop. The receipt runs over the edge, falls to the tiles and coils there in loose heaps until the floor is gone.', over: 'It won against two receipts side by side: a comparison is read, a falling strip is watched.', hero: { what: 'a till receipt in kilograms', made: 'paper', why: 'a receipt is where a cost should be written and it runs off the counter' }, world: 'the tiled floor below the till', medium: 'paper close-up', light: 'window light', scale: 'room', render: { how: 'simulated', why: 'the paper has to fall and pile up to show length' }, link: { word: 'but', carries: 'the tray', line: 'The tray looks harmless, but someone kept the receipt.' }, beats: [beat('The receipt coils on the tiles beside the tray', 'the paper keeps falling to the floor')], onlyHere: 'The receipt is 113 times the length of its neighbour', fact: 'ratio' } } });
+    b: { claim: 'The receipt is long.', shot: 'The till beside the tray prints one line and does not stop. The receipt runs over the edge, falls to the tiles and coils there in loose heaps until the floor is gone.', over: 'It won against two receipts side by side: a comparison is read, a falling strip is watched.', hero: { what: 'a till receipt in kilograms', made: 'paper', why: 'a receipt is where a cost should be written and it runs off the counter' }, world: 'the tiled floor below the till', medium: 'paper close-up', light: 'window light', scale: 'room', render: { how: 'simulated', why: 'the paper has to fall and pile up to show length' }, link: { word: 'but', carries: 'the tray', line: 'The tray looks harmless, but someone kept the receipt.', why: 'The tray stays and the till grows around it, because the cost was beside it all the time.' }, beats: [beat('The receipt coils on the tiles beside the tray', 'the paper keeps falling to the floor')], onlyHere: 'The receipt is 113 times the length of its neighbour', fact: 'ratio' } } });
   const models = new Map([['a', ['tray']], ['b', []]]);
   assert.deepEqual(checkBoard(d(), { models }), { errors: [], warnings: [] });
   const bad = (change, pattern, where = 'errors') => { const x = d(); change(x.board); const r = checkBoard(x, { models }); assert.ok(r[where].some(e => pattern.test(e)), where + ' should mention ' + pattern + ': ' + JSON.stringify(r)); };
   bad(b => delete b.a.shot, /\.shot: missing/); bad(b => { b.a.shot = 'a tray'; }, /only 2 words/); bad(b => delete b.a.over, /\.over/); bad(b => { b.b.shot = 'An iceberg drifts through black water at night and turns over slowly until the blue half stands up in the moonlight, then it is quiet again for a very long while.'; }, /hardly mention/, 'warnings');
   bad(b => delete b.b, /board\.b: missing/); bad(b => { b.b.link.word = 'next'; }, /and then/); bad(b => { b.b.link.carries = 'a red balloon'; }, /does not appear/);
+  bad(b => delete b.b.link.why, /link\.why: missing/); bad(b => { b.b.link.why = 'An elegant transition that flows into the next picture.'; }, /is a look and no reason/);
+  bad(b => { b.b.link.why = 'Somebody pays at last, so the room hears the printer start.'; }, /does not mention/, 'warnings'); bad(b => { b.b.link.why = b.b.link.line; }, /repeats link\.line/, 'warnings');
   bad(b => { b.b.hero.made = 'cow'; }, /3D library/); bad(b => { b.a.hero.model = 'cup'; }, /does not load/); bad(b => { b.b.fact = 'nope'; }, /ledger/);
   bad(b => { b.b.beats[0].change = 'the camera orbits around the receipt'; }, /only moves the camera/, 'warnings'); bad(b => { b.b.beats[0].frame = 'Three glowing columns beside the tray on a plinth'; }, /world of presentations/, 'warnings');
   bad(b => { b.b.medium = 'room'; b.b.light = 'cold strip light'; }, /look alike/, 'warnings');
@@ -217,6 +220,20 @@ test('script: no part of the picture without a name, and the hero stands out', (
   assert.match(told('| clouds | 0–100 | 0–32 | #826c69', '| clouds | 0–40 | 0–32 | #826c69', 'errors'), /beat 3: First and last frame: nothing in the table stands at x 40–100, y 0–26 \(16 %/);
   assert.match(told('| water | 0–100 | 55–100 | #a98c74 #373936 |', '| water | 0–100 | 55–100 | #ecccb4 #a08670 |', 'warnings').replace(/glitter/g, ''), /beat 3.*"boat" hardly stands out/);
   const blind = checkScript('boat', boat.replace(/\b[Ee]yes?\b/g, 'lens'), { last: true }).warnings.filter(w => /where does the eye go/.test(w)); assert.equal(blind.length, 3, 'every beat says where the eye goes');
+});
+test('script: the reason why the lens alone moves', () => {
+  assert.deepEqual(lensAlone('x\nCamera alone, beat 2: we climb as high as the water stood\n**Camera alone, beats 4 and 5:** the way down is the sentence\n'), { 2: 'we climb as high as the water stood', 4: 'the way down is the sentence', 5: 'the way down is the sentence' });
+  assert.deepEqual(lensAlone('The camera alone moves in beat 2.'), {});
+});
+test('a beat in which only the lens moves', () => {
+  const ripples = [[.258, .49], [.007, .03], [.006, .04]];
+  assert.equal(lensOnly(ripples, true), .04); assert.equal(lensOnly(ripples), null, 'in a later beat the first second counts'); assert.equal(lensOnly([[.01, .05], [.02, .31]]), null); assert.equal(lensOnly([]), null);
+});
+test('our picture beside the target', () => {
+  const day = { lines: .24, top: .09, middle: .36, bottom: .26, quiet: .13, focus: .26, mean: .54, dark: .12, light: .92, strong: .29, warm: .16, green: .18 }, night = { ...day, mean: .12, dark: .01, light: .3 };
+  assert.equal(hourOf(day), 'day'); assert.equal(hourOf(night), 'night');
+  const even = differ({ ...day, focus: .1, mean: .5 }, day, true); assert.equal(even[0].key, 'focus'); assert.match(even[0].say, /No place stands out/);
+  assert.ok(differ(night, day, true).some(d => d.key === 'mean')); assert.ok(!differ(night, day, false).some(d => ['mean', 'dark', 'light', 'strong', 'warm', 'green'].includes(d.key)), 'at another hour only the outlines count');
 });
 test('script: a thing that carries type names the face and its weight', () => {
   const with_ = row => checkScript('boat', boat.replace(/(## Things[\s\S]*?\n\|[ :-]+\|[^\n]*\n)/, '$1' + row + '\n'), { last: true }).warnings.join('\n');

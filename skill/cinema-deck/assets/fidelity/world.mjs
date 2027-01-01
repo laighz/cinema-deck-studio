@@ -126,7 +126,8 @@ export function cinemaWorld(ctx, { stack, SCAN, scanUniforms } = {}) {
           else { pos.lerp(b, e); look.lerp(a, e); } fov += ((k.fov ?? 45) - fov) * e; }
         const d = pos.distanceTo(look) * sway, t = state.t, m = ctx.mouse || {}; pos.x += d * (.5 * Math.sin(t * .19) + (m.x || 0)); pos.y += d * (.3 * Math.sin(t * .23 + 1) + (m.y || 0) * .4);
         return W.camera(pos, look, fov); },
-      camera(p, l, fov = 45, roll = 0) { if (Array.isArray(p)) p = V(...p); if (Array.isArray(l)) l = V(...l); const f = Math.tan(fov * Math.PI / 360), asp = gfx.W / gfx.H, z = cam.uZ.value.copy(l).sub(p).normalize(); cam.uRo.value.copy(p); cam.uX.value.set(-z.z, 0, z.x).normalize(); if (roll) cam.uX.value.applyAxisAngle(z, roll);
+      camera(p, l, fov = 45, roll = 0) { if (Array.isArray(p)) p = V(...p); if (Array.isArray(l)) l = V(...l); const H = globalThis.__cinemaHold; if (H) [p, l, fov, roll] = H.on && H.world || (H.world = [p.clone(), l.clone(), fov, roll]);   // as in kit.mjs: the lens stands, the scene runs on
+        const f = Math.tan(fov * Math.PI / 360), asp = gfx.W / gfx.H, z = cam.uZ.value.copy(l).sub(p).normalize(); cam.uRo.value.copy(p); cam.uX.value.set(-z.z, 0, z.x).normalize(); if (roll) cam.uX.value.applyAxisAngle(z, roll);
         cam.uY.value.crossVectors(cam.uX.value, z).normalize().multiplyScalar(f); cam.uX.value.multiplyScalar(f * asp);
         const c = S.camera; c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(l); if (roll) c.rotateZ(-roll); c.fov = fov; c.aspect = asp; c.near = .01; c.far = 1e5; c.updateProjectionMatrix(); c.updateMatrixWorld(); return W; },   // so kit.label finds its place
       project(p) { const v = V(...(p.toArray ? p.toArray() : p)).sub(cam.uRo.value), z = v.dot(cam.uZ.value); if (z <= 0) return null; return [v.dot(cam.uX.value) / cam.uX.value.lengthSq() / z, v.dot(cam.uY.value) / cam.uY.value.lengthSq() / z, z]; },   // clip x, clip y, depth

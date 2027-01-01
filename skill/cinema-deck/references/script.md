@@ -152,6 +152,8 @@ Required for every scene. A picture can be complete and still look left behind; 
 - **What moves by itself in every layer,** front, middle and back, and how fast? The event of the beat and the camera do not count. The names are those from the table of things.
 - **Is the place empty on purpose?** Then the line `Empty, beat 3:` gives the reason, and the audience has to see it in the picture. One layer alone can be empty, too: `Empty, beat 2, back: the lens looks straight down, nothing lies behind the table.`
 
+**Does only the camera move?** `motion.mjs` stops the lens and measures each beat again. If almost nothing is left, the beat has no event: let the thing itself do something. Only when the move is what the beat says, write the reason under Life: `Camera alone, beat 1: the bridge holds still, that is the sentence; only we walk.`
+
 The build stops when a beat has fewer than three layers with life and no reason. Counted on the scripts: in the example deck this was so in 12 of 19 beats, in thirteen scenes that work in 16 of 43, most of them views from very near or from above. A sheet of paper needs one: the hand that wrote on it, a light that wanders, an edge that lifts. Life belongs to the place and never stands there as a single prop: one gull is decoration, gulls behind a boat are a morning. How it is built: [pass 4](passes.md).
 
 ## Counts as a fault

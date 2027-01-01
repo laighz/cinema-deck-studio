@@ -39,6 +39,7 @@ const CUTS = {
 const FILMED = /\b(photograph(?:s|ed|ing)?|exposures?|time-?\s?lapse|slow[ -]motion|drone|helicopter|zoom(?:s|ed)? (?:lens|in|out)|tele(?:photo)? lens|macro (?:lens|shot)|x-?ray (?:photo|picture)|satellite (?:photo|picture|image))\b/i;
 const CAMERA = /^(the )?(camera|shot|view|we)\b|\b(camera (?:moves|pans|orbits|pushes|pulls|flies|circles|zooms))\b/i;
 
+const LOOKS = /\b(smooth\w*|elegant\w*|seamless\w*|dynamic\w*|stylish\w*|cinematic\w*|variety|looks? (?:good|nice|cool|great)|transitions?|flows?)\b/i;   // said of any cut, so of none
 const text = v => typeof v === 'string' ? v.trim() : '';
 const stem = w => w.toLowerCase().replace(/(?<=\w{2})ies$/, 'y').replace(/(?<=\w{3})(?:ing|ed)$|(?<=[xz]|[sc]h|ss)es$|(?<=\w{2}[^s])s$/, '').replace(/(?<=\w{2})e$/, '');   // shoes = shoe, closed = close; red stays red
 const bag = s => new Set((text(s).toLowerCase().match(/[a-z0-9äöüß]+/gi) || []).filter(w => (w.length > 2 || /\d/.test(w)) && !STOP.has(w)).map(stem));
@@ -104,6 +105,11 @@ export function checkBoard(content, { models = null, read = null } = {}) {
       if (bag(l.line).size < 3) say.push(at + '.link.line: one sentence that leads from the slide before to this one.');
       if (!text(l.carries)) say.push(at + '.link.carries: missing. Which object, shape or light is in the last frame before the cut and in the first one after it?');
       else for (const [side, from] of [['the slide before (' + seq[i - 1] + ')', before], ['this slide', b]]) if (from && share(l.carries, pictures(from)) < .5) say.push(at + '.link.carries: "' + l.carries + '" does not appear in the frames of ' + side + '. Missing there: ' + words(l.carries).filter(w => !bag(pictures(from)).has(stem(w))).join(', ') + '. Both slides have to name the same thing with the same word in a "frame", "change", "world" or "hero.what": show it there, or carry something else.');
+      // why the picture is cut here and in this way: one sentence somebody can say aloud
+      if (bag(l.why).size < 4) say.push(at + '.link.why: ' + (text(l.why) ? 'too short' : 'missing') + '. Say in one sentence why the picture changes here, and why with this cut. If you find no reason, change the cut or leave the two scenes as one.');
+      else { if (LOOKS.test(l.why) && share(l.carries, l.why) < .5) say.push(at + '.link.why: "' + text(l.why).match(LOOKS)[0] + '" is a look and no reason. What does the room understand through the cut that it did not know before?');
+        else if (text(l.carries) && share(l.carries, l.why) < .5) warnings.push(at + '.link.why does not mention "' + l.carries + '", which the cut carries. What becomes of it on the other side?');
+        if (share(l.line, l.why) > .8) warnings.push(at + '.link.why repeats link.line. The line is what you say; the reason is what the cut does.'); }
       if (before) { const sameKind = ['medium', 'light', 'scale'].filter(k => text(b[k]) && text(b[k]).toLowerCase() === text(before[k]).toLowerCase());
         if (sameKind.length > 1) warnings.push(at + ': same ' + sameKind.join(' and ') + ' as the slide before. Neighbours should not look alike.'); }
       if (i > 2 && [i - 1, i - 2].every(j => board[seq[j]]?.link && text(board[seq[j]].link.word).toLowerCase() === text(l.word).toLowerCase())) warnings.push(at + '.link.word: "' + l.word + '" three times in a row. Where does the argument turn?');
@@ -204,7 +210,7 @@ export function boardText(content) {
   if (st.thesis) out.push('**Thesis.** ' + dot(st.thesis), '', '**Audience.** ' + dot(st.audience) + ' ' + st.minutes + ' minutes. **They leave with:** ' + dot(st.action), '');
   const peaks = content.sequence.filter(id => b[id]?.peak); for (const id of peaks) out.push('**The peak: ' + (content.scenes[id].title || id) + '.** ' + dot(b[id].unfilmable) + ' It carries the claim people nod at but do not feel: ' + dot(b[id].claim), '');
   if (st.callback) out.push('**What comes back.** ' + up(st.callback.detail) + ': first ' + dot(st.callback.first) + ' Last ' + dot(st.callback.last) + (text(b.running) ? ' Running through the deck: ' + dot(b.running) : ''), '');
-  content.sequence.forEach((id, i) => { const s = b[id]; if (!s) return; if (s.link) out.push('> **' + s.link.word + '** … ' + s.link.line + ' *(carried over: ' + s.link.carries + ')*', '');
+  content.sequence.forEach((id, i) => { const s = b[id]; if (!s) return; if (s.link) out.push('> **' + s.link.word + '** … ' + s.link.line + ' *(carried over: ' + s.link.carries + (text(s.link.why) ? '. Why this cut: ' + text(s.link.why).replace(/\.$/, '') : '') + ')*', '');
     out.push('## ' + (i + 1) + '. ' + (content.scenes[id].title || id) + (s.peak ? ' (the peak)' : ''), '', '**Claim.** ' + dot(s.claim), '', ...(text(s.shot) ? ['**The shot.** ' + dot(s.shot) + (text(s.over) ? ' *' + dot(s.over) + '*' : ''), ''] : []), '**Picture.** ' + up(s.hero?.what) + ': ' + dot(s.hero?.why), '', '**World.** ' + up(s.world) + [s.medium, s.light, s.scale].filter(Boolean).map(x => ' · ' + x).join(''), '',
       '| Beat | Role | End frame | What changes | On screen |', '|---|---|---|---|---|', ...(s.beats || []).map((x, k) => '| ' + [id + '.' + (k + 1), (role[id + '.' + (k + 1)] || []).join(', '), x.frame, x.change, shown(content.scenes[id].beats[k])].join(' | ') + ' |'), '',
       '**Only here.** ' + dot(s.onlyHere), ...(s.render ? ['', '**Rendered as ' + s.render.how + '.** ' + up(dot(s.render.why)) + (s.render.effect ? ' Effect: ' + dot(s.render.effect) : '')] : []), ...(s.peak ? ['', '**The shot nobody could film.** ' + dot(s.unfilmable)] : []), ...(s.surprise ? ['', '**Surprise.** ' + dot(s.surprise)] : []), ...(s.asks ? ['', '**Now they ask:** ' + s.asks] : []), ''); });

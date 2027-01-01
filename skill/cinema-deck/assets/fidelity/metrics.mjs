@@ -197,6 +197,10 @@ export function events(rows, summit) {
 // Does the sound come when something happens? row: one beat of motion.mjs with `cues` [[second, name, options], …]. The largest movement of a beat wants a sound
 // that starts with it or lands in it; a blow needs something that is hit. Half a second counts as together: a whoosh starts before, a thud ends the way.
 const BLOWS = new Set(['thud', 'snap', 'boom', 'slam', 'splash', 'stamp', 'press', 'gong', 'thunder', 'rocks', 'shutter', 'door']);
+/** What is left of a beat when the lens stops. still: for every second of the beat [mean change, change of the field of 16 x 9 that changes most], measured by motion.mjs with a camera that stands.
+ *  Ripples on water, drifting dust and grass reach .03 to .09 in the busiest field, every event so far more than .25. first: in the first beat of a scene the first second belongs to the cut. */
+export const STILL = .1;
+export function lensOnly(still, first = false) { const s = (still || []).slice(first ? 1 : 0); if (!s.length) return null; const most = Math.max(...s.map(x => x[1])); return most < STILL ? most : null; }
 export function soundOnPicture({ curve, step, peak, rest, cues }) {
   if (!cues) return []; const say = [], from = Math.ceil(.5 / step), up = v => v > rest + .25 * (peak - rest), time = k => (k + .5) * step, near = t => { let m = 0; curve.forEach((v, k) => { if (Math.abs(time(k) - t) <= .5 + step / 2) m = Math.max(m, v); }); return m; };
   if (peak >= .25) { let k = from; for (let i = from; i < curve.length; i++) if (curve[i] > curve[k]) k = i; let a = k, b = k; while (a > from && up(curve[a - 1])) a--; while (b < curve.length - 1 && up(curve[b + 1])) b++; const lo = time(a) - .6, hi = time(b) + .6; if (!cues.some(c => c[0] >= lo && c[0] <= hi)) say.push(`the largest movement, around ${time(k).toFixed(1)} s, has no effect; fine when a lasting sound (audio.param) carries it`); }

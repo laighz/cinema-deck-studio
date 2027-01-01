@@ -1050,9 +1050,10 @@ ${LX.BODY}`;
   // the last step of every camera: the shape of the window, slow breathing, the mouse, roll, focus. enter: how much farther away the lens begins while the scene comes in
   const AIM = { a: V(), b: V() };
   function aim(S, state, pos, look, { fov, roll = 0, aperture = 0, focus, focusSet = false, enter = 0 }) {
+    let t = S.still ? 0 : state.t || 0;   // the lens breathes a little, unless the script wants it to stand
+    const H = globalThis.__cinemaHold; if (H) [pos, look, fov, roll, t] = H.on && H.lens || (H.lens = [V().copy(pos), V().copy(look), fov, roll, t]);   // motion.mjs stops the lens and lets the scene run on
     const { a, b } = AIM, aspect = gfx.W / gfx.H; S.camera.aspect = aspect; S.camera.fov = fov * (aspect < 1.58 ? 1.15 : 1);
     a.subVectors(pos, look); const dist = a.length(); a.multiplyScalar(Math.max(1, Math.pow(1.6 / aspect, .8)) * (1 + enter * (1 - smooth((state.enter ?? 1) * 1.35))));
-    const t = S.still ? 0 : state.t || 0;   // the lens breathes a little, unless the script wants it to stand
     b.copy(look).add(a); b.x += Math.sin(t * .21) * .008 * dist + (ctx.mouse?.x ?? 0) * .02 * dist;
     b.y += Math.sin(t * .17) * .003 * dist + (ctx.mouse?.y ?? 0) * .01 * dist;
     S.camera.position.copy(b); const steep = smooth((Math.abs(a.y) / Math.max(1e-6, a.length()) - .94) / .05); S.camera.up.set(0, 1 - steep, -steep * Math.sign(a.y || 1)); S.camera.lookAt(look);   // straight down: north is up, no spinning

@@ -240,7 +240,7 @@ export function cinemaFlat(ctx, { THREE, gfx, view, clamp, smooth, FONTS, balanc
       const rides = i => i > 0 && !!views && V(i) !== V(i - 1);
       const flight = { to, V, landing: i => moves(i) ? len(i) * .88 : rides(i) ? Math.min(move, dur[i] * .7) * .92 : 0, time, zoomAt,
         clock: (state, i) => Math.max(0, time(state, i) - flight.landing(i)),   // seconds since beat i landed
-        update(state) { F.zoom = zoomAt(state); F.before = zoomAt(state, .022); F.pan = views || camera ? [pan(state, 0), pan(state, .022)] : null;
+        update(state) { F.zoom = zoomAt(state); F.before = zoomAt(state, .022); F.pan = views || camera ? [pan(state, 0), pan(state, .022)] : null; const H = globalThis.__cinemaHold; if (H) [F.zoom, F.before, F.pan] = H.on && H.flat || (H.flat = [F.zoom, F.zoom, F.pan && [F.pan[0], F.pan[0]]]);
           // the clock of a sheet starts at its landing; seen again later in an endless flight it starts anew
           F.clock = level => { if (E && level > to[E.beat - 1]) { const s = time(state, E.beat), goal = level - to[E.beat - 1] - E.lead; if (run(s) < goal) return 0; let a = 0, b = s; for (let k = 0; k < 26; k++) { const m = (a + b) / 2; if (run(m) < goal) a = m; else b = m; } return s - b; }
             const i = to.indexOf(level); return i < 0 ? 0 : flight.clock(state, i); };

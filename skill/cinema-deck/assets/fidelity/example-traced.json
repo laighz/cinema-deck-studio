@@ -135,7 +135,8 @@
       "link": {
         "word": "so",
         "carries": "the rock tower",
-        "line": "So the tower goes under one sheet with one question."
+        "line": "So the tower goes under one sheet with one question.",
+        "why": "The rock tower sinks out of focus and a sheet lies over it, because the question covers it for now and its corner gives it back."
       },
       "onlyHere": "The question asks for the lantern of the first beat, and the rock lies under the paper it is printed on",
       "beats": [

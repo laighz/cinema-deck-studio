@@ -19,6 +19,17 @@ Write the grades and the weaknesses into `review/scores.md`, one round under the
 
 The sentence a critic writes is the way to the repair: look it up in [techniques](techniques.md), which is sorted by such sentences.
 
+## Before the critics: our picture beside the target
+
+```
+node assets/fidelity/beside.mjs review/stopped-2.png references/targets/futures-3.jpg beside.png
+```
+
+One sheet, two rows: each picture as outlines, as coarse colour areas, as greys in eight steps and as a histogram. Below stands the largest difference in one sentence, in the terminal all of them. Look at the sheet before every round with critics and say that sentence aloud. Then decide whether it is a fault: the tool measures a distance, it does not know which side is right.
+
+- **Colours and brightness count only at a similar hour.** The tool guesses the hour from the picture and is sometimes wrong; `--hour same` or `--hour other` overrules it. Bright scenes outdoors are held against `futures-3.jpg`.
+- **Of the outlines only the amount and the spread count,** never the motif. In the target they crowd into the one thing the picture is about. When ours cover the whole frame evenly, nothing stands out, however good every single thing is.
+
 ## Better, or only different?
 
 Grades swing by one to three points from critic to critic, so a repair that lifts a frame a little does not show in them. A pair does. Keep the old review folder, build the new version, and let two strangers choose:
@@ -36,6 +47,21 @@ Both versions carry the same page number, or none (`"pages": "none"` in both top
 Ask them to describe L and R before they choose, or a small difference is decided by habit: in our second test both critics took the right side both times, whatever stood there. That is what the swapped sides are for.
 
 A change stays when both choose it. When both choose the old frame, take the change back, however much work it was. When they choose different versions, the change does not matter: spend the time elsewhere, but read what both name as still weak. In the first test two critics agreed on eight of eight pairs: six repairs stayed, two went. The same change was invisible in the grades (11.0 against 10.7).
+
+## The short jury: four questions for the whole deck
+
+Scene by scene everything can be good and the talk still has no middle. So when the deck is finished, one stranger sees all of it once: every beat with at least three pictures (`film.mjs deck.html jury/ --step 2`, one sheet per scene), the middle and the end of every cut, and the words (`words.mjs export`). Nothing about the plan, no storyboard, no script.
+
+**Last frames alone mislead.** In the first test the jury had one picture per beat. It asked for a chain that breaks close to the lens, which happens at second 1.5, and called a cut a glitch whose picture lands exactly in its frame. So check every complaint in the film before you build.
+
+> You are a guest at this talk and see it for the first time. Open only the sheets in `<jury folder>` in the order of the talk and `<words.md>`. Answer four questions, each with the scene, the beat and one sentence:
+> 1. Which picture could come from any talk?
+> 2. Which beat is the weakest, and why: does nothing happen, is it repeated, is it unclear, is it too long?
+> 3. Where is the climax? Is it stronger than everything before it?
+> 4. Which line sounds as if a machine had written it?
+> Then name at most three improvements, the largest first, each with the beat and what should be different in the picture or in the words. Praise nothing and grade nothing.
+
+Carry out these three and no more, then deliver. A list of twelve makes a deck that is polished everywhere and better nowhere. If an improvement contradicts a fact, a source or something the user has approved, leave it and say so. The questions follow the jury of Cinecode (MIT, Copyright (c) 2026 Sarp Yıldız), which asks them about a film.
 
 ## What critics found most often
 

@@ -56,6 +56,7 @@
 | back | water | swell of 17 m runs on by 5 m in a second, small waves of 3.3 m by 2.3 m in a second, the streaks of foam ride on them | 3 |
 
 Empty, beat 1, front: rail and walkway beside us stand as if nothing could ever move them; that is what the caption says and what beat 3 takes back.
+Camera alone, beat 1: the bridge holds still, that is the sentence; only we walk, and the fog drifts a little. Beat 3 takes the stillness back.
 Empty, beat 3, front and middle: lens and road stand still after the swing, so that the gap between the dashed line and the edge can be read like a ruler.
 
 ## Counts as a fault

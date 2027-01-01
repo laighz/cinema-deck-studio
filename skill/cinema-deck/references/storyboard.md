@@ -152,7 +152,8 @@ One entry per scene, in deck order:
     "render": { "how": "simulated", "why": "the audience has to watch the paper fall and pile up to feel the length",
                 "effect": "a paper strip with its own weight, curl and light shining through the overlaps" },
     "peak": true, "unfilmable": "a till prints one receipt 113 times as long as the last without the paper ever tearing",
-    "link": { "word": "but", "carries": "the tray", "line": "The tray looks harmless, but someone kept the receipt." },
+    "link": { "word": "but", "carries": "the tray", "line": "The tray looks harmless, but someone kept the receipt.",
+              "why": "The tray stays where it is and the till grows around it, because the cost was beside it all the time." },
     "beats": [
       { "frame": "A white receipt the length of a finger hangs from the printer next to the tray", "view": "eye level, an arm away", "change": "the printer prints one short line" },
       { "frame": "The receipt hangs over the counter edge and coils on the tiles in loose heaps", "view": "from the floor, looking up at the counter", "change": "the paper keeps coming and falls to the floor", "fact": "beef-protein" }
@@ -168,6 +169,8 @@ One entry per scene, in deck order:
 `hero.many`: the number of them when the scene shows a dozen or more small ones (51 figures on a field); the checker then does not ask for a file that survives a close-up.
 
 `link.carries` must be visible in both scenes; the checker compares words, so name the thing with the same noun in `carries`, in a frame of the previous scene and in a frame of this one. The words are only the claim. The proof is `cut-<scene>.png` in the review folder: point at the thing in both halves. If you cannot, change a picture, not the word. `link.word` is one of *but, so, therefore, because*. The first scene has no link.
+
+`link.why` is the reason for the cut, in one sentence you could say aloud: why the picture changes here, and why with this cut. It names what `carries` names and says what becomes of it on the other side. "A smooth transition" fits every cut, so it is no reason, and the build stops. If you find no reason, change the cut.
 
 **Neighbours stand on different ground.** Two deep scenes in a row on the same concrete, sand or table read as one scene, whatever happens on them. Change ground, height of the camera and time of day together.
 

@@ -28,6 +28,7 @@ So the reference is not busy. A scene opens almost still, and then **one** thing
 - Take it from the claim. In the example deck: a chain snaps, film goes on rank after rank, the camera falls into a crack and its walls part, 54 of 64 pages light up.
 - Let the event use the whole frame. A number that counts up in a corner moves nothing for the back row.
 - The peak of the talk has the largest event. `motion.mjs` says `tame peak` when more happens in half of the other scenes: the peak is in the wrong place, or its event is too small.
+- **A camera move alone is no event.** The number above counts the whole picture, so a long flight past things that do nothing looks like an event. `motion.mjs` therefore stops the lens and measures again (column `lens stopped`) and names every beat in which almost nothing is left. Then the thing itself has to act, or the script says why the move is the message ([life](script.md#life)). After the event the picture stands; nothing has to keep moving.
 - Do not repair a quiet scene with more small motion (drifting dust, a swaying camera). That raises what is left at the end, not the event.
 
 ## Which cut for which hand-over
