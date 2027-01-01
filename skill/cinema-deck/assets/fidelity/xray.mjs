@@ -9,9 +9,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { openDeck } from './open.mjs';
+import { chromium } from './browser.mjs';
 
 /* runs in the page: hooks the renderer, then measures one moment of one scene */
 function probe() {
@@ -62,8 +62,8 @@ function probe() {
   X.state = () => { const out = {}; for (const { scene, camera } of X.draws) { if (!camera.isPerspectiveCamera) continue; scene.traverse(o => { if (!solid(o) || out[o.id]) return; const u = {}; for (const [k, x] of Object.entries(o.material.uniforms || {})) { const v = x?.value; if (typeof v === 'number') u[k] = num(v); else if (v && (v.isVector2 || v.isVector3 || v.isVector4 || v.isColor)) u[k] = vec(v, 4).join(); } const e = o.matrixWorld.elements; out[o.id] = { name: name(o), on: shown(o), at: [e[12], e[13], e[14]].map(num).join(), pose: [...e].map(num).join(), n: copies(o), u }; }); } return out; };
 }
 
-export async function xray({ deck, out = null, only = [], at = [0, .5, 1], step = 0, size = [640, 360], parts = 60, chromium, log = () => {} }) {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.env.CINEMA_TEST_WEBGL === 'gpu' ? ['--use-gl=angle'] : [])] });
+export async function xray({ deck, out = null, only = [], at = [0, .5, 1], step = 0, size = [640, 360], parts = 60, log = () => {} }) {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.env.CINEMA_TEST_WEBGL === 'gpu' ? ['--use-gl=angle'] : [])] });
   const page = await (await browser.newContext({ offline: true, viewport: { width: size[0], height: size[1] } })).newPage(); page.setDefaultTimeout(9e5); const result = {};
   try {
     await openDeck(page, deck);
@@ -131,6 +131,5 @@ function text(id, one) {
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2), take = (name, or) => { const i = args.indexOf(name); return i < 0 ? or : args.splice(i, 2)[1]; }, at = take('--at', '0,.5,1').split(',').map(Number), size = take('--size', '640x360').split('x').map(Number), parts = Number(take('--parts', '60')), step = Number(take('--step', '.5')), [deck, out = 'xray', ...only] = args;
   if (!deck || !existsSync(deck) || at.some(v => !(v >= 0 && v <= 1.5))) { console.error('Usage: node xray.mjs deck.html xray/ [scene ...] [--at 0,.5,1] [--step .5] [--size 640x360] [--parts 60]'); process.exit(1); }
-  const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
-  await xray({ deck, out, only, at, step, size, parts, chromium, log: x => console.log(x) }).catch(e => { console.error('Cinema Deck: ' + e.message); process.exitCode = 1; });
+  await xray({ deck, out, only, at, step, size, parts, log: x => console.log(x) }).catch(e => { console.error('Cinema Deck: ' + e.message); process.exitCode = 1; });
 }

@@ -15,14 +15,12 @@
 //
 // Look at contact.png, squint.png (is there one hero shape per frame?) and every compare-*.png before you call a scene finished. metrics.json lists, per frame,
 // the value range, dark anchor, highlights and haze, and the rules a frame misses (see metrics.mjs).
-import { createRequire } from 'node:module';
 import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { resolve, join, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { measure, judge, row, changed, planes, ground } from './metrics.mjs';
+import { chromium } from './browser.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const argv = process.argv.slice(2);
 const compare = [];
@@ -54,9 +52,8 @@ await mkdir(out, { recursive: true });
 // quietly break another one (a light that went out, an object that no longer arrives).
 const last = join(out, 'last'), old = new Set(); if (!plain) { await rm(last, { recursive: true, force: true }); await mkdir(last, { recursive: true }); }
 const keep = async name => { if (!plain) try { await rename(join(out, name), join(last, name)); old.add(name); } catch {} };
-const sandbox = process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0;
 const args = process.env.CINEMA_TEST_WEBGL === 'gpu' ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-const browser = await chromium.launch({ chromiumSandbox: sandbox, args });
+const browser = await chromium.launch({ args });
 const errors = [];
 const shots = [], film = new Map(), AT = [.15, .45, .75];
 const html = (body, cols, w) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>

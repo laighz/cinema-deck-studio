@@ -2,7 +2,8 @@
 //   node load.mjs deck.html [scene] [--at 1:8,2:4] [--things 14] [--strict]
 // For every moment: draw calls and triangles of all passes together (picture, shadow map, water mirror), corners computed, bytes sent to the card, and which things carry the weight.
 // Budget (see references/passes.md): 1.2 M triangles in the picture, 1.6 M with shadows and mirror, 90 draw calls in the picture. Milliseconds need the real machine: build with --cost, or open deck.html?bench.
-import { createRequire } from 'node:module'; import { openDeck } from './open.mjs';
+import { openDeck } from './open.mjs';
+import { chromium } from './browser.mjs';
 export const BUDGET = { picture: 1.2e6, all: 1.6e6, calls: 90 };
 /** rows of draws [target, triangles, copies] to the sums a budget needs. The picture is the largest pass with bodies in it that has the shape of the screen: a shadow map is a square and often larger. */
 export function sums(draws) { const by = new Map(); for (const [t, n, c] of draws) { const q = by.get(t) || { target: t, calls: 0, triangles: 0 }; q.calls++; q.triangles += n * c; by.set(t, q); } const side = t => t.split('x').map(Number), area = t => side(t)[0] * side(t)[1], solid = [...by.values()].filter(q => q.triangles > 200 && side(q.target)[0] !== side(q.target)[1]), main = solid.sort((a, b) => area(b.target) - area(a.target))[0];
@@ -12,8 +13,7 @@ export const over = s => Object.keys(BUDGET).filter(k => s[k] > BUDGET[k]).map(k
 const main = async () => {
   const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1]; }, at = opt('at'), top = +opt('things', 12), strict = args.includes('--strict'), [deck, only] = args.filter(a => !a.startsWith('--'));
   if (!deck) { console.log('node load.mjs deck.html [scene] [--at 1:8,2:4] [--things 12] [--strict]'); process.exit(2); }
-  const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
-  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: false, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ offline: true, viewport: { width: 320, height: 180 } })).newPage(); p.setDefaultTimeout(6e5);
+  const b = await chromium.launch({ chromiumSandbox: false, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ offline: true, viewport: { width: 320, height: 180 } })).newPage(); p.setDefaultTimeout(6e5);
   await p.addInitScript(() => { const P = WebGL2RenderingContext.prototype, W = globalThis.__load = { on: false, draws: [], bytes: 0 }; let vp = '0x0';
     const wrap = (n, f, draw) => { const old = P[n]; P[n] = function (...a) { f(a); if (draw && W.on) return; return old.apply(this, a); }; };   // counted, not drawn: software would need seconds
     wrap('viewport', a => { vp = a[2] + 'x' + a[3]; }); const add = (n, c) => W.on && W.draws.push([vp, n / 3, c]);

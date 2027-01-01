@@ -6,10 +6,10 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium } from '../skill/cinema-deck/assets/fidelity/browser.mjs';
 
 const kit = fileURLToPath(new URL('../skill/cinema-deck/assets/fidelity/', import.meta.url)), dir = await mkdtemp(join(tmpdir(), 'cinema-')), deck = process.argv[2] || join(dir, 'deck.html'), topic = join(kit, '.cost-' + process.pid + '.json');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.getuid?.() !== 0, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   if (!process.argv[2]) { const t = JSON.parse(await readFile(join(kit, 'example-templates.json'), 'utf8')); t.sequence = ['still']; t.scenes = { still: t.scenes.still }; await writeFile(topic, JSON.stringify(t)); execFileSync('node', [join(kit, 'build.mjs'), topic, deck, '--draft', '--cost'], { stdio: 'pipe' }); }
   const page = await (await browser.newContext({ offline: true, viewport: { width: 240, height: 135 } })).newPage(); page.setDefaultTimeout(3e5); const errors = []; page.on('pageerror', e => errors.push(e.message));

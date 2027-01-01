@@ -2,13 +2,11 @@
 // node bench-run.mjs deck.html [--fast] [--size 1920x1080] [--json out.json]
 // Use it on the computer that will present. It reports the GPU it ran on; "SwiftShader" means no GPU was used
 // and the numbers say nothing about the talk.
-import { createRequire } from 'node:module';
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { chromium } from './browser.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const argv = process.argv.slice(2);
 const deck = argv.find(a => !a.startsWith('--') && /\.html?$/.test(a));
 if (!deck) { console.error('Usage: node bench-run.mjs deck.html [--fast] [--size 1920x1080] [--json out.json]'); process.exit(1); }

@@ -32,7 +32,7 @@ The script fixes the picture and names the technique for every thing. How the co
 
 Nobody types numbers off a script. `script.mjs code topic.json <scene>` writes a scene that runs at once: the lens follows the camera tables, the words stand in their places, and every thing of the plan is a grey box of the right size, at the right place, in the colour of the frame table. Its line says with what to replace it. The events of every beat stand with their seconds where `update` needs them.
 
-The scene reads `spec.script`, and the build fills that from `script/<scene>.md`:
+The scene reads `spec.script`, and the build fills that from `script/<scene>.md`. As soon as the words `spec.script` stand in a scene file, its script has to exist, also for `--draft`:
 
 ```js
 const D = spec.script, tower = D.places['near tower'];   // { at, from, to, size, body, light, shade }, in units of the plan

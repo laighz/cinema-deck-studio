@@ -4,25 +4,24 @@
 // White must stay white: in the shade its blue may exceed its red by at most the palette's `cool` (kit.mjs, PALETTES). Prints one line per palette, writes
 // board.png, and with --check exits 1 when a palette breaks the rule. Run it after every change to light.mjs or to a palette.
 import { mkdir, writeFile, rm, mkdtemp, copyFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium } from './browser.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; };
 const only = opt('--palette'), check = args.includes('--check'), out = resolve(args.filter(a => !a.startsWith('--'))[0] || 'out/lightboard');
 export const PALETTES = ['night', 'dusk', 'dawn', 'sunset', 'gold', 'hall', 'studio'];
 const SLACK = 1.3;   // the film curve and the grade push colours a little further than the light itself
 
-const { chromium } = createRequire(import.meta.url)('playwright');
 await mkdir(out, { recursive: true });
 const dir = await mkdtemp(join(tmpdir(), 'lightboard-')), names = only ? only.split(',') : PALETTES;
 const topic = { title: 'Light board', locale: 'en', sequence: names, scenes: Object.fromEntries(names.map(n => [n, { title: n, module: './lightboard.js', options: { palette: n }, beats: [{ caption: '', notes: 'Light board.', seconds: 2 }] }])) };
 await writeFile(join(dir, 'topic.json'), JSON.stringify(topic)); await copyFile(join(HERE, 'scenes/lightboard.js'), join(dir, 'lightboard.js'));
 const built = spawnSync(process.execPath, [join(HERE, 'build.mjs'), join(dir, 'topic.json'), join(dir, 'board.html'), '--draft'], { encoding: 'utf8' });
 if (built.status) { console.error(built.stdout + built.stderr); process.exit(1); }
-const browser = await chromium.launch({ chromiumSandbox: process.getuid?.() !== 0, args: process.env.CINEMA_TEST_WEBGL === 'gpu' ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: process.env.CINEMA_TEST_WEBGL === 'gpu' ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ offline: true, viewport: { width: 960, height: 540 } })).newPage(), errors = [], shots = []; let bad = 0;
 page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 1200)));
 await page.goto('file://' + join(dir, 'board.html') + '?headless'); await page.waitForFunction(() => window.ready === true, null, { timeout: 120000, polling: 100 });

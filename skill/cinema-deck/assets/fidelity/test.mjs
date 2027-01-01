@@ -1,13 +1,11 @@
 import { metal } from './metal.mjs';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { beatCounts } from './runtime.mjs';
+import { chromium } from './browser.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const file = resolve(process.argv[2] || 'cinema-deck.html');
 const directory = process.env.SHOTS_DIR ? resolve(process.env.SHOTS_DIR) : null;
 const only = new Set((process.env.REFERENCE_TEST_SCENES || '').split(',').filter(Boolean));
@@ -70,7 +68,7 @@ async function seek(page, id, beat, t) {
 
 try {
   if (directory) await mkdir(directory, { recursive: true });
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0, args });
+  browser = await chromium.launch({ args });
   const paths = process.env.COMPARE_ORIGINAL
     ? [['earlier', process.env.COMPARE_EARLIER], ['original', process.env.COMPARE_ORIGINAL], ['adapted', file]].filter(([, path]) => path)
     : [];

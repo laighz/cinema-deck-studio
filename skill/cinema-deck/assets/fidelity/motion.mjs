@@ -11,11 +11,10 @@
 // With --out the list goes to <deck>-motion.json; sounds.mjs --deck topic.json out.wav --cues <that file> then plays the whole talk with its effects.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { createRequire } from 'node:module';
 import { events, soundOnPicture } from './metrics.mjs';
 import { openDeck } from './open.mjs';
+import { chromium } from './browser.mjs';
 
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const args = process.argv.slice(2), take = name => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
 const crackle = args.includes('--flicker'); if (crackle) args.splice(args.indexOf('--flicker'), 1);
@@ -24,7 +23,7 @@ if (!args.length) { console.error('Usage: node motion.mjs deck.html [...] [--out
 const quart = v => { const s = [...v].sort((a, b) => a - b), at = q => s[Math.min(s.length - 1, Math.floor(q * s.length))]; return s.length ? [at(.25), at(.5), at(.75)] : [0, 0, 0]; };
 const middle = v => quart(v)[1];
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const eye = await (await browser.newContext()).newPage();   // decodes the screenshots and compares each with the one before
 await eye.evaluate(() => { let prev = null; window.diff = async (b64, first) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(160, 90).getContext('2d'); g.drawImage(im, 0, 0, 160, 90);
   const a = g.getImageData(0, 0, 160, 90).data; let e = 0, w = 0, m = 0; for (let i = 0; i < a.length; i += 4) { const lo = Math.min(a[i], a[i + 1], a[i + 2]); if (lo > 246) w++; m += Math.max(a[i], a[i + 1], a[i + 2]); if (!first) e += Math.max(Math.abs(a[i] - prev[i]), Math.abs(a[i + 1] - prev[i + 1]), Math.abs(a[i + 2] - prev[i + 2])); } prev = a; const n = 160 * 90; return [e / (n * 255), w / n, m / (n * 255)]; }; });

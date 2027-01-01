@@ -7,12 +7,11 @@
 //   out/b/pair1.jpg ...   the same pairs with the sides swapped, for a second critic
 //   out/key.txt           which side is new; do not show it to a critic
 // Give each critic one folder and the question in references/critic.md#better-or-only-different. A change counts when both choose it; when they choose different versions it was habit (one side looks nicer) or does not matter.
-import { createRequire } from 'node:module';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { changed, frameLabel, isFrame } from './metrics.mjs';
+import { chromium } from './browser.mjs';
 
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const [older, newer, out, ...only] = process.argv.slice(2);
 if (!older || !newer || !out) { console.error('Usage: node pairs.mjs <old review folder> <new review folder> <out folder> [frame ...]'); process.exit(1); }
 const frames = async d => (await readdir(resolve(d)).catch(() => { console.error('Cinema Deck: there is no folder ' + d + '.'); process.exit(1); })).filter(isFrame);
@@ -22,7 +21,7 @@ const label = frameLabel;
 const coin = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 13) & 1; };   // the same frame always lands on the same side
 
 const differ = await changed(both.map(f => [join(resolve(older), f), join(resolve(newer), f)]));
-const browser = await chromium.launch({ chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 }), page = await browser.newPage(), key = []; let n = 0, same = 0;
+const browser = await chromium.launch(), page = await browser.newPage(), key = []; let n = 0, same = 0;
 try {
   for (const d of ['a', 'b']) await mkdir(join(resolve(out), d), { recursive: true });
   for (const [i, f] of both.entries()) {

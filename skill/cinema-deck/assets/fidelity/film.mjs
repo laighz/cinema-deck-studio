@@ -10,15 +10,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { createRequire } from 'node:module';
 import { openDeck } from './open.mjs';
+import { chromium } from './browser.mjs';
 
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const args = process.argv.slice(2), take = (name, or) => { const i = args.indexOf(name); return i < 0 ? or : args.splice(i, 2)[1]; };
 const at = take('--at', ''), step = Number(take('--step', '.5')), size = take('--size', at ? '960x540' : '640x360').split('x').map(Number), [deck, out = 'film', ...only] = args;
 if (!deck || !existsSync(deck) || !(step > 0)) { console.error('Usage: node film.mjs deck.html film/ [scene ...] [--step .5] [--size 640x360]'); process.exit(1); }
 await mkdir(resolve(out), { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const open = async o => { const p = await (await browser.newContext({ offline: true, ...o })).newPage(); p.setDefaultTimeout(9e5); return p; };
 const page = await open({ viewport: { width: size[0], height: size[1] } }), eye = await open(), print = await open({ viewport: { width: 1840, height: 900 } });
 await eye.evaluate(() => { let prev = null; window.diff = async b64 => { const im = new Image(); im.src = 'data:image/jpeg;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(160, 90).getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 160, 90); const a = g.getImageData(0, 0, 160, 90).data, f = new Float64Array(144); if (prev) for (let y = 0; y < 90; y++) for (let x = 0; x < 160; x++) { const i = (y * 160 + x) * 4; f[(y / 10 | 0) * 16 + (x / 10 | 0)] += Math.max(Math.abs(a[i] - prev[i]), Math.abs(a[i + 1] - prev[i + 1]), Math.abs(a[i + 2] - prev[i + 2])) / 25500; } const first = !prev; prev = a; return first ? 1 : Math.max(...f); }; });   // the field that changed most: a small thing that leaves counts, too

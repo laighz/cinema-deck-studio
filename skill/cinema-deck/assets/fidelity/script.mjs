@@ -13,9 +13,9 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { applyFacts } from './facts.mjs';
+import { chromium } from './browser.mjs';
 
 // the fields of a beat: [heading, what it has to say, words at least]
 export const FIELDS = [
@@ -415,7 +415,7 @@ export const openGaps = text => tableOf(String(text || '').split('\n')).filter(r
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
   const [cmd, file, ...rest] = process.argv.slice(2), usage = 'Usage: node script.mjs new|check|draw|code topic.json [scene] · gaps|faults|brief topic.json scene · compare topic.json deck.html [scene] · draft xray/<scene>.json';
-  const browser = async f => { const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright'), b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 }); try { return await f(b); } finally { await b.close(); } };
+  const browser = async f => { const b = await chromium.launch(); try { return await f(b); } finally { await b.close(); } };
   try {
     if (!file || !existsSync(file)) throw new Error(usage);
     if (cmd === 'draft') { const id = file.replace(/^.*[\\/]|\.json$/g, ''); console.log(draftScript(id, JSON.parse(await readFile(file, 'utf8')))); }
@@ -431,7 +431,7 @@ if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(f
       else if (cmd === 'gaps') for (const id of ids.slice(0, 1)) console.log(gapsPrompt(id, need(id)));
       else if (cmd === 'faults') for (const id of ids.slice(0, 1)) console.log(faultsPrompt(id, need(id)));
       else if (cmd === 'brief') for (const id of ids.slice(0, 1)) console.log(briefOf(id, need(id), topic.scenes[id]));
-      else if (cmd === 'compare') { if (!deck || !existsSync(deck)) throw new Error(usage); const { xray } = await import('./xray.mjs'), { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright'), out = join(dirname(resolve(deck)), 'xray'), m = await xray({ deck, out, only: ids, at: [0, 1], chromium }); for (const id of ids) { const l = compareScript(id, need(id), m[id]); console.log('## ' + id + ': ' + (l.length ? l.length + ' differences, largest first' : 'stands as planned')); for (const x of l) console.log('- ' + x); } }
+      else if (cmd === 'compare') { if (!deck || !existsSync(deck)) throw new Error(usage); const { xray } = await import('./xray.mjs'), out = join(dirname(resolve(deck)), 'xray'), m = await xray({ deck, out, only: ids, at: [0, 1] }); for (const id of ids) { const l = compareScript(id, need(id), m[id]); console.log('## ' + id + ': ' + (l.length ? l.length + ' differences, largest first' : 'stands as planned')); for (const x of l) console.log('- ' + x); } }
       else throw new Error(usage); }
   } catch (e) { console.error('Cinema Deck: ' + e.message); process.exitCode = 1; }
 }

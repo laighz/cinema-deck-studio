@@ -302,3 +302,9 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - Approved scenes are unchanged: eight frames of the bridges deck, one or two per scene, are the same byte for byte with the old and the new kit.
 - Rays through a glass roof: in `film` the bands of light start at the glass and carry the fine shadows of the iron between the panes. `film` and `charts` of the bridges deck are exchanged for the repaired versions (the user saw both side by side).
 - **Template `bay`:** a wide place at the water, with every part of the wide land in its order: a wall of rock that stands out of pillars, ledges and beds (`cliff`), two hours with their own colours, the light that comes down the wall, rays past the firs on its crest. 348,000 triangles, 29 draw calls in the picture. `stopped` 2:8 is byte for byte the same with the new `outdoor.mjs`.
+
+## What a fresh agent stumbled over
+- **One starter for the browser** (`browser.mjs`): twelve tools and four tests started it each in its own way, and some of them ignored `CHROMIUM_PATH`. When the build Playwright wants is missing, the Chromium that is there does it, and the tool says so.
+- `kit.living.dome` refuses `streaks` that are not one band of four numbers. Before, a list of bands made the whole sky grey without an error.
+- `"pages": "none"`: no number in the corner, for blind pairs of pictures from two decks.
+- Guides: an abstract as a source, a script before `spec.script`, page numbers in blind pairs, eleven rows of faults from the repair of four scenes.

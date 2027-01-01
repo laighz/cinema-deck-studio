@@ -9,7 +9,7 @@ A scene is one visual world. A beat is one presenter advance within that world. 
 
 All commands below run from this skill's folder (`assets/fidelity/…`) or by absolute path. Keep the deck's own files (topic JSON, `scenes/`, `script/`, `storyboard.md`, `words.md`, `review/`) together in one task folder.
 
-**Set up once.** `npm i playwright @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer draco3dgltf sharp` in the task folder or a folder above it (the studio repo has them after `npm install`); skip what is there. Playwright renders the reviews and tests, the rest loads and shrinks 3D models. If Playwright is installed somewhere else, give its folder in `PLAYWRIGHT_MODULE`. Behind a proxy, `sources.mjs`, `models.mjs` and other tools that go online need `NODE_USE_ENV_PROXY=1`.
+**Set up once.** `npm i playwright @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer draco3dgltf sharp` in the task folder or a folder above it (the studio repo has them after `npm install`); skip what is there. Playwright renders the reviews and tests, the rest loads and shrinks 3D models. If Playwright is installed somewhere else, give its folder in `PLAYWRIGHT_MODULE`; if its browser build is missing, the tools take the Chromium that is there, or the one in `CHROMIUM_PATH`. Behind a proxy, `sources.mjs`, `models.mjs` and other tools that go online need `NODE_USE_ENV_PROXY=1`.
 
 ## Workflow
 

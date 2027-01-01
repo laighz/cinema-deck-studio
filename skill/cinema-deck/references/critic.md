@@ -31,6 +31,8 @@ It writes every frame that changed as a pair into `pairs/a`, the same pairs with
 
 > You are a strict art director. Look only at the files in `<folder>`. Each shows two versions of the same frame, L and R. You do not know which one is older. For every pair: describe L in one sentence, then R in one sentence; which one would you put into an expensive film (L, R, no difference), how strong is the difference (0 none to 3 night and day), one concrete sentence why, and what is still weak in the better one.
 
+Both versions carry the same page number, or none (`"pages": "none"` in both topic files while you compare): a scene built alone counts from 1 and the whole deck does not, and then the corner tells which is which. Do not paint over a number in the picture. A critic takes the patch for a fault of the scene.
+
 Ask them to describe L and R before they choose, or a small difference is decided by habit: in our second test both critics took the right side both times, whatever stood there. That is what the swapped sides are for.
 
 A change stays when both choose it. When both choose the old frame, take the change back, however much work it was. When they choose different versions, the change does not matter: spend the time elsewhere, but read what both name as still weak. In the first test two critics agreed on eight of eight pairs: six repairs stayed, two went. The same change was invisible in the grades (11.0 against 10.7).
@@ -92,5 +94,5 @@ A change stays when both choose it. When both choose the old frame, take the cha
 | "a threaded rod", "a cable" (a hair, a stalk, a cord) | A sine on the surface. It reads as thread, bead or grille, never as something grown. One uneven thickness, a tapering end, light that goes in on top and leaves below. |
 | "puddles in the snow" (prints, tracks) | A print is a negative: the gaps of the sole stand up, the edge is steep and broken, no even rim round it, and less warm light reaches the bottom than the top. |
 | "I cannot count them" | If a number is meant to be counted, count it. Write the places down, look at the smallest distance on the screen (26 px at 1080 held), count the bright spots of the last frame with a script, and keep everything else that is small and bright (snow, stars, foam) dimmer and another colour. |
-| "black ribs at the edge of the picture" | Relief seen below 15 degrees turns into stripes, because small steps hide each other. Only large tilted faces can be read there. And a surface needs an edge: light must not run out into black where the thing ends. |
+| "black ribs at the edge of the picture" | Relief seen almost along its surface (here 3 to 10 degrees) turns into stripes, because small steps hide each other. Only large tilted faces can be read there. And a surface needs an edge: light must not run out into black where the thing ends. |
 | "toy plastic" on steel near the lens | Rim light, mirror of the sky and added lines of light lie over the colour like a film, and a better texture changes nothing. First `rimK` down to about .15 and `dull` up to about .65 within 10 m of the lens, then the skin. |

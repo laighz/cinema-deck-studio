@@ -5,12 +5,11 @@
 // All values are computed on a 320 px wide copy in display-referred sRGB, luminance per Rec. 709.
 // The top 3 % and bottom 4 % of the frame are ignored so browser chrome in reference captures does not count.
 import { realpathSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium } from './browser.mjs';
 
-const require = createRequire(import.meta.url);
 
 // Rules calibrated on the 47 cropped reference frames in reference/targets (table in docs/look-targets.md).
 // Every rule passes on at least 45 of them; the plain template slides of the bookends are exempt by design.
@@ -154,8 +153,7 @@ export function row(frames) {
 export async function measure(files, page, boxes = [], before = [], labels = [], heroes = []) {   // before[i]: index of the frame that frame i is compared with; labels[i]: [{ text, box in 1920 x 1080, ink }]
   let browser;
   if (!page) {
-    const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-    browser = await chromium.launch({ chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 });
+    browser = await chromium.launch();
     page = await (await browser.newContext({ offline: true })).newPage();
     await page.setContent('<!DOCTYPE html><title>metrics</title>');
   }
@@ -170,8 +168,7 @@ export async function measure(files, page, boxes = [], before = [], labels = [],
 export const isFrame = f => /^[a-z][\w-]*-\d+(\.\d+)?\.png$/.test(f) && !/^(cut|strip|compare)-/.test(f);
 export const frameLabel = f => f.replace('.png', '').replace(/-(\d+)-([\d.]+)$/, ' · beat $1, second $2').replace(/-(\d+)$/, ' · beat $1');
 export async function changed(pairs) {
-  const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-  const browser = await chromium.launch({ chromiumSandbox: process.env.CHROMIUM_SANDBOX ? process.env.CHROMIUM_SANDBOX !== '0' : process.getuid?.() !== 0 });
+  const browser = await chromium.launch();
   try {
     const page = await (await browser.newContext({ offline: true })).newPage(); await page.setContent('<!DOCTYPE html><title>changed</title>');
     const src = async f => 'data:' + (mime[extname(f).toLowerCase()] || 'image/png') + ';base64,' + (await readFile(f)).toString('base64');

@@ -20,14 +20,14 @@ function once(source, needle, replacement, what) {
 
 export function pageMode(content) {
   const mode = content.pages ?? 'count';
-  if (mode !== 'count' && mode !== 'reference') throw new Error('Set pages to "count" or "reference".');
+  if (!['count', 'none', 'reference'].includes(mode)) throw new Error('Set pages to "count", "none" or "reference".');
   return mode;
 }
 
-// Fill missing page labels with a running count. The opener's montage shows 1–12 by itself,
+// Fill missing page labels with a running count, or empty all of them ("none": for blind pairs of pictures). The opener's montage shows 1–12 by itself,
 // and the closing slide keeps its "1" (the talk returns to the start).
 export function countPages(content, input) {
-  if (pageMode(content) !== 'count') return content;
+  const mode = pageMode(content); if (mode === 'reference') return content;
   let n = 0;
   const scenes = { ...content.scenes };
   for (const id of content.sequence) {
@@ -37,6 +37,7 @@ export function countPages(content, input) {
     const beats = scene.beats.map((beat, i) => {
       n += 1;
       const authored = input.scenes?.[id]?.beats?.[i]?.page;
+      if (mode === 'none') return { ...beat, page: '' };
       return authored !== undefined && authored !== null ? { ...beat, page: String(authored) } : { ...beat, page: String(n) };
     });
     scenes[id] = { ...scene, beats };
@@ -46,7 +47,9 @@ export function countPages(content, input) {
 
 // Write page labels into reference scene definitions (custom scenes take them from their config).
 export function patchPages(html, content, referenceIds) {
-  if (pageMode(content) !== 'count') return html;
+  if (pageMode(content) === 'reference') return html;
+  // the corner starts with a "1" and only changes when the new label differs from the last one, which starts empty
+  if (pageMode(content) === 'none') html = once(html, 'G.add(B);let ot="",', 'G.add(B);let ot=null,', 'first page label');
   for (const id of content.sequence) {
     if (!referenceIds.has(id) || id === 'office' || id === 'questions') continue;
     const marker = 'id:"' + id + '",title:';

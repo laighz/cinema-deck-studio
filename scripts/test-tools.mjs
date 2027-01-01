@@ -19,6 +19,8 @@ import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import { cinemaMeadow } from '../skill/cinema-deck/assets/fidelity/meadow.mjs';
 import { cinemaLiving } from '../skill/cinema-deck/assets/fidelity/living.mjs';
 import { bodyOf, boxOf, checkScript, checkScripts, compareScript, faultsOf, faultsPrompt, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { countPages } from '../skill/cinema-deck/assets/fidelity/localize.mjs';
+import { findBrowser } from '../skill/cinema-deck/assets/fidelity/browser.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import { builtIns, unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
@@ -417,6 +419,12 @@ test('worlds: every one is documented, offered and plays known sounds', () => {
 });
 
 // Two woods that shared one crown read each other's colours: the colours of the copies live in the attributes of the body.
+test('kit.living.dome: one band of cloud is four numbers, [] is none, and a list of bands is refused instead of a grey sky', () => {
+  const any = class { compose() { return this; } set() { return this; } }, THREE = new Proxy({}, { get: (o, k) => o[k] || any }), living = cinemaLiving({}, { THREE }), sky = streaks => living.dome({ world: { add() {} } }, { streaks });
+  assert.throws(() => sky([[0, 20, 60, 14], [40, 30, 20, 5]]), /one band of four numbers/); assert.throws(() => sky([0, 20, 60]), /one band of four numbers/);
+  for (const good of [[], [0, 20, 60, 14]]) try { sky(good); } catch (e) { assert.doesNotMatch(e.message, /one band/); }
+});
+
 test('kit.living: two sets of copies of one body keep their own colours', () => {
   class Body { constructor() { this.attributes = {}; } setAttribute(k, v) { this.attributes[k] = v; return this; } clone() { const b = new Body(); b.attributes = { ...this.attributes }; return b; } }
   const any = class { compose() { return this; } set() { return this; } setFromAxisAngle() { return this; } };
@@ -750,6 +758,22 @@ test('techniques: every line of the guide leads to the technique it names, none 
   for (const p of pages) { const page = readFileSync(new URL('built/' + p, at), 'utf8'), own = page.slice(page.indexOf('## Techniques')), id = p.slice(0, -3); assert.ok(page.includes('## Techniques'), p); assert.doesNotMatch(page, /out\/|scheme\.md|reference-anatomy/, p + ' names files that are not in the skill');
     for (const [, n, title] of own.matchAll(/\*\*(\d+)\. (.+?)\*\*/g)) { all++; assert.ok(named.has(id + ' ' + n), 'not in the guide: ' + id + ' ' + n + ' ' + title); const r = rows.find(q => q[4] === id && q[3] === n); assert.ok(head(title).startsWith(head(r[1]).slice(0, 18)), id + ' ' + n + ' is "' + title + '", the guide says "' + r[1] + '"'); assert.match(r[5], /[●◐○]/); } }
   assert.equal(all, rows.length);
+});
+
+test('pages: counted through the deck by default, none for blind pairs, anything else is refused', () => {
+  const scenes = { a: { beats: [{}, { page: '7' }] }, b: { beats: [{}] } }, run = pages => { const c = countPages({ pages, sequence: ['a', 'b'], scenes }, { scenes }); return [...c.scenes.a.beats, ...c.scenes.b.beats].map(b => b.page); };
+  assert.deepEqual(run(undefined), ['1', '7', '3']); assert.deepEqual(run('none'), ['', '', '']); assert.throws(() => run('no'), /pages/);
+});
+
+test('browser: another build than the one Playwright wants is found, the newest full browser first', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises'), { tmpdir } = await import('node:os'), { join } = await import('node:path');
+  const root = await mkdtemp(join(tmpdir(), 'browsers-')), put = async (n, i) => { await mkdir(join(root, n, i, '..'), { recursive: true }); await writeFile(join(root, n, i), ''); return join(root, n, i); };
+  try {
+    assert.equal(findBrowser([root, join(root, 'none'), undefined]), null);
+    const shell = await put('chromium_headless_shell-1300', 'chrome-headless-shell-linux64/chrome-headless-shell'); assert.equal(findBrowser([root]), shell);
+    await put('chromium-999', 'chrome-linux/chrome'); const full = await put('chromium-1243', 'chrome-linux64/chrome'); await mkdir(join(root, 'chromium-1400'));
+    assert.equal(findBrowser([undefined, root]), full);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
 
 test('load: the picture is the largest pass with bodies in it, shadows and mirror count too, the blur passes do not hide it', () => {

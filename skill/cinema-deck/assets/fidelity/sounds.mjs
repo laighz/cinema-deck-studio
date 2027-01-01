@@ -15,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cinemaSound } from './sound.mjs';
 import * as BOOK from './soundbook.mjs';
+import { chromium } from './browser.mjs';
 
 const from = 'var So=Math.PI*2,$T=36.708', to = 'var pA="precision highp float; in vec3 position;', ROW = 36.708, SR = 48000;
 /** The audio engine of the reference as a script of its own, and the tables the sound module works on. */
@@ -38,7 +39,6 @@ export const levels = async () => { try { return JSON.parse(await readFile(LEVEL
 // jobs: [{ name, seconds, beats, scene?: { place, song, scheme, moods, tools }, bed? }]. The beats pass evenly over the seconds.
 // A job may bring a timeline instead of evenly spaced beats: [{ at, scene, beat, cut?: { name, dur } }].
 export async function render(jobs, { title = 'Sound check', trims = {}, visit, conf: given } = {}) {
-  const { chromium } = await import('playwright'), scenes = given?.scenes || {};
   jobs.forEach((j, i) => { j.key = j.bed || (j.effect ? '' : 'sound:job' + i); if (!j.bed && !j.effect && !j.timeline) scenes['job' + i] = { share: 1, ...j.scene, beats: j.beats }; });
   const page = `<!doctype html><script>(()=>{${await engine()}
     const sound=(${cinemaSound.toString()})(${TABLES},${JSON.stringify(given || { title, trim: trims, scenes })}), add=sound.install(); let bank;
@@ -48,7 +48,7 @@ export async function render(jobs, { title = 'Sound check', trims = {}, visit, c
       for(let i=0;i*dt<j.seconds;i++) ctx.suspend(i*dt).then(()=>{ a.update(dt,{scene:j.key,beat:Math.min(j.beats-1,Math.floor(i*dt/j.seconds*j.beats))}); if(j.effect&&i===4) a.hit(j.effect,{}); ctx.resume(); });
       const b=await ctx.startRendering(), text=c=>{ const u=new Uint8Array(b.getChannelData(c).buffer); let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); };
       return { L:text(0), R:text(1), error:a._?.err?String(a._.err.stack||a._.err).slice(0,400):'' }; }; })();</script>`;
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ args: ['--no-sandbox'] });
   try { const tab = await browser.newPage(); tab.on('pageerror', e => { throw e; }); await tab.setContent(page);
     const f = s => { const b = Buffer.from(s, 'base64'); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, run = j => tab.evaluate(q => window.play(q), { key: j.key, seconds: j.seconds, beats: j.beats, effect: j.effect, timeline: j.timeline, hits: j.hits });
     // every offline context renders on its own thread: four at a time, reported in order
