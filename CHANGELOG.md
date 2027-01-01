@@ -320,8 +320,7 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 ## Our picture beside the target
 - **`beside.mjs ours.png target.jpg sheet.png`:** both pictures as outlines, coarse colour areas, greys and histogram, and the largest difference in one sentence. Colours and brightness count only at a similar hour. Outlines only by amount and spread, and by how much of them the busiest tenth of the picture holds; the widths come from the 47 targets.
 
-## Three rules after Cinecode
+## Two rules after Cinecode
 Ideas from Cinecode (MIT, Copyright (c) 2026 Sarp Yıldız, github.com/sarpstar/cinecode, `references/craft.md` and `references/jury.md`), no code taken.
 - **A camera move alone is no event.** `motion.mjs` stops the lens and measures every beat a second time, without the caption. It names the beats in which almost nothing is left. If the move is what the beat says, the script says why: `Camera alone, beat 1: …`.
-- **Every cut has a reason** you could say aloud: `link.why` in the storyboard, one sentence that names what the cut carries. The build stops when it is missing or when it is only a look ("a smooth transition").
 - **A short jury for the whole deck:** four questions, at most three improvements (`references/critic.md`). It gets the film, not the last frames: in the test two of three complaints from last frames were wrong.
