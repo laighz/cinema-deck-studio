@@ -25,13 +25,14 @@ The order is [docs/handoff/QUALITY.md](docs/handoff/QUALITY.md) (German, the use
 | 4 checks | Open: two blind critics of the smaller model, old, new and target. Then show the user the three pictures side by side **and wait for the verdict** |
 | 5 skill | Only after the verdict: techniques.md, the script field "What counts as a failure", a fresh agent's deck |
 
-**State of 1 January 2027: waiting for the user's verdict before step 5.** All seven scenes of the bridges deck are in and the deck builds without `--draft`; `test.mjs` passes on all of it. All five gaps are built and in the kit, switched on by the scene ([docs/quality/gaps.md](docs/quality/gaps.md), Results). Two blind critics: 10 of 13 pairs go to the new pictures, three are split.
+**State of 1 January 2027: step 5 is running.** The user has said yes to the new pictures: "Jap geht ja grad nur um die Qualität" (only quality counts for now, speed later). All five gaps are built and in the kit ([docs/quality/gaps.md](docs/quality/gaps.md), Results). Two blind critics: 10 of 13 pairs go to the new pictures, three are split.
 
-- **The approved model scene is still the one in the deck.** The new one, with all five parts, is `evals/kit-parts/scenes/stopped.js` with `evals/kit-parts/options.json`. It moves in only when the user says so.
-- **Sent to the user:** old, new and target side by side, `bruecken-deck.html`, `musterszene-neu.html`, `musterszene-neu-messung.html`.
-- **Speed is open.** Nothing is measured on the M4 since 30 December (19 and 25.5 ms for the model scene). By triangles two scenes are over the budget: `stopped` (2.20 million in the picture, the new version 1.60) and `chain` beats 1 and 2 (2.3 million with all passes, budget 1.6). Next for `chain`: `hold` for the shadow map, fewer casts under 6 pixels.
-- **Known weak spots:** the shade of the clouds is hardly seen; the rock wall of `cliff` looks laid; the flashlight's cone in `crack` is faint; the far town in the new model scene is busy behind the deck of the bridge.
-- **After the verdict (step 5):** the new calls into `techniques.md` and `passes.md`, the script field "What counts as a fault" with 3 to 5 points per scene, then a fresh agent builds a short deck on a new topic with the skill alone.
+- **Done:** the new model scene is in the bridges deck (`examples/bridges/scenes/stopped.js`, options in `topic.json`); `techniques.md`, `passes.md` ("The wide land") and `built/futures.md` carry the new calls; every script has `## Counts as a fault` with 3 to 5 points, `script.mjs check` asks for it, `script.mjs faults` turns it into a question for a stranger.
+- **Haze follows the hour** (the user's wish, 1 January): rose at sunset, navy at night, mauve at dawn, blue in the morning. Every hour has its own row for `S.ask` in `hours()`. See findings, point 29.
+- **Running:** a rock wall that looks grown instead of laid (`cliff`) and the template `bay` with all parts of the wide land. SKILL.md and passes.md already name `bay`; if it does not come, take the two mentions out.
+- **Next:** the fault question for every end frame of the bridges deck to two strangers; then a fresh agent builds a short deck on a new topic with the skill alone (order: street trees against heat, three minutes, for a city council), and every place where it stumbles becomes a rule, a check or a better example.
+- **Speed is open and waits.** Nothing is measured on the M4 since 30 December (19 and 25.5 ms for the old model scene, goal 14). By triangles two scenes are over the budget: `stopped` (1.60 million in the picture) and `chain` beats 1 and 2 (2.3 million with all passes, budget 1.6). Next for `chain`: `hold` for the shadow map, fewer casts under 6 pixels.
+- **Known weak spots:** the shade of the clouds is hardly seen; the flashlight's cone in `crack` is faint; the model scene has no large calm shape near the lens, and the shade on its meadow is olive, not blue violet.
 - `evals/wip/` holds the hand-over notes of the builders; the folders `charts` and `crack` there are older than the deck and can go.
 
 ## Before: the model scene (since 25 December 2026)
