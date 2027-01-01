@@ -1,0 +1,18 @@
+{
+ "on": {
+  "air": true,
+  "hold": true,
+  "shade": true,
+  "crowns": true,
+  "walls": {},
+  "torn": {},
+  "glance": true,
+  "front": {
+   "blur": 4.6
+  },
+  "wild": true,
+  "small": true,
+  "clouds": {},
+  "ranges": {}
+ }
+}
