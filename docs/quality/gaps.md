@@ -65,4 +65,30 @@ The first five are built first. What became of each stands below.
 
 ## Results
 
-Nothing yet.
+Built by the stronger model, one part after the other, each tried in the model scene, in a cove that has nothing to do with bridges, and (gaps 4 and 5) in `chain`. Everything is switched on by the scene; switched off, the approved pictures are the same to the byte.
+
+| Gap | What it is now | Before and after | Cost in the model, beat 2 | State |
+|---|---|---|---|---|
+| 1 Soft depths | `glance`: shade keeps the hue of the thing and a little sky | darkest 1 % .04 to .08 (target .08), saturation .72 to .70 (target .68) | no triangles | closed; the brightest 5 % stay at .86 (target .90), more drowns the disc of the sun |
+| 2 Leaves at the lens | `kit.foreground`: a half-size layer, soft in the measure of its distance | sharp black scraps to soft lit leaves | fewer triangles than before (61,916 to 20,716) | closed; thin dark stems have a slightly ragged edge |
+| 3 Meadow | `drifts`, `culms`, `umbels`, `blooms`, `stalks`: groups with calm places between them | lawn with dots to a meadow in flower | tall grass 58,740 and herbs 36,240 triangles, flowers on top | closed after the calm place at the lower right; flickers 1.08 % of its dots, the old lawn .49 % |
+| 4 Clouds | `masses`, and `overcast` for their shade | small heaps to two masses behind the mountains | none | clouds closed; **the shade is right but hardly seen**: 1.4 % of the lower picture gets darker by a tenth |
+| 5 Mountains, rock | `ranges`, `tame`, `slices`, `cliff`, `rubble` | smooth hills to three rows with snow, mist by the hour | 5,700 fewer triangles (2,000 far trees are left out), 1 call more | mountains closed; **the rock wall still looks laid**, like a quarry |
+
+With all five the model scene has 1.60 million triangles in the picture (1.84 before) and 87 calls. That is less than before and still over the budget of 1.2 million. Milliseconds on a real graphics card: not measured.
+
+### Two blind critics (the smaller model), 1 January 2027
+
+Thirteen pairs, sides swapped for the second critic. Old: the deck of 25 December; for `stopped` the version the user had approved.
+
+| Scene | Pairs | Both chose the new one | Split |
+|---|---|---|---|
+| `chain` | 3 | 3 | |
+| `charts` | 3 | 3 | |
+| `crack`, beat 1 | 1 | 1 | |
+| `film` | 3 | 2 | the magnifier: one misses a place behind the blur |
+| `stopped` | 3 | 1 (the end frame) | evening and night: "crisp jagged mountains read as a cut-out backdrop" |
+
+Both put the new end frame of `stopped` one step from the target (0 the same class, 3 another class). What is missing to them: a large soft tree with a broad shadow near the lens, and a luminous haze that wraps bridge and town.
+
+Repaired after their verdict, not judged again: the mountains sink into the air in the evening and at night; the key line in `charts` is black again (the glare of the lit paper lay over the ink); the window behind "54 of 64" shows its posts.
