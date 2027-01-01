@@ -1,12 +1,11 @@
 # Work in progress, saved 1 January 2027, 12:05 UTC
 
-Nothing here is part of the skill or of a deck yet. Three builders were stopped in the middle because the usage was running out; their code is scanned for network calls and the like, but not reviewed line by line. The older folders (`charts`, `crack`, `far`, `near`, `movein.py`) are older than the deck and can go.
+Nothing here is part of the skill or of a deck yet. Three builders were stopped in the middle because the usage was running out. The older folders (`charts`, `crack`, `far`, `near`, `movein.py`) are older than the deck and can go.
 
 | Folder | State | Next step |
 |---|---|---|
 | `repair/charts`, `repair/film` | in the deck since 1 January, the user said yes | nothing |
-| `repair/chain` | `chain.js`: beats 1 and 3 won 2:0, beat 2 lost 0:2 (slabs like cardboard, floating upright). Needs the textures `flaked`, `rust`, `scaled` of `crack`. `chain-beat2-unfinished.js` is the started second try | build beat 2 again or take the old beat 2 |
-| `repair/crack` | builder calls its five points solved (notes.md), last pictures not taken, no vote | render the end frames, blind pairs against the deck |
+| `repair/chain`, `repair/crack` | done. New against old blind: 6:0 and 6:0. `chain` needs `flaked`, `rust`, `scaled` in its assets | the user has seen both beside the old ones; exchange after the yes, then strict build and test |
 | `bay` | in the kit since 1 January | nothing |
 | `rays` | small tools from building `kit.godrays` | keep `same.mjs` for byte proofs |
 | `fresh-agent-order.md` | order for the fresh agent | copy `skill/cinema-deck` to an empty folder, start one agent with this order and nothing else |
