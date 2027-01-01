@@ -13,7 +13,7 @@ A reader without the topic, the deck or the skill got only the script and listed
 | 2 | The light wanders "from 5.5 s on", but the event was at 6.5 s | medium | Light and air: soft start at 5.5, noticed at 6.5 |
 | 2 | What closes the slit from behind | medium | Plan and Things: a washer between the bars, also in the scene now |
 | 1 | The caption reaches into the pool of light | medium | First frame: where the rim of the pool runs, the last word ends before it |
-| 1 | Crosses of the rail: distance and listed places did not fit | medium | Things: one every 10.4° round the lens. Frame: all places |
+| 1 | Crosses of the rail: distance and listed places did not fit | medium | Things: the rail stands on its own plane now, one crossing every 5.6 units. Frame: one every 6.5 % |
 | 1 | What the white sheet hits, and whether the scene already runs | medium | Seconds: the last picture of the scene before; the clock starts with the cut |
 | 2 | Times of the slit, the painted edge and the front of the pin | small | Seconds, measured in the new scene |
 | 2 | "Every factor of ten takes the same time" does not fit the table | small | Camera: with one soft start and one soft end |
@@ -21,4 +21,6 @@ A reader without the topic, the deck or the skill got only the script and listed
 | 1, 2 | The light in the slit is there from the first second, yet not to be seen in beat 1 | small | First frame: the edge of the bar hides it |
 | 2 | The number stands "on black", its foot does not | small | First and last frame |
 | 2 | Thickness and length of the hair differ between the tables | small | Things: the box is shorter because the hair lies turned |
-| 1 | The flashlight's roll and its switch | small | Things: the switch points away from us |
+| 1 | The flashlight's roll and its switch | small | First frame: the switch on the upper left side, the cord behind the body, not to be seen |
+
+Beat 1 was built anew after this reading (valley, rail, ledge, light). Its new text has been checked against the picture by the builder, not by a stranger.
