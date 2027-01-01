@@ -1,0 +1,1086 @@
+{
+ "title": "The smallest thing you saw",
+ "locale": "en",
+ "sound": {
+  "own": {
+   "creak": {
+    "file": "sounds/creak.wav",
+    "hear": "steel creaking under heavy load",
+    "from": "made with earshot, door/creak"
+   },
+   "snap": {
+    "file": "sounds/snap.wav",
+    "hear": "metal breaking with a loud crack",
+    "from": "made with earshot, slapstick/crack"
+   },
+   "slam": {
+    "file": "sounds/slam.wav",
+    "hear": "heavy metal crashing down",
+    "from": "made with earshot, boom/wide"
+   },
+   "splash": {
+    "file": "sounds/splash.wav",
+    "hear": "a big splash in water",
+    "from": "made with earshot, splash/big"
+   },
+   "switch": {
+    "file": "sounds/switch.wav",
+    "hear": "a switch clicking",
+    "from": "made with earshot, toggle/key_down"
+   },
+   "write": {
+    "file": "sounds/write.wav",
+    "hear": "somebody writing on paper with a pen",
+    "from": "made with earshot, pencil/write",
+    "seconds": 1.2
+   },
+   "paper": {
+    "file": "sounds/paper.wav",
+    "hear": "paper rustling",
+    "from": "made with earshot, paper/ball",
+    "seconds": 0.9
+   },
+   "gust": {
+    "file": "sounds/gust.wav",
+    "hear": "a gust of wind",
+    "from": "made with earshot, wind/open"
+   }
+  }
+ },
+ "facts": [
+  {
+   "id": "gg-side",
+   "claim": "Golden Gate Bridge: maximum sideways deflection at the middle of the main span",
+   "value": 27.7,
+   "unit": "ft",
+   "source": "Golden Gate Bridge, Highway and Transportation District",
+   "year": 2026,
+   "url": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/",
+   "checked": "2026-12-24",
+   "quote": "The maximum transverse deflection, at center span is 27.7 ft (8.4 m)."
+  },
+  {
+   "id": "crack",
+   "claim": "Depth of the crack in the Silver Bridge eyebar when it failed",
+   "value": 0.1,
+   "unit": "in",
+   "source": "Wikipedia, Silver Bridge",
+   "year": 2026,
+   "url": "https://en.wikipedia.org/wiki/Silver_Bridge",
+   "checked": "2026-12-24",
+   "quote": "The crack was only about 0.1 inches (2.5 mm) deep when the link failed"
+  },
+  {
+   "id": "hidden",
+   "claim": "The crack sat on the inside surface of the hole and could not be found without taking the joint apart",
+   "source": "NTSB finding, quoted in Structure Magazine",
+   "year": 2026,
+   "url": "https://www.structuremag.org/article/silver-bridge-failure-1967-aka-point-pleasant-bridge/",
+   "checked": "2026-12-24",
+   "quote": "precluded it being found while the structure was intact by the inspection techniques used",
+   "qualitative": true
+  },
+  {
+   "id": "dead",
+   "claim": "People killed in the Silver Bridge collapse",
+   "value": 46,
+   "unit": "people",
+   "source": "Federal Highway Administration",
+   "year": 2017,
+   "url": "https://highways.dot.gov/newsroom/fhwa-marks-50th-anniversary-silver-bridge-collapse",
+   "checked": "2026-12-24",
+   "quote": "the 46 people who died in the Silver Bridge collapse 50 years ago"
+  },
+  {
+   "id": "evening",
+   "claim": "Date of the Silver Bridge collapse",
+   "value": 1967,
+   "unit": "year",
+   "source": "Federal Highway Administration",
+   "year": 2017,
+   "url": "https://highways.dot.gov/newsroom/fhwa-marks-50th-anniversary-silver-bridge-collapse",
+   "checked": "2026-12-24",
+   "quote": "In the evening of Dec. 15, 1967, during rush hour",
+   "display": [
+    "1967",
+    "December 15",
+    "15"
+   ]
+  },
+  {
+   "id": "pair",
+   "claim": "Eyebars per chain link of the Silver Bridge",
+   "value": 2,
+   "unit": "eyebars",
+   "source": "Wikipedia, Silver Bridge",
+   "year": 2026,
+   "url": "https://en.wikipedia.org/wiki/Silver_Bridge",
+   "checked": "2026-12-24",
+   "quote": "each chain link consisted of just two eyebars in parallel",
+   "display": [
+    "2",
+    "two"
+   ]
+  },
+  {
+   "id": "no-spare",
+   "claim": "The Silver Bridge had no structural redundancy, so one failure took the whole bridge",
+   "source": "American Society of Civil Engineers",
+   "year": 2026,
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/silver-bridge-collapse-and-creation-of-national-bridge-inspections-standards",
+   "checked": "2026-12-24",
+   "quote": "There was no structural redundancy, so this small failure spread across the section and led to the collapse of the entire bridge",
+   "qualitative": true
+  },
+  {
+   "id": "interval",
+   "claim": "Longest regular interval between inspections of a US highway bridge",
+   "value": 24,
+   "unit": "months",
+   "source": "Code of Federal Regulations, 23 CFR 650.311",
+   "year": 2026,
+   "url": "https://www.law.cornell.edu/cfr/text/23/650.311",
+   "checked": "2026-12-24",
+   "quote": "Each bridge must be inspected at regular intervals not to exceed 24 months"
+  },
+  {
+   "id": "arm",
+   "claim": "Definition of a hands-on bridge inspection",
+   "source": "Code of Federal Regulations, 23 CFR 650.305",
+   "year": 2026,
+   "url": "https://www.law.cornell.edu/cfr/text/23/650.305",
+   "checked": "2026-12-24",
+   "quote": "Hands-on inspection. Inspection within arm's length of the member.",
+   "qualitative": true
+  },
+  {
+   "id": "film-year",
+   "claim": "Drone video of the I-40 bridge in Memphis that showed evidence of the fracture",
+   "value": 2019,
+   "unit": "year",
+   "source": "Arkansas Department of Transportation",
+   "year": 2021,
+   "url": "https://portal.arkansas.gov/news/ardot-confirms-failure-in-inspection-process-and-vows-to-increase-redundancies-to-avoid-repeat-event/",
+   "checked": "2026-12-24",
+   "quote": "The drone video that showed evidence of this fracture in May of 2019"
+  },
+  {
+   "id": "film-hours",
+   "claim": "Length of the drone video",
+   "value": 5,
+   "unit": "hours",
+   "source": "NC State University",
+   "year": 2021,
+   "url": "https://scm.ncsu.edu/scm-articles/article/major-i-40-bridge-in-southeast-closed-indefinitely",
+   "checked": "2026-12-24",
+   "quote": "the image of the crack only appears for less than one second of the five-hour video",
+   "display": [
+    "5",
+    "five"
+   ]
+  },
+  {
+   "id": "film-second",
+   "claim": "Time the crack is visible in the drone video (upper limit)",
+   "value": 1,
+   "unit": "second",
+   "source": "NC State University",
+   "year": 2021,
+   "url": "https://scm.ncsu.edu/scm-articles/article/major-i-40-bridge-in-southeast-closed-indefinitely",
+   "checked": "2026-12-24",
+   "quote": "the image of the crack only appears for less than one second of the five-hour video",
+   "display": [
+    "1",
+    "< 1",
+    "<1"
+   ]
+  },
+  {
+   "id": "film-frames",
+   "claim": "One drawn picture per second of a five-hour video: 5 x 3,600",
+   "value": 18000,
+   "unit": "pictures",
+   "illustration": true
+  },
+  {
+   "id": "unnoticed",
+   "claim": "The evidence of damage went unnoticed",
+   "source": "Arkansas Department of Transportation",
+   "year": 2021,
+   "url": "https://portal.arkansas.gov/news/ardot-confirms-failure-in-inspection-process-and-vows-to-increase-redundancies-to-avoid-repeat-event/",
+   "checked": "2026-12-24",
+   "quote": "allowed evidence of damage to the I-40 Mississippi River Bridge to go unnoticed",
+   "qualitative": true
+  },
+  {
+   "id": "missed",
+   "claim": "The same inspector missed the crack in two inspections, 2019 and 2020",
+   "value": 2020,
+   "unit": "year",
+   "source": "Arkansas Department of Transportation",
+   "year": 2021,
+   "url": "https://portal.arkansas.gov/news/ardot-confirms-failure-in-inspection-process-and-vows-to-increase-redundancies-to-avoid-repeat-event/",
+   "checked": "2026-12-24",
+   "quote": "the same employee who conducted the inspection in both 2019 and 2020 failed to carry out his responsibilities correctly",
+   "display": [
+    "2020"
+   ]
+  },
+  {
+   "id": "call",
+   "claim": "Words of the inspector in the call that closed the bridge",
+   "source": "WREG Memphis, recording of the 911 call",
+   "year": 2021,
+   "url": "https://digital-release.wreg.com/?p=933862",
+   "checked": "2026-12-24",
+   "quote": "We need to get people off the bridge immediately",
+   "qualitative": true
+  },
+  {
+   "id": "closed",
+   "claim": "Day the I-40 bridge was shut down",
+   "value": 11,
+   "unit": "May",
+   "source": "DroneDJ",
+   "year": 2021,
+   "url": "https://dronedj.com/2021/05/17/drone-video-i40-memphis-bridge-crack/",
+   "checked": "2026-12-24",
+   "quote": "was shut down indefinitely on May 11 following the discovery of a major crack",
+   "display": [
+    "11",
+    "May 11"
+   ]
+  },
+  {
+   "id": "closed-day",
+   "claim": "The bridge was closed on the day the crack was found",
+   "source": "NPR / Associated Press",
+   "year": 2021,
+   "url": "https://www.npr.org/2021/05/14/996870237/mississippi-river-traffic-reopened-under-damaged-bridge",
+   "checked": "2026-12-24",
+   "quote": "The bridge was closed Tuesday after inspectors found the crack",
+   "qualitative": true
+  },
+  {
+   "id": "closed-year",
+   "claim": "Year the last lanes reopened after the shutdown in May",
+   "value": 2021,
+   "unit": "year",
+   "source": "Wikipedia, Hernando de Soto Bridge",
+   "year": 2026,
+   "url": "https://en.wikipedia.org/wiki/Hernando_de_Soto_Bridge",
+   "checked": "2026-12-24",
+   "quote": "the westbound lanes on August 2, 2021"
+  },
+  {
+   "id": "reopened",
+   "claim": "Day the last lanes of the I-40 bridge reopened",
+   "value": 2,
+   "unit": "August",
+   "source": "Wikipedia, Hernando de Soto Bridge",
+   "year": 2026,
+   "url": "https://en.wikipedia.org/wiki/Hernando_de_Soto_Bridge",
+   "checked": "2026-12-24",
+   "quote": "the westbound lanes on August 2, 2021",
+   "display": [
+    "2",
+    "August 2"
+   ]
+  },
+  {
+   "id": "charted",
+   "claim": "Patients with documented deterioration or new complaints within eight hours before a cardiac arrest in hospital",
+   "value": 54,
+   "unit": "patients",
+   "source": "Schein et al., Chest",
+   "year": 1990,
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ext_id:2245680%20src:med&resultType=core&format=json",
+   "checked": "2026-12-24",
+   "quote": "Fifty-four patients (84 percent) had documented observations of clinical deterioration or new complaints within eight hours of arrest",
+   "display": [
+    "54"
+   ]
+  },
+  {
+   "id": "arrests",
+   "claim": "Patients with a cardiac arrest on the ward in the study",
+   "value": 64,
+   "unit": "patients",
+   "source": "Schein et al., Chest",
+   "year": 1990,
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ext_id:2245680%20src:med&resultType=core&format=json",
+   "checked": "2026-12-24",
+   "quote": "Sixty-four patients arrested",
+   "display": [
+    "64",
+    "sixty-four"
+   ]
+  },
+  {
+   "id": "eight",
+   "claim": "Hours before the arrest in which the observation was written down",
+   "value": 8,
+   "unit": "hours",
+   "source": "Schein et al., Chest",
+   "year": 1990,
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ext_id:2245680%20src:med&resultType=core&format=json",
+   "checked": "2026-12-24",
+   "quote": "within eight hours of arrest",
+   "display": [
+    "8",
+    "eight"
+   ]
+  }
+ ],
+ "story": {
+  "thesis": "Seeing the small thing and writing it down is not enough: a bridge stays up, and a patient stays alive, because somebody says it out loud.",
+  "audience": "Nurses on hospital wards, no engineering background, probably at a team day or after a shift",
+  "minutes": 6,
+  "action": "At tonight's handover, say the smallest thing you noticed out loud to the next person.",
+  "arc": {
+   "hook": "fog.1",
+   "shock": "crack.3",
+   "why": "chain.2",
+   "escalation": [
+    "chain.3",
+    "film.2",
+    "film.3"
+   ],
+   "turn": "call.1",
+   "act": "charts.3"
+  },
+  "callback": {
+   "detail": "the yellow flashlight",
+   "plant": "crack.1",
+   "return": "charts.3",
+   "first": "a light that passes a crack and does not stop",
+   "last": "the nurse's own light, which stops at one line"
+  }
+ },
+ "board": {
+  "running": "yellow flashlight",
+  "fog": {
+   "claim": "The bridge we trust because it stands still was built to move.",
+   "shot": "Somebody stands on the walkway of a bridge in thick fog, a red railing runs into nothing. The fog sinks and a road hangs between two towers. Seen from straight above, the whole road slides sideways away from a dashed line and stays there.",
+   "over": "It won against a cross-section of the bridge with an arrow for the wind: an arrow says that it moves, standing on it makes the listener feel it.",
+   "asks": "Then how do I know when a movement means something?",
+   "hero": {
+    "what": "the deck of a suspension bridge above a sea of fog",
+    "made": "world",
+    "why": "a bridge is what everybody trusts without looking, so a bridge that moves takes that trust apart"
+   },
+   "world": "the Golden Gate in morning fog, first on the walkway, then above the fog, then straight over the road",
+   "medium": "traced world",
+   "light": "low sun through fog, from behind the tower",
+   "scale": "strait",
+   "render": {
+    "how": "traced",
+    "why": "the shot climbs from a railing to two towers and ends in a plan view, through fog that has a surface and a depth",
+    "effect": "fog with a surface that the light goes into, cables and hangers drawn exactly at every distance"
+   },
+   "onlyHere": "The road swings 27.7 feet to the side at the true scale of its own lanes, away from a dashed line that shows where it was",
+   "fact": "gg-side",
+   "surprise": "The road has moved the width of two lanes, and that is allowed.",
+   "beats": [
+    {
+     "frame": "Eye height on the walkway: a red railing runs into the fog, one tower as a shadow, the lamps glow in dark fog",
+     "view": "on the walkway, at eye height",
+     "change": "the fog opens a little and the tower comes out of it"
+    },
+    {
+     "frame": "Above the fog: two red towers and the road between them, the sun behind the far one",
+     "view": "high above the fog, the whole bridge",
+     "change": "the fog sinks and uncovers the road that hangs between the towers"
+    },
+    {
+     "frame": "Straight down on the lanes from a height above the water: the road stands beside a dashed line, a white measure between them, teal water far below",
+     "view": "from straight above, the lanes fill the frame",
+     "change": "the fog swallows the picture and gives the road back from above; then the road slides sideways away from the dashed line and stays there",
+     "fact": "gg-side"
+    }
+   ]
+  },
+  "crack": {
+   "claim": "A crack a tenth of an inch deep, hidden inside a joint, ended a bridge and forty-six lives.",
+   "shot": "A flashlight finds a rusty steel eye in the snow. The light crawls through the slit beside the pin and along bare metal until a black crack crosses it. The two walls move apart like cliffs; far below, small lights stand in dark water.",
+   "over": "It won against a photo of the collapsed bridge: a photo shows the end, nobody has ever seen the place where it began.",
+   "asks": "How can so little take so much?",
+   "hero": {
+    "what": "the crack in a joint of the Silver Bridge",
+    "made": "world",
+    "why": "the whole disaster fits into it, and nobody could get close enough to see it"
+   },
+   "world": "a steel joint on a snowy December evening, the bare steel inside the joint with the crack in it, the river below",
+   "medium": "traced world",
+   "light": "one yellow flashlight in the dusk, then only what falls into the crack, then the lights on the water",
+   "scale": "from forearm to a tenth of an inch",
+   "render": {
+    "how": "traced",
+    "why": "the camera flies from a hand's width into a gap thinner than a coin without a cut, and the steel must have grain at every step",
+    "effect": "one continuous dive into broken steel, lit by a beam that travels past overhead"
+   },
+   "peak": true,
+   "unfilmable": "The camera flies into the joint until a crack a tenth of an inch deep lies in front of it like a ravine in a steel plain, the light of the flashlight runs over it and goes on, then the camera drops into the crack and its walls part over the river.",
+   "onlyHere": "A single human hair lies across the crack like a fallen tree trunk, because the crack is that small",
+   "fact": "crack",
+   "surprise": "The light passes over the crack and does not stop.",
+   "link": {
+    "word": "but",
+    "carries": "the height above the water",
+    "line": "But being allowed to move is one thing. What if it is something nobody sees?",
+    "why": "The fade takes the wide road away and leaves one joint, because nobody finds a crack from up here: the height above the water stays, only now it lies under a single piece of steel."
+   },
+   "beats": [
+    {
+     "frame": "The steel eye of the joint with its pin, rust under old paint, the yellow flashlight in the hand lights it, snow; through the rail the height above the water: the river far below",
+     "view": "in front of the joint, two arm's lengths away",
+     "change": "the flashlight comes on and its circle finds the joint",
+     "fact": "evening"
+    },
+    {
+     "frame": "Close above bare, pitted steel: a black crack runs through it to the horizon, rust eats along both edges, a hair lies across it",
+     "view": "inside the joint, a hair's breadth above the steel",
+     "change": "the light of the flashlight runs along the dark steel, uncovers the crack and goes on",
+     "fact": "crack"
+    },
+    {
+     "frame": "The two walls stand apart like cliffs, far below black water with forty-six small lights in two rows, where the two lanes of the road went down",
+     "view": "between the walls, straight down on the river",
+     "change": "the walls break apart and the river lies open",
+     "fact": "dead"
+    }
+   ]
+  },
+  "chain": {
+   "claim": "The bridge fell because its chain had no third bar.",
+   "shot": "Close beside one joint of a bridge chain in the last sun of a winter day: two steel bars on one pin, and the chain runs away like two rails up to the tower, over a road full of cars. The left bar tears, the right one slips off the pin, the road drops into the river piece by piece while the lamps of the town burn on. The lens flies into the morning of today to a second bridge, where a yellow flashlight lights a plate at which many bars meet.",
+   "over": "It won against a labelled photo of the joint: a photo cannot show why two bars are one too few. A drawing of the same fall lost too, because the bars had no weight in it.",
+   "asks": "And how do you guard a part that has no spare?",
+   "hero": {
+    "what": "a chain of steel bars, two to a link",
+    "model": "nut",
+    "why": "a chain is the one machine where everybody knows what a broken link means"
+   },
+   "world": "a wide river between wooded hills, a chain bridge with two rows of lamps in front, a steel truss bridge farther up, a town on the far bank, a village on the near one; snow in 1967, green leaves today",
+   "medium": "painted world, soft and a little blocky",
+   "light": "low gold sun against blue shade, then the blue hour with the lamps of the town, then a soft bright morning and one round pool from a flashlight",
+   "scale": "one joint, then a whole bridge, then one plate",
+   "render": {
+    "how": "scanned",
+    "why": "the bars have weight, and one has to see it when they give way",
+    "effect": "two rails of steel that run into the depth, a road that breaks off piece by piece, a lattice before a green valley"
+   },
+   "onlyHere": "Every link is the two bars it had, and when the left one tears at its eye the right one slides off the same pin",
+   "fact": "pair",
+   "surprise": "The second bar does not break. It just slips off.",
+   "link": {
+    "word": "because",
+    "carries": "the two rows of lights",
+    "line": "Because in this chain every link was two bars and nothing else.",
+    "why": "Two rows of lights lie in the black water where the lanes went down, and out of them come the two rows of lamps of the full road: so we see how the bridge stood and what was missing."
+   },
+   "chartBecause": "the bars are the eyebars of the real chain, not a diagram",
+   "beats": [
+    {
+     "frame": "One joint at the lower middle, from it two bars side by side run up to the tower, a road full of cars with two rows of lamps beside them, river in gold, second bridge and snowy town behind",
+     "view": "beside the joint, along the chain",
+     "change": "the lens draws back from one joint and the chain runs up to the tower behind it",
+     "fact": "pair"
+    },
+    {
+     "frame": "The bare tower with two chains hanging straight down, the last piece of road hanging from the tear, three pieces in the river, rings and crusts of snow on the water, the town with its lamps, far left the whole second bridge",
+     "view": "backwards, away from the falling road",
+     "change": "the left bar tears, the right one slips off the pin, the road falls piece by piece",
+     "fact": "no-spare"
+    },
+    {
+     "frame": "The lattice of the second bridge runs from the right edge into the depth, near us a plate where five bars meet, on it the round light of the yellow flashlight, behind it a green valley with a village and sails",
+     "view": "an arm's length from the steel, along the truss",
+     "change": "one flight through the gap to the second bridge, then the flashlight clicks on",
+     "fact": "arm"
+    }
+   ]
+  },
+  "film": {
+   "claim": "The crack was on film for two years and nobody knew.",
+   "shot": "A strip of film hangs in front of us and the sun shines through its pictures: steel, rust, water, sky. It is pulled on, picture after picture. We step back into a tall glass hall where 470 strips hang like washing, the sun comes out behind them and throws their colours on the floor. A cloud comes, one picture twenty metres away keeps the sun, and the magnifier from the light desk runs down the hall on its cord and swings in front of it.",
+   "over": "It won against the found picture shown large: then the audience sees the crack at once and never feels how much there was to look through.",
+   "asks": "Then what does it take, if seeing is not enough?",
+   "hero": {
+    "what": "five hours of drone film cut into single pictures",
+    "made": "print",
+    "why": "hung up like washing, five hours fill a whole house, and one second gets lost in it",
+    "model": "magnifier"
+   },
+   "world": "an old drying house of pale iron and glass in a garden, on a bright morning; film hangs from its rails, strip behind strip, and whoever hangs it up has just gone out",
+   "medium": "hanging film",
+   "light": "the sun behind the film shines through it and lays its colours on the boards; then a cloud, and one ray on one picture",
+   "scale": "hand to hall",
+   "render": {
+    "how": "scanned",
+    "why": "painted light makes five hours of film glow like stained glass, and a real magnifier gives the room a job: look for it",
+    "effect": "sun through film, coloured light on a wooden floor, haze that takes the last ranks, a lens that bends the picture behind it"
+   },
+   "onlyHere": "One picture stands for one second, so 470 strips with 18,000 pictures hang in the hall and exactly one picture shows the crack",
+   "fact": "film-hours",
+   "surprise": "A cloud takes the sun from 17,999 pictures and leaves it on the right one.",
+   "link": {
+    "word": "but",
+    "carries": "the light on the steel",
+    "line": "But being close is not enough either.",
+    "why": "The bridge shrinks until it is one picture on a strip of film, because from here on a camera looks and no eye: the light on the steel stays, the person who stood before it is gone."
+   },
+   "beats": [
+    {
+     "frame": "A strip of film fills the right half, the sun behind it; each picture has the corners and the red dot of a recording camera and shows steel, rust, water or sky; behind it, soft and blue, a hall of glass with more strips",
+     "view": "eye level, a few inches away",
+     "change": "the round light on the steel plate shrinks into one of the small pictures and the film is pulled on, picture by picture",
+     "fact": "film-year"
+    },
+    {
+     "frame": "The whole film: 470 strips hang like washing in a tall glass hall, the sun shines through them and their colours lie on the boards; a ladder, a light desk with a magnifier and a steaming mug show that somebody works here",
+     "view": "a few steps back, at eye height, looking down the aisle and a little up",
+     "change": "the cloud goes, and the sun runs through the film rank after rank, down to the far end",
+     "fact": "film-hours"
+    },
+    {
+     "frame": "The hall lies in soft blue shade, one picture still has sun; behind the magnifier that hangs in front of it a grey beam with a rusty crack",
+     "view": "right in front of one picture, an arm's length away",
+     "change": "a cloud goes before the sun, one picture twenty metres away keeps its ray, and the magnifier rises from the light desk, runs down the hall on its cord and stops in front of it",
+     "fact": "film-second"
+    }
+   ]
+  },
+  "call": {
+   "claim": "What saved the bridge was one sentence on the phone.",
+   "shot": "A dark yellow field from edge to edge. A beam of light moves along black letters as high as a hand and one sentence becomes readable, word by word. The last word stays alone on red and prints itself twice more, like an echo.",
+   "over": "It won against a phone on a table: the phone is a prop, the sentence is what stopped the traffic.",
+   "asks": "And then?",
+   "hero": {
+    "what": "the sentence from the emergency line",
+    "made": "type",
+    "why": "nothing in this scene is stronger than the words themselves, so they are the picture"
+   },
+   "world": "yellow light with black letters in it, then a red field",
+   "medium": "type",
+   "light": "the yellow light of a flashlight that runs along the lines, then flat red",
+   "scale": "the frame",
+   "render": {
+    "how": "type",
+    "proves": "word",
+    "why": "the audience should read the sentence at the speed at which it was said",
+    "effect": "black letters on black that exist only where the light is"
+   },
+   "onlyHere": "The words are the ones the inspector said, in their order, and the light reaches them in the rhythm of the voice",
+   "fact": "call",
+   "surprise": "One word takes over the whole frame, in red.",
+   "link": {
+    "word": "so",
+    "carries": "the one light in the dark",
+    "line": "So this time somebody looks closely, and picks up the phone.",
+    "why": "The hall goes dark because nobody looked for two years, and the one light that is left in the dark is the flashlight of somebody who did."
+   },
+   "beats": [
+    {
+     "frame": "Four yellow lines with black letters from edge to edge: we need to get people off the bridge immediately",
+     "view": "straight in front of the words",
+     "change": "the yellow flashlight light runs along the lines and makes them readable one by one",
+     "fact": "call"
+    },
+    {
+     "frame": "A red field with the last word from edge to edge, white in the middle, twice more in dark red like an echo",
+     "view": "inside one word",
+     "change": "the last word is said syllable by syllable, then its echo prints itself above and below"
+    }
+   ]
+  },
+  "stopped": {
+   "claim": "The lights stopped, and the bridge is still standing.",
+   "shot": "Brake lights go on in front of us and the line grows until it stands on the bridge. We rise over the river at dusk and see the empty road behind it. One night passes, the sun comes up between two arches and the lights move again.",
+   "over": "It won against a news clip of the closed bridge: a clip reports it, one night in a few seconds shows that the bridge outlived it.",
+   "asks": "What has that got to do with my ward?",
+   "hero": {
+    "what": "the bridge at Memphis with its two arches",
+    "made": "world",
+    "why": "it is the bridge from the film, and for the first time we see all of it: standing"
+   },
+   "world": "the Mississippi at Memphis as a painted, cheerful country of its own: a red evening sky, a night with stars and moon, then a clear morning over town, woods, fields, boats and far snow mountains",
+   "medium": "painted landscape",
+   "light": "evening glow and brake lights, moonlight, then a low sun between the arches with a wide soft glow",
+   "scale": "river",
+   "render": {
+    "how": "landscape",
+    "why": "the bridge has to stand in a place that goes on living: town, woods, river and traffic, thousands of copies in one light",
+    "effect": "brake lights on asphalt, one night in three seconds, then the sun rising where the two arches meet"
+   },
+   "onlyHere": "The road is empty between the arches because one sentence was said; the same arches stand in the last picture",
+   "fact": "closed-day",
+   "surprise": "Nothing falls down.",
+   "link": {
+    "word": "because",
+    "carries": "the red",
+    "line": "Because of one sentence the red lights go on and the road empties.",
+    "why": "The red of the last word opens into the red of the brake lights, because this one sentence stops the traffic in the same second."
+   },
+   "beats": [
+    {
+     "frame": "Two arches over the river at dusk: a red line of brake lights ends at the first one, behind it the road is empty",
+     "view": "from above the river, both arches",
+     "change": "brake lights go on in front of us, then the camera rises off the road and out over the river",
+     "fact": "closed-day"
+    },
+    {
+     "frame": "The two arches from the near bank, the sun where they meet, cars on the road again, a steamer and sails on the river, smoke over the town, a hut with washing and a lamp in front",
+     "view": "from the near bank, the whole bridge",
+     "change": "one night goes by: the red sky turns black, the sun comes up between the arches and the lights move again",
+     "fact": "reopened"
+    }
+   ]
+  },
+  "charts": {
+   "claim": "On a ward the crack is a line in the chart, and it only helps if somebody says it.",
+   "shot": "The curved counter of a nurses' station, ten past two at night, rain on the glass front, a corridor with its lamps. A flashlight finds one line in a chart and is laid down on two old books. The lens rises, the light runs out from that page over sixty-four charts, and ten stay dull. Back at the page it gets light, the sun runs over wood and paper, and a question is written into the two empty lines.",
+   "over": "It won against a list of three rules for the ward: nobody can carry out a list in the next hour, everybody knows two empty lines.",
+   "asks": "What do I say tonight?",
+   "hero": {
+    "what": "a page of observations from a night shift",
+    "made": "paper",
+    "why": "it is the place where nurses write down the small thing",
+    "model": "torch"
+   },
+   "world": "a nurses' station high above the river town of the talk: a curved wooden counter full of charts, a glass front with rain, a corridor, then the first sun on the bridge outside",
+   "medium": "scanned objects and paper",
+   "light": "night: one yellow flashlight on paper, warm lamps in the corridor, blue rain outside; at the end a low gold sun with leaf shadows",
+   "scale": "desk",
+   "render": {
+    "how": "scanned",
+    "why": "after a river the talk has to arrive on the counter the audience works at, and end in the morning",
+    "effect": "a flashlight on real paper at a flat angle, and one sunrise that runs over sixty-four charts"
+   },
+   "onlyHere": "Sixty-four charts lie round the place of the nurse, fifty-four of them light up because the warning was written on them, and outside stands the bridge that was saved by a sentence",
+   "fact": "charted",
+   "surprise": "Night turns into morning over the charts, and the question is written where the nurse would write.",
+   "link": {
+    "word": "but",
+    "carries": "the light",
+    "line": "But what does a bridge have to do with your ward?",
+    "why": "The sun over the river goes soft and becomes the light on a single line of a chart, because the same look at a small mark is due on the ward."
+   },
+   "chartBecause": "a patient chart is the sheet of paper nurses write on, not a diagram",
+   "beats": [
+    {
+     "frame": "A chart on a clipboard among other charts on a curved counter, a mug that steams, rain on the glass, a warm corridor; the light of a yellow flashlight lies on the line of ten past two",
+     "view": "low over the counter, a hand away",
+     "change": "the light goes along one line, the yellow flashlight is laid down on two books, and its light stays at the note"
+    },
+    {
+     "frame": "Sixty-four charts in four arcs round an empty chair: fifty-four bright with a marked line, ten dull",
+     "view": "high above the counter, all charts",
+     "change": "the light runs out from the one page like a ring in water, and every chart with a warning keeps it",
+     "fact": "charted"
+    },
+    {
+     "frame": "Morning sun on paper and wood; over the chart two yellow strips from edge to edge in heavy black letters: she feels strange; under them the question on a strip of paper, and right below it the marked line on the page",
+     "view": "low over the page again, now with the river behind it",
+     "change": "it gets light outside, the sun runs over the counter, then the marked line comes off the page and is said aloud in the type of the emergency call"
+    }
+   ]
+  }
+ },
+ "sequence": [
+  "fog",
+  "crack",
+  "chain",
+  "film",
+  "call",
+  "stopped",
+  "charts"
+ ],
+ "scenes": {
+  "fog": {
+   "title": "A bridge is built to move",
+   "module": "./scenes/fog.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "figure",
+    "place": "shore",
+    "placeLevel": 0.8
+   },
+   "options": {
+    "swing": "@gg-side"
+   },
+   "beats": [
+    {
+     "caption": "We trust a bridge because it holds still.",
+     "ink": "light",
+     "notes": "Early morning on the Golden Gate Bridge. You walk out, and you can see one tower and a bit of railing. You don't think about the bridge. It holds still, so you trust it. (Wait a moment.)",
+     "seconds": 5
+    },
+    {
+     "caption": "This one is built to move.",
+     "ink": "dark",
+     "say": 0.45,
+     "notes": "Above the fog you can see both towers, and the road between them hangs from two cables. It gives way to wind, to heat and to traffic. It has to, or it would break.",
+     "seconds": 8
+    },
+    {
+     "figure": "27.7 ft",
+     "caption": "sideways in the middle, and nothing is wrong",
+     "fact": "gg-side",
+     "ink": "light",
+     "hold": 4,
+     "say": 0.42,
+     "notes": "This is the middle of the bridge from straight above. The engineers allowed for almost twenty-eight feet to the side. The dashed line is where the edge of the road was. You know this from work: a number can move a long way and the patient is fine. The hard part is knowing which movement matters.",
+     "seconds": 9
+    }
+   ],
+   "assets": {
+    "asphalt": "models/asphalt.jpg",
+    "flaked": "models/flaked.jpg",
+    "concrete": "library/concrete.jpg"
+   }
+  },
+  "crack": {
+   "title": "A tenth of an inch",
+   "module": "./scenes/crack.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "dread",
+    "place": "cave",
+    "placeLevel": 0.6
+   },
+   "assets": {
+    "torch": "models/torch.glb",
+    "flaked": "models/flaked.jpg",
+    "rust": "models/rust.jpg",
+    "scaled": "models/scaled.jpg"
+   },
+   "options": {
+    "hair": "a hair"
+   },
+   "beats": [
+    {
+     "caption": "You could have stood here with a flashlight in 1967.",
+     "fact": "evening",
+     "notes": "This is one steel bar out of the chain that held up the Silver Bridge, between Ohio and West Virginia. You could have stood in front of it with a flashlight that December, done everything right, and written down: no findings.",
+     "seconds": 6
+    },
+    {
+     "figure": "0.1 in",
+     "caption": "deep, on the inside of the joint",
+     "facts": [
+      "crack",
+      "hidden"
+     ],
+     "hold": 5,
+     "say": 0.66,
+     "notes": "So we go in, where nobody could look. The crack was a tenth of an inch deep. That thing lying across the top is one human hair. The flashlight goes by, and it doesn't stop. The investigators wrote later that nobody could have found this crack without taking the joint apart.",
+     "seconds": 11
+    },
+    {
+     "figure": "46",
+     "caption": "people died that evening",
+     "facts": [
+      "dead",
+      "evening"
+     ],
+     "hold": 5,
+     "say": 0.42,
+     "look": "dark",
+     "notes": "On the evening of December 15, 1967, in rush hour, the bar broke. The bridge fell into the Ohio River with the cars on it. Forty-six people died. (Leave this one alone for a moment.)",
+     "seconds": 8
+    }
+   ]
+  },
+  "chain": {
+   "title": "No third bar",
+   "module": "./scenes/chain.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "miss",
+    "place": "snow",
+    "placeLevel": 0.6
+   },
+   "options": {},
+   "beats": [
+    {
+     "caption": "Each link was two bars.\nThere was no third.",
+     "fact": "pair",
+     "ink": "light",
+     "notes": "How can a crack that small take a whole bridge? The road hung from a chain. Every link in it was two steel bars, side by side, on a pin. Older bridges like this one often had four or more. The new steel was stronger, so two seemed enough.",
+     "seconds": 6
+    },
+    {
+     "caption": "One broke, and the chain\nhad nothing left.",
+     "fact": "no-spare",
+     "ink": "light",
+     "say": 0.45,
+     "notes": "When one bar goes, the other one slips off the pin. When the link is gone, the chain is gone, and the chain was the bridge. There was no spare anywhere.",
+     "seconds": 7
+    },
+    {
+     "figure": "24",
+     "unit": "months at most, as a rule",
+     "caption": "Since then someone has to come this close.",
+     "source": "Code of Federal Regulations, 23 CFR 650.305 and 650.311",
+     "facts": [
+      "interval",
+      "arm"
+     ],
+     "hold": 4,
+     "ink": "light",
+     "notes": "After that evening the country wrote a rule. Somebody has to go and look at every bridge, normally every twenty-four months. For the parts without a spare it even says how close: within arm's length. I like that rule, because it describes your job. A nurse is the person within arm's length.",
+     "seconds": 8
+    }
+   ],
+   "assets": {
+    "girders": "models/girders.glb",
+    "lamp": "models/lamp.glb",
+    "nut": "models/nut.glb",
+    "torch": "models/torch.glb",
+    "chrysler": "models/chrysler.glb",
+    "c10": "models/c10.glb",
+    "oldtruck": "models/oldtruck.glb",
+    "tug": "models/tug.glb",
+    "barge": "models/barge.glb",
+    "sedan": "models/sedan.glb",
+    "van": "models/van.glb",
+    "coach": "models/coach.glb",
+    "lorry": "models/lorry.glb",
+    "sailboat": "models/sailboat.glb",
+    "rowboat": "models/rowboat.glb",
+    "flaked": "models/flaked.jpg",
+    "rust": "models/rust.jpg",
+    "scaled": "models/scaled.jpg"
+   }
+  },
+  "film": {
+   "title": "Five hours of film",
+   "module": "./scenes/film.js",
+   "transition": "portal-in",
+   "sound": {
+    "song": "clockwork",
+    "place": "field",
+    "placeLevel": 0.55
+   },
+   "assets": {
+    "magnifier": "models/magnifier.glb",
+    "ladder": "models/ladder.glb",
+    "table": "models/table.glb",
+    "mug": "models/tinmug.glb",
+    "basket": "models/basket.glb",
+    "can": "models/can.glb",
+    "stool": "models/stool.glb",
+    "planter": "models/planter.glb",
+    "potplant": "models/potplant.glb",
+    "wateringcan": "models/wateringcan.glb"
+   },
+   "options": {
+    "frames": "@film-frames"
+   },
+   "beats": [
+    {
+     "caption": "In May 2019 a drone filmed a bridge in Memphis.",
+     "ink": "light",
+     "fact": "film-year",
+     "notes": "But being close isn't enough. In May 2019 a company filmed the big bridge over the Mississippi in Memphis with a drone. They were there for the cables, not for the steel below. Here is the film, one picture for every second.",
+     "seconds": 6
+    },
+    {
+     "figure": "5 hours",
+     "caption": "of film, one picture per second",
+     "facts": [
+      "film-hours",
+      "film-frames"
+     ],
+     "ink": "light",
+     "say": 0.5,
+     "notes": "Five hours. That makes eighteen thousand pictures, and all of them hang here. One of them shows a crack in a beam that holds up the bridge. (Let them look for it.)",
+     "seconds": 8
+    },
+    {
+     "figure": "< 1",
+     "unit": "second",
+     "caption": "shows the crack. Nobody noticed.",
+     "facts": [
+      "film-second",
+      "unnoticed",
+      "missed"
+     ],
+     "hold": 4,
+     "ink": "light",
+     "say": 0.72,
+     "notes": "This one. It's on screen for less than a second. So the crack was on record, and for two years nobody knew. An inspector had even been there in person, in 2019 and again in 2020, and missed it both times. (The pictures are drawn. The five hours and the one second are real.)",
+     "seconds": 7
+    }
+   ]
+  },
+  "call": {
+   "title": "The call",
+   "module": "./scenes/call.js",
+   "transition": "fade",
+   "sound": {
+    "scheme": "deadline",
+    "place": "office",
+    "placeLevel": 0.3
+   },
+   "options": {},
+   "beats": [
+    {
+     "source": "Inspector on the 911 line, May 11, 2021. Recording: WREG Memphis",
+     "facts": [
+      "call",
+      "closed",
+      "closed-year"
+     ],
+     "hold": 4,
+     "written": "We need to get people off the bridge immediately.",
+     "notes": "May 11, 2021. This time somebody looks closely and sees it. An inspector calls the emergency line, and these are the words. (Read them aloud, calmly, the way you would call a doctor.)",
+     "seconds": 9
+    },
+    {
+     "source": "WREG Memphis",
+     "fact": "call",
+     "hold": 4,
+     "written": "Immediately.",
+     "notes": "(Say the last word once more, then wait.) Notice how little is in that sentence: what has to happen, and when. The dispatcher asked for the details, and they came after.",
+     "seconds": 5
+    }
+   ]
+  },
+  "stopped": {
+   "title": "The lights stop",
+   "module": "./scenes/stopped.js",
+   "transition": "daybreak",
+   "sound": {
+    "song": "nocturne",
+    "place": "night",
+    "placeLevel": 0.7
+   },
+   "assets": {
+    "sedan": "models/sedan.glb",
+    "coach": "models/coach.glb",
+    "lorry": "models/lorry.glb",
+    "van": "models/van.glb",
+    "steamer": "models/steamer.glb",
+    "sailboat": "models/sailboat.glb",
+    "yacht": "models/yacht.glb",
+    "rowboat": "models/rowboat.glb",
+    "bicycle": "models/bicycle.glb",
+    "crate": "models/crate.glb",
+    "gull": "models/gull.glb",
+    "tree": "models/tree.glb",
+    "rocks": "models/rocks.glb",
+    "buoy": "models/buoy.glb",
+    "cabin": "models/cabin.glb"
+   },
+   "options": {
+    "on": {
+     "air": {
+      "half": 700,
+      "most": 0.56,
+      "lift": 9
+     },
+     "hold": true,
+     "shade": true,
+     "crowns": true,
+     "walls": {},
+     "torn": {},
+     "glance": true,
+     "front": {
+      "blur": 4.6
+     },
+     "wild": true,
+     "small": true,
+     "clouds": {},
+     "ranges": {},
+     "steps": true,
+     "gate": true
+    }
+   },
+   "beats": [
+    {
+     "caption": "They closed it the same day.",
+     "fact": "closed-day",
+     "notes": "The traffic stopped, in all six lanes, in both directions. (Wait until the last car has left the bridge.)",
+     "seconds": 9
+    },
+    {
+     "caption": "The bridge is still standing.",
+     "fact": "reopened",
+     "hold": 5,
+     "say": 0.46,
+     "notes": "The crack had been there for two years or more. Then came one phone call. The bridge was repaired, and on August 2 the last lanes opened again.",
+     "seconds": 8
+    }
+   ]
+  },
+  "charts": {
+   "title": "What the chart knew",
+   "module": "./scenes/charts.js",
+   "transition": "fade",
+   "sound": {
+    "song": "nocturne",
+    "place": "night",
+    "placeLevel": 0.4
+   },
+   "assets": {
+    "torch": "models/torch.glb",
+    "clipboard": "models/clipboard.glb",
+    "mug": "models/mug.glb",
+    "pen": "models/pen.glb",
+    "phone": "models/phone.glb",
+    "monitor": "models/monitor.glb",
+    "chair": "models/chair.glb",
+    "flowers": "models/flowers.glb",
+    "plant": "models/plant.glb",
+    "book": "models/book.glb",
+    "stool": "models/stool.glb"
+   },
+   "options": {
+    "charted": "@charted",
+    "all": "@arrests",
+    "on": {
+     "aloud": true,
+     "near": true
+    }
+   },
+   "beats": [
+    {
+     "caption": "Now a chart\nfrom a night shift.",
+     "illustration": true,
+     "source": "Illustration",
+     "notes": "But what does a bridge have to do with your ward? It's ten past two at night. The patient is breathing a little faster. She's restless and says she feels strange. Somebody saw that, and somebody wrote it down. (The page is made up. The next number isn't.)",
+     "seconds": 6,
+     "music": "hint",
+     "room": 1
+    },
+    {
+     "figure": "54 of 64",
+     "caption": "had warnings in the chart\nwithin eight hours of the arrest",
+     "facts": [
+      "charted",
+      "arrests",
+      "eight"
+     ],
+     "hold": 5,
+     "say": 0.45,
+     "notes": "One hospital looked at sixty-four patients whose heart had stopped on an ordinary ward. In fifty-four of them the trouble was already in the chart, written down in the eight hours before. Somebody had seen it. (The study is from 1990 and it is small. Say so if somebody asks.)",
+     "seconds": 9,
+     "music": 0.3,
+     "room": 1
+    },
+    {
+     "caption": "What is the smallest thing you saw tonight?",
+     "hold": 6,
+     "say": 0.6,
+     "notes": "So here is what I'd ask you to do at handover tonight. Take the smallest thing you saw, the one you nearly left out. You've probably written it down already. Say it out loud to the next person. (Leave the question up. Let somebody answer.)",
+     "seconds": 7,
+     "music": "hush",
+     "room": 0.8,
+     "written": "She feels\nstrange"
+    }
+   ]
+  }
+ }
+}

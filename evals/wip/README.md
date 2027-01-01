@@ -5,7 +5,7 @@ Nothing here is part of the skill or of a deck yet. Three builders were stopped 
 | Folder | State | Next step |
 |---|---|---|
 | `repair/charts`, `repair/film` | in the deck since 1 January, the user said yes | nothing |
-| `repair/chain`, `repair/crack` | done. New against old blind: 6:0 and 6:0. `chain` needs `flaked`, `rust`, `scaled` in its assets | the user has seen both beside the old ones; exchange after the yes, then strict build and test |
+| `repair/proposal` (chain, crack, charts, stopped) | done, scenes, scripts and topic in one folder. New against old blind: 6:0 and 6:0. `chain` needs `flaked`, `rust`, `scaled` in its assets | the user has seen both beside the old ones; exchange after the yes, then strict build and test |
 | `bay` | in the kit since 1 January | nothing |
 | `rays` | small tools from building `kit.godrays` | keep `same.mjs` for byte proofs |
 | `fresh-agent-order.md` | order for the fresh agent | copy `skill/cinema-deck` to an empty folder, start one agent with this order and nothing else |

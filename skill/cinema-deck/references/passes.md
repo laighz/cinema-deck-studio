@@ -98,6 +98,7 @@ Where a wood is over the budget, give its copies steps before you plant fewer of
 const OAK = { puffs: 13, leaves: 460, leaf: .07, limbs: 4, trunk: .03 };
 K.steps(S, kit.name('trees', K.copies(S, K.foliage(6, OAK), places, K.leafage(S, {}))), [[60, K.foliage(6, K.fewer(OAK, .36))], [32, K.foliage(6, K.fewer(OAK, .14))]]);
 K.steps(S, woods, [[34, K.lump(3, 5, .46, .06, -1)]]);       // crowns of dabs: the leaves come from the material, so the body may lose faces (-1: eight for a puff)
+K.steps(S, farWoods, [[9, K.puff(6, -1, 0, .46, 0, .5, 1)]]);  // a crown of one single puff: eight faces only under 9 pixels. On a ridge before the sky they show as flat tops or spikes long before that
 K.steps(S, reeds, [[46, K.plumes(8, 4, true)]]);
 ```
 

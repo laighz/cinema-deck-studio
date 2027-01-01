@@ -196,10 +196,10 @@
     vec3 mark(vec2 q, float row, float k){ if(k<=0.) return vec3(1.); float y=(1.-q.y-(.235+row*.082))/(.082*.42)+.05*sin(q.x*19.+row*3.)+.03*sin(q.x*53.), x=(q.x-.074)/.852, e=k*1.05-.02+.012*y;   // one stroke of a marker over a row, from left to right
       inkY=(1.-smoothstep(.90,1.04,abs(y)))*smoothstep(-.004,.004,x+.004*sin(y*4.))*(1.-smoothstep(e-.012,e,x))*step(x,1.004)*(.93+.07*noise(vec2(q.x*46.,y*2.+row))); return mix(vec3(1.),vec3(1.,.475,.012),inkY); }`;
   const patch = (m, pairs, uniforms) => { for (const [a, b] of pairs) { for (const k of ['fragmentShader', 'vertexShader']) if (m[k].includes(a)) m[k] = m[k].replace(a, () => b); if (!(m.fragmentShader + m.vertexShader).includes(b)) throw new Error('charts: the kit no longer has "' + a + '"'); } Object.assign(m.uniforms, uniforms); return m; };
-  const XS = [.07, .20, .295, .385, .93], T0 = .235, DY = .082;
+  const XS = spec.options?.on?.near ? [.07, .20, .305, .42, .93] : [.07, .20, .295, .385, .93], T0 = .235, DY = .082;
   const page = (g, w, h, font, rows, press = .030) => {   // a printed table, entries by hand
     g.fillStyle = '#1d2a3a'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = font('textBold', w * .042); g.fillText('Observations', w * .07, h * .134); g.font = font('text', w * .022); g.fillStyle = '#4b5866'; g.fillText('Night shift. Page made up for this talk.', w * .07, h * .157);
-    const X = XS.map(x => x * w); g.strokeStyle = '#8593a3'; g.lineWidth = w * .0016; g.font = font('textMed', w * .020); g.fillStyle = '#4b5866'; ['Time', 'Pulse', 'Breaths', 'Notes'].forEach((t, i) => g.fillText(t, X[i] + w * .008, h * (T0 - DY * .5) - h * .009));
+    const X = XS.map(x => x * w); g.strokeStyle = '#8593a3'; g.lineWidth = w * .0016; const big = spec.options?.on?.near; g.font = font('textMed', w * (big ? .029 : .020)); g.fillStyle = big ? '#2c3946' : '#4b5866'; ['Time', 'Pulse', 'Breaths', 'Notes'].forEach((t, i) => g.fillText(t, X[i] + w * .008, h * (T0 - DY * .5) - h * .009));
     for (let i = 0; i <= 9; i++) { const y = h * (T0 - DY * .5 + i * DY); g.beginPath(); g.moveTo(X[0], y); g.lineTo(X[4], y); g.stroke(); } X.forEach(x => { g.beginPath(); g.moveTo(x, h * (T0 - DY * .5)); g.lineTo(x, h * (T0 + 8.5 * DY)); g.stroke(); });
     rows.forEach((r, i) => { const y = h * (T0 + i * DY) + h * .012; g.fillStyle = '#0c1f52'; r.forEach((t, k) => { g.save(); g.translate(X[k] + w * .010, y); g.rotate(-.012 + .01 * rnd(i * 7 + k)); let px = w * .042; g.font = font('serifIt', px); const m = g.measureText(t).width, space = X[k + 1] - X[k] - w * .016; if (m > space) { px *= space / m; g.font = font('serifIt', px); } g.fillText(t, 0, 0); g.lineWidth = px * press; g.strokeStyle = '#0c1f52'; g.strokeText(t, 0, 0); g.restore(); }); }); };
   const OWN = [['22:00', '84', '16', 'Asleep.'], ['23:30', '86', '16', 'Asleep. Skin warm.'], ['01:00', '92', '18', 'Awake. No pain.'], ['02:10', '104', '24', 'Restless. Says she feels strange.']], HOURS5 = ['21:40', '23:00', '00:30', '02:15', '03:50'];
@@ -303,7 +303,8 @@
       u.q0.value.set(...c[0], ...c[1]); u.q1.value.set(...c[2], ...c[3]); u.k.value = clamp((t - GO[i]) / .1); u.high.value = f; u.head.value = sm(SAY[i][0], SAY[i][1], t) * 1.08; }, hide() { under.visible = card.visible = false; } }; });
 
   // ================================================================ the lens
-  const still0 = [[-.42, 2.5, 4.65], [-.78, 1.18, -.6]], high = [[0, 27, 28], [0, 0, -6]], rest = [[-.55, 2.45, 4.2], [-.82, 1.12, -.2]], a1 = { aperture: .22 }, a0 = { aperture: 0 };
+  const CLOSE = !!spec.options?.on?.near, still0 = CLOSE ? [[-.50, 2.60, 3.12], [-.72, 1.33, -.6]] : [[-.42, 2.5, 4.65], [-.78, 1.18, -.6]],   // near: the four rows fill two thirds of the width, so the numbers read from the last row
+    high = [[0, 27, 28], [0, 0, -6]], rest = [[-.55, 2.45, 4.2], [-.82, 1.12, -.2]], a1 = { aperture: .22 }, a0 = { aperture: 0 };
   const cam = kit.track(S, spec.beats, [
     [[0, [-.1, 3.1, 6.5], [-2.35, .95, 0], 42, a1], [.6, [-.1, 3.1, 6.5], [-2.35, .95, 0], 42, a1], [2.6, [-.25, 2.8, 5.6], [-1.6, 1.07, -.3], 42, a1], [4.6, ...still0, 42, a1], [SEC[0], ...still0, 42, a1]],
     [[0, ...still0, 42, a1], [.4, ...still0, 42, a1], [1.3, [-.36, 3.4, 6.0], [-.7, 1.2, -1.4], 41.8, a1], [2.1, [-.24, 6.4, 10.4], [-.5, .9, -2.6], 41.4, a0], [3.0, [-.12, 14.4, 18.2], [-.3, .5, -4.3], 40.8, a0], [3.9, [-.03, 22.4, 24.8], [-.1, .1, -5.5], 40.2, a0], [4.8, ...high, 40, a0], [SEC[1], ...high, 40, a0]],

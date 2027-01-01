@@ -315,12 +315,13 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - **`load.mjs --idle`** finds what stands in the shadow map or the mirror without being seen; `kit.living.idle` takes it out, beat by beat. `kit.living.fuse` makes one mesh of the plain parts of a library object.
 - `load.mjs` counts what is really drawn: copies left out and copies in a coarser body.
 - `stopped` has the switch `steps` in its options; it is off in the bridges deck until the user has compared. Without it the three checked frames are the same byte for byte.
+- The eight-sided body of a far crown is tilted by its own angle: on its tip it looked like a diamond, on a face like a table. A crown of one puff keeps twenty faces down to 9 pixels.
 
 ## Our picture beside the target
-- **`beside.mjs ours.png target.jpg sheet.png`:** both pictures as outlines, coarse colour areas, greys and histogram, and the largest difference in one sentence. Colours and brightness count only at a similar hour.
+- **`beside.mjs ours.png target.jpg sheet.png`:** both pictures as outlines, coarse colour areas, greys and histogram, and the largest difference in one sentence. Colours and brightness count only at a similar hour. Outlines only by amount and spread, and by how much of them the busiest tenth of the picture holds; the widths come from the 47 targets.
 
 ## Three rules after Cinecode
 Ideas from Cinecode (MIT, Copyright (c) 2026 Sarp Yıldız, github.com/sarpstar/cinecode, `references/craft.md` and `references/jury.md`), no code taken.
 - **A camera move alone is no event.** `motion.mjs` stops the lens and measures every beat a second time, without the caption. It names the beats in which almost nothing is left. If the move is what the beat says, the script says why: `Camera alone, beat 1: …`.
 - **Every cut has a reason** you could say aloud: `link.why` in the storyboard, one sentence that names what the cut carries. The build stops when it is missing or when it is only a look ("a smooth transition").
-- **A short jury for the whole deck:** four questions, at most three improvements (`references/critic.md`). It gets the film, not the last frames.
+- **A short jury for the whole deck:** four questions, at most three improvements (`references/critic.md`). It gets the film, not the last frames: in the test two of three complaints from last frames were wrong.

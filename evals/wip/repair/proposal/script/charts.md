@@ -140,34 +140,33 @@ From the crack in the steel to a desk where people like the audience work. The l
 | river, first | 0–75 | 17–27 | #243052 #192646 | the lamps stand in it as broken columns; its near part is hidden behind the counter |
 | tree, first | 74–90 | 0–28 | #131f29 #010a0d | its right half behind the wall, its foot behind the counter |
 | wall, first | 88–96 | 0–29 | #72431e #291c11 | |
-| page | 16–60 | 41–100 | #4c4e60 #2b2529 | leaves through the lower edge |
-| light | 19–60 | 58–91 | #fdf4df #dfcdaf | long and flat now: a band from margin to margin over the row 02:10 and the empty rows; brightest at the right margin, soft above and below |
-| clipboard | 15–63 | 31–100 | #191b28 #09060d | clip at x 29–49, y 31–46 |
-| flashlight | 61–94 | 51–65 | #6c4d14 #1d1003 | lies on the books, its glass glows towards the page |
-| books | 66–96 | 61–93 | #2e201d #020001 | |
-| pen | 22–51 | 92–97 | #45548e #050f40 | |
-| mug | 73–85 | 41–52 | #7c95bf #30374d | behind the flashlight |
-| steam | 77–81 | 25–41 | #a79795 #474a5b | before the bright corridor |
-| charts | 0–100 | 36–100 | #525b77 #15111a | |
-| counter | 0–100 | 32–100 | #1c0b06 #130503 | |
-| telephone | 75–87 | 31–39 | #7e787d #090d14 | |
-| flowers | 60–69 | 11–38 | #453e42 #0f0507 | |
-| glass front | 0–70 | 0–33 | #202d4e #15223d | |
-| hill | 0–32 | 6–20 | #343f58 #121c34 | dark and even behind the words |
-| bridge | 0–56 | 11–30 | #555d72 #142141 | |
-| town | 32–55 | 17–27 | #373950 #1a1929 | few windows are lit behind the words, more to the right of them |
-| river | 10–55 | 26–33 | #353955 #18223e | its near part hidden behind the counter |
-| tree | 53–68 | 7–32 | #16253d #010b0f | behind flowers and wall |
-| sky | 0–70 | 0–8 | #1a294f #162449 | the rest hidden behind hill and wall |
-| wall | 68–73 | 0–33 | #955b28 #342314 | |
-| corridor | 72–100 | 0–33 | #ccbc92 #6b5043 | warm; on its right wall two doors and two lamps, at its end a blue window at x 76–82, a stool and a plant; its foot is hidden behind the counter, its right side cut by the edge |
+| page | 5–61 | 41–100 | #4c4e60 #2b2529 | leaves through the lower edge |
+| light | 10–60 | 50–95 | #fdf4df #dfcdaf | long and flat now: a band from margin to margin over the row 02:10 and the empty rows; brightest at the right margin, soft above and below |
+| clipboard | 2–63 | 28–100 | #191b28 #09060d | clip at x 19–48, y 28–51 |
+| flashlight | 65–100 | 58–80 | #6c4d14 #1d1003 | lies on the books, its glass glows towards the page |
+| books | 70–100 | 69–100 | #2e201d #020001 | |
+| mug | 76–91 | 36–59 | #7c95bf #30374d | behind the flashlight |
+| steam | 82–87 | 19–38 | #a79795 #474a5b | before the bright corridor |
+| charts | 0–100 | 30–100 | #525b77 #15111a | |
+| counter | 0–100 | 26–100 | #1c0b06 #130503 | |
+| telephone | 77–90 | 24–31 | #7e787d #090d14 | |
+| flowers | 61–70 | 0–29 | #453e42 #0f0507 | |
+| glass front | 0–61 | 0–26 | #202d4e #15223d | |
+| hill | 0–30 | 0–14 | #343f58 #121c34 | dark and even behind the words |
+| bridge | 0–50 | 4–19 | #555d72 #142141 | |
+| town | 30–58 | 9–19 | #373950 #1a1929 | few windows are lit behind the words, more to the right of them |
+| river | 10–58 | 18–26 | #353955 #18223e | its near part hidden behind the counter |
+| tree | 47–63 | 0–27 | #16253d #010b0f | behind flowers and wall |
+| sky | 0–61 | 0–5 | #1a294f #162449 | the rest hidden behind hill and wall |
+| wall | 62–72 | 0–26 | #955b28 #342314 | |
+| corridor | 72–100 | 0–26 | #ccbc92 #6b5043 | warm; on its right wall two doors and two lamps, at its end a blue window at x 76–82, a stool and a plant; its foot is hidden behind the counter, its right side cut by the edge |
 | caption | 6–46 | 10–25 | #f8f2e6 | two lines before the night hill |
 The eye goes from the glass of the flashlight along its light to the words "Restless. Says she feels strange.".
 
 ### Depth
 | Layer | From the lens | y in the picture | What stands there |
 |---|---|---|---|
-| Front | 25 to 60 cm | 55–100 | Foot of the page, the pen, the books, one chart on either side |
+| Front | 25 to 60 cm | 58–100 | The empty rows of the page, the books, the flashlight |
 | Hero | 40 to 60 cm | 41–91 | The rows of the page, the clip, the flashlight |
 | Middle | 75 cm to 1.9 m | 11–60 | Mug with its steam, the arcs of charts, telephone, flowers |
 | Back | 3.5 to 27 m | 0–33 | Glass with rain, corridor with its lamps |
@@ -182,9 +181,9 @@ The counter: dark red-brown boards that follow its arc, each with its own colour
 | 0 | -0.1, 3.1, 6.5 | -2.35, 0.95, 0 | 42° |
 | 0.6 | -0.1, 3.1, 6.5 | -2.35, 0.95, 0 | 42° |
 | 2.6 | -0.25, 2.8, 5.6 | -1.6, 1.07, -0.3 | 42° |
-| 4.6 | -0.42, 2.5, 4.65 | -0.78, 1.18, -0.6 | 42° |
-| 6 | -0.42, 2.5, 4.65 | -0.78, 1.18, -0.6 | 42° |
-Goes in by 20 cm and turns a little to the right, as one bends over a page, slow at both ends. By this turn the corridor and the flashlight come into the picture. Sharp from the pen to the clip; the glass front is a little soft.
+| 4.6 | -0.5, 2.6, 3.12 | -0.72, 1.33, -0.6 | 42° |
+| 6 | -0.5, 2.6, 3.12 | -0.72, 1.33, -0.6 | 42° |
+Goes in by 35 cm, so near that the numbers can be read from the last row of the room, and turns a little to the right, as one bends over a page, slow at both ends. By this turn the corridor and the flashlight come into the picture. Sharp from the pen to the clip; the glass front is a little soft.
 
 ### Light and air
 Three lights. The flashlight: warm #ffcd99, on the page. The corridor on the right: warm #ffb066, two lamps on one wall, each lights its piece of wall and a stroke of the floor; a little of it lies on flowers, mug and telephone. The night outside: blue #86a4e4 from the left through the glass, weak, it gives paper, mug and books their cold side, with the soft shade of the window bars in it.
@@ -210,7 +209,8 @@ The light has a hot middle, a wide soft skirt and one faint ring, and it stays w
 | from 4.6 | The picture stands. Steam rises, rain runs down the glass, the monitor outside the picture breathes on the paper at the right |
 
 ### Things
-- page, clipboard, pen, writing rest, books, mug, charts, folders, counter: stay
+- pen: leaves by camera at 4 s, it lies under the lower edge while the lens is near
+- page, clipboard, writing rest, books, mug, charts, folders, counter: stay
 - glass front, sky, hill, river, bridge, town, tree, wall, opening in the wall, corridor: stay
 - flowers, telephone: stay
 - light: moves along the line and stays at the note; the paper has no yellow mark yet, and rows 5 to 9 are empty
@@ -276,8 +276,8 @@ Two grounds. The counter: every bright chart throws a faint warm shimmer on the 
 ### Camera
 | s | Lens at | Looks at | Angle |
 |---|---|---|---|
-| 0 | -0.42, 2.5, 4.65 | -0.78, 1.18, -0.6 | 42° |
-| 0.4 | -0.42, 2.5, 4.65 | -0.78, 1.18, -0.6 | 42° |
+| 0 | -0.5, 2.6, 3.12 | -0.72, 1.33, -0.6 | 42° |
+| 0.4 | -0.5, 2.6, 3.12 | -0.72, 1.33, -0.6 | 42° |
 | 1.3 | -0.36, 3.4, 6 | -0.7, 1.2, -1.4 | 41.8° |
 | 2.1 | -0.24, 6.4, 10.4 | -0.5, 0.9, -2.6 | 41.4° |
 | 3 | -0.12, 14.4, 18.2 | -0.3, 0.5, -4.3 | 40.8° |
@@ -300,7 +300,8 @@ The charts are the light, and a weak warm lamp, #ffc98c, 2.6 m above the middle 
 | from 5.9 | The picture stands. The monitor breathes, steam rises, rain runs down the glass |
 
 ### Things
-- page, clipboard, pen, writing rest, books, mug, flashlight, light, counter, folders: stay
+- pen: enters by camera at 1 s, when the lens goes back
+- page, clipboard, writing rest, books, mug, flashlight, light, counter, folders: stay
 - charts: change; 53 light up in the order of the ring, ten stay as they are
 - yellow line: enters by action at 3 s, drawn from left to right on one sheet after the other
 - plant, monitor, chair, floor, big plant: stay; between 1 and 3.5 s they come into the picture, because the lens rises
