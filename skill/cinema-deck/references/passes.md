@@ -75,7 +75,7 @@ kit.name('woods', K.copies(S, K.lump(3, 5, .46), [...mid, ...high], K.crowns(S))
 const W = K.drifts({ lens: LENS, ground: heightAt, free: mayGrow, calm: [[.25, .8, .2, .1]] }), look = K.stalks(S, {});   // 4. the meadow: groups, and one place that stays quiet
 kit.name('tall grass', K.copies(S, K.culms(3), W.tall, look)); kit.name('wild flowers', K.copies(S, K.blooms(4), W.flowers, look));
 kit.name('river', K.torn(S, { sky, bed, ahead: [0, -1] }));         // 5. water, after everything it mirrors
-K.glance(S); K.weather(S, { half: 700, most: .56, lift: 9 });              // 6. light in the depths, then the air over everything
+K.glance(S); K.weather(S, { half: 700, most: .56, lift: 9 });              // 6. light in the depths, then the air over everything, in the colour of the hour
 K.bake(S, { land: { at: [0, -200], size: 520 }, low: -4, top: 150 });   // 7. one shade for the whole land
 K.overcast(S, { at: [0, 0] });                                     // 8. the shade of the clouds, last of all; then hours(), if the day changes
 // in update(): K.hold(S, mark): the shadow map is drawn again only when the light or the mark changes
@@ -83,7 +83,7 @@ K.overcast(S, { at: [0, 0] });                                     // 8. the sha
 
 - **What comes too early is not met.** `glance`, `weather`, `bake` and `overcast` go through the scene as it stands and change every material they find. A thing added after them stands in another light.
 - **Quiet is planned, not left over.** `calm` keeps the ground behind words and round the one thing to look at free of tall grass. Without it a critic found the prettiest meadow in front of the garden gate.
-- **Haze steps back in blue, not in white.** `weather` takes the colour of the sky a few degrees above the horizon (`lift`). At 4 degrees and a low sun this is the white of the glow, and more of it reads as fog on the lens; at 9 degrees with `half: 700, most: .56` bank, town and hills step back in blue and the roofs keep their colour. Strangers chose the blue haze in four of four votes, the white one in one of four.
+- **Haze has the colour of its hour.** It is no colour of its own, it is the sky behind it: old rose at sunset, navy at night, mauve at dawn, blue in the morning. `weather` looks it up in the painted sky, `lift` degrees above the horizon. That height belongs to the hour too. With a low sun in the picture 4 degrees hit the white of the glow, and strangers called the result a fogged lens; 9 degrees with `half: 700, most: .56` gave them layers of blue. At a sunset the colour lies low: 12 degrees turned the shore violet under a rose sky, 7 degrees fit, 4 drowned everything in red. When the day changes, give `hours` a row for it, one entry per hour: `[S.ask, new THREE.Vector4(60, .00075, .58, .12), …]` (clear, .693 / half, most, tangent of the lift). Then hold the far shore beside the sky right above it: same family of colour, or one of the two is from another hour.
 - **The distance follows the hour.** At noon the last row stands at .5 in the air, in the evening and at night at .8, or it looks cut out (the first value of `uTone` of `ranges`, per row).
 - **A blur near the lens is small.** `kit.foreground` with 4 to 5 pixels for leaves. A circle above a third of what it blurs makes fog of it.
 - **Count after every part.** Trees that stay under 42 pixels on the whole way of the lens lose nothing as `lump` with `crowns`.
