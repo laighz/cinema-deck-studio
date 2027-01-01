@@ -17,7 +17,7 @@ Kit: ● does it, ◐ does half of it (the page says which half), ○ missing, w
 | Against the light everything is black. The light is flat. | Two suns | [futures 3](built/futures.md) | ◐ |
 | Things float. The lawn is a green area. | One big shade, baked from above | [futures 4](built/futures.md) | ● |
 | The sun patches look like stickers, the beams do not fit them. | One question about the sun | [aim 1](built/aim.md) | ● |
-| The rays look pasted on. | Holes make the light | [selectall 6](built/selectall.md) | ◐ |
+| The rays look pasted on. | Holes make the light; outdoors `kit.godrays` with the sun behind an edge, see [Rays](custom-scenes.md#light) | [selectall 6](built/selectall.md) | ◐ |
 | My mountains look like a heap of earth. | Mist takes the ground, the crest keeps the sun | [aim 3](built/aim.md) | ◐ |
 | It just looks like fog. | Air that changes colour on the way | [lamp 4](built/lamp.md) | ◐ |
 | The shadows look dirty. | Shade in two colours | [dominoes 3](built/dominoes.md) | ◐ |

@@ -6,6 +6,7 @@
 // 7: a colour named by its look on the screen (SEEN) comes out as that colour.
 // 4: at a click the picture does not jump: the shade behind the type stays and the old caption leaves in its own time.
 // 8: the shade behind the type is there only while there are words.
+// 9: kit.godrays draws nothing when the sun stands free, and something when posts or a cloud of the sky cut its light. Its mask once was black in every scene and nobody noticed.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -62,4 +63,9 @@ try {
   const lit = [await wall(0, 3.5), await wall(1, 2), await wall(1, 5.8), await wall(1, 7.8)];
   assert.ok(lit[0] < 215 && lit[2] < 215, 'no shade behind light type on a white wall: ' + lit); assert.ok(Math.abs(lit[1] - 233) <= 4, 'a shade without words, between two lines: ' + lit); assert.ok(Math.abs(lit[3] - 233) <= 4, 'a shade without words, after a line that has ended: ' + lit);
   console.log('world: the shade comes and goes with the words (' + lit.join(', ') + ')');
+  const small = async beat => { await page.evaluate(b => window.__deck.test.seek('rays', b, 1), beat); const shot = (await page.screenshot()).toString('base64');
+    return page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const g = new OffscreenCanvas(160, 90).getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 160, 90); const d = g.getImageData(0, 0, 160, 80).data; return Array.from({ length: d.length / 4 }, (_, i) => .2126 * d[i * 4] + .7152 * d[i * 4 + 1] + .0722 * d[i * 4 + 2]); }, shot); };
+  const drawn = []; for (const b of [0, 2, 4]) { const off = await small(b), on = await small(b + 1); drawn.push(off.filter((v, i) => Math.abs(v - on[i]) > 4).length / off.length); }
+  assert.ok(drawn[0] < .001, 'a sun that stands free throws rays: ' + drawn); assert.ok(drawn[1] > .05, 'no rays between the posts: ' + drawn); assert.ok(drawn[2] > .004, 'a cloud does not cut the light: ' + drawn);
+  console.log('world: rays need a thing that cuts them (free sun ' + drawn.map(v => (v * 100).toFixed(1) + ' %').join(', posts ').replace(/, posts ([^,]*)$/, ', cloud $1') + ' of the picture)');
 } finally { await browser.close(); await rm(dir, { recursive: true, force: true }); }

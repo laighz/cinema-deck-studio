@@ -295,3 +295,8 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - The model scene `stopped` uses them; the user chose this version on 1 January 2027. All seven scenes of the bridges deck are built again by the five passes, without people; `chain`, `film`, `stopped` and `charts` each have a picture in full daylight.
 - **Required section `## Counts as a fault` in every script:** three to five points that somebody who sees only the finished picture can answer with yes or no. The checker wants a thing of the table and a beat that exists, and refuses verdicts ("looks unrealistic"). `script.mjs faults topic.json <scene>` turns them into the question for a stranger.
 - Critic rules from our own faults: `references/critic.md`, among them "the line in the lamplight washes out" and "the mountains look pasted on".
+
+## Rays with a cause
+- **`kit.godrays`:** sun rays past the edge of trees, rock, houses and the clouds that are already in the sky, switched on by the scene. A sun that stands free makes none. The idea of the sky mask and of sparing the foreground comes from MengTo/Skills, `3d-sky-rays` (MIT, Copyright (c) 2026 Meng To); the blur towards the sun is described in GPU Gems 3, chapter 13. The code is our own.
+- `kit.beams` also works where `living.hold` rests the shadow map; before, it drew nothing there without saying so.
+- Approved scenes are unchanged: eight frames of the bridges deck, one or two per scene, are the same byte for byte with the old and the new kit.

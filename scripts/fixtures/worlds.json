@@ -8,7 +8,8 @@
   "sun",
   "powers",
   "seen",
-  "pause"
+  "pause",
+  "rays"
  ],
  "scenes": {
   "opaque": {
@@ -130,6 +131,42 @@
      "caption": "The new line",
      "notes": "Test scene.",
      "seconds": 8,
+     "hold": 1
+    }
+   ]
+  },
+  "rays": {
+   "title": "Rays",
+   "module": "./scenes/rays.js",
+   "beats": [
+    {
+     "notes": "Test scene.",
+     "seconds": 1,
+     "hold": 1
+    },
+    {
+     "notes": "Test scene.",
+     "seconds": 1,
+     "hold": 1
+    },
+    {
+     "notes": "Test scene.",
+     "seconds": 1,
+     "hold": 1
+    },
+    {
+     "notes": "Test scene.",
+     "seconds": 1,
+     "hold": 1
+    },
+    {
+     "notes": "Test scene.",
+     "seconds": 1,
+     "hold": 1
+    },
+    {
+     "notes": "Test scene.",
+     "seconds": 1,
      "hold": 1
     }
    ]

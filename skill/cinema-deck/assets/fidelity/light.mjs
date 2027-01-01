@@ -228,8 +228,8 @@ export function cinemaLight(ctx, K) {
         for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){ vec2 u=(f+vec2(x,y))*e, d=(u-vUv)/e; vec4 b=textureLod(tB,u,0.); float k=exp(-abs(b.a-z)/(z*.06+.01)-dot(d,d)*.2)+1e-5; s+=b.rgb*k; w+=k; } o=vec4(max(c+s/w,c*.55),1.); }`, { tA: null, tB: null, tD: null, uCam: new THREE.Vector4() }) };
     return S.beams;
   }
-  function shine(S, img, state) { const B = S.beams, m = B.march.u, a = B.add.u; const sun = (S.shadow || S.pattern?.on) && B.density > 0, cones = B.cones > 0 && S.shared.lampN.value > 0; if (!sun && !cones) return img; lens(S, a.uCam.value); m.uInv.value.multiplyMatrices(S.camera.matrixWorld, S.camera.projectionMatrixInverse); m.tD.value = a.tD.value = S.frame.depthTexture;
-    m.uDen.value = sun ? B.density : 0; m.uCones.value = B.cones; m.uReach.value = B.reach || (S.shadow ? S.shadow.radius * 2.6 : 60); m.uFar.value = B.far || m.uReach.value; m.uFog.value = S.shared.fogDensity.value; m.uT.value = state.t || 0; B.march.render(B.half); a.tA.value = img.texture; a.tB.value = B.half.texture; B.add.render(B.t); return B.t; }
+  function shine(S, img, state) { const B = S.beams, m = B.march.u, a = B.add.u; const map = S.shadow || S.held?.map, sun = (map || S.pattern?.on) && B.density > 0, cones = B.cones > 0 && S.shared.lampN.value > 0; if (!sun && !cones) return img; lens(S, a.uCam.value); m.uInv.value.multiplyMatrices(S.camera.matrixWorld, S.camera.projectionMatrixInverse); m.tD.value = a.tD.value = S.frame.depthTexture;
+    m.uDen.value = sun ? B.density : 0; m.uCones.value = B.cones; m.uReach.value = B.reach || (map ? map.radius * 2.6 : 60); m.uFar.value = B.far || m.uReach.value; m.uFog.value = S.shared.fogDensity.value; m.uT.value = state.t || 0; B.march.render(B.half); a.tA.value = img.texture; a.tB.value = B.half.texture; B.add.render(B.t); return B.t; }
 
   // ------------------------------------------------------------------------------------------------ lamps
   // Real lamps: pendant lamps, candles, headlights, a glowing screen. They light every surface with the square of the distance, show in mirrors, and with

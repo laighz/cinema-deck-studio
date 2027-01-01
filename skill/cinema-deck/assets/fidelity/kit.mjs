@@ -312,7 +312,7 @@ ${LX.BODY}`;
   // real: true (or { haze, key, open }) computes the air itself: the height of the sun decides every colour of sky, light and haze.
   // The whole sky as one function: the gradient of the mood, the sun, high streaks (cirrus) and a ceiling of cloud that stops above the horizon and is
   // lit from below on the side of the sun. The dome draws it sharp; water mirrors a picture of it, blurred as far as its waves are rough.
-  const SKY = `uniform float cirrus, puffs; uniform vec4 deck;
+  const SKY = `uniform float cirrus, puffs; uniform vec4 deck; float veiled=0.;
     // white clouds in loose rows above the horizon, flat below and round on top, bright on the side of the sun
     // every cloud is a heap of balls on a flat foot; each ball has a light and a dark side of its own. at: middle of the foot, size: half its width and its height, sun: where the light comes from; adds to D how much cloud there is and to L how much light is on it
     void heap(vec2 p, vec2 at, vec2 size, float id, vec2 sun, inout float D, inout float L){ float up=(p.y-at.y)/size.y, edge=smoothstep(-.05,.10,up), lean=(hash(vec2(id,67.))-.5)*.9; if(abs(p.x-at.x)>size.x*1.3||edge<=0.||up>2.7) return;
@@ -332,7 +332,7 @@ ${LX.BODY}`;
         c=mix(c,mix(sky1*.9,sunC*1.2,.35+.65*pow(s,3.)),k*.55); }
       if((puffs>0.||bankN>0.)&&d.y>0.&&d.y<.46){ float dir=atan(d.x,-d.z), back=.5*smoothstep(2.7,3.14159,abs(dir)), toSun=atan(sunDir.x,-sunDir.z)-dir; vec2 sun=normalize(vec2(clamp(sin(toSun)*2.5,-1.,1.),.75)), h=vec2(length(d.xz),d.y);
         for(int i=0;i<3;i++){ if(i<2?puffs<=0.:bankN<=0.) continue; float cells=i==0?17.:29., w=cells/6.2831853; vec2 q=vec2(dir*w+seconds*(i==0?.0016:.0011),d.y*w), e=frays(q+float(i)*37.); if(back>0.) e=mix(e,frays(q-vec2(sign(dir)*cells,0.)+float(i)*37.),back);   // the angle jumps behind the camera: there both ends are mixed
-          vec2 a=i<2?heaps(q,e,cells,float(i),i==0?.60:.24,i==0?.42:.85,sun):banked(vec2(dir,d.y),e,sun); float cov=smoothstep(.015,.34,a.x)*(i<2?min(puffs,1.):1.); if(cov<=0.) continue;
+          vec2 a=i<2?heaps(q,e,cells,float(i),i==0?.60:.24,i==0?.42:.85,sun):banked(vec2(dir,d.y),e,sun); float cov=smoothstep(.015,.34,a.x)*(i<2?min(puffs,1.):1.); if(cov<=0.) continue; veiled=max(veiled,cov);
           float lit=smoothstep(.26,.84,a.y+(e.x*sun.x+e.y*sun.y)*2.4), glow=pow(s,5.); vec3 dark=mix(mix(sky1,vec3(.56,.65,.79),.55)*.80,horizonC(d),.22), cl=mix(dark,vec3(1.,.985,.955)*1.22,lit)+sunC*(.22+.45*(1.-smoothstep(.1,.9,a.x)))*glow;
           c=mix(c,mix(horizonC(d),cl,.35+.65*smoothstep(0.,.10,d.y)),cov*(1.-.5*smoothstep(.985,1.,s))); } }
       if(d.y>0.&&deck.x>0.){ vec2 b=normalize(sunDir.xz+1e-5); vec2 q=d.xz/(d.y+.055)*deck.z; float n=ceilN(q), m=ceilN(q+b*.4);   // a second look one step towards the sun: the difference is light on the flank
@@ -340,16 +340,17 @@ ${LX.BODY}`;
         if(deck.w>0.){ float gone=deck.w*1.15-(acos(clamp(dot(d,sunDir),-1.,1.))+(n-.5)*.75+(fbm(q*1.9+3.)-.5)*.30); cover*=1.-smoothstep(0.,.14,gone); rim=exp(-abs(gone+.05)*11.)*min(1.,deck.w*3.); }   // open: the ceiling tears round the sun, the torn edge catches its light
         vec2 a2=normalize(d.xz+1e-5); float close=pow(.5+.5*dot(a2,b),16.), fold=clamp(.06+.80*n*(.35+1.05*lit),0.,1.25);   // the two upper colours of the sky are the dark and the light side of its clouds
         vec3 body=mix(sky0*.85,sky1*1.12,fold); body=mix(body,vec3(.92,1.,1.1)*dot(body,vec3(.3,.55,.15)),.35);
-        vec3 under=body+mix(sky1*.30,sky2*.8+sunC*.20,close)*low*(.06+lit*lit*.85)*mix(.55,1.,close)+(sky2*.8+sunC*.55)*rim*(.15+.85*lit); c=mix(c,under,cover*.97); }
+        vec3 under=body+mix(sky1*.30,sky2*.8+sunC*.20,close)*low*(.06+lit*lit*.85)*mix(.55,1.,close)+(sky2*.8+sunC*.55)*rim*(.15+.85*lit); c=mix(c,under,cover*.97); veiled=max(veiled,cover*.97); }
       return c; }`;
   function sky(S, { cirrus = S.pal.rise ? .25 : .35, puffs = S.pal.rise ? .9 : 0, banks = [], real = false, ceiling = 0 } = {}) {
     if (!Array.isArray(banks) || banks.length > 8 || banks.some(b => !Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite) || !(b[2] > 0 && b[3] > 0))) throw new Error('kit.sky: banks are up to 8 clouds as [direction, foot, width, height] in degrees; direction 0 is -z, positive to the right, foot is the height above the horizon.');
     if (real) LX.realSky(S, real === true ? {} : real);
     const D = typeof ceiling === 'object' ? ceiling : { cover: ceiling }, u = { cirrus: { value: cirrus }, puffs: { value: real ? 0 : puffs }, bankN: { value: banks.length }, bankAt: { value: Array.from({ length: 8 }, (_, i) => { const [a = 0, y = 0, w = 1, h = 1] = (banks[i] || []).map(v => v * Math.PI / 180); return new THREE.Vector4(a, y, w / 2, h); }) }, deck: { value: new THREE.Vector4(D.cover ?? .8, D.edge ?? .16, D.scale ?? 1.5, D.open ?? 0) } };
-    const m = raw(S, `${SKY} in vec3 wp, wn; in vec2 suv; out vec4 o;
+    u.uCut = S.skyCut ||= { value: 0 };   // for kit.godrays: see finish()
+    const m = raw(S, `${SKY} uniform float uCut; in vec3 wp, wn; in vec2 suv; out vec4 o;
       void main(){ vec3 d=normalize(wp-camPos); vec3 c=skyFull(d,1.);
         float sl=waterOn>.5?seaY(camPos.xz):0.; if(waterOn>.5&&(camPos.y<sl||(waterSplit>-1.5&&d.y<0.))) { c=murk(d,max(sl-camPos.y,0.)); if(d.y<.35) c+=shafts(d,1e3)*(1.-smoothstep(.1,.35,d.y)); }   // from under water the world fades into the water colour
-        c+=(hash(gl_FragCoord.xy+fract(seconds))-.5)*.004; o=vec4(c,1.); }`,
+        c+=(hash(gl_FragCoord.xy+fract(seconds))-.5)*.004; o=vec4(c,1.); if(uCut>.5) kDir=veiled; }`,
     u, { side: THREE.BackSide, depthWrite: false });
     const dome = add(S, new THREE.SphereGeometry(S.camera.far * .9, 64, 32), m); dome.renderOrder = -10; dome.frustumCulled = false; dome.userData.noCast = true; dome.userData.noReflect = true;
     S.follow = [...(S.follow || []), { mesh: dome, y: true }]; S.heaven = { u };
@@ -686,6 +687,39 @@ ${LX.BODY}`;
     const mix = gfx.pass(`uniform sampler2D tA, tR; void main(){ o=vec4(texture(tA,vUv).rgb+texture(tR,vUv).rgb*1.4,1.); }`, { tA: null, tR: null });
     S.rays = { pass, mix, strength, half: gfx.target({ scale: .5 }), full: gfx.target({}), sun: V(), dir: V() };
     return S.rays;
+  }
+
+  // God rays: light that falls between things and the shade behind them. Only what stands in the picture makes them (crowns, a house, a tower, a ridge): every direction round the sun is compared with the directions
+  // beside it, it gets lighter where the light comes through and darker where a thing stops it. A sun that stands free makes no rays, a clear sky makes none, and nothing turns milky. So put the sun behind the edge of something.
+  // amount: 0-1 how bright, shade: 0-1 how dark behind a thing, size: of the source (.3 thin rays of single branches, 1 broad ones of whole crowns), air: what stands closer than this many units stays out of it,
+  // reach: how far a ray runs in heights of the picture (upward it stays faint: light falls), sky: how much of it shows on the sky itself, tint. It fades when the sun leaves the picture or sets. Change .amount and .shade with the hour.
+  // Idea of the sky mask and of sparing the foreground: MengTo/Skills, 3d-sky-rays (MIT); the blur toward the sun: GPU Gems 3, chapter 13. Written anew; the comparison of directions is ours.
+  function godrays(S, { amount = .7, shade = .3, size = 1, air = 40, reach = .6, sky = .75, tint } = {}) {
+    if (!(amount >= 0 && amount <= 3) || !(shade >= 0 && shade <= 1) || !(size > 0) || !(air > 0) || !(reach > 0)) throw new Error('kit.godrays: amount 0 to 3 (default .7), shade 0 to 1, size, air (units) and reach above 0. You wrote ' + JSON.stringify({ amount, shade, size, air, reach }) + '.');
+    const look = { amount, shade, size, air, reach, sky, tint: tint ? color(tint) : null };
+    if (S.godrays) return Object.assign(S.godrays, look);
+    const sun = () => ({ uSun: new THREE.Vector2(), uAsp: 1.7778 });
+    const find = gfx.pass(`uniform sampler2D tA, tD; uniform vec2 uSun; uniform float uSize, uAsp, uVeil; void main(){ vec2 e=.5/vec2(textureSize(tD,0)); float sky=0.; for(int i=0;i<4;i++){ vec2 u=vUv+e*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.); sky+=step(.9999999,textureLod(tD,u,0.).r)*mix(1.,clamp(textureLod(tA,u,0.).a,0.,1.),uVeil)*.25; }
+      float r=length((vUv-uSun)*vec2(uAsp,1.))/(.42*uSize), h=exp(-r*r); o=vec4(sky*h,h,0.,1.); }`, { tA: null, tD: null, uSize: 1, uVeil: 0, ...sun() });
+    const run = gfx.pass(`uniform sampler2D tA; uniform vec2 uSun; uniform float uLen, uAsp; void main(){ vec2 d=(uSun-vUv)*uLen/8., a=vec2(0.); float w=0.; for(int i=0;i<8;i++){ vec2 u=vUv+d*float(i); float k=(1.-.05*float(i))*step(0.,min(min(u.x,u.y),1.-max(u.x,u.y))); a+=textureLod(tA,u,0.).rg*k; w+=1.-.05*float(i); } o=vec4(a/w,0.,1.); }`, { tA: null, uLen: 1, ...sun() });
+    const comb = gfx.pass(`uniform sampler2D tA, tC, tD; uniform vec2 uSun; uniform float uAsp, uVeil; float q(vec2 u){ vec2 m=textureLod(tA,u,0.).rg; return m.r/max(m.g,2e-3); } float in1(vec2 u){ return smoothstep(-.001,.004,min(min(u.x,u.y),1.-max(u.x,u.y))); } vec2 at(vec2 v, float t){ float c=cos(t), s=sin(t); vec2 d=vec2(v.x*c-v.y*s,v.x*s+v.y*c)/vec2(uAsp,1.), far=mix(uSun,1.-uSun,step(0.,d))/max(abs(d),vec2(1e-4)); return uSun+d*clamp(min(far.x,far.y)*.97,.05,1.); }   // a neighbour that would lie outside the picture is asked nearer to the sun, in the same direction
+      void main(){ vec2 v=(vUv-uSun)*vec2(uAsp,1.); float me=q(vUv)*.30+(q(at(v,.022))+q(at(v,-.022)))*.22+(q(at(v,.048))+q(at(v,-.048)))*.13, a=0., w=0., open=0.; for(int i=0;i<6;i++){ float t=(float(i)+.7)*.070; vec2 l=at(v,t), r=at(v,-t); float k=exp(-t*t*12.)*in1(l)*in1(r); a+=(q(l)+q(r))*.5*k; w+=k; }   // always both neighbours or none: one alone would paint light along the edge of the picture
+        for(int i=0;i<16;i++){ float b=float(i)*2.39996, l=.045*sqrt((float(i)+.5)/16.); vec2 u=clamp(uSun+vec2(cos(b)/uAsp,sin(b))*l,.002,.998); open+=step(.9999999,textureLod(tD,u,0.).r)*mix(1.,clamp(textureLod(tC,u,0.).a,0.,1.),uVeil)/16.; }   // a sun deep behind a rock sends nothing past it, and a sun that stands free has nothing that cuts its light
+        o=vec4(w>.05?(me-a/w)*smoothstep(0.,.35,w)*smoothstep(.02,.30,open)*(1.-smoothstep(.86,.99,open)):0.,0.,0.,1.); }`, { tA: null, tC: null, tD: null, uVeil: 0, ...sun() });
+    const mix = gfx.pass(`uniform sampler2D tA, tR, tD; uniform vec3 uTint; uniform vec2 uSun; uniform vec4 uK; uniform vec3 uN; uniform float uAsp;
+      void main(){ vec3 c=texture(tA,vUv).rgb; float r=length((vUv-uSun)*vec2(uAsp,1.)), d=textureLod(tD,vUv,0.).r, z=uN.x*uN.y/(uN.y-d*(uN.y-uN.x)), k=textureLod(tR,vUv,0.).r*3.2;
+        float w=exp(-r*r/(uK.w*uK.w))*smoothstep(.02,.16,r)*(1.-.75*smoothstep(-.02,.16,vUv.y-uSun.y))*(d>.9999999?uK.z:1.-exp(-z*z/(uN.z*uN.z))); o=vec4(c*(1.-uK.y*clamp(-k,0.,1.)*w)+uTint*uK.x*max(k,0.)*w,1.); }`, { tA: null, tR: null, tD: null, uTint: new THREE.Color(), uK: new THREE.Vector4(), uN: new THREE.Vector3(), ...sun() });
+    return S.godrays = { ...look, find, run, comb, mix, a: gfx.target({ scale: .5 }), b: gfx.target({ scale: .5 }), t: gfx.target({}), sun: V(), dir: V() };
+  }
+  function godraysPass(S, img) {
+    const G = S.godrays, cam = S.camera, to = S.shared.sunDir.value; if (!(G.amount > 0) && !(G.shade > 0)) return img;
+    cam.getWorldDirection(G.dir); const facing = G.dir.dot(to); if (facing < .1) return img; G.sun.copy(to).multiplyScalar(cam.far * .5).add(cam.position).project(cam);
+    const seen = smooth(clamp((facing - .1) / .35)) * smooth(clamp(2 - Math.max(Math.abs(G.sun.x), Math.abs(G.sun.y)))) * smooth(clamp((to.y + .06) / .06)); if (seen < .002) return img;
+    const f = G.find.u, r = G.run.u, c = G.comb.u, m = G.mix.u; for (const u of [f, r, c, m]) { u.uSun.value.set(G.sun.x * .5 + .5, G.sun.y * .5 + .5); u.uAsp.value = cam.aspect; } f.tD.value = c.tD.value = m.tD.value = S.frame.depthTexture; f.tA.value = c.tC.value = S.frame.texture; f.uSize.value = G.size; f.uVeil.value = c.uVeil.value = S.skyCut ? 1 : 0;   // a sky of your own says nothing about its clouds: then only things cut
+   
+    G.find.render(G.a); let from = G.a, into = G.b; for (let i = 0, L = 1; i < 3; i++, L /= 8) { r.tA.value = from.texture; r.uLen.value = L; G.run.render(into); [from, into] = [into, from]; }
+    c.tA.value = from.texture; G.comb.render(into); m.tA.value = img.texture; m.tR.value = into.texture; if (G.tint) m.uTint.value.copy(G.tint); else { const t = m.uTint.value.copy(S.shared.sunC.value); t.multiplyScalar(1 / Math.max(t.r, t.g, t.b, 1e-4)); }   // the colour of the hour, without its strength
+    m.uK.value.set(G.amount * seen, G.shade * seen, G.sky, G.reach); m.uN.value.set(cam.near, cam.far, G.air); G.mix.render(G.t); return G.t;
   }
 
   // A soft sun: its light scatters in the air and in the lens and lies over everything near it, so that crowns, ridges and houses melt into the glow.
@@ -1341,7 +1375,8 @@ ${LX.BODY}`;
     if (S.shadow && (!S.cut || !S.shadowDone)) { shadowPass(S); S.shadowDone = true; }
     LX.capture(S, state); if (S.mirror) mirrorPass(S); if (S.below) belowPass(S);
     const near = S.front && S.front.k.blur > 0 ? S.front.list.filter(o => o.visible) : []; for (const o of near) o.visible = false;
-    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg });
+    if (S.skyCut) S.skyCut.value = S.godrays ? 1 : 0;   // the painted sky then says in alpha how open it is: its clouds stop the light for kit.godrays
+    gfx.draw(S.world, S.camera, S.frame, { color: S.pal.bg }); if (S.skyCut) S.skyCut.value = 0;
     if (near.length) { for (const o of near) { o.visible = true; o.traverse(q => q.layers.enable(1)); } const on = S.shared.shareOn.value; S.shared.shareOn.value = 0; S.camera.layers.set(1); gfx.draw(S.world, S.camera, S.front.t, { color: 0, alpha: 0 }); S.camera.layers.set(0); S.shared.shareOn.value = on; }
     if (S.thrift) S.thrift.live = false; S.sight = { texture: S.frame.depthTexture, ray: false }; gauge(S, S.frame.depthTexture, false);
     let img = S.frame;
@@ -1354,6 +1389,7 @@ ${LX.BODY}`;
       R.pass.u.tA.value = img.texture; R.pass.u.uSun.value.set(R.sun.x * .5 + .5, R.sun.y * .5 + .5); R.pass.u.uVis.value = vis * R.strength; R.pass.render(R.half);
       R.mix.u.tA.value = img.texture; R.mix.u.tR.value = R.half.texture; R.mix.render(R.full); img = R.full;
     }
+    if (S.godrays && !S.cut) img = godraysPass(S, img);
     const ap = (S.aperture ?? 0) * (S.dof?.aperture ?? 0), soft = S.dof && ap > .001 && !S.cut;
     if (near.length && !soft) img = frontPass(S, img);
     if (S.glare && !(near.length && soft)) img = glarePass(S, img);
@@ -1459,7 +1495,7 @@ ${LX.BODY}`;
   const name = (what, ...parts) => { if (typeof what !== 'string' || !what.trim() || !parts.length) throw new Error("kit.name('boat', mesh, …): the name of the thing in the script first, then its parts."); for (const p of parts) { const o = p?.isObject3D ? p : p?.mesh; if (!o?.isObject3D) throw new Error('kit.name(' + JSON.stringify(what) + ', …): that is no part of the scene.'); o.userData.thing = what; } return parts[0]; };
   const known = (kind, f) => (S, ...a) => { const n = S.world?.children.length ?? 0, r = f(S, ...a); for (const c of S.world?.children.slice(n) || []) c.userData.kind ??= typeof kind === 'function' ? kind(...a) : kind; return r; };
   sky = known('sky', sky); ocean = known('sea', ocean); terrain = known('ground', terrain); clouds = known('clouds', clouds); room = known('room', room); scatter = known((l, o) => o?.model || o?.shape || 'pine', scatter); dust = known('dust', dust); flakes = known('flakes', flakes); splash = known('splash', splash); line = known('line', line); print = known('print', print);
-  const KIT = { name, foreground, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), crown: known('crown', crown), rays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, table, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX /* flat, POSTER */, ...TX /* type */, ...MX /* measure, note, frame, fly, pages */, ...BX /* tumble */, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
+  const KIT = { name, foreground, splash, drawing, world: WX.world, waves: WX.waves, ease: WX.ease, canvas: canvasMap, THREE, clamp, smooth, lerp, EASE, roundedBox, glare, lathe, extrude, PALETTES, SHAPES, stage, material, shader, room, horizon, sky, clouds, ocean, terrain, outside, scatter, grass: known('grass', grass), crown: known('crown', crown), rays, godrays, card, portal, carry, field, grid, dust, flakes, line, screen, shots, track, table, shadows, dof, ao, beams, lamps, mirror, hero, panes, ...FX /* flat, POSTER */, ...TX /* type */, ...MX /* measure, note, frame, fly, pages */, ...BX /* tumble */, model: known(n => n, model), models, waterline, surface: known('surface', surface), ground: known('ground', ground), layers, print, prints, tape, captions, label, cues, tick, finish, split, merge, lumpy, shade };
   let alive = null; Object.defineProperty(KIT, 'living', { get: () => alive ||= __cinemaLiving(ctx, KIT) });   // living.mjs: what fills a place outdoors and moves in it
   return KIT;
 }
