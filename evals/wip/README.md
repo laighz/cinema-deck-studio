@@ -7,7 +7,7 @@ Nothing here is part of the skill or of a deck yet. Three builders were stopped 
 | `repair/charts`, `repair/film` | in the deck since 1 January, the user said yes | nothing |
 | `repair/chain` | `chain.js`: beats 1 and 3 won 2:0, beat 2 lost 0:2 (slabs like cardboard, floating upright). Needs the textures `flaked`, `rust`, `scaled` of `crack`. `chain-beat2-unfinished.js` is the started second try | build beat 2 again or take the old beat 2 |
 | `repair/crack` | builder calls its five points solved (notes.md), last pictures not taken, no vote | render the end frames, blind pairs against the deck |
-| `bay` | template for a wide place. `bay.patch` applies to 28f2129 and holds `cliff` in outdoor.mjs, the scene, the row in custom-scenes.md; `bay-with-rays.js` is the newer scene with the sun behind the firs and `kit.godrays` (348,000 triangles, 28 calls) | apply, put the newer scene in, `stopped` 2:8 must stay byte for byte, test, then commit. SKILL.md and passes.md already name `bay` |
+| `bay` | in the kit since 1 January | nothing |
 | `rays` | small tools from building `kit.godrays` | keep `same.mjs` for byte proofs |
 | `fresh-agent-order.md` | order for the fresh agent | copy `skill/cinema-deck` to an empty folder, start one agent with this order and nothing else |
 
