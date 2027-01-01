@@ -634,7 +634,7 @@
   },
   "charts": {
    "claim": "On a ward the crack is a line in the chart, and it only helps if somebody says it.",
-   "shot": "The desk of a ward, ten past two at night. A flashlight finds one line in a chart and is laid down on a mug. The lens rises, the light runs out from that page over sixty-four charts, and ten stay dull. Back at the page a question is written into its two empty lines.",
+   "shot": "The curved counter of a nurses' station, ten past two at night, rain on the glass front, a corridor with its lamps. A flashlight finds one line in a chart and is laid down on two old books. The lens rises, the light runs out from that page over sixty-four charts, and ten stay dull. Back at the page it gets light, the sun runs over wood and paper, and a question is written into the two empty lines.",
    "over": "It won against a list of three rules for the ward: nobody can carry out a list in the next hour, everybody knows two empty lines.",
    "asks": "What do I say tonight?",
    "hero": {
@@ -643,18 +643,18 @@
     "why": "it is the place where nurses write down the small thing",
     "model": "torch"
    },
-   "world": "a nurses' station at night: a wooden desk full of charts, a door ajar, one flashlight",
+   "world": "a nurses' station high above the river town of the talk: a curved wooden counter full of charts, a glass front with rain, a corridor, then the first sun on the bridge outside",
    "medium": "scanned objects and paper",
-   "light": "the yellow flashlight on paper, everything else blue and dim",
+   "light": "night: one yellow flashlight on paper, warm lamps in the corridor, blue rain outside; at the end a low gold sun with leaf shadows",
    "scale": "desk",
    "render": {
     "how": "scanned",
-    "why": "after a river the talk has to arrive on the desk the audience works at",
-    "effect": "a real flashlight that lights real paper grain at a flat angle"
+    "why": "after a river the talk has to arrive on the counter the audience works at, and end in the morning",
+    "effect": "a flashlight on real paper at a flat angle, and one sunrise that runs over sixty-four charts"
    },
-   "onlyHere": "Sixty-four charts lie on the desk, and fifty-four of them light up because the warning was written on them",
+   "onlyHere": "Sixty-four charts lie round the place of the nurse, fifty-four of them light up because the warning was written on them, and outside stands the bridge that was saved by a sentence",
    "fact": "charted",
-   "surprise": "The talk ends on an empty line, and the question is written where the nurse would write.",
+   "surprise": "Night turns into morning over the charts, and the question is written where the nurse would write.",
    "link": {
     "word": "but",
     "carries": "the light",
@@ -663,20 +663,20 @@
    "chartBecause": "a patient chart is the sheet of paper nurses write on, not a diagram",
    "beats": [
     {
-     "frame": "A chart on a clipboard among other charts, a mug; the yellow flashlight comes in from the right, and its light lies on the line of ten past two",
-     "view": "low over the desk, a hand away",
-     "change": "the yellow flashlight goes along one line, is laid down on the mug, and its light stays at the note"
+     "frame": "A chart on a clipboard among other charts on a curved counter, a mug that steams, rain on the glass, a warm corridor; the light of a yellow flashlight lies on the line of ten past two",
+     "view": "low over the counter, a hand away",
+     "change": "the light goes along one line, the yellow flashlight is laid down on two books, and its light stays at the note"
     },
     {
-     "frame": "Sixty-four charts in rows on the wooden desk: fifty-four bright with a marked line, ten dull",
-     "view": "high above the desk, all charts",
+     "frame": "Sixty-four charts in four arcs round an empty chair: fifty-four bright with a marked line, ten dull",
+     "view": "high above the counter, all charts",
      "change": "the light runs out from the one page like a ring in water, and every chart with a warning keeps it",
      "fact": "charted"
     },
     {
-     "frame": "Two empty lines of the chart fill the frame, the light rests on them, and the question stands there in handwriting",
-     "view": "above two lines of one page, close enough to write",
-     "change": "the lens comes back to the page where the yellow flashlight has been lying all the time, and the question is written into its two empty lines"
+     "frame": "Morning sun on paper and wood, leaf shadows, the bridge and the town behind the glass; the question stands in handwriting in two lines of the chart",
+     "view": "low over the page again, now with the river behind it",
+     "change": "it gets light outside, the sun runs over the counter, and the question is written into the two empty lines"
     }
    ]
   }
@@ -999,7 +999,10 @@
     "pen": "models/pen.glb",
     "phone": "models/phone.glb",
     "monitor": "models/monitor.glb",
-    "chair": "models/chair.glb"
+    "chair": "models/chair.glb",
+    "flowers": "models/flowers.glb",
+    "plant": "models/plant.glb",
+    "book": "models/book.glb"
    },
    "options": {
     "charted": "@charted",

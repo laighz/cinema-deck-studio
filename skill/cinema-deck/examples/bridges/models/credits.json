@@ -354,5 +354,61 @@
   "licence": "CC0",
   "url": "https://polyhaven.com/a/planter_box_01",
   "source": "Poly Haven"
+ },
+ "pickup": {
+  "id": "8026dc5f17254c9dbaeae2ee6e4f2779",
+  "name": "Pickup Truck",
+  "author": "David_Holiday",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/8026dc5f17254c9dbaeae2ee6e4f2779",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "man": {
+  "id": "b6f6740f883b4749abac47af0045a9dd",
+  "name": "Business Man - Low Polygon game character",
+  "author": "manoeldarochadeoliveira",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/b6f6740f883b4749abac47af0045a9dd",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "eyebar": {
+  "id": "59918a05848d485382c8f2d2942198d0",
+  "name": "Locomotive wheel drive device",
+  "author": "Albatroser",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/59918a05848d485382c8f2d2942198d0",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "pier": {
+  "id": "1fc9977759c245d0bc3af10ece4c6364",
+  "name": "Modular Bridge Pillar",
+  "author": "3d.caster",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/1fc9977759c245d0bc3af10ece4c6364",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "flowers": {
+  "id": "8f2b899438864e3f87d3661e767ea0b9",
+  "name": "Flower Vase",
+  "author": "PatelDev",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/8f2b899438864e3f87d3661e767ea0b9",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
+ },
+ "plant": {
+  "id": "potted_plant_02",
+  "name": "Potted Plant 02",
+  "author": "Rico Cilliers",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/potted_plant_02",
+  "source": "Poly Haven"
+ },
+ "book": {
+  "id": "84145cf4a3984ff59867f8abfe9138ad",
+  "name": "Old Book",
+  "author": "Mike Rowley",
+  "licence": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/84145cf4a3984ff59867f8abfe9138ad",
+  "source": "Objaverse 1.0 (Allen Institute for AI), from Sketchfab"
  }
 }
