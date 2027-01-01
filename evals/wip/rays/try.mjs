@@ -1,0 +1,7 @@
+// try.mjs deck.html out scene 2:8 960x540 '[{"amount":.5},...]' : one page load, one picture per setting
+import { createRequire } from 'node:module'; import { writeFile, mkdir } from 'node:fs/promises'; import { openDeck } from './skill/assets/fidelity/open.mjs';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright'); const [deck, out, scene, at, size, list] = process.argv.slice(2), [w, h] = size.split('x').map(Number), [b, t] = at.split(':').map(Number);
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, chromiumSandbox: process.getuid?.() !== 0, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: w, height: h } }); page.on('console', m => { if (/error|shader|ERROR/i.test(m.text())) console.log(m.text().slice(0, 600)); }); await mkdir(out, { recursive: true }); const t0 = Date.now(); await openDeck(page, deck); console.log('open', Date.now() - t0);
+for (const [i, o] of JSON.parse(list).entries()) { const t1 = Date.now(); await page.evaluate(o => globalThis.__tune(o), o); await page.evaluate(([id, i, t]) => window.__deck.test.seek(id, i, t), [scene, b - 1, t]); await writeFile(`${out}/${i}.png`, await page.screenshot({ timeout: 90000 })); console.log(i, JSON.stringify(o), Date.now() - t1, JSON.stringify(await page.evaluate(() => globalThis.__info ?? null))); }
+await browser.close();
