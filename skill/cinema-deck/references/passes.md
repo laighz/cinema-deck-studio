@@ -90,9 +90,27 @@ K.overcast(S, { at: [0, 0] });                                     // 8. the sha
 - **A blur near the lens is small.** `kit.foreground` with 4 to 5 pixels for leaves. A circle above a third of what it blurs makes fog of it.
 - **Count after every part.** Trees that stay under 42 pixels on the whole way of the lens lose nothing as `lump` with `crowns`.
 
+### Steps: the same wood with fewer triangles
+
+Where a wood is over the budget, give its copies steps before you plant fewer of them:
+
+```js
+const OAK = { puffs: 13, leaves: 460, leaf: .07, limbs: 4, trunk: .03 };
+K.steps(S, kit.name('trees', K.copies(S, K.foliage(6, OAK), places, K.leafage(S, {}))), [[60, K.foliage(6, K.fewer(OAK, .36))], [32, K.foliage(6, K.fewer(OAK, .14))]]);
+K.steps(S, woods, [[34, K.lump(3, 5, .46, .06, -1)]]);       // crowns of dabs: the leaves come from the material, so the body may lose faces (-1: eight for a puff)
+K.steps(S, reeds, [[46, K.plumes(8, 4, true)]]);
+```
+
+- A copy lower than 60 pixels (of 1080) is drawn with the second body, lower than 32 with the third: same place, same colours, same material. `fewer` takes the first leaves of the same skeleton and makes them larger, so that they cover the same area. The idea of fewer and larger leaves comes from [ez-tree](https://github.com/dgreenheck/ez-tree) (MIT, Daniel Greenheck), the code is our own.
+- **The same seed and the same numbers in every step**, or it is another tree and it jumps.
+- **Keep the limbs.** The first version left them out and the crowns hung in the air above their trunks. The mean difference of the whole picture was 1.2 of 255 and said nothing. Look at a cut-out at full size, at trees that stand alone.
+- A step that saves fewer than 14,000 triangles is not drawn: a draw call costs more.
+- For things that move and share their places (`kit.models`) there are no steps. Swap the bodies yourself where the scene moves them far away: `K.coarse(geometry, .034)`. `K.fuse(object)` makes one mesh of the plain-coloured parts of a library object.
+- **Nobody sees it, so leave it out:** `load.mjs deck.html <scene> --idle` takes one large thing after the other out of the shadow map and out of the mirror, compares the picture at six moments of every beat and prints the list for `K.idle(S, …)`. In `chain` a second bridge of 54,000 triangles stood in a shadow map it never reached. Run it again when the camera or the light has changed.
+
 ## Measure
 
 - `metrics.mjs frame.png` for the range of values. Day scenes that held beside a target: mean 125 to 131, 1.5 to 5 % darker than 25, 2.5 to 5 % lighter than 234, saturation .34 to .36.
 - Fine detail (mean second difference of the brightness, 1920 × 1080): the empty version 9.6, the target 23.6, the final version 23.5. A frame below 12 is smooth ground. Far above 28 is noise.
 - Always at 1920 × 1080. Small frames give wrong tones.
-- Cost: `node assets/fidelity/load.mjs deck.html <scene> --at 2:8` counts triangles, draw calls and corners of one frame and names the things that carry them, without a graphics card. Budget: 1.2 million triangles in the picture, 1.6 million with all passes, 90 draw calls in the picture. The shadow pass and the mirror of the water draw everything again (2.27 million triangles in the picture were 3.14 million altogether). Save far away, never in front. The kit does two things by itself: copies made with `copies` or `bars` that lens, mirror and shadow map cannot meet are left out, and equal corners are stored once. You add `hold(S, …marks)` in `update` when sun and casters stand still. Leave out of the mirror and the shadow map what is smaller than 6 pixels there: `mesh.userData.noReflect`, `noCast`.
+- Cost: `node assets/fidelity/load.mjs deck.html <scene> --at 2:8` counts triangles, draw calls and corners of one frame and names the things that carry them, without a graphics card. Budget: 1.2 million triangles in the picture, 1.6 million with all passes, 90 draw calls in the picture. The shadow pass and the mirror of the water draw everything again (2.27 million triangles in the picture were 3.14 million altogether). Save far away, never in front. The kit does two things by itself: copies made with `copies` or `bars` that lens, mirror and shadow map cannot meet are left out, and equal corners are stored once. You add `hold(S, …marks)` in `update` when sun and casters stand still, and steps for woods and reeds (above). Leave out of the mirror and the shadow map what is smaller than 6 pixels there: `mesh.userData.noReflect`, `noCast`.

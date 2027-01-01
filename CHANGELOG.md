@@ -309,3 +309,12 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - `"pages": "none"`: no number in the corner, for blind pairs of pictures from two decks.
 - Guides: an abstract as a source, a script before `spec.script`, page numbers in blind pairs, eleven rows of faults from the repair of four scenes.
 - **`script.mjs fill`** works out x and y of the frame tables from plan and camera, keeps what an author wrote, and names what stands in the picture and not in the table.
+
+## The same wood with fewer triangles
+- **`kit.living.steps`:** copies that stand small are drawn with a coarser body at the same place, in the same colours; `fewer` makes that body from the same skeleton with fewer, larger leaves. The idea comes from ez-tree (MIT, Copyright (c) 2024 Daniel Greenheck), the code is our own. `scripts/test-spare.mjs` proves that no copy is lost or drawn twice.
+- **`load.mjs --idle`** finds what stands in the shadow map or the mirror without being seen; `kit.living.idle` takes it out, beat by beat. `kit.living.fuse` makes one mesh of the plain parts of a library object.
+- `load.mjs` counts what is really drawn: copies left out and copies in a coarser body.
+- `stopped` has the switch `steps` in its options; it is off in the bridges deck until the user has compared. Without it the three checked frames are the same byte for byte.
+
+## Our picture beside the target
+- **`beside.mjs ours.png target.jpg sheet.png`:** both pictures as outlines, coarse colour areas, greys and histogram, and the largest difference in one sentence. Colours and brightness count only at a similar hour.

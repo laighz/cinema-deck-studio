@@ -163,7 +163,7 @@ The sentence, and the call that answers it. All of them belong to `kit.living`, 
 | The trees are lollipops. | `crowns`, `leaf` | dabs that tilt, a torn rim, one colour per tree | fewer triangles than leaves |
 | Our houses are dark blocks. | `walls` | cream stays cream in the shade | none |
 | The water has painted strokes. | `torn` | the waves tear a mirror of bank and sky | a second small picture of the scene |
-| It costs too much. | `hold`, `within`, `byHeight`, `coarse` | the shadow stands when the light stands; the land one sees; the right tree for its height; faces off what stays small | `hold` saved 379,000 triangles of a standing frame, `within` 40 % of the land |
+| It costs too much. | `steps`, `hold`, `within`, `byHeight`, `idle`, `coarse`, `fuse` | the same tree with fewer, larger leaves where it stands small; the shadow stands when the light stands; the land one sees; the right tree for its height; out of mirror and shadow map what nobody sees there; faces off what stays small; the parts of an object in one draw call | `hold` saved 379,000 triangles of a standing frame, `within` 40 % of the land |
 
 ## What decided most, scene by scene
 The three parts whose loss hurt the picture most. If you have an hour, spend it on these kinds of things.

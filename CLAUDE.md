@@ -46,7 +46,7 @@ node skill/cinema-deck/assets/fidelity/script.mjs code topic.json scene        #
 node skill/cinema-deck/assets/fidelity/xray.mjs deck.html xray/ [scene]         # what a running scene is made of, measured
 node skill/cinema-deck/assets/fidelity/metrics.mjs frame.png                   # value range, haze, look rules
 node skill/cinema-deck/assets/fidelity/motion.mjs deck.html                    # what moves in every beat, flashes and black holes between the end frames, sound that misses the picture
-node skill/cinema-deck/assets/fidelity/load.mjs deck.html [scene]              # triangles and draw calls of every beat against the budget, and what carries them
+node skill/cinema-deck/assets/fidelity/load.mjs deck.html [scene] [--idle]     # triangles and draw calls of every beat against the budget, and what carries them; --idle: what can leave the shadow map and the mirror unseen
 node scripts/test-tools.mjs                      # unit checks of facts, story, script, metrics
 ```
 
