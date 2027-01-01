@@ -59,6 +59,34 @@ kit.name('woods', copies(S, foliage(11, { puffs: 6, leaves: 88, leaf: .138, limb
 
 A whole scene built with them: [stopped](../examples/bridges/scenes/stopped.js).
 
+## The wide land
+
+For a place that reaches to the horizon the kit has a second set of parts ([outdoor.mjs](../assets/fidelity/outdoor.mjs)). Each one is switched on by its own call; what it answers and what it costs stands in [techniques](techniques.md#places-outdoors-ready-in-the-kit). Every call has its options in the comment above it. The template `bay` uses all of them in this order:
+
+```js
+const K = kit.living, LENS = { at: [0, 4, 0], to: [0, 6, -60], fov: 40 }, END = K.eyes(() => LENS, [0, 0]);
+K.air(S, {});
+const sky = kit.name('sky', K.masses(S, { list: [[-24, 6.8, 17, 2.7, 3.3], [19, 8, 13, 4, 5.1]], veils: [[4, 16.5, 9, .9, .5, 8, 1]] }));   // 1. two masses, not five heaps
+kit.name('mountains', K.ranges(S, { at: [0, 0], from: -44, to: 44, rows: [{ far: 1700, tall: 230, wide: 760, seed: 2, rock: .3, trees: 230 }, { far: 6300, tall: 960, wide: 2500, seed: 9, pale: .22, snow: 400 }] }));   // 2. the distance, before the air
+// 3. the land (one grid, one function for its height), then everything that stands on it
+const [low, mid, high] = K.byHeight(trees, [25, 42], END);          // what is never seen is not planted
+kit.name('woods far', K.copies(S, K.lump(2, 3, .47), low, K.crowns(S, { dab: .12 })));
+kit.name('woods', K.copies(S, K.lump(3, 5, .46), [...mid, ...high], K.crowns(S)));
+const W = K.drifts({ lens: LENS, ground: heightAt, free: mayGrow, calm: [[.25, .8, .2, .1]] }), look = K.stalks(S, {});   // 4. the meadow: groups, and one place that stays quiet
+kit.name('tall grass', K.copies(S, K.culms(3), W.tall, look)); kit.name('wild flowers', K.copies(S, K.blooms(4), W.flowers, look));
+kit.name('river', K.torn(S, { sky, bed, ahead: [0, -1] }));         // 5. water, after everything it mirrors
+K.glance(S); K.weather(S, { clear: 60, half: 1150 });              // 6. light in the depths, then the air over everything
+K.bake(S, { land: { at: [0, -200], size: 520 }, low: -4, top: 150 });   // 7. one shade for the whole land
+K.overcast(S, { at: [0, 0] });                                     // 8. the shade of the clouds, last of all; then hours(), if the day changes
+// in update(): K.hold(S, mark): the shadow map is drawn again only when the light or the mark changes
+```
+
+- **What comes too early is not met.** `glance`, `weather`, `bake` and `overcast` go through the scene as it stands and change every material they find. A thing added after them stands in another light.
+- **Quiet is planned, not left over.** `calm` keeps the ground behind words and round the one thing to look at free of tall grass. Without it a critic found the prettiest meadow in front of the garden gate.
+- **The distance follows the hour.** At noon the last row stands at .5 in the air, in the evening and at night at .8, or it looks cut out (the first value of `uTone` of `ranges`, per row).
+- **A blur near the lens is small.** `kit.foreground` with 4 to 5 pixels for leaves. A circle above a third of what it blurs makes fog of it.
+- **Count after every part.** Trees that stay under 42 pixels on the whole way of the lens lose nothing as `lump` with `crowns`.
+
 ## Measure
 
 - `metrics.mjs frame.png` for the range of values. Day scenes that held beside a target: mean 125 to 131, 1.5 to 5 % darker than 25, 2.5 to 5 % lighter than 234, saturation .34 to .36.

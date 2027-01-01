@@ -147,21 +147,21 @@ Last beat, second 5. The four that decide most, side by side: complete, without 
 
 ## Techniques to take over
 
-**1. Air that asks the sky.** *When:* "the hills look pasted on", "pale and grey". *How:* (1) one function gives the sky for any direction; (2) keep the stage clear; (3) then mix up to 30 % at the farthest land; (4) towards the sky a hand above the horizon behind the thing; (5) let the water ask the same function. *Without it:* a hard toy, or fog in one grey. *Kit:* `kit.living` does half of it: no clear zone, not the sky's colour.
+**1. Air that asks the sky.** *When:* "the hills look pasted on", "pale and grey". *How:* (1) one function gives the sky for any direction; (2) keep the stage clear; (3) then mix up to 30 % at the farthest land; (4) towards the sky a hand above the horizon behind the thing; (5) let the water ask the same function. *Without it:* a hard toy, or fog in one grey. *Kit:* `kit.living.weather`, after everything is built.
 
-**2. Glow in the sky, not in the lens.** *When:* "the sun is a white blob that eats the picture". *How:* (1) three or four rings, the widest half gone at 24°, the narrowest at 3°; (2) a hard disc of 1°; (3) the same rings in the air; (4) lens glow .2, only above 1.3; (5) a firm film curve. *Without it:* a coin in cold blue. *Kit:* `kit.living` does half of it: two rings of 13° and 5°.
+**2. Glow in the sky, not in the lens.** *When:* "the sun is a white blob that eats the picture". *How:* (1) three or four rings, the widest half gone at 24°, the narrowest at 3°; (2) a hard disc of 1°; (3) the same rings in the air; (4) lens glow .2, only above 1.3; (5) a firm film curve. *Without it:* a coin in cold blue. *Kit:* `kit.living.weather` brings the rings (24, 14, 7.5 and 3°); lower the lens glow and bloom beside it.
 
-**3. Two suns.** *When:* "against the light everything is black", or "the light is flat". *How:* (1) show a sun low behind the scene; (2) light the bodies from 30° up and 60 to 70° to the side, a little behind; (3) sky, air and glitter follow the first, shade the second; (4) clouds get a third, from the front. *Without it:* slopes and island go grey, shade floods the front. *Kit:* the stage has `sun` and `key`; clouds with their own light are missing.
+**3. Two suns.** *When:* "against the light everything is black", or "the light is flat". *How:* (1) show a sun low behind the scene; (2) light the bodies from 30° up and 60 to 70° to the side, a little behind; (3) sky, air and glitter follow the first, shade the second; (4) clouds get a third, from the front. *Without it:* slopes and island go grey, shade floods the front. *Kit:* the stage has `sun` and `key`; `kit.living.masses` lights its clouds from a direction of their own.
 
-**4. One big shade, baked from above.** *When:* "things float", "the lawn is a green area". *How:* (1) look straight down once and store heights, crowns as lids; (2) from every dot walk towards the key and store how high one must be to see it; (3) a fine picture for the stage, a coarse one for the land; (4) every body asks it; (5) let the shade of the hero fill a quarter of the front, without spots of light. *Without it:* the picture has no dark. *Kit:* `kit.shadows` does half of it: only round one place.
+**4. One big shade, baked from above.** *When:* "things float", "the lawn is a green area". *How:* (1) look straight down once and store heights, crowns as lids; (2) from every dot walk towards the key and store how high one must be to see it; (3) a fine picture for the stage, a coarse one for the land; (4) every body asks it; (5) let the shade of the hero fill a quarter of the front, without spots of light. *Without it:* the picture has no dark. *Kit:* `kit.living.bake` for the land, `kit.shadows` for the stage round the lens, `hold` when both stand still.
 
 **5. Lawn as light, blades as strokes.** *When:* "plastic lawn", "carpet", "noise". *How:* (1) blades 2 to 3 px wide at any distance; (2) lit like the ground, not by their own face; (3) tip twice as bright as root; (4) the ground a third darker under blades, equal where they end; (5) two sizes of patches, straw where both meet; (6) blades cut into something bright at the crest. *Without it:* mud, or combed felt. *Kit:* `kit.living.lawn` does half of it: thinner blades, no (4).
 
-**6. Dabs and a cut rim.** *When:* "lollipops". *How:* (1) four overlapping balls; (2) cell noise at about a tenth of the crown, bright in the middle, dark at the rim; (3) let it tilt the surface; (4) where the ball turns away, cut out all between the dabs; (5) dark foot; (6) a colour per tree, mostly dark, few straw and rust. *Without it:* balloons. *Kit:* `kit.living` does half of it: dabs of light, no tilt, no cut.
+**6. Dabs and a cut rim.** *When:* "lollipops". *How:* (1) four overlapping balls; (2) cell noise at about a tenth of the crown, bright in the middle, dark at the rim; (3) let it tilt the surface; (4) where the ball turns away, cut out all between the dabs; (5) dark foot; (6) a colour per tree, mostly dark, few straw and rust. *Without it:* balloons. *Kit:* `kit.living.crowns` on `lump` or `puff`, `leaf` for the colour per tree.
 
-**7. Water that tears a mirror.** *When:* "blue stripes", "a blue plate". *How:* (1) draw shore, sky and clouds upside down, small; (2) slope from three noises, 5 : 1 : ⅓; (3) shift the look-up by it, mostly vertically; (4) cap the mirror at 80 %, teal below; (5) flat at the shore, rougher in gusts; (6) put something white behind the water: it makes the strokes. *Without it:* glass. *Kit:* `kit.ocean` with `reflect` does half of it: it tears, but blurs the mirror; `kit.living.river` has no clouds in it.
+**7. Water that tears a mirror.** *When:* "blue stripes", "a blue plate". *How:* (1) draw shore, sky and clouds upside down, small; (2) slope from three noises, 5 : 1 : ⅓; (3) shift the look-up by it, mostly vertically; (4) cap the mirror at 80 %, teal below; (5) flat at the shore, rougher in gusts; (6) put something white behind the water: it makes the strokes. *Without it:* glass. *Kit:* `kit.living.torn` with the mesh of the sky.
 
-**8. Cream in the shade.** *When:* "houses like stickers", "grey boxes". *How:* (1) off-white roofs, four near wall colours; (2) two weak warm lights for walls only, from the lens side; (3) a grid shifted by a seventh, with holes from a second noise; (4) dark bushes between; (5) windows that melt before they flicker. *Without it:* concrete. *Kit:* missing.
+**8. Cream in the shade.** *When:* "houses like stickers", "grey boxes". *How:* (1) off-white roofs, four near wall colours; (2) two weak warm lights for walls only, from the lens side; (3) a grid shifted by a seventh, with holes from a second noise; (4) dark bushes between; (5) windows that melt before they flicker. *Without it:* concrete. *Kit:* `kit.living.walls` instead of `houses`.
 
 ## What our kit does differently
 
@@ -169,15 +169,10 @@ Our model scene (`stopped`, on `kit.living`):
 
 | Term | Here | Ours |
 |---|---|---|
-| Shade | whole land once, 15 cm; stage 1.7 cm | one map of 168 m round the near bank, 8 cm; hills and town cast none |
-| Air | colour of the sky there, from 12 m | cool or warm by angle, from the lens on |
-| Sun | rings 24° to 3° | 13° and 5°; sky turns blue sooner |
-| Crown | cell dabs, tilt, cut rim | soft dabs, whole outline; real leaves only near |
-| Greens | olive to straw, a colour per tree | seven close blue-greens, few rust |
-| Blades | 2 to 3 px; darker ground below | from 1.1 px; ground not darkened |
-| Houses | shade lifted to cream, roofs off-white | shade slate blue, coloured roofs, better windows |
-| Water | sharp mirror with clouds, torn; the strokes come by themselves | strokes drawn by hand; the mirror shifts by under 1 % and holds no clouds |
-| Mountains | snow in tongues | none; `kit.terrain` keeps steep rock bare, but does not lower the snow line on flat ground |
-| Clouds | volumes, own light, shade on land | painted puffs; `kit.clouds` throws shade, `kit.living` does not ask for it |
+| Shade | whole land once, 15 cm; stage 1.7 cm | whole land once, about 1 m (`bake`); near the lens the live map of 168 m, 8 cm |
+| Blades | 2 to 3 px; darker ground below | from 1.1 px; ground not darkened; taller grass, herbs and flowers in groups above them (`drifts`) |
+| Houses | roofs off-white | roofs in colour; `walls({ roofs: 1 })` turns them pale |
+| Mountains | snow in tongues | three painted rows, each one paler (`ranges`), snow above a line and in the gullies |
+| Clouds | volumes, shade on land | two masses in the painted sky (`masses`), their shade on the land is right but faint (`overcast`) |
 
-Change first: air, crowns, warm walls, clouds in the mirror. Cloud shade and light through leaves can wait.
+What two strangers still miss beside the target: a large soft tree with a broad shade near the lens, and a luminous haze that wraps the middle distance.

@@ -10,6 +10,7 @@ node assets/fidelity/script.mjs check topic.json fog        # gaps, contradictio
 node assets/fidelity/script.mjs draw topic.json fog         # script/fog.png: every first and last frame drawn from the numbers alone
 node assets/fidelity/script.mjs gaps topic.json fog         # the question for a stranger: what would you have to guess?
 node assets/fidelity/script.mjs brief topic.json fog        # one page for the builder
+node assets/fidelity/script.mjs faults topic.json fog       # the question for somebody who sees only the finished pictures
 node assets/fidelity/script.mjs code topic.json fog         # scenes/fog.js: the script as a scene that runs, a grey box for every thing
 node assets/fidelity/script.mjs compare topic.json deck.html fog   # the built scene, measured against its script
 ```
@@ -20,9 +21,10 @@ node assets/fidelity/script.mjs compare topic.json deck.html fog   # the built s
 2. **Plan of the ground.** Put everything on the ground in metres, the lens too. Everything that any later beat needs gets its place now.
 3. **Frames.** `draw` and look at the picture. Is the hero the first thing you see? Is a third of the frame empty? Do the words stand on something calm? Move numbers until it holds, that costs seconds here and hours in the code.
 4. **Life.** Who is here, what do they do, what moves in every layer? Or why is nobody here?
-5. **Seconds and fates.** One event per beat. Follow every thing from the first to the last beat.
-6. **Colours.** Take them from a photo or from a target frame with a colour picker, as they look in the picture, the light side and the dark side.
-7. **`check`** until it is clean, then the [gap test](#the-gap-test).
+5. **Faults.** What will most likely go wrong here? Three to five points that a stranger can check in the finished picture.
+6. **Seconds and fates.** One event per beat. Follow every thing from the first to the last beat.
+7. **Colours.** Take them from a photo or from a target frame with a colour picker, as they look in the picture, the light side and the dark side.
+8. **`check`** until it is clean, then the [gap test](#the-gap-test).
 
 The script fixes the picture and names the technique for every thing. How the code does it is up to the builder.
 
@@ -150,6 +152,21 @@ Required for every scene. A picture can be complete and still look left behind; 
 - **Is the place empty on purpose?** Then the line `Empty, beat 3:` gives the reason, and the audience has to see it in the picture. One layer alone can be empty, too: `Empty, beat 2, back: the lens looks straight down, nothing lies behind the table.`
 
 The build stops when a beat has fewer than three layers with life and no reason. Counted on the scripts: in the example deck this was so in 12 of 19 beats, in thirteen scenes that work in 16 of 43, most of them views from very near or from above. A sheet of paper needs one: the hand that wrote on it, a light that wanders, an edge that lifts. Life belongs to the place and never stands there as a single prop: one gull is decoration, gulls behind a boat are a morning. How it is built: [pass 4](passes.md).
+
+## Counts as a fault
+
+```markdown
+## Counts as a fault
+- Beat 1, near tower: it has the same grey and the same sharp edge at its foot and at its top, so that the fog has no depth.
+- Beat 2, road: it goes down in one piece, or a piece of it is gone without having fallen.
+- Beat 2, cars: one of them stands still in the air while the road under it falls.
+```
+
+Required for every scene, three to five points, written before the scene is built. They say what a viewer would see if it has gone wrong: the beat, the thing under its name from the table, what is to be seen. `Not like this` in every beat forbids a cheap idea; a fault is the good idea badly done.
+
+- **Yes or no, from the picture alone.** "Looks unrealistic" is a verdict and the build stops on it. An edge, a gap, a repetition, a direction of light, a wrong order can be answered by somebody who knows nothing of the plan.
+- **What this scene is likely to get wrong,** not what every scene gets wrong. The hero first, then the largest area, then the event.
+- **Twice used.** The builder answers the points at full size before handing over. Then `script.mjs faults topic.json <scene>` gives the question for a stranger with the pictures of every beat. Each yes is repaired, or the hand-over says why it stays.
 
 ## A beat
 

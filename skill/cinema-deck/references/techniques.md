@@ -11,11 +11,11 @@ Kit: ● does it, ◐ does half of it (the page says which half), ○ missing, w
 ## Light and air
 | "…" | Technique | Page | Kit |
 |---|---|---|---|
-| The hills look pasted on. Pale and grey. | Air that asks the sky | [futures 1](built/futures.md) | ◐ |
+| The hills look pasted on. Pale and grey. | Air that asks the sky | [futures 1](built/futures.md) | ● |
 | The ground ends like a table, a hard line runs behind everything. | No horizon line | [pile 1](built/pile.md) | ● |
-| The sun is a white blob that eats the picture. | Glow in the sky, not in the lens | [futures 2](built/futures.md) | ◐ |
+| The sun is a white blob that eats the picture. | Glow in the sky, not in the lens | [futures 2](built/futures.md) | ● |
 | Against the light everything is black. The light is flat. | Two suns | [futures 3](built/futures.md) | ◐ |
-| Things float. The lawn is a green area. | One big shade, baked from above | [futures 4](built/futures.md) | ◐ |
+| Things float. The lawn is a green area. | One big shade, baked from above | [futures 4](built/futures.md) | ● |
 | The sun patches look like stickers, the beams do not fit them. | One question about the sun | [aim 1](built/aim.md) | ● |
 | The rays look pasted on. | Holes make the light | [selectall 6](built/selectall.md) | ◐ |
 | My mountains look like a heap of earth. | Mist takes the ground, the crest keeps the sun | [aim 3](built/aim.md) | ◐ |
@@ -48,7 +48,7 @@ Kit: ● does it, ◐ does half of it (the page says which half), ○ missing, w
 ## Water
 | "…" | Technique | Page | Kit |
 |---|---|---|---|
-| Blue stripes. A blue plate. | Water that tears a mirror | [futures 7](built/futures.md) | ◐ |
+| Blue stripes. A blue plate. | Water that tears a mirror | [futures 7](built/futures.md) | ● |
 | A carpet with ripples. | The sea has a valley | [boat 1](built/boat.md) | ◐ |
 | Sea and sky are the same brown. Syrup. | Three hues on one wave | [boat 2](built/boat.md) | ◐ |
 | Painted metal. | Light through the crest | [boat 3](built/boat.md) | ● |
@@ -65,8 +65,8 @@ Kit: ● does it, ◐ does half of it (the page says which half), ○ missing, w
 | Striped cake. Built from blocks. | Worn, not striped | [lamp 1](built/lamp.md) | ◐ |
 | Plastic lawn. A carpet. Noise. | Lawn as light, blades as strokes | [futures 5](built/futures.md) | ◐ |
 | A carpet, seen from near. | Grass in tufts | [lamp 5](built/lamp.md) | ◐ |
-| Lollipops. | Dabs and a cut rim | [futures 6](built/futures.md) | ◐ |
-| Grey boxes. Houses like stickers. | Cream in the shade | [futures 8](built/futures.md) | ○ |
+| Lollipops. | Dabs and a cut rim | [futures 6](built/futures.md) | ● |
+| Grey boxes. Houses like stickers. | Cream in the shade | [futures 8](built/futures.md) | ● |
 | White boxes, no idea how big. | Details that name the size | [dominoes 5](built/dominoes.md) | ◐ |
 | Mush near by, flicker far away. | One floor for all sizes | [dominoes 4](built/dominoes.md) | ○ |
 | The floor is a grey plate. | A ground that has seen the sky | [pile 4](built/pile.md) | ◐ |
@@ -147,6 +147,23 @@ Kit: ● does it, ◐ does half of it (the page says which half), ○ missing, w
 | The night was lovely, then the sun came up and it went milky. | The grade follows the event | [finish 1](built/finish.md) | ◐ |
 | The type looks fuzzy and a little dirty. | Words after the film | [finish 4](built/finish.md) | ● |
 | The sound runs beside the picture. | Picture values play the sound | [finish 7](built/finish.md) | ◐ |
+
+## Places outdoors: ready in the kit
+The sentence, and the call that answers it. All of them belong to `kit.living`, only `foreground` to `kit`. Nothing switches itself on, and the order in which they are called matters: [the wide land](passes.md#the-wide-land). The costs were counted in one scene with a river, a town and a meadow.
+
+| "…" | Call | What it does | Costs |
+|---|---|---|---|
+| The dark parts are dead, black holes under the leaves. | `glance` | every shade keeps the hue of its thing and a little sky | no triangles |
+| Sharp leaves in front of everything. | `kit.foreground` | what hangs near the lens melts by a few pixels, in the measure of its distance | no triangles, one layer of half the size. A blur above a third of the thing turns it into fog |
+| A lawn with dots. Flowers like confetti. | `drifts` with `culms`, `umbels`, `blooms` | tall grass, herbs and flowers in groups, placed in the picture and not on the map, quiet where the eye shall rest (`calm`) | 95,000 triangles and the flowers; flickers twice as much as a plain lawn |
+| Five equal little clouds. | `masses` | two large bodies of different size, flat below, light on one side, long thin veils | none |
+| The same light lies on everything. | `overcast` | the shade of these clouds wanders over the land | none; it is faint, nobody misses it |
+| Smooth hills like cushions. Needles of rock. | `ranges` | rows of mountains with gullies and snow, each one paler, mist by the hour | one draw call, 20,000 triangles |
+| A cliff like a curtain. | `cliff`, `rubble` | beds, blocks and ledges, and what fell from them | two draw calls. Look at it enlarged: it easily looks laid by a mason |
+| The trees are lollipops. | `crowns`, `leaf` | dabs that tilt, a torn rim, one colour per tree | fewer triangles than leaves |
+| Our houses are dark blocks. | `walls` | cream stays cream in the shade | none |
+| The water has painted strokes. | `torn` | the waves tear a mirror of bank and sky | a second small picture of the scene |
+| It costs too much. | `hold`, `within`, `byHeight`, `coarse` | the shadow stands when the light stands; the land one sees; the right tree for its height; faces off what stays small | `hold` saved 379,000 triangles of a standing frame, `within` 40 % of the land |
 
 ## What decided most, scene by scene
 The three parts whose loss hurt the picture most. If you have an hour, spend it on these kinds of things.
