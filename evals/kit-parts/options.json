@@ -1,6 +1,10 @@
 {
  "on": {
-  "air": true,
+  "air": {
+   "half": 700,
+   "most": 0.56,
+   "lift": 9
+  },
   "hold": true,
   "shade": true,
   "crowns": true,

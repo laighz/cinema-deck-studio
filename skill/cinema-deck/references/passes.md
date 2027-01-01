@@ -75,7 +75,7 @@ kit.name('woods', K.copies(S, K.lump(3, 5, .46), [...mid, ...high], K.crowns(S))
 const W = K.drifts({ lens: LENS, ground: heightAt, free: mayGrow, calm: [[.25, .8, .2, .1]] }), look = K.stalks(S, {});   // 4. the meadow: groups, and one place that stays quiet
 kit.name('tall grass', K.copies(S, K.culms(3), W.tall, look)); kit.name('wild flowers', K.copies(S, K.blooms(4), W.flowers, look));
 kit.name('river', K.torn(S, { sky, bed, ahead: [0, -1] }));         // 5. water, after everything it mirrors
-K.glance(S); K.weather(S, { clear: 60, half: 1150 });              // 6. light in the depths, then the air over everything
+K.glance(S); K.weather(S, { half: 700, most: .56, lift: 9 });              // 6. light in the depths, then the air over everything
 K.bake(S, { land: { at: [0, -200], size: 520 }, low: -4, top: 150 });   // 7. one shade for the whole land
 K.overcast(S, { at: [0, 0] });                                     // 8. the shade of the clouds, last of all; then hours(), if the day changes
 // in update(): K.hold(S, mark): the shadow map is drawn again only when the light or the mark changes
@@ -83,6 +83,7 @@ K.overcast(S, { at: [0, 0] });                                     // 8. the sha
 
 - **What comes too early is not met.** `glance`, `weather`, `bake` and `overcast` go through the scene as it stands and change every material they find. A thing added after them stands in another light.
 - **Quiet is planned, not left over.** `calm` keeps the ground behind words and round the one thing to look at free of tall grass. Without it a critic found the prettiest meadow in front of the garden gate.
+- **Haze steps back in blue, not in white.** `weather` takes the colour of the sky a few degrees above the horizon (`lift`). At 4 degrees and a low sun this is the white of the glow, and more of it reads as fog on the lens; at 9 degrees with `half: 700, most: .56` bank, town and hills step back in blue and the roofs keep their colour. Strangers chose the blue haze in four of four votes, the white one in one of four.
 - **The distance follows the hour.** At noon the last row stands at .5 in the air, in the evening and at night at .8, or it looks cut out (the first value of `uTone` of `ranges`, per row).
 - **A blur near the lens is small.** `kit.foreground` with 4 to 5 pixels for leaves. A circle above a third of what it blurs makes fog of it.
 - **Count after every part.** Trees that stay under 42 pixels on the whole way of the lens lose nothing as `lump` with `crowns`.
