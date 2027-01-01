@@ -72,6 +72,13 @@
 
 Empty, beat 2, front and back: we are inside the joint, .47 of an inch of air between pin and hole, and the washer closes it from behind. No wind, no snow and no evening come in; from outside nobody can look in here. That it is still in here is what the beat says; only the light and the dust in it move.
 
+## Counts as a fault
+- Beat 1, light of the flashlight: it ends in a hard circle, or the steel inside it is a white area without rust and scratches.
+- Beat 1, boot prints: they look like trays with a raised rim instead of soles pressed into snow.
+- Beat 1, town: it is brighter than the pin, so that the eye goes there first.
+- Beat 2, crack: it looks like a drawn line, without a lit wall and a dark one.
+- Beat 3, 46 lights: they stand in an even grid, or one light lies exactly behind another and the eye counts fewer.
+
 ## Beat 1 · 6 s · "You could have stood here with a flashlight in 1967."
 
 ### Says

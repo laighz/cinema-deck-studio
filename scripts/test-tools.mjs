@@ -18,7 +18,7 @@ import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import { cinemaMeadow } from '../skill/cinema-deck/assets/fidelity/meadow.mjs';
 import { cinemaLiving } from '../skill/cinema-deck/assets/fidelity/living.mjs';
-import { bodyOf, boxOf, checkScript, checkScripts, compareScript, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { bodyOf, boxOf, checkScript, checkScripts, compareScript, faultsOf, faultsPrompt, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
 import { closeUp, restPose } from '../skill/cinema-deck/assets/fidelity/closeup.mjs';
 import { builtIns, unlisted } from '../skill/cinema-deck/assets/fidelity/custom.mjs';
@@ -192,6 +192,18 @@ test('script: every beat says who is here and what moves in front, middle and ba
   assert.equal(say(put(two, HERE, '\nEmpty, beats 1 and 2, back: the lens looks down, there is nothing behind the boat but water.\nEmpty, beat 3, middle and back: the lens touches the weed, nothing else fits into the picture.\n')), '', 'or one for a single layer'); assert.match(say(put(two, HERE, '\nEmpty, beat 1, back: the lens looks down, there is nothing behind the boat but water.\n')), /beat 2: something moves only/);
   assert.match(say(put(all + row('left', 'boat', 'rolls by 2 degrees', '1'))), /"left" is no layer/); assert.match(say(put(all + row('back', 'gull', 'circles, once in 9 s', '1')), {}, 'warnings'), /"gull" is not in the table of things/); assert.match(say(put(all + row('back', 'sun', 'glitters on the open water', '1')), {}, 'warnings'), /how fast, how far, how many/);
   assert.equal(say(put(row('front', 'weed', 'sways, once in 4 s', 'all')), { flat: true }), '', 'a sheet of paper needs one'); assert.match(newScript('gate', { beats: [{ caption: 'A gate' }] }), /## Life\n\n\*\*Here:\*\* TODO/);
+});
+test('script: every scene says in three to five points what counts as a fault in the finished picture', () => {
+  const bare = boat.replace(/\n## Counts as a fault\n[\s\S]*?(?=\n## )/, '\n'), put = (...points) => bare.replace('\n## Beat 1', '\n## Counts as a fault\n' + points.map(t => '- ' + t + '\n').join('') + '\n## Beat 1');
+  const say = (source, where = 'errors') => checkScript('boat', source, { last: true })[where].filter(e => /Counts as a fault/.test(e)).join('\n');
+  const one = 'Beat 1, boat: its hull lies on the water like a sticker, without a dark line and a wake.', two = 'Beat 2, chain: a gap shows between the chain and the ring of the anchor.', three = 'All beats, clouds: the same cloud stands twice in one picture.';
+  assert.equal(say(boat), '', 'the fixture has the section'); assert.match(say(bare), /Counts as a fault: missing/); assert.equal(say(put(one, two, three)), '');
+  assert.match(say(put(one, two)), /2 points.*three to five/); assert.match(say(put(one, two, three, one, two, three)), /6 points.*three to five/);
+  assert.match(say(put(one, two, 'The boat looks unrealistic and cheap in this picture.')), /"unrealistic" is a verdict/); assert.match(say(put(one, two, 'Boat floats.')), /"Boat floats\." says too little/);
+  assert.match(say(put(one, two, 'Beat 3: two edges meet and a bright seam runs between them.')), /names no thing of the table/); assert.match(say(put(one, two, 'Beat 7, boat: its hull lies on the water like a sticker.')), /beat 7/);
+  assert.deepEqual(faultsOf(readScript(put('Beat 3, 46 boats: they stand in a grid.', 'Beats 1 and 2, boat: it has no wake.', 'Beats 1 to 3, sea: one colour.', 'All beats, sun: cut off.'))).map(q => q.beats), [[3], [1, 2], [1, 2, 3], [1, 2, 3]], 'a number in the name of a thing is no beat');
+  assert.match(newScript('gate', { beats: [{ caption: 'A gate' }] }), /## Counts as a fault\n\n- TODO/);
+  const ask = faultsPrompt('boat', put(one, two, three)); for (const t of [one, two, three]) assert.ok(ask.includes(t.replace(/^(Beat \d|All beats), /, '')) || ask.includes(t), t); assert.match(ask, /yes \/ no \/ cannot tell/); assert.ok(!/## Plan|Camera/.test(ask), 'who looks gets the points and not the script');
 });
 test('script: no part of the picture without a name, and the hero stands out', () => {
   const rows = (...r) => r.map(([full, x, y]) => ({ full, name: full.replace(/,.*$/, ''), first: /, first$/.test(full), x, y, colours: [] }));

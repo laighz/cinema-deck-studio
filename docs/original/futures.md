@@ -77,6 +77,12 @@ Script of a scene that exists, written from its film, its code and its measureme
 | back | waterfalls | the white streaked strips run in the distance | all |
 | back | birds and gliders | 74 birds, gliders and kites move and sway in the air | all |
 
+## Counts as a fault
+- Beat 1, tree: its trunk or crown is cut hard at the dividing line, as if two pictures were glued together.
+- Beat 1, town: its houses are white specks without rows of windows.
+- Beat 2, waterfalls: they stand still, or they end before they reach the lake.
+- Beat 3, lawn: within ten metres of the lens it is an even green area without blades.
+
 ## Beat 1 · 5 s · "Old rota" / "Soil readings"
 
 ### Says

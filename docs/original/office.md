@@ -39,6 +39,12 @@ Empty, beat 1: the template slide is boring on purpose: nothing happens and the 
 
 Empty, beat 2: this is a screen with a finished office slide, and after the bullets all stands.
 
+## Counts as a fault
+- Beat 1, headline: it has a font, a colour or a shadow that the template does not have.
+- Beat 2, bullets: one of them stands out of line, so that the eye stops there.
+- Beat 3, word pictures: two that follow each other have the same colour and the same size of letters.
+- Beat 3, data chart: a bar has no number, or its height does not fit the number.
+
 ## Beat 1 · 0.5 s · "The Feedback Garden"
 ### Says
 The presenter reads the title in a flat voice and waits. The audience thinks: one of those talks.

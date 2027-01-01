@@ -57,6 +57,12 @@ Script of a scene that exists, written from its film, its measurement and its co
 
 Empty, beat 1, back: the back is black hills, hardly seen in a night without moon, where only the page gives light.
 
+## Counts as a fault
+- Beat 1, water: the lit panel has no reflection in it, or the reflection stands beside the panel instead of under it.
+- Beat 2, panels: the far ones are as large and as bright as the near ones, so that the field reads as a flat pattern.
+- Beat 3, slab: the white sheet inside it is darker than the panels around it, and the eye stays with the panels.
+- Beat 4, hills: they show up as grey bodies with a light side, although no light falls on them.
+
 ## Beat 1 · 4 s · "One gardener, one notebook."
 ### Says
 This is one of them, working alone. The slide of the scene before shrinks onto a page that stands in black water, and that page goes on writing.

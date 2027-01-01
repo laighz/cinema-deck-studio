@@ -600,7 +600,7 @@
     "made": "world",
     "why": "it is the bridge from the film, and for the first time we see all of it: standing"
    },
-   "world": "the Mississippi at Memphis under a red evening sky, a night with stars and moon, then a clear morning over town, woods, fields and boats",
+   "world": "the Mississippi at Memphis as a painted, cheerful country of its own: a red evening sky, a night with stars and moon, then a clear morning over town, woods, fields, boats and far snow mountains",
    "medium": "painted landscape",
    "light": "evening glow and brake lights, moonlight, then a low sun between the arches with a wide soft glow",
    "scale": "river",
@@ -965,7 +965,24 @@
     "buoy": "models/buoy.glb",
     "cabin": "models/cabin.glb"
    },
-   "options": {},
+   "options": {
+    "on": {
+     "air": true,
+     "hold": true,
+     "shade": true,
+     "crowns": true,
+     "walls": {},
+     "torn": {},
+     "glance": true,
+     "front": {
+      "blur": 4.6
+     },
+     "wild": true,
+     "small": true,
+     "clouds": {},
+     "ranges": {}
+    }
+   },
    "beats": [
     {
      "caption": "They closed it the same day.",

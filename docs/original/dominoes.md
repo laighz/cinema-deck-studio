@@ -54,6 +54,12 @@ Empty, beat 2, front: the front is roofs, streets and floors, which only shrink 
 
 Empty, beat 3, front and back: the nearest roofs and the hills in haze stand still, only the face of the domino falls.
 
+## Counts as a fault
+- Beat 1, small things: nothing beside the first domino says how small it is.
+- Beat 2, dominoes: one of them falls before the one behind it touches it.
+- Beat 2, town: the houses stand in one plane with the edge of the table, without haze between them.
+- Beat 3, dust: it starts at the last domino before the domino has touched the ground.
+
 ## Beat 1 · 4 s · "Domino 1: one mulched bed."
 ### Says
 A row of white dominoes on a desk, each one and a half times the last. It looks harmless. The first one is as high as a fingernail is wide.

@@ -48,6 +48,12 @@ Script of a scene that exists, written from its film, its measurement and its co
 | middle | pattern sheets | each of the 9 has a movement of its own | 4 |
 | front | caption strip | the colour bar runs to the left as fast as the flight goes | 4 |
 
+## Counts as a fault
+- Beat 1, red block: it comes to rest with an edge inside the sheet or above it.
+- Beat 2, fan: the number of its dark blades is not 26.
+- Beat 3, rollers: two that touch turn in the same direction.
+- Beat 4, pattern sheets: the same pattern comes twice within two seconds.
+
 ## Beat 1 · 4 s · "Rain now fills the tank."
 ### Says
 One short sentence and one shape that works without anybody pushing it. At the right lies, small and already moving, what comes next.

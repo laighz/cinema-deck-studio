@@ -41,6 +41,11 @@ Script of a scene that exists, written from its film, its measurement and its co
 
 Empty, beat 1: the closing slide is the plainest there is, nothing happens and everybody takes it for the end.
 
+## Counts as a fault
+- Beat 1, slide: a colour, a picture or a font on it is better than the template.
+- Beat 2, cursor: it stands still while the line is being typed, or it stands apart from the last letter.
+- Beat 3, slide: it is turned so far that the turn reads as an effect and not as a slip.
+
 ## Beat 1 · 0.6 s · "Your questions?"
 ### Says
 It is over: this is the slide on which every talk ends. The room lets go, and that is exactly what the scene wants.

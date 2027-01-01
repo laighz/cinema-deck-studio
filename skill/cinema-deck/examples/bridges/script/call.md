@@ -34,6 +34,12 @@
 | middle | light | runs along four lines one after the other, from left to right, each in .9 to 1.4 s, the speed of the voice | 1 |
 | back | sheet | the brightness of the red sheet goes up and down by 3 %, once in four seconds | 2 |
 
+## Counts as a fault
+- Beat 1, upper lines: one line is narrower or taller than the others without a reason in the text.
+- Beat 1, light: it lies on the letters as a brown or grey area, so that the words are harder to read than without it.
+- Beat 2, last word: a letter touches the edge of the picture or is cut off.
+- Beat 2, echo: its lines run through the white word.
+
 ## Beat 1 · 9 s · "We need to get people off the bridge immediately."
 
 ### Says

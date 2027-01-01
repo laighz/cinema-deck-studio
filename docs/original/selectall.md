@@ -48,6 +48,12 @@ Script of a scene that exists, written from its film and its code; the measureme
 
 Empty, beat 2, front: the globe hangs free in black, seen from far away, with nothing in front of it.
 
+## Counts as a fault
+- Beat 1, light sheets: single panes are not to be told apart at the lower edge of the picture.
+- Beat 2, city lights: they lie on the sea, or they are spread evenly over land.
+- Beat 2, selection frame: it does not touch the edge of the thing it has chosen.
+- Beat 3, light slit: the ball is lit from outside as well, so that the slit is no event.
+
 ## Beat 1 · 6 s · "The first bed needed a whole winter of planning. / The next, five days."
 ### Says
 Night over a country everybody knows from the map. Between the old amber lights appear new ones, white and rectangular, and each of them copies itself: one, two, four, eight.

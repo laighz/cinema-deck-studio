@@ -58,6 +58,13 @@
 Empty, beat 1, front: rail and walkway beside us stand as if nothing could ever move them; that is what the caption says and what beat 3 takes back.
 Empty, beat 3, front and middle: lens and road stand still after the swing, so that the gap between the dashed line and the edge can be read like a ruler.
 
+## Counts as a fault
+- Beat 1, near tower: it has the same grey and the same sharp edge at its foot and at its top, so that the fog has no depth.
+- Beat 1, road lamps: the last lamp is as large, as bright and as sharp as the first one.
+- Beat 2, fog: it ends at a straight edge, or the same bank of fog is to be seen twice in one picture.
+- Beat 3, road: cables, hangers and lamps stand still while the road swings sideways under them.
+- Beat 3, water: the strait is one even blue area without waves, ships or light on it.
+
 ## Beat 1 · 5 s · "We trust a bridge because it holds still."
 
 ### Says

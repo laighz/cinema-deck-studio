@@ -75,6 +75,13 @@ What is on the pictures. The strips are counted rank by rank from the front, in 
 | middle | coloured light | wanders over the boards with the strips, 20 cm to and fro, once in 4 to 6 s | 2 |
 | back | garden | 60 crowns lean 10 cm in the same wind, once in 5 s, their leaves flicker through the glass | all |
 
+## Counts as a fault
+- Beat 1, first strip: its pictures are white or empty frames.
+- Beat 2, film strips: they hang like a fence at one height and one distance, without a gap to walk through.
+- Beat 2, glass: the bars of the roof run through the words, so that a letter cannot be read at once.
+- Beat 2, picture with the crack: nothing tells it from the other pictures, and the eye does not find it within two seconds.
+- Beat 3, magnifier: the part of the film inside it is no larger than the part beside it.
+
 ## Beat 1 · 6 s · "In May 2019 a drone filmed a bridge in Memphis."
 
 ### Says

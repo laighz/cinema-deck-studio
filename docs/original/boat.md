@@ -56,6 +56,13 @@ Script of a scene that exists, written from its film, its code and its measureme
 
 Empty, beat 1, back: the back is a hard dark horizon and a ceiling of streaked clouds, calm ground for the words.
 
+## Counts as a fault
+- Beat 1, boat: the hull lies on the sea like a sticker, without a dark line along it and without a wake.
+- Beat 2, chain: between the chain and the ring of the anchor a gap is to be seen, or the chain runs past the ring.
+- Beat 2, sea: the surface is a straight line across the picture, and above and below it lies the same colour.
+- All beats, clouds: the same cloud stands twice in one picture, or a cloud has a hard edge all round.
+- Beat 3, boat: it is not brighter than the sea behind it, so the eye has to look for it.
+
 ## Beat 1 · 4 s · "Rota: every bed at 7 a.m."
 
 ### Says

@@ -99,6 +99,12 @@ Script of a scene that exists, written from its film, its code and its measureme
 
 Empty, beat 1, back: the back is thin brown strokes and an unlit lantern, behind them black where the light ends.
 
+## Counts as a fault
+- Beat 1, glow: a second part of the picture is as bright as the light of the lantern.
+- Beat 2, field of lights: the lamps stand in a grid, or the far ones are as large as the near ones.
+- Beat 3, second arch: the same arch stands twice, recognisable by the same crack or edge.
+- Beat 3, sun: its glow lies in front of the arches instead of being cut by them.
+
 ## Beat 1 · 4.5 s · "One gardener sees one bed."
 
 ### Says

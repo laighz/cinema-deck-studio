@@ -74,6 +74,13 @@
 | back | sails | glide with their wakes, 1.5 m/s, gulls over them | 3 |
 | front | gulls | 13 lift off the water at 2.3 s and circle three times as high | 2 |
 
+## Counts as a fault
+- Beat 1, joint: bars, pin and nut shine like painted plastic, without rust, rivets and a dark line where two parts touch.
+- Beat 1, back chain: it lies hidden behind the front one, so that one chain and not two are to be seen.
+- Beat 2, road: it goes down in one piece, or a piece of it is gone without having fallen.
+- Beat 2, cars: one of them stands still in the air while the road under it falls.
+- Beat 3, plate: it stands alone, without neighbours that say that it belongs to a bridge.
+
 ## Beat 1 · 6 s · "Each link was two bars. / There was no third."
 
 ### Says

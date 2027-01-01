@@ -50,6 +50,12 @@ Empty, beat 3, middle and back: the printed sheet and the felt wall stand, the f
 
 Empty, beat 4, front and back: the day is a stage seen straight, nothing stands before it, behind it only felt wall.
 
+## Counts as a fault
+- Beat 1, big day: it is marked or larger than its neighbours in the first picture.
+- Beat 2, sheet: two days overlap, or a gap opens between them while they grow.
+- Beat 3, label strips: a strip runs over the edge of its day or covers another one.
+- All beats, window shadow: it stays as sharp and as large as before when the lens comes near.
+
 ## Beat 1 · 3.5 s · "One square for each day."
 ### Says
 This is the year as everybody knows it. 365 squares, all of one size, a printer has made it so. Nothing is claimed yet, the audience only recognises the thing.

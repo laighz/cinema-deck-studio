@@ -106,6 +106,13 @@ The four warnings take turns, never two of the same next to each other. In beat 
 
 Empty, beat 2, front: the chair of the nurse stands still, pushed back and turned away, because the nurse has gone down the corridor; nothing may move there while 54 charts are counted.
 
+## Counts as a fault
+- Beat 1, light: inside it the handwriting on the page pales, so that the last line cannot be read from the back row.
+- Beat 1, corridor: its lamps stand opposite each other, so that it reads as a tunnel of nested frames.
+- Beat 2, charts: the ten without a mark are not to be counted, because one is hidden or cut off.
+- Beat 2, counter: between the charts bare wood shows over more than a fifth of the picture.
+- Beat 3, glass front: the morning behind it is one pale area, without river, bridge and town.
+
 ## Beat 1 · 6 s · "Now a chart from a night shift."
 
 ### Says

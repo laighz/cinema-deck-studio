@@ -64,6 +64,12 @@ Empty, beat 2, middle and back: the left wall with its post and the paper wall o
 
 Empty, beat 3, back: the back is black starry sky and the double star, only the speed of the lens moves it.
 
+## Counts as a fault
+- Beat 1, target: two rings have the same tone, or the hole is not to be told from the paper.
+- Beat 2, arrow: it lies beside the gold line from the start, so that nobody sees it leave.
+- Beat 3, planets: one of them is a grey disc without a lit and a dark side.
+- Beat 3, aimed line: it runs exactly through the goal star, so that the miss is not to be seen.
+
 ## Beat 1 · 5 s · "Two rotas, / one start."
 ### Says
 A drawn bow, a glowing arrow, a target far away. First seen from the side, so that the pull is felt, then along the shaft, so that the goal is seen. The sentence waits until the goal stands in the picture.

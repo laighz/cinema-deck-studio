@@ -56,6 +56,12 @@ Empty, beat 3, front: the lens hangs on the tip at the wall, with no foot and no
 
 Empty, beat 4, front: the lens looks down from the top of the wall, with only clear air before the last sheet.
 
+## Counts as a fault
+- Beat 1, person: it floats above the ground or has no shadow.
+- Beat 2, red line: it rises at the same angle from the first week on.
+- Beat 3, mist: it covers the paper wall, so that wall and line are lost in white.
+- Beat 4, hills: the coast or the fields repeat, recognisable as a pattern.
+
 ## Beat 1 · 4 s · "Beds ready to plant, weeks 1 to 4"
 ### Says
 This is an ordinary chart, and nearly everything on it lies on the floor. The scale is honest, that is why it looks dull. The slide of the scene before turns out to be a sheet that stands in a landscape.

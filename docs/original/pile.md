@@ -41,6 +41,12 @@ Script of a scene that exists, written from its film, its measurement and its co
 | back | plain | the mist creeps into the sky without a line between them | 1 |
 | back | sky | the clouds pull while the picture stands | 2 |
 
+## Counts as a fault
+- Beat 1, pictures: two neighbours on the strip show the same picture.
+- Beat 1, strip: the bend to the right is to be seen in the first picture already.
+- Beat 2, empty sheet: it is grey like the others and does not catch the eye.
+- Beat 2, loose sheets: one of them stands on its edge or sinks into the plain.
+
 ## Beat 1 · 12 s · "Week 1 to today: / 212 entries."
 ### Says
 The last slide was only one picture in a long strip. The lens rides down over all the earlier ones, back to the start, lifts its head and stands before an empty sheet: this is today.
