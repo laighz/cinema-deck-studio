@@ -41,6 +41,7 @@ npm run review -- out/example-traced.html out/review-traced   # beat end frames,
 node skill/cinema-deck/assets/fidelity/build.mjs topic.json deck.html [--draft]
 node skill/cinema-deck/assets/fidelity/words.mjs export topic.json words.md    # all text for /humanize; import checks numbers
 node skill/cinema-deck/assets/fidelity/script.mjs check topic.json             # the script of every scene: gaps, things that vanish, bodies planned flat
+node skill/cinema-deck/assets/fidelity/script.mjs fill topic.json scene        # x and y of the frame tables from plan and camera
 node skill/cinema-deck/assets/fidelity/script.mjs code topic.json scene        # the script as a running scene: camera, places, colours and words from its numbers, grey boxes for the things
 node skill/cinema-deck/assets/fidelity/xray.mjs deck.html xray/ [scene]         # what a running scene is made of, measured
 node skill/cinema-deck/assets/fidelity/metrics.mjs frame.png                   # value range, haze, look rules

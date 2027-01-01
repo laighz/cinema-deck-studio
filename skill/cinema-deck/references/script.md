@@ -7,6 +7,7 @@ Why it exists: a builder who has to guess invents the ground, forgets the distan
 ```bash
 node assets/fidelity/script.mjs new topic.json              # script/<scene>.md for every scene, filled with what the storyboard knows
 node assets/fidelity/script.mjs check topic.json fog        # gaps, contradictions, things that vanish, bodies planned flat
+node assets/fidelity/script.mjs fill topic.json fog         # x and y of the frame tables, worked out from plan and camera (--all after a change of the camera)
 node assets/fidelity/script.mjs draw topic.json fog         # script/fog.png: every first and last frame drawn from the numbers alone
 node assets/fidelity/script.mjs gaps topic.json fog         # the question for a stranger: what would you have to guess?
 node assets/fidelity/script.mjs brief topic.json fog        # one page for the builder
@@ -175,7 +176,7 @@ Every beat starts with `## Beat 1 · 5 s · "caption"` and has these eleven fiel
 | Field | What it holds |
 |---|---|
 | Says | What is said, and why the picture shows exactly this |
-| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. The box is the part of the thing that is seen; if something hides the rest or an edge cuts it off, the note says so. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Together the rows name the whole picture, also what is plain: the sky, the floor, the wall behind the hero. The build stops at a hole of 8 % of the picture, and `check` warns when the hero hardly stands out from what lies behind it. Then two sentences: where does the eye go, and what else could catch it? A small, bright or strange thing beside the hero gets darker or goes |
+| First and last frame | Table `Thing \| x \| y \| Colour \| Note`, in percent of the picture from the left and from the top. Leave x and y empty and let `script.mjs fill` work them out, then correct what is partly hidden; it also names what stands in the picture and not in the table. The box is the part of the thing that is seen; if something hides the rest or an edge cuts it off, the note says so. Rows speak of the last frame, `house, first` of the first one. `Colour` holds the light side and the dark side as they look in the picture. Together the rows name the whole picture, also what is plain: the sky, the floor, the wall behind the hero. The build stops at a hole of 8 % of the picture, and `check` warns when the hero hardly stands out from what lies behind it. Then two sentences: where does the eye go, and what else could catch it? A small, bright or strange thing beside the hero gets darker or goes |
 | Depth | Table `Layer \| From the lens \| y in the picture \| What stands there`: front, hero, middle, back, horizon, sky. Every layer has things in it |
 | Ground | What stands up from it at the feet of the lens, how it goes over into the distance, what hides its edge |
 | Camera | Table `s \| Lens at \| Looks at \| Angle`, first and last second and every turning point between; the angle is measured from the lower to the upper edge of the picture. Then how it moves and what is sharp |

@@ -18,7 +18,7 @@ import { cinemaTumble } from '../skill/cinema-deck/assets/fidelity/bodies.mjs';
 import { cinemaFlat } from '../skill/cinema-deck/assets/fidelity/flat.mjs';
 import { cinemaMeadow } from '../skill/cinema-deck/assets/fidelity/meadow.mjs';
 import { cinemaLiving } from '../skill/cinema-deck/assets/fidelity/living.mjs';
-import { bodyOf, boxOf, checkScript, checkScripts, compareScript, faultsOf, faultsPrompt, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
+import { bodyOf, boxOf, fillFrames, checkScript, checkScripts, compareScript, faultsOf, faultsPrompt, newScript, openGaps, project, readScript, readStates, scriptData, codeScript, emptyAt, standsOut, captionFit, metresOf, places, way, wordWidth } from '../skill/cinema-deck/assets/fidelity/script.mjs';
 import { countPages } from '../skill/cinema-deck/assets/fidelity/localize.mjs';
 import { findBrowser } from '../skill/cinema-deck/assets/fidelity/browser.mjs';
 import { timeline } from '../skill/cinema-deck/assets/fidelity/xray.mjs';
@@ -288,6 +288,15 @@ test('script: a beat with a source says where the source line stands', () => {
   assert.equal(about(checkScripts(topic, read(boat))).length, 1, 'the source comes from the fact, the script does not mention it'); assert.match(about(checkScripts(topic, read(boat)))[0], /beat 2.*Harbour office, 2020/);
   let n = 0; const told = boat.replace(/(### Words and sound\n)/g, m => ++n === 2 ? m + 'Below the caption the source line, 24 px. ' : m); assert.equal(about(checkScripts(topic, read(told))).length, 0);
 });
+test('script: the frame table is filled from plan and lens, and the checker agrees with what was filled', () => {
+  const film = readFileSync('skill/cinema-deck/examples/bridges/script/film.md', 'utf8'), wrong = t => checkScript('film', t).errors.filter(e => /By the plan and the camera|needs a number/.test(e));
+  const bare = film.replace(/^(\| ladder \|) \d+–\d+ \| \d+–\d+ \|/gm, '$1  |  |'); assert.notEqual(bare, film); assert.ok(wrong(bare).length);
+  const full = fillFrames(bare); assert.deepEqual(wrong(full.text), []); assert.ok(full.filled >= 1); assert.match(full.text, /^\| ladder \| [\d.]+–[\d.]+ \| [\d.]+–[\d.]+ \| #6f6358/m);
+  const same = (a, b) => a.split('\n').filter((l, i) => l !== b.split('\n')[i]).every(l => /^\| ladder/.test(l)); assert.ok(same(film, full.text), 'only the empty cells change');
+  assert.equal(fillFrames(film).text, film, 'numbers that stand there are not touched');
+  const moved = film.replace(/^(\| ladder \|) \d+–\d+ \| \d+–\d+ \|/gm, '$1 90–99 | 1–5 |'); assert.ok(wrong(moved).length); assert.deepEqual(wrong(fillFrames(moved, { all: true }).text).filter(e => /ladder/.test(e)), []);
+});
+
 test('script: the example in the guide holds its own rules', async () => {
   const dir = new URL('../skill/cinema-deck/', import.meta.url), text = f => readFile(new URL(f, dir), 'utf8'), guide = await text('references/script.md'), chain = await text('examples/bridges/script/chain.md');
   assert.match(guide, /\]\(\.\.\/examples\/bridges\/script\/chain\.md\)/); assert.deepEqual(checkScript('chain', chain, { last: true }).errors, []); assert.deepEqual(openGaps(await text('examples/bridges/script/chain.gaps.md')), []);

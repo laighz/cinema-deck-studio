@@ -308,3 +308,4 @@ A fifth session made a talk about groundwater for farmers (`evals/round6/water`)
 - `kit.living.dome` refuses `streaks` that are not one band of four numbers. Before, a list of bands made the whole sky grey without an error.
 - `"pages": "none"`: no number in the corner, for blind pairs of pictures from two decks.
 - Guides: an abstract as a source, a script before `spec.script`, page numbers in blind pairs, eleven rows of faults from the repair of four scenes.
+- **`script.mjs fill`** works out x and y of the frame tables from plan and camera, keeps what an author wrote, and names what stands in the picture and not in the table.
