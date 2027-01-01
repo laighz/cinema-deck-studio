@@ -2,7 +2,7 @@
 
 **Claim:** On a ward the crack is one line in a chart, and it only helps if somebody says it.
 **Style:** Painted, soft and warm, the hand of the bridge scenes: real things with clear, slightly simple shapes, wood in long strokes, a deep blue night with warm lamps in it, then a low gold sun. No photograph, no hard white spot.
-**Place:** The nurses' station of a ward, high above the river town of the talk. A curved wooden counter goes round the chair of the nurse, 64 charts lie on it in four arcs. Behind it a glass front from wall to wall: the river, the bridge with three arches, the town on the far bank, a tree right in front of the glass. On the right a corridor runs away with a lamp beside every door. Nobody is in the picture: the chair is pushed back, the coffee steams, the pen has just been laid down. In beats 1 and 2 it is ten past two at night and it rains; in beat 3 the shift ends and the first sun comes in.
+**Place:** The nurses' station of a ward, high above the river town of the talk. A curved wooden counter goes round the chair of the nurse, 64 charts lie on it in four arcs. Behind it a glass front from wall to wall: the river, the bridge with three arches, the town on the far bank, a tree right in front of the glass. On the right an opening in the wall leads into a corridor with two doors, two lamps, a stool and a plant at its end. Nobody is in the picture: the chair is pushed back, the coffee steams, the pen has just been laid down. In beats 1 and 2 it is ten past two at night and it rains; in beat 3 the shift ends and the first sun comes in.
 **Units:** 1 unit is 10 cm in the room. x to the right, y up, z towards the lens. Top of the counter at y = 0, floor at y = -7.5, glass front at z = -36. Outside the glass 1 unit is 1 m: river at y = -40, far bank from z = -610 on.
 
 ## Plan
@@ -27,7 +27,8 @@
 | glass front | -64 to 6.2, -7.5, -36 | 70 × 26 × 1 | seven slim posts of wood, no crossbar in the picture |
 | rain | -64 to 6.2, -7.5, -36 | 70 × 26 | drops on the glass, behind them thin streaks in the air |
 | wall | 6.7 to 75, -7.5, -36.5 | 68 × 31 × 1 | pale plaster above, grey-green below a rail |
-| corridor | 16.4, -7.5, -36.4 | 16.4 × 22 × 235 | runs away to the right by 20°; eight lamps on each wall, a door between two of them, a handrail, a window at its end |
+| opening in the wall | 9 to 21.4, -7.5, -36 to -38.6 | 12.4 × 21.1 × 2.6 | the wall is 26 cm thick; frame and lining of wood, a strip of brass on the floor where both floors meet at one height |
+| corridor | 15.2, -7.5, -38.6 | 16.4 × 22 × 78 | starts at the back of the wall and runs away to the right by 14°, so the lens does not stand on its middle line; after 56 it bends to the right. Right wall: two doors (21 to 31, 41 to 51), two lamps (15, 36), a handrail. Left wall: windows. End wall: a window, a stool, a potted plant |
 | tree | 8, -39, -84 | 25 × 49 × 26 | in front of the glass, crown at the height of the ward |
 | hill | -390, -40, -520 | 300 × 70 × 400 | wooded, on the left bank |
 | river | 0, -40, -400 | 1800 × 0 × 430 | wide and calm, comes from the left |
@@ -35,7 +36,7 @@
 | town | 60, -38, -670 | 480 × 52 × 150 | six rows of houses up the far bank, a church tower at x = -92 |
 | sky | 0, 0, 0 | 5400 | clouds with flat feet; the sun stands just outside the picture on the left |
 | light | -1.2, 0.6, 0.6 | 1.3 × 0 × 1 | what the flashlight lights on the page; its lamp stands 85 cm behind the head |
-| steam | 2.2, 1, -3.5 | 0.6 × 2 × 0.6 | over the mug |
+| steam | 2.2, 0.8, -3.5 | 0.7 × 1.6 × 0 | over the mug, one and a half mug heights |
 | gulls | -46, 5, -230 | 5 | six, over the river, only by day |
 
 ## Things
@@ -53,7 +54,7 @@
 | books | solid | library "Old Book" `84145cf4a3984ff59867f8abfe9138ad` | 2 | Carry the flashlight, so the light can lie there without a hand | stay |
 | pen | solid | library "Boring blue ballpoint pen" `a9f4d19a7ee84db794a5e7528df6f142` | 14 cm, blue | It wrote the row above and has just been laid down | stays |
 | mug | solid | library `5f5ccee1514c440887c072fae8e0d699`, white glaze, two blue rings painted under the rim | 10 cm high | Somebody was here a minute ago | stays |
-| steam | air | soft puffs from `kit.living` | 40 puffs, 20 cm high | Says that this night is now | rises |
+| steam | air | computed, one sheet that turns to the lens | two strands, 16 cm high | Says that this night is now. Two thin veils that part, curl and fade, lit from behind | rises |
 | flowers | solid | library "Flower Vase" `8f2b899438864e3f87d3661e767ea0b9`, its bunch taken three times, petals painted | 32 cm high, red and white petals, orange vase | A patient left them. The one warm colour against the window | stay |
 | plant | solid | library `potted_plant_02` (Poly Haven) | 30 cm high, clay pot | Something green on the empty left arm of the counter in beat 2; without it only charts lie there | stays |
 | big plant | solid | library `potted_plant_02` (Poly Haven), turned another way | 105 cm high | Gives the wall on the right of beat 2 a body and shows how high we are | stays |
@@ -65,7 +66,8 @@
 | glass front | solid | posts and rails of wood | 7 m wide | Lets the night and the morning in | stays |
 | rain | air | drops on the glass and streaks behind it, computed | drops of 1 to 3 cm | The night has weather. In the morning the last drops glitter | runs dry until 2.2 s of beat 3 |
 | wall | solid | slabs with painted plaster | 6.8 m | Calm ground on the right of beat 2 | stays |
-| corridor | solid | slabs, lamps, rails; the light of the lamps painted from their places | 1.6 m wide, 23.5 m long, 16 lamps | Warm depth in the night: others are awake | stays |
+| opening in the wall | solid | slabs of plaster, wood and brass | 1.2 m wide, 26 cm thick | Without thickness, frame and threshold the corridor is a picture beside the window | stays |
+| corridor | solid | slabs, 2 lamps on one wall, 2 doors, rail; library stool `painted_wooden_stool` and plant `potted_plant_02`; the light worked out from the places of lamps and windows | 1.6 m wide, 7.8 m long | Warm depth in the night: others are awake. The stool and the plant say that it is a room | stays |
 | sky | air | painted dome of `kit.living` | clouds with flat feet | Night blue, then rose, then gold: the clock of beat 3 | stays |
 | tree | solid | `foliage` of `kit.living` with real leaves | 7600 leaves | Life close to the glass. Its leaves throw the shadows that wander over wood and paper | stays |
 | hill | solid | land with 420 crowns | 70 m high | Dark, calm ground behind the words of beat 1 | stays |
@@ -156,7 +158,7 @@ From the crack in the steel to a desk where people like the audience work. The l
 | tree | 53–68 | 7–32 | #16253d #010b0f | behind flowers and wall |
 | sky | 0–70 | 0–8 | #1a294f #162449 | the rest hidden behind hill and wall |
 | wall | 68–73 | 0–33 | #955b28 #342314 | |
-| corridor | 72–100 | 0–33 | #ccbc92 #6b5043 | warm, its lamps in two rows run to a blue window at x 82–86, y 13–21; its foot is hidden behind the counter, its right side cut by the edge |
+| corridor | 72–100 | 0–33 | #ccbc92 #6b5043 | warm; on its right wall two doors and two lamps, at its end a blue window at x 76–82, a stool and a plant; its foot is hidden behind the counter, its right side cut by the edge |
 | caption | 6–46 | 10–25 | #f8f2e6 | two lines before the night hill |
 The eye goes from the glass of the flashlight along its light to the words "Restless. Says she feels strange.".
 
@@ -183,7 +185,7 @@ The counter: dark red-brown boards that follow its arc, each with its own colour
 Goes in by 20 cm and turns a little to the right, as one bends over a page, slow at both ends. By this turn the corridor and the flashlight come into the picture. Sharp from the pen to the clip; the glass front is a little soft.
 
 ### Light and air
-Three lights. The flashlight: warm #ffcd99, on the page. The corridor on the right: warm #ffb066, 16 small lamps, each lights its piece of wall and a stroke of the floor; a little of it lies on flowers, mug and telephone. The night outside: blue #86a4e4 from the left through the glass, weak, it gives paper, mug and books their cold side, with the soft shade of the window bars in it.
+Three lights. The flashlight: warm #ffcd99, on the page. The corridor on the right: warm #ffb066, two lamps on one wall, each lights its piece of wall and a stroke of the floor; a little of it lies on flowers, mug and telephone. The night outside: blue #86a4e4 from the left through the glass, weak, it gives paper, mug and books their cold side, with the soft shade of the window bars in it.
 
 | s | Middle of the light on the page (u, v) | In the picture | Front of the head |
 |---|---|---|---|
@@ -207,7 +209,7 @@ The light has a hot middle, a wide soft skirt and one faint ring, and it stays w
 
 ### Things
 - page, clipboard, pen, writing rest, books, mug, charts, folders, counter: stay
-- glass front, sky, hill, river, bridge, town, tree, wall, corridor: stay
+- glass front, sky, hill, river, bridge, town, tree, wall, opening in the wall, corridor: stay
 - flowers, telephone: stay
 - light: moves along the line and stays at the note; the paper has no yellow mark yet, and rows 5 to 9 are empty
 - flashlight: enters by camera and action, at 3 s over the right edge, and is laid down at 4.2 s; from then on it lies still
@@ -250,7 +252,7 @@ One line becomes a number. The lens rises until all 64 charts lie below us, and 
 | floor | 0–100 | 27–100 | #45538d #283b6d | behind the counter and inside its arc, blue, no black corner |
 | glass front | 0–58 | 0–28 | #1f2c50 #101a34 | its posts and the leaves outside sink into the blue of the night, so that the number stands on one tone; posts, leaves and rain come back in the first 0.9 s of beat 3 |
 | tree | 47–58 | 0–25 | #17233c #0a1322 | |
-| corridor | 60–81 | 0–29 | #90785e #2f262f | its floor with two rows of warm strokes; the rest is cut by the upper edge |
+| corridor | 60–81 | 0–29 | #90785e #2f262f | its floor in the warm light of its lamps, a strip of brass where it begins; the rest is cut by the upper edge |
 | wall | 78–100 | 0–28 | #776c47 #523829 | plaster above, green-grey below; a small night light near the floor behind the big plant |
 | big plant | 82–95 | 12–33 | #6b4747 #090302 | |
 | figure | 6–56 | 6–21 | #f8f2e6 | 54 of 64 |
@@ -300,7 +302,7 @@ The charts are the light, and a weak warm lamp, #ffc98c, 2.6 m above the middle 
 - charts: change; 53 light up in the order of the ring, ten stay as they are
 - yellow line: enters by action at 3 s, drawn from left to right on one sheet after the other
 - plant, monitor, chair, floor, big plant: stay; between 1 and 3.5 s they come into the picture, because the lens rises
-- flowers, telephone, glass front, tree, wall, corridor: stay
+- flowers, telephone, glass front, tree, wall, opening in the wall, corridor: stay
 - sky, hill, bridge, town, river: stay, outside the picture above the upper edge from 3 s on, because the lens looks down
 - steam, rain: move all the time
 
@@ -343,7 +345,7 @@ The night is over. While the lens comes back to the one page, the rain stops, th
 | gulls | 10–50 | 3–15 | #f3ead8 #8f8a86 | six small birds, each under 1 % wide, now and then hidden behind a post |
 | tree | 53–68 | 1–26 | #bec475 #506130 | behind the flowers, its foot behind the counter |
 | wall | 68–73 | 0–27 | #a08a73 #62675f | |
-| corridor | 72–100 | 0–27 | #e8dec9 #aa9677 | bright, a white window at its end; foot hidden behind the counter, right side cut by the edge |
+| corridor | 72–100 | 0–27 | #e8dec9 #aa9677 | bright, a window, a stool and a plant at its end; foot hidden behind the counter, right side cut by the edge |
 First frame = last frame of beat 2. The eye reads the question, goes up to the yellow line and from there over the clip to the bridge.
 
 ### Depth
@@ -390,7 +392,7 @@ Dawn in its order: first the sky (0.3 to 1.5 s, rose), then the light on hill an
 - yellow line: stays on every paper
 - charts: change back to plain paper by 2.2 s and stay
 - plant, monitor, chair, floor, big plant: leave by camera by 3.3 s, over the right and the lower edge
-- telephone, flowers, glass front, tree, wall, corridor: stay
+- telephone, flowers, glass front, tree, wall, opening in the wall, corridor: stay
 - sky, hill, bridge, town, river: stay; from 1 s on the lens looks up again and has them in the picture
 - gulls: enter by light, with the first sun at 2 s, circle and stay
 - steam: moves

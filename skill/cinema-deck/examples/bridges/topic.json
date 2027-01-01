@@ -1023,7 +1023,8 @@
     "chair": "models/chair.glb",
     "flowers": "models/flowers.glb",
     "plant": "models/plant.glb",
-    "book": "models/book.glb"
+    "book": "models/book.glb",
+    "stool": "models/stool.glb"
    },
    "options": {
     "charted": "@charted",

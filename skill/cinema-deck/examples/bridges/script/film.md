@@ -36,7 +36,7 @@
 | coloured light | light | the strips seen from the floor along the rays of the sun, drawn into a small picture of the floor every frame (`tint`), soft by the way the light has gone; every board reads it a little elsewhere | wide soft patches of honey, coral, turquoise and blue on the boards, broken at the joints | Says that sun goes through the film, and turns an empty floor into the second picture of the scene | gone in beat 3 with the sun, but for the far end |
 | ribs | solid | plain iron of the kit (`living.bars`) along a computed arch | 13 arches with two flanges and lattice, 7 long bars; blue-grey paint #93a7b0, 20 cm deep. The sun stands behind them, so they read darker than the sky, but for the words of beat 2 | The bones of the hall. They give the depth its rhythm, each one paler than the one before | stay |
 | glass | solid | one shader on the inside of the vault: thin bars, panes with a tone of their own, moss in the corners, streaks | 48 m; every pane up to 8 % lighter or darker than the next, a tenth of them milky | Holds the blue sky above the words and keeps it calm | stays |
-| roof flap | solid | the same bars, one pane with a frame, a rod | 1 | Explains the draught that moves the film, and lets the last ray in | stays open |
+| roof flap | solid | the same bars, one pane with a frame, a rod | 1 | Explains the draught that moves the film | stays open |
 | rails | solid | plain bars and clips of the kit | 25, one over every rank, and the runner's bar over the aisle; dark iron #4a5a66, 5 cm, hung from the vault by thin rods; a clip on every strip | Film has to hang on something | stay |
 | floor | solid | one shader: boards with their own tones, joints, nails, wear along the aisle, a soft mirror | 94 boards side by side, each 3 to 5 m long | Carries the coloured light; it leads down the aisle | leaves by camera |
 | ladder | solid | `ladder` of the library (CC0), on a cart of kit planks with four wheels | 1; 2.7 m high with its cart, dark wood, the planks with a grain | Somebody hangs up all this. The known size in the hall | leaves by camera |
@@ -49,7 +49,7 @@
 | haze | air | the air of the kit (`living.air`), one for all things | blue-grey away from the sun, warm towards it: a tenth after 5 m, a third after 18 m, two thirds after 45 m | Layers: every rank is paler than the one before | stays |
 | sun | light | the painted sky of the kit (`living.dome`) and its glow | a disc of 1°, round it a glow: white at 2° from its middle, cream #f7eee0 at 6°, gone at 16° | Stands behind the film and makes it shine | behind a cloud in beat 3 |
 | magnifier | solid | `magnifier` of the library (CC0, a scan) with a round glass of its own that draws the same film 1.9 times as large, bent a little at the rim, on a red cord to a runner on the rail | 1; black ring with a cream face, 36 cm across; over the black rod of the scan a turned handle of the kit: reddish wood with a grain, a brass collar at the ring and a brass cap where the cord begins, a warm line of light on its right edge | The one tool the job needed. Without it the crack is half a per cent of the screen wide, and nobody in the last row sees it | hangs in front of the picture |
-| shafts | light | three soft bands along the rays of the sun, always turned to the lens (`shaft`), dust in them | 3, each 20 m long from the boards towards the sun: 1.2 m wide from -3.1, 0, -4.6; 1.7 m from -0.9, 0, -10.4; 0.8 m from 0.9, 0, -5.2 | One sees that the sun comes through gaps in the film | gone in beat 3 with the sun |
+| shafts | light | three soft bands along the rays of the sun, always turned to the lens (`shaft`), dust in them | 3, each from the glass of the roof down to the boards (19 to 24 m along the ray): 1.2 m wide from -3.1, 0, -4.6; 1.7 m from -0.9, 0, -10.4; 0.8 m from 0.9, 0, -5.2. The iron between the panes lays fine dark lines into them, sharp near the roof and soft further down | One sees that the sun comes through the glass roof and through gaps in the film | gone in beat 3 with the sun |
 | light spots | light | three soft discs just behind the magnifier, low in the picture (`spotK`), melted by the blur of the lens | 3, a fifth to a third of the height of the screen, honey | The sun of the far end through an open lens: a warm rest instead of stripes | in beat 3 from 4.3 s on |
 | light on the steel | light | the last frame of the scene before, still alive, on a small plane (`kit.portal`); nothing to build | 1, as large as one picture of the first strip | What was a flashlight on a bridge is now only one picture in a long film | faded into the film at 3.2 s |
 
@@ -243,7 +243,7 @@ The picture at 44, 58. It is the only one that keeps the sun. And the magnifier,
 ## Beat 3 · 7 s · "< 1 second shows the crack. Nobody noticed."
 
 ### Says
-A cloud goes before the sun. One ray still falls through the open flap on one picture, in the film for less than a second. We go there, and only with a magnifier it is plain: the beam is broken.
+A cloud goes before the sun. One ray still falls through the glass roof on one picture, in the film for less than a second. We go there, and only with a magnifier it is plain: the beam is broken.
 
 ### First and last frame
 | Thing | x | y | Colour | Note |
@@ -282,7 +282,7 @@ The lens is 2.5 m above the floor, between the strips, and looks almost level. T
 A flight of 20 m down the aisle, past the ladder at our left. Soft start, soft end. The lit picture never leaves the screen. Sharp: the lit picture and the magnifier; what stands behind them melts into bands, 37 pixels soft.
 
 ### Light and air
-From .2 to 1.8 s the shade of the cloud comes from the far end towards us: the colours go from the boards, the film falls back to a third of its light, blue and soft, #8a8478. It does not get dark: the sky still stands over the glass, #7d97b8, and the last ranks and the boards at the far end keep their sun. One ray is left; it comes through the open flap, a thin bright band in the haze, and ends on one picture, #fff0cc from afar. In the end this picture is the lamp of the scene: it lights the ring of the magnifier from behind. Lightest #fff6dc in the holes beside the picture, darkest #0a0705 in the crack.
+From .2 to 1.8 s the shade of the cloud comes from the far end towards us: the colours go from the boards, the film falls back to a third of its light, blue and soft, #8a8478. It does not get dark: the sky still stands over the glass, #7d97b8, and the last ranks and the boards at the far end keep their sun. One ray is left; it comes through the glass roof, a pale soft band, 76 cm wide, with the fine shadows of the iron between the panes in it, and ends on one picture, #fff0cc from afar. It stays weaker than the strips beside it: a bright one reads as a stick of light. In the end this picture is the lamp of the scene: it lights the ring of the magnifier from behind. Lightest #fff6dc in the holes beside the picture, darkest #0a0705 in the crack.
 
 ### Seconds
 | s | What happens |
