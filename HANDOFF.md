@@ -25,15 +25,14 @@ The order is [docs/handoff/QUALITY.md](docs/handoff/QUALITY.md) (German, the use
 | 4 checks | Open: two blind critics of the smaller model, old, new and target. Then show the user the three pictures side by side **and wait for the verdict** |
 | 5 skill | Only after the verdict: techniques.md, the script field "What counts as a failure", a fresh agent's deck |
 
-**Stopped on 31 December, 12:30 UTC, because the user's usage ran out.** Everything is in git, nothing is half merged. Scenes of the bridges deck: `chain` and `film` are in and tested, `stopped`, `fog` and `call` stay. The near gaps (1 to 3) are merged into the kit; the new model scene with all switches is `evals/kit-parts/scenes/stopped.js`, options in [evals/wip/near/notes.md](evals/wip/near/notes.md). Unfinished work of the three builders, **not reviewed**, in `evals/wip/`:
+**State of 1 January 2027: waiting for the user's verdict before step 5.** All seven scenes of the bridges deck are in and the deck builds without `--draft`; `test.mjs` passes on all of it. All five gaps are built and in the kit, switched on by the scene ([docs/quality/gaps.md](docs/quality/gaps.md), Results). Two blind critics: 10 of 13 pairs go to the new pictures, three are split.
 
-| Folder | What | What is missing |
-|---|---|---|
-| `charts/` | the scene is built, five passes done, 64 charts counted | last build after the window posts were darkened (value .42), all checks, then move in: `python3 -I evals/wip/movein.py charts go` (it expects the folder as `out/model/charts/`); its mug and books are new models, look for name conflicts |
-| `crack/` | beat 1 rebuilt: town, river, rail, snow, softer light | script of beat 1, comparison of beats 2 and 3 with before, all checks |
-| `far/` | clouds, their shade, mountains, rock: `far.patch` against `outdoor.mjs` of commit f12dd28, `scenes.patch` for model, cove and chain | the last idea `rubble()` is open; merge after the near patch, check that everything switched off is the same picture, test-spare |
-
-Next, in this order: 1. `charts` in. 2. Far patch in. 3. `crack` in, then the deck builds without `--draft`. 4. One model scene with near and far parts; the bright tuft of grass at the lower right is too loud. 5. Two blind critics, old pictures from the deck of commit 18d1281 or older. 6. Show old, new and target, wait for the verdict. 7. Step 5 of the order. The user's table from the M4 is still missing.
+- **The approved model scene is still the one in the deck.** The new one, with all five parts, is `evals/kit-parts/scenes/stopped.js` with `evals/kit-parts/options.json`. It moves in only when the user says so.
+- **Sent to the user:** old, new and target side by side, `bruecken-deck.html`, `musterszene-neu.html`, `musterszene-neu-messung.html`.
+- **Speed is open.** Nothing is measured on the M4 since 30 December (19 and 25.5 ms for the model scene). By triangles two scenes are over the budget: `stopped` (2.20 million in the picture, the new version 1.60) and `chain` beats 1 and 2 (2.3 million with all passes, budget 1.6). Next for `chain`: `hold` for the shadow map, fewer casts under 6 pixels.
+- **Known weak spots:** the shade of the clouds is hardly seen; the rock wall of `cliff` looks laid; the flashlight's cone in `crack` is faint; the far town in the new model scene is busy behind the deck of the bridge.
+- **After the verdict (step 5):** the new calls into `techniques.md` and `passes.md`, the script field "What counts as a fault" with 3 to 5 points per scene, then a fresh agent builds a short deck on a new topic with the skill alone.
+- `evals/wip/` holds the hand-over notes of the builders; the folders `charts` and `crack` there are older than the deck and can go.
 
 ## Before: the model scene (since 25 December 2026)
 
